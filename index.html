@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ten Realms</title>
+<meta name="description" content="Ten Realms is a multiplayer 3D board game world. Players pick one of ten themed realms, walk a hex map together, win credits in a tapping mini game, spend credits on resources, and build up a base they can walk inside. No dice. It looks like a bright tabletop island, similar in spirit to hex resource board games.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+</head><body>
+<canvas id="c" aria-label="The Ten Realms map"></canvas>
+
+<div id="title" class="big">Ten Realms</div>
+<section id="start" class="sheet">
+<div id="codebox" hidden><h2 style="font-size:24px">Family code</h2><div class="row" style="margin:10px 0 16px"><input id="code" placeholder="Ask Ethan for the code" aria-label="Family code" autocapitalize="off" autocomplete="off"><button id="join" class="go">Join</button></div></div>
+<h2 style="font-size:24px">Pick your realm</h2>
+<div id="realms"></div>
+<div class="row"><input id="nm" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off"><button id="enter" class="go" disabled>Enter</button></div>
+<p id="status">Connecting to the shared world…</p>
+</section>
+
+<div id="labels"></div>
+<div id="hud" hidden></div>
+<div id="side" hidden><button id="bmap">Whole map</button><button id="bfam">Family</button><button id="bhelp">How to play</button></div>
+<div id="acts" hidden><div id="hint"></div><button id="act1" class="go"></button><button id="act2"></button></div>
+<div id="toast" role="status" hidden></div>
+
+<section id="panel" class="sheet" hidden></section>
+<section id="rush" hidden><div class="top" id="rscores"></div><div class="big" id="rcount"></div><svg id="rsvg" viewBox="-250 -225 500 450"></svg><div>Tap gems fast. Leave the spiked mines alone.</div></section>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-database-compat.js"></script>
+<script src="js/config.js"></script>
+<script src="js/net.js"></script>
+<script src="js/data.js"></script>
+<script src="js/map.js"></script>
+<script src="js/state.js"></script>
+<script src="js/world.js"></script>
+<script src="js/models.js"></script>
+<script src="js/player.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/minigames/hex-rush.js"></script>
+<script src="js/main.js"></script>
+</body></html>

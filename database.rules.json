@@ -1,0 +1,29 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "worlds": {
+      "$code": {
+        ".read": "root.child('codes').child($code).val() === true",
+        "live": {
+          "$peer": {
+            ".write": "root.child('codes').child($code).val() === true",
+            "$field": { ".validate": "$field.length < 12 && (!newData.isString() || newData.val().length < 4000)" }
+          }
+        },
+        "realms": {
+          "$realm": {
+            ".write": "root.child('codes').child($code).val() === true && newData.exists()",
+            ".validate": "$realm.matches(/^r[0-9]$/) && newData.isString() && newData.val().length < 8000"
+          }
+        },
+        "locks": {
+          "$realm": {
+            ".write": "root.child('codes').child($code).val() === true",
+            ".validate": "$realm.matches(/^r[0-9]$/) && newData.hasChildren(['holder', 'until'])"
+          }
+        }
+      }
+    }
+  }
+}
