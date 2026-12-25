@@ -2,7 +2,8 @@
 Where Ethan checks how things look before they go into the game.
 - `realms.html`: the page he uses now, one realm at a time. Published as `index.html`, with the models in `beans/`.
 - `bean.py`: the body every player has, with hair, faces, and weights so arms and legs can move. Every piece has a color slot, so any color can change.
-- `realm_mushroom.py`, `realm_greek.py`: the five characters of a realm. Each realm gets a file like this, and a line in `REALMS` in `realms.html`.
+- `wear.py`: pieces that several realms use, such as belts, hoods, turbans and swords.
+- `realm_*.py`: the five characters of a realm. Each realm gets a file like this, and a line in `REALMS` in `realms.html`.
 - `sculpt.py`, `chunky.py`: the shapes these are built from. Needs `numpy`, `scikit-image` and `fast-simplification`. Run `python3 bean.py`, then the realm file.
 - `shapes.html`, `customize.html`: earlier pages.
 
@@ -17,7 +18,8 @@ Where Ethan checks how things look before they go into the game.
 | Realm | Status |
 |---|---|
 | Mushroom forest | Approved |
-| Greek and Roman | Ready for Ethan to look at |
-| Chinese temple, Jungle, Desert, Viking, Pirate cove, Volcano forge, Sky islands, Undersea | Not started |
+| Greek and Roman, Chinese temple, Jungle, Desert | Ready for Ethan to look at |
+| Viking, Pirate cove, Volcano forge, Sky islands, Undersea | Not started |
 
-Prices are a first guess: 100, 250, 600 and 1,500 credits.
+Prices: 100, 250, 600 and 1,500 credits. A costume can only be worn by players of its own realm.
+Every outfit is kept under 42,000 triangles (`LIMIT` in `bean.py`), so phones can handle ten players.

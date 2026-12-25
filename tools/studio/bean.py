@@ -5,6 +5,7 @@ from sculpt import ell,cone,su,sm,cut,both,ax,V
 from chunky import boxy,SH
 from skimage.measure import marching_cubes
 import fast_simplification as fs
+from scipy.spatial import cKDTree
 q=SH['bean'];HC=V(*q['hc']);HR=V(*q['hr']);TC=V(*q['tc']);TR=V(*q['tr']);SX,SY=q['sh'];WX,WY=q['wr'];A0,A1=q['arm'];H=q['hand'];HY=q['hip'];LX=q['lx'];LR=q['leg'];F=q['foot'];NK=q['neck'];EY=HC[1]+q['ey'];EX=HR[0]*q['ex'];EW,EH=q['eye'];TOP=HC[1]+HR[1];HEM=HY+.035
 EX2,EY2=(SX+WX)/2+.018,(SY+WY)/2+.012;U=V(WX-EX2,WY-EY2)/np.hypot(WX-EX2,WY-EY2);HAND=(WX+U[0]*H*.75,WY+U[1]*H*.75,.030)
 head=lambda p:boxy(p,HC,HR,2.25)
@@ -17,18 +18,21 @@ def fr(x,y,f=core):return ZS[np.argmin(abs(f(np.stack([abs(ZS*0+x),ZS*0+y,ZS],-1
 def bk(x,y,f=core):return -fr(x,y,f)
 def armw(v):p=abs(v)*V(1,0,0)+v*V(0,1,1);return np.clip(.5+(torso(p)-arm(p))/.075,0,1)*(v[:,1]<NK+.03)
 def legw(v):return np.clip((.262-v[:,1])/.085,0,1)
+LIMIT=42000
 class Bag:
     """Pieces of one outfit, hair style or face"""
-    def __init__(s):s.L=[]
+    def __init__(s):s.L=[];s.F={}
     def add(s,f,lo,hi,slot,g=.0068,w=None,keep=.13,mirror=True):
         axs=[np.arange(a,b+g,g) for a,b in zip(lo,hi)];d=f(np.stack(np.meshgrid(*axs,indexing='ij'),-1))
         if d.min()>0:print('  empty',slot);return
         v,i,_,_=marching_cubes(d,0,spacing=(g,)*3);v=v+V(*lo)
         if len(i)>300:v,i=fs.simplify(v.astype(np.float32),i.astype(np.int32),1-keep*.55,agg=4);v=v.astype(float)
+        s.finish(f,v,i,slot,w)
+    def finish(s,f,v,i,slot,w):
         e=.0012;n=np.stack([f(v+V(*o))-f(v-V(*o)) for o in((e,0,0),(0,e,0),(0,0,e))],-1);n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9
         t=np.cross(v[i[:,1]]-v[i[:,0]],v[i[:,2]]-v[i[:,0]])
         if (t*n[i[:,0]]).sum()<0:i=i[:,::-1]
-        s.put(v,n,i,slot,w)
+        s.put(v,n,i,slot,w);s.F[len(s.L)-1]=(f,slot,w)
     def put(s,v,n,i,slot,w=None):
         W=np.zeros(len(v)) if w is None else (w(v) if callable(w) else np.full(len(v),float(w)));kind=0 if w is None else (3 if w is legw or w=='leg' else 1)
         bone=np.where(v[:,0]<0,kind,kind+1) if kind else np.zeros(len(v),int);s.L.append((v,n,i,slot,W,bone))
@@ -42,6 +46,13 @@ class Bag:
             for j in range(m):z=i*(m+1)+j;I+=[[z,z+m+1,z+1],[z+1,z+m+1,z+m+2]]
         r=V(*r);n=N/r;n/=np.linalg.norm(n,axis=1,keepdims=True);s.put(N*r+V(*c),n,np.array(I),slot,w)
     def save(s):
+        # Stay light enough for phones: thin out the biggest pieces of very detailed outfits
+        for _ in range(4):
+            T=sum(len(x[2]) for x in s.L);big=[k for k in s.F if len(s.L[k][2])>350]
+            if T<=LIMIT or not big:break
+            tb=sum(len(s.L[k][2]) for k in big);r=max(.3,(LIMIT*.97-(T-tb))/tb)
+            for k in big:
+                v0,n0,i0,slot,w0,b0=s.L[k];v,i=fs.simplify(v0.astype(np.float32),i0.astype(np.int32),1-r,agg=3);v=v.astype(float);_,j=cKDTree(v0).query(v,3);n=n0[j[:,0]]*2+n0[j[:,1]]+n0[j[:,2]];n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9;t=np.cross(v[i[:,1]]-v[i[:,0]],v[i[:,2]]-v[i[:,0]]);i=i[:,::-1] if (t*n[i[:,0]]).sum()<0 else i;s.L[k]=(v,n,i,slot,w0[j].mean(1),b0[j[:,0]])
         slots=[];P,N,I,S,W,B=[],[],[],[],[],[];n=0
         for v,m,i,slot,w,b in s.L:
             if slot not in slots:slots.append(slot)
