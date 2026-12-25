@@ -1,0 +1,10 @@
+/* The tabletop test island. Shares colors and buttons with style.css. */
+.isle{background:#3a2314}
+#shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,#0000 52%,#1c0d0499 100%)}
+.isle #side{top:calc(58px + env(safe-area-inset-top))}.isle #hud{top:calc(8px + env(safe-area-inset-top))}.isle #acts{bottom:calc(20px + env(safe-area-inset-bottom))}
+#fps{position:fixed;left:10px;bottom:calc(6px + env(safe-area-inset-bottom));color:#fff;font-size:12px;text-shadow:0 1px 2px #000;pointer-events:none;z-index:2}
+#load{position:fixed;inset:0;z-index:20;display:grid;place-content:center;text-align:center;background:#3a2314;color:#fff;transition:opacity .5s}#load .big{font-size:52px}
+#panel.ship{max-height:56%}
+#panel .bar{display:flex;gap:3px;margin-top:5px}#panel .bar i{flex:1;height:8px;border-radius:3px;background:var(--soft)}#panel .bar i.on{background:var(--gold)}
+#panel .two{display:flex;gap:6px}#panel .two button{min-width:48px;padding:8px 0;font-size:20px;line-height:1}
+#panel .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}#panel .quick button{padding:8px 4px;font-size:14px}
