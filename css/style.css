@@ -74,4 +74,4 @@ button:disabled{opacity:.5;cursor:default}
 #boss{position:fixed;z-index:3;left:50%;top:calc(168px + env(safe-area-inset-top));transform:translateX(-50%);width:min(80vw,440px);text-align:center;color:#fff;font-size:18px;text-shadow:0 2px 4px #000;pointer-events:none}
 #boss div{height:14px;border-radius:7px;background:#000a;border:2px solid #fff6;overflow:hidden}#boss i{display:block;height:100%;background:linear-gradient(90deg,#ff3a12,#ffb52e);transition:width .3s}
 #labels .foe{background:#7a1420e0}
-.war #goal,.war #hud,.war #bship,.war #bfam{display:none!important}.war #boss{top:calc(14px + env(safe-area-inset-top));width:min(62vw,440px)}
+.war #goal,.war #hud,.war #bship,.war #bfam,.war #breset{display:none!important}.war #boss{top:calc(14px + env(safe-area-inset-top));width:min(62vw,440px)}
