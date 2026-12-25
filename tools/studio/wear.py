@@ -37,7 +37,54 @@ def topknot(b,slot,y=TOP):b.ball((0,y+.03,-.03),(.055,.055,.055),slot)
 def scabbard(b,sheath,metal,tilt=1,L=.50,curve=.0,w=.026,y0=.40):
     z=bk(0,.40)-.062;d=V(.62*tilt,.78,0);c=V(0,y0,z);n=V(-.78*tilt,.62,0);P=[c+d*t*L+n*curve*(1-4*(t+.05)**2) for t in np.linspace(-.5,.26,9)];b.add(lambda p:np.minimum.reduce([cone(p*V(1,1,1.6)-V(0,0,z*.6),a,e,x,y) for a,e,x,y in zip(P[:-1],P[1:],np.linspace(w*.8,w*1.15,9),np.linspace(w*.8,w*1.15,9)[1:])])*.7,*box(P,.05),sheath,.0056,None,.3)
     e=P[-1];b.add(lambda p:cone(p*V(1,1,1),e-n*.055,e+n*.055,.015,.015),*box([e-n*.055,e+n*.055],.03),metal,.0052,None,.35);rod(b,sheath,[e+d*.01,e+d*.12],.0145);b.ball(e+d*.135,(.022,)*3,metal);b.ball(P[0],(w*.95,w*.95,w*.7),metal)
-def strap(b,slot,s=1,g=.030,w=.014):b.add(lambda p:both(core(ax(p))-g,abs(s*p[...,0]*.62+(p[...,1]-.40)*.78)-w,.006),(-.29,HEM+.04,-.28),(.29,NK,.28),slot,.0062,None,.25)
+def strap(b,slot,s=1,g=.030,w=.014,low=HEM+.04):b.add(lambda p:both(core(ax(p))-g,abs(s*p[...,0]*.62+(p[...,1]-.40)*.78)-w,.006),(-.29,low,-.28),(.29,NK,.28),slot,.0062,None,.25)
+def spindle(p,a,c,w,flat=1.,n=(0,0,1),pw=.6):   # a pointed roll, used for fish and flames
+    a=V(*a);c=V(*c);d=c-a;L=np.linalg.norm(d);d/=L;n=V(*n);n=n-(n@d)*d;n/=np.linalg.norm(n);e=np.cross(d,n);q0=p-a;u=q0@d/L;r=w*np.sin(np.clip(u,.01,.99)*np.pi)**pw;return np.maximum(np.hypot(q0@e,(q0@n)/flat)-r,np.maximum(-u,u-1)*L)*.6*min(1,flat+.2)
+def fire(b,slot,a,c,w,bend=(0,0,0),g=.0058,wt=None,keep=.28):   # a flame or curved spike that bends on the way
+    a=V(*a);c=V(*c);B=V(*bend);P=[a+(c-a)*t+B*4*t*(1-t) for t in np.linspace(0,1,8)];R=[w*x for x in(.72,.95,1.,.92,.74,.52,.30,.08)];b.add(lambda p:sm(.012,*[cone(p,x,y,r0,r1) for x,y,r0,r1 in zip(P[:-1],P[1:],R[:-1],R[1:])]),*box(P,w+.012),slot,g,wt,keep)
+class Cracks:   # distance to the lines between random cells: used for lava and ice
+    def __init__(s,size=.085,seed=1,n=None):r=np.random.RandomState(seed);v=V(1.1,1.35,1.1);n=n or int(v.prod()/size**3*1.1);s.t=cKDTree(r.rand(n,3)*v-V(.55,.05,.55))
+    def __call__(s,p):d,_=s.t.query(p.reshape(-1,3),2);return ((d[:,1]-d[:,0])*.5).reshape(p.shape[:-1])
+def cracked(b,f,lo,hi,rock,glow,cr,w=.0055,deep=.008,g=.0062,wt=None,keep=.28):   # rock with glowing cracks
+    b.add(lambda p:f(p)+deep*1.3*np.clip(1-cr(p)/(w*1.9),0,1),lo,hi,rock,g,wt,keep);b.add(lambda p:np.maximum(f(p)+deep*.35,cr(p)-w),lo,hi,glow,.0058,wt,.35)
+shag=lambda p,k=58,a=.008:a*np.sin(p[...,0]*k+np.sin(p[...,1]*31))*np.sin(p[...,1]*k*.82+1)*np.sin(p[...,2]*k+.6)
+def furring(b,slot,y=NK-.008,g=.046,h=.046,a=.009):b.add(lambda p:both(sm(.03,core(ax(p))-g,cone(ax(p),(0,SY+.012,0),(SX,SY+.010,0),A0*1.35,A0*1.35)),abs(p[...,1]-y+p[...,2]*.08)-h,.03)+shag(p,62,a),(-.35,y-h-.05,-.31),(.35,y+h+.05,.32),slot,.0068,None,.28)
+def shield(b,wood,paint,metal,R=.205,c=.415,dz=.050,n=4,twist=2.2):
+    z=bk(0,c)-dz;sf=lambda p,g=0:(lambda r:np.maximum(abs(z-p[...,2]-.034*(1-(r/R)**2))-.011-g,r-R))(np.hypot(p[...,0],p[...,1]-c));lo,hi=V(-R-.02,c-R-.02,z-.07),V(R+.02,c+R+.02,z+.03);T=[(R*np.sin(a),c+R*np.cos(a),z) for a in np.linspace(0,2*np.pi,33)]
+    b.add(sf,lo,hi,wood,.0066,None,.22);b.add(lambda p:np.maximum(sf(p,.0045),-np.sin(np.arctan2(p[...,0],p[...,1]-c)*n+np.hypot(p[...,0],p[...,1]-c)/R*twist)*.02),lo,hi,paint,.0056,None,.3);rod(b,metal,T,.016,.0060);b.ball((0,c,z-.036),(.050,.050,.034),metal,(0,0,-1),np.pi*.55)
+    for i in range(8):a=i*np.pi/4+.39;b.ball((R*np.sin(a),c+R*np.cos(a),z-.014),(.010,.010,.008),paint,(0,0,-1),m=8)
+    return z
+def axe(b,wood,metal,edge,c,d,L=.27,size=.13,two=False,g=.0054,flip=1):
+    c=V(*c);d=V(*d)/np.linalg.norm(d);e=V(-d[1],d[0],0)*flip;T=[c-d*L,c+d*L];rod(b,wood,T,.0155);h=c+d*(L-.065)
+    def bl(p,r0=0):x=(p-h)@d;y=(p-h)@e;r=abs(y) if two else y;return np.maximum(np.maximum(np.maximum(abs(x)-(.024+.078*np.clip((r-.02)/(size*.8),0,1)**1.6),np.hypot(x*1.0,r)-size),np.maximum(r0-np.hypot(x,r) if r0 else -9,-.022-r)),abs(p[...,2]-c[2])-.016*np.clip(1.2-r/size,.14,1))*.8
+    m=size+.02;b.add(bl,h-V(m,m,.03),h+V(m,m,.03),metal,g,None,.3);b.add(lambda p:bl(p,size*.84)-.003,h-V(m,m,.03),h+V(m,m,.03),edge,g,None,.35);b.ball(T[0],(.021,)*3,metal);b.ball(T[1],(.020,)*3,metal);return h
+def legwraps(b,slot,y0=.10,y1=.185,n=4,r=1.10):b.add(lambda p:(lambda z:both(cone(z,(LX*1.02,y0-.03,0),(LX*1.02,y1+.03,0),LR*r,LR*r)+.0045*np.cos((z[...,1]-y0)/(y1-y0)*n*2*np.pi+z[...,0]*18),abs(z[...,1]-(y0+y1)/2)-(y1-y0)/2,.010))(ax(p)),(-.21,y0-.01,-.12),(.21,y1+.01,.12),slot,.0058,legw,.3)
+def longskirt(b,slot,trim=None,low=.055,flare=.12,pleat=11,amp=.007,hemf=None,g=.007):
+    f=lambda p:(lambda k:np.maximum(np.maximum(boxy(np.stack([p[...,0]/(1+flare*k),p[...,1]*0+TC[1],p[...,2]/(1+flare*k)/1.06],-1),TC,(TR[0]+g,.2,TR[2]+g),2.2),p[...,1]-HEM-.11),low+(hemf(p) if hemf else 0)-p[...,1])+amp*np.sin(ang(p)*pleat)*k)(np.clip((HEM+.09-p[...,1])/.27,0,1))
+    b.add(f,(-.31,low-.03,-.30),(.31,HEM+.12,.30),slot,.0072,lambda v:legw(v)*.25,.2)
+    if trim:b.add(lambda p:both(f(p)-.006,abs(p[...,1]-low-.026)-.016,.007),(-.32,low-.02,-.31),(.32,low+.06,.31),trim,.0064,lambda v:legw(v)*.25,.22)
+    return f
+def tricorn(b,slot,trim,cy=None,torn=lambda a:0,rise=.30,bw=1.52):
+    cy=cy or HC[1]+HR[1]*.36;x,z=HR[0],HR[2];tri=lambda a:bw+.20*np.cos(3*a+np.pi)-torn(a);up=lambda a,r:cy+.055+np.clip(r-1.02,0,1)*(rise-.16*np.cos(3*a+np.pi));crown=lambda p,k=0:ell(p,(0,cy+.03,-.005),(x*1.12+k,TOP-cy+.075+k,z*1.13+k))
+    def hat(p):a=ang(p);r=np.hypot(p[...,0]/x,p[...,2]/z);return su(np.maximum(abs(p[...,1]-up(a,r))-.017,np.maximum(r-tri(a),.85-r)*x)*.62,both(crown(p),-(p[...,1]-cy-.015),.01),.03)
+    b.add(hat,(-.42,cy-.0,-.40),(.42,cy+.42,.40),slot,.0074,None,.2);b.add(lambda p:(lambda a:np.sqrt(((np.hypot(p[...,0]/x,p[...,2]/z)-tri(a))*x)**2+(p[...,1]-up(a,tri(a)))**2)*.7-.0115)(ang(p)),(-.43,cy,-.41),(.43,cy+.43,.41),trim,.0060,None,.28)
+    return cy,crown
+def coat(b,slot,trim,g=.026,low=HEM-.028,gap=.058,cuff=None,flare=.10,hem=lambda p:0,tail=.110):   # an open coat with long tails at the back
+    op=lambda p:np.maximum(abs(p[...,0])-(gap+.05*np.clip((p[...,1]-TC[1])/.15,0,1)+.35*np.clip(HEM+.05-p[...,1],0,1)),-p[...,2])
+    def f(p0,k=0):
+        p=ax(p0);t=np.clip((HEM+.08-p[...,1])/.20,0,1);sk=np.maximum(boxy(np.stack([p[...,0]/(1+flare*t),p[...,1]*0+TC[1],p[...,2]/(1+flare*t)/1.05],-1),TC,(TR[0]+g+k,.2,TR[2]+g+k),2.25),p[...,1]-HEM-.10)+.006*np.sin(ang(p0)*9)*t;d=su(core(p)-g-k,arm(p,.016+k),.035);d=np.where(p[...,1]<HEM+.04,sk,np.minimum(d,sk));return np.maximum(np.maximum(d,np.maximum(p[...,1]-(NK-.010+k-p[...,2]*.10),tail+hem(p0)-k-p[...,1])),np.where((p[...,0]>SX)&(p[...,1]>HEM-.05)&(along(p)>-.4),np.where(arm(p,.05)<0,along(p)+.026,-9),-9))
+    b.add(lambda p:cut(f(p),op(p),.008),(-.42,tail-.03,-.31),(.42,NK+.05,.31),slot,.0064,lambda v:np.where(v[:,1]<HEM-.02,0,armw(v)),.25)
+    if trim:b.add(lambda p:both(f(p,.004),np.minimum(abs(op(p))-.012,np.maximum(p[...,1]-tail-hem(p)-.018,-op(p))),.005),(-.33,tail-.03,-.32),(.33,NK+.05,.32),trim,.0058,None,.3)
+    return f
+def plume(b,slot,P,w=.040,g=.0058):P=[V(*x) for x in P];n=len(P);W=[w*x for x in([.3,.95,1.,.75,.25] if n==5 else np.interp(np.linspace(0,1,n),(0,.3,.6,1),(.3,1,.9,.2)))];b.add(lambda p:np.minimum.reduce([cone(p*V(1,1,2),x*V(1,1,2),y*V(1,1,2),r0,r1) for x,y,r0,r1 in zip(P[:-1],P[1:],W[:-1],W[1:])])*.6+.0022*np.sin((p[...,0]+p[...,1])*150),*box(P,w+.012),slot,g,None,.32)
+def lantern(b,c,frame,glow,s=1.,wt=None):
+    c=V(*c);b.add(lambda p:ell(p,c,(.036*s,.046*s,.036*s)),c-.06*s,c+.06*s,glow,.0056,wt,.3)
+    for y in(-.050,.050):b.ball(c+V(0,y*s,0),(.045*s,.012*s,.045*s),frame,(0,1,0),w=wt)
+    for i in range(4):a=i*np.pi/2+.78;x=V(np.sin(a),0,np.cos(a))*.040*s;rod(b,frame,[c+x+V(0,-.05*s,0),c+x+V(0,.05*s,0)],.0065,.0050,wt)
+    b.ball(c+V(0,.066*s,0),(.022*s,.018*s,.022*s),frame,(0,1,0),w=wt);rod(b,frame,[c+V(.026*np.cos(a),.085+.026*np.sin(a),0)*s for a in np.linspace(0,2*np.pi,13)],.0055,.0048,wt)
+def studs(b,slot,L,g,r=.014,f=None):
+    for x,y in L:
+        z=(fr if y>-9 else fr)(abs(x),y,f or core)+g;b.ball((x,y,z),(r,r,r*.7),slot,(x*2.5,0,1),np.pi*.6,12)
 def publish(FIT,name):
     import sys;o=[]
     for f in FIT:
