@@ -7,7 +7,7 @@ function step(dt){let dx=0,dz=0;if(keys.w||keys.arrowup)dz--;if(keys.s||keys.arr
   pos.moving=Math.hypot(pos.x-ox,pos.z-oz)>v*.15;if(!pos.moving)target.on=false;pos.a=Math.atan2(dx,dz);say({x:+pos.x.toFixed(2),z:+pos.z.toFixed(2),a:+pos.a.toFixed(2)})}}
 function animate(f,mv,t){const s=mv?Math.sin(t*11)*.7:0;f.userData.L[0].rotation.x=s;f.userData.L[1].rotation.x=-s;f.userData.A[0].rotation.x=-s;f.userData.A[1].rotation.x=s;f.position.y=mv?Math.abs(Math.sin(t*11))*.12:0}
 function fig(id,r){let f=figs[id];if(!f||f.r!==r){if(f)scene.remove(f.g);f=figs[id]={g:figure(r),r};scene.add(f.g)}f.seen=frame;return f}
-function loop(ms){requestAnimationFrame(loop);const t=ms/1000,dt=Math.min(.1,t-last||0);last=t;if(!$('rush').hidden)return;frame++;setSeason();step(dt);
+function loop(ms){requestAnimationFrame(loop);const t=ms/1000;if(my&&last&&t-last>60&&!offline&&!paused)comeBack();const dt=Math.min(.1,t-last||0);last=t;if(!$('rush').hidden)return;frame++;setSeason();step(dt);autosave();
  const all=Object.values(players).reduce((a,p)=>a+levels(p),0);const g=all>=GROW;if(g&&!grown&&my&&view!='start')toast('New land has risen around the island. Its fields give 1 extra resource.');grown=g;grownGroup.visible=g;
  for(const x of tiles)x.mesh.position.y=x.rest>Date.now()?-.8:-.45;
  if(my){const f=fig('me',me);f.g.position.set(pos.x,0,pos.z);f.g.rotation.y=pos.a;animate(f.g,pos.moving,t);label('me',my.name,pos.x,3.3,pos.z,'me')}

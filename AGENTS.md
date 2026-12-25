@@ -6,10 +6,23 @@
 - Loop: mini games give credits, credits gather resources, resources build and upgrade bases.
 - Playing alone must always be able to earn credits, but less than playing together.
 - Open world: go anywhere, except into another player's base without an invite.
-- The world never ends. Track wins, renown and best scores.
+- The world never ends. Track wins, rank and best scores.
 - Player battles are agreed duels only. The loser gives up some resources.
 - The main enemy is the Leviathan (may change). Everyone fights it together now and then; solo players can fight its scouts.
 - Seasons change only how the world looks.
+
+## Decided, not built yet
+- The hex map will be replaced. New map: a chain of islands with sea between them. Do not add new things that depend on hexes.
+- Look: a handmade tabletop model, like a painted miniature board game. Each realm has its own style within that look.
+- Everyone starts with a level 1 ship styled after their realm, and upgrades its parts. Ships are how you travel between islands.
+- Money is called credits. A player's level is called rank.
+- Resources: timber, stone, food, iron, crystal, Leviathan scales, plus one special good that only each realm makes. Big upgrades need goods from other realms.
+
+## Saving
+- `save()` stores progress and where you stand, here and in the shared world. Call it after anything a player earns, spends or builds.
+- Coming back puts a player straight into their own realm at the same spot. Never make someone pick again.
+- The newest visit to a realm wins. `my.t` must only go up, and an older save never replaces a newer one.
+- To test two players on one computer, use a private window for the second one.
 
 ## Where things are
 | File | What |

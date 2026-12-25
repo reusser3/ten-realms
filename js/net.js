@@ -60,7 +60,8 @@ const Net = (() => {
     doc: path => {
       const ref = world().child(path);
       return {
-        set: v => ref.set(pack(v)),
+        // Never replaces a newer save with an older one. Gives false when that would have happened.
+        set: async v => (await ref.transaction(c => { const o = unpack(c); return o && o.t > v.t ? undefined : pack(v); }, undefined, false)).committed,
         get: async () => snap(ref.key, (await ref.get()).val()),
         // A short hold, so two people cannot claim one realm at the same moment.
         acquire: async ({ holder, ttlMs }) => {
