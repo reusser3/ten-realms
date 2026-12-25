@@ -33,7 +33,8 @@
 ## Decided, not built yet
 - Ships are bought, not upgraded part by part. Every realm has five: a free starter, then 300, 800, 2,000 and 5,000 credits. They are sold at the market, next to the costumes. The designs are in `tools/studio` (`ships_*.py`).
 - Each ship has its own toughness, speed, cargo and weapons (1 to 10). A better ship is how a player gets stronger at sea.
-- Ships can knock into other players' ships. That does damage, and a damaged ship has to be repaired. A tougher ship takes less damage and deals more.
+- Ships can knock into other players' ships. That does damage, and a damaged ship has to be repaired. A tougher ship takes less damage and deals more. It works everywhere except close to home islands, so nobody is hit at their own dock.
+- Repairing a ship costs timber and credits. A ship that runs out of health sends its player home with half of the cargo lost.
 - One special good that only each realm makes, and trading. Big upgrades should need goods from other realms.
 - Agreed duels between players, and more mini games at the Arena.
 

@@ -18,9 +18,9 @@ Where Ethan checks how things look before they go into the game.
 | Area | Status |
 |---|---|
 | Characters of all ten realms | Approved and in the game |
-| Ships of Pirate cove | Approved |
-| Ships of Mushroom forest, Greek and Roman, Chinese temple | Ready for Ethan to look at |
-| Ships of Jungle, Desert, Viking, Volcano forge, Sky islands, Undersea | Not started, three at a time |
+| Ships of Pirate cove, Mushroom forest, Greek and Roman, Chinese temple | Approved |
+| Ships of Jungle, Desert, Viking | Ready for Ethan to look at |
+| Ships of Volcano forge, Sky islands, Undersea | Not started |
 
 Prices: 100, 250, 600 and 1,500 credits. A costume can only be worn by players of its own realm.
 Every outfit is kept under 42,000 triangles (`LIMIT` in `bean.py`), so phones can handle ten players.

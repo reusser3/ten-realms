@@ -142,3 +142,32 @@ def hugging(H,x,a0=-1.6,a1=1.6,n=13,g=.006):   # points around the outside of a 
         for _ in range(18):m=(lo+hi)/2;lo,hi=(m,hi) if H.f((o+d*m)[None])[0]<g else (lo,m)
         P.append(o+d*lo)
     return P
+def join(b,b2,off=(0,0,0)):   # puts the pieces of one bag into another, moved by off
+    for k,(v,n,i,slot,w,bo) in enumerate(b2.L):b.L.append((v+V(*off),n,i,slot,w,bo));b.F[len(b.L)-1]=b2.F.get(k)
+def trisail(b,slot,A,B2,C2,bulge=.10,th=.010,em=None):   # a three-cornered sail in the length of the ship; it bellies out to one side
+    T=[V(*A),V(*B2),V(*C2)];ar=(T[1]-T[0])[0]*(T[2]-T[0])[1]-(T[1]-T[0])[1]*(T[2]-T[0])[0];T=T if ar>0 else [T[0],T[2],T[1]];s=max(np.linalg.norm(T[i]-T[i-1]) for i in range(3))
+    def e(p):return np.stack([((p[...,0]-a[0])*(c[1]-a[1])-(p[...,1]-a[1])*(c[0]-a[0]))/np.hypot(c[0]-a[0],c[1]-a[1]) for a,c in zip(T,T[1:]+T[:1])],-1)
+    def f(p,k=0):q=e(p);d=-np.max(q,-1);z=bulge*np.clip(d/(s*.20),0,1)**.8;return np.maximum(np.max(q,-1),abs(p[...,2]-T[0][2]-z)-th-k)*.75
+    lo,hi=np.min(T,0)-V(.03,.03,.03),np.max(T,0)+V(.03,.03,bulge+.05);b.add(f,lo,hi,slot,.0086,None,.26)
+    if em:b.add(lambda p:np.maximum(f(p,.006),em(p)),lo,hi,'Emblem',.0072,None,.3)
+def bars(w,duty=.5,ph=0):return lambda z,y:(abs(((z/w+ph)%1)-.5)-.5+duty/2)*-w*-1
+def flake(sc=1):
+    def f(z,y):
+        z=z/sc;y=y/sc;d=np.full(np.shape(z),9.)
+        for i in range(6):
+            a=i*np.pi/3;u=z*np.sin(a)+y*np.cos(a);v=z*np.cos(a)-y*np.sin(a);d=np.minimum(d,np.hypot(np.maximum(np.maximum(-u,u-.17),0),v)-.014)
+            for q,L in((.085,.050),(.130,.036)):
+                for s in(-1,1):e=V(.64,.77*s);t=np.clip((u-q)*e[0]+v*e[1],0,L);d=np.minimum(d,np.hypot(u-q-e[0]*t,v-e[1]*t)-.0115)
+        return d*sc
+    return f
+def gem(b,slot,a,c,w):   # a six-sided crystal
+    a=V(*a);c=V(*c);d=c-a;L=np.linalg.norm(d);d/=L;n=np.cross(d,V(.3,.1,1));n/=np.linalg.norm(n);e=np.cross(d,n)
+    def f(p):q0=p-a;u=q0@d;h=np.stack([q0@n,q0@e],-1);r=np.maximum.reduce([abs(h@V(np.cos(k*np.pi/3),np.sin(k*np.pi/3))) for k in range(3)]);t=np.clip((u-L*.62)/(L*.38),0,1);return np.maximum(np.maximum(r-w*(.80+.2*np.clip(u/L/.62,0,1))*(1-t),-u),u-L)*.8
+    b.add(f,*box([a,c],w+.015),slot,.0070,None,.22)
+def smooth(P,m=60):
+    P=np.array(P,float);O=[]
+    for t in np.linspace(0,len(P)-1,m):
+        i=min(int(t),len(P)-2);u=t-i;p0,p1,p2,p3=P[max(i-1,0)],P[i],P[i+1],P[min(i+2,len(P)-1)];O.append(.5*(2*p1+(p2-p0)*u+(2*p0-5*p1+4*p2-p3)*u*u+(3*p1-p0-3*p2+p3)*u**3))
+    return O
+def thatch(b,slot,c,rx,rz,h):   # a straw roof
+    c=V(*c);f=lambda p:(lambda q0,y:np.maximum((q0+np.clip(y/h,0,1)-1)*min(rx,rz,h)*.62+.007*np.sin(np.arctan2(p[...,2]-c[2],p[...,0]-c[0])*34)*np.clip(1.1-y/h,0,1),-y+.018*np.sin(np.arctan2(p[...,2]-c[2],p[...,0]-c[0])*17)))(np.sqrt(((p[...,0]-c[0])/rx)**2+((p[...,2]-c[2])/rz)**2+1e-9),p[...,1]-c[1]);b.add(f,c-V(rx+.03,.04,rz+.03),c+V(rx+.03,h+.03,rz+.03),slot,.0084,None,.3)
