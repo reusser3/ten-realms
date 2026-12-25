@@ -1,0 +1,6 @@
+tools/studio/people/
+tools/studio/styles.json
+tools/studio/people2/
+tools/studio/*.json
+__pycache__/
+tools/studio/beans/

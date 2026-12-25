@@ -17,8 +17,10 @@
 - A big sea with the Arena in the middle: a floating island over a whirlpool, built inside a sea monster skeleton. It is the main event and must stand out.
 - Three rings around it: five gathering islands, ten home islands, five far gathering islands. Every island is walked in 3rd person; a home island takes about 30 seconds to cross.
 - Timber, Quarry and Farm island are open from the start. Storms cover the others until you have enough building levels (`NEEDS` and `FAR_NEEDS` in `js/map.js`). Building spots open with the level of the great hall (`PLOT_NEEDS`), and a building cannot be a higher level than the hall.
-- The ten realms: Mushroom forest, Greek and Roman, Chinese temple, Jungle, Desert, Viking, Pirate cove, Volcano forge, Sky islands, Undersea. Each has its own buildings, plants, rooms, ship, and clothes to choose from.
-- A character is a text of 11 digits (`my.look`, sent as `lk`). `Folk.PARTS(realm)` lists the choices. Only add choices at the end of a list, so old looks keep working.
+- The ten realms: Mushroom forest, Greek and Roman, Chinese temple, Jungle, Desert, Viking, Pirate cove, Volcano forge, Sky islands, Undersea. Each has its own buildings, plants, rooms, ship and costumes.
+- Characters are beans, sculpted in `tools/studio`. Every realm has five: a free starter and four costumes for 100, 250, 600 and 1,500 credits. A costume can only be worn by players of its own realm. More costumes will come later.
+- Players pick skin, hair, face and clothing colors at the start. The market of a realm shows its costumes on stands and sells them. The closet in the great hall holds the costumes a player owns, and is where they change.
+- A look is `my.look`: `{sk, hc, h, f, o, c}` (skin, hair color, hair, face, costume, changed colors). Owned costumes are in `my.own`. Others get the look as one line of text (`lk`). `Folk.read` checks it. Only add hair and faces at the end of their lists.
 - Everyone starts with a level 1 ship and an empty island. Plot 0 on the hill is only for the great hall. Buildings have levels 1 to 3 and can be entered.
 - Gathering costs credits and fills the ship's hold. Resources count only after unloading at home.
 - Home islands are invite only.
@@ -49,7 +51,7 @@
 | `js/island/realms.js` | Each realm's ground, plants and buildings |
 | `js/island/rooms.js` | The inside of buildings |
 | `js/island/ship.js` | Ships: parts, levels and each realm's look |
-| `js/island/people.js` | Player characters and everything they can wear |
+| `js/island/people.js` | Player characters: loading, looks, costumes and prices |
 | `js/island/arena.js` | The Arena and the whirlpool |
 | `js/island/beasts.js` | Shapes of the Leviathan and its henchmen |
 | `js/island/setting.js` | What surrounds the world: the wooden table or open ocean, and clouds on the map |
@@ -63,7 +65,8 @@
 | `js/ui.js` | Buttons and panels |
 | `js/owner.js` | The Reset button, only on Ethan's devices, for testing |
 | `js/minigames/` | One file per mini game |
-| `assets/`, `tools/` | Packed free models and the script that packs them |
+| `assets/`, `tools/` | Packed models and the scripts that pack them. `assets/beans` is made by `tools/studio/pack.py`; never edit it by hand |
+| `tools/studio/` | How the characters are sculpted, and the studio page where Ethan reviews designs |
 | `js/net.js` | The only file that talks to Firebase |
 | `js/main.js` | Start screen and joining |
 

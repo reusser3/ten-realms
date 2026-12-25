@@ -16,7 +16,7 @@ const REALMS=[
 const BUILD={
  hall:{n:'Great hall',c:[[6,0,0,0,0,0],[14,12,8,0,4,0],[26,24,16,8,12,3]],d:'Earns credits while you are away'},
  work:{n:'Workshop',c:[[6,4,0,0,0,0],[12,10,4,0,4,0],[22,18,8,6,10,0]],d:'+1 resource every time you gather, per level'},
- market:{n:'Market',c:[[6,2,6,0,0,0],[12,6,14,0,3,0],[20,12,26,6,6,0]],d:'Gathering costs 1 credit less, per level'},
+ market:{n:'Market',c:[[6,2,6,0,0,0],[12,6,14,0,3,0],[20,12,26,6,6,0]],d:'Sells costumes. Gathering costs 1 credit less, per level'},
  yard:{n:'Training yard',c:[[5,6,4,0,0,0],[10,14,8,0,6,0],[18,24,14,6,12,2]],d:'+3 credits from every mini game, per level'},
  mon:{n:'Monument',c:[[6,10,4,0,0,0],[12,20,8,6,6,0],[20,34,14,14,12,4]],d:'Counts triple toward your rank'}};
 const SEASONS=[{n:'Spring',p:0xffc4dc},{n:'Summer',p:0},{n:'Fall',p:0xe06a26},{n:'Winter',p:0xffffff}];

@@ -75,3 +75,5 @@ button:disabled{opacity:.5;cursor:default}
 #boss div{height:14px;border-radius:7px;background:#000a;border:2px solid #fff6;overflow:hidden}#boss i{display:block;height:100%;background:linear-gradient(90deg,#ff3a12,#ffb52e);transition:width .3s}
 #labels .foe{background:#7a1420e0}
 .war #goal,.war #hud,.war #bship,.war #bfam,.war #breset{display:none!important}.war #boss{top:calc(14px + env(safe-area-inset-top));width:min(62vw,440px)}
+#panel .opts .any{height:44px;position:relative;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red);cursor:pointer}#panel .any input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#panel .any:focus-within{outline:3px solid var(--gold)}
+.dress #hud span:not(.cr){display:none}
