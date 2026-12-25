@@ -1,39 +1,65 @@
-/* The 3D scene: renderer, land, trees, seasons and labels. */
-let R,scene,cam,sun,mats={},grownGroup,parts;
-const G={},M=(c,o)=>{const k=c+(o?JSON.stringify(o):'');return mats[k]||(mats[k]=new T.MeshLambertMaterial({color:c,flatShading:true,...o}))};
-const mesh=(g,m,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;return o};
-const geo=(k,f)=>G[k]||(G[k]=f());
-const box=(w,h,d,m,x,y,z)=>{const o=mesh(geo('box',()=>new T.BoxGeometry(1,1,1)),m,x,y+h/2,z);o.scale.set(w,h,d);return o};
-const cyl=(a,b,h,n,m,x,y,z)=>mesh(geo('c'+[a,b,h,n],()=>new T.CylinderGeometry(a,b,h,n)),m,x,y+h/2,z);
-const ball=(r,m,x,y,z)=>mesh(geo('s'+r,()=>new T.SphereGeometry(r,12,9)),m,x,y,z);
-function gable(w,h,d,m,y){const g=geo('gable',()=>{const s=new T.Shape();s.moveTo(-.5,0);s.lineTo(.5,0);s.lineTo(0,1);const e=new T.ExtrudeGeometry(s,{depth:1,bevelEnabled:false});e.translate(0,0,-.5);return e});const o=mesh(g,m,0,y,0);o.scale.set(w,h,d);return o}
-const seasonMats={};
-function decor(list){const g=new T.Group(),q=new T.Object3D(),put={};const add=(k,x,y,z,s,ry,sy)=>(put[k]||(put[k]=[])).push([x,y,z,s,ry,sy||s]);
- for(const t of list){if(t.kind!='wild')continue;const f=rng(t.id*77+5),n=[11,8,46,8][t.i];for(let i=0;i<n;i++){const a=f()*TAU,d=1.9+f()*3.3,x=t.x+Math.cos(a)*d,z=t.z+Math.sin(a)*d,s=.75+f()*.6,ry=f()*6;
-  if(t.i==0){add('trunk',x,.3*s,z,s,ry);add('leaf',x,1.35*s,z,s,ry);add('leaf',x,2.2*s,z,s*.72,ry)}if(t.i==1)add('rock',x,.35*s,z,s*(1+f()*.5),ry);if(t.i==2)add('wheat',x,.4,z,s,ry);if(t.i==3)add('gem',x,.6*s,z,s*.62,ry,s*1.25)}}
- const gs={trunk:new T.CylinderGeometry(.16,.22,.8,6),leaf:new T.ConeGeometry(1,1.8,7),rock:new T.DodecahedronGeometry(.8),wheat:new T.ConeGeometry(.16,1,4),gem:new T.OctahedronGeometry(1)};
- const ms={trunk:M(0x7a5134),leaf:seasonMats.leaf,rock:M(0x8e9298),wheat:seasonMats.wheat,gem:M(0xa86cf0,{emissive:0x4a1f90})};
- for(const k in put){const im=new T.InstancedMesh(gs[k],ms[k],put[k].length);im.castShadow=true;put[k].forEach((p,i)=>{q.position.set(p[0],p[1],p[2]);q.scale.set(p[3],p[5],p[3]);q.rotation.y=p[4];q.updateMatrix();im.setMatrixAt(i,q.matrix)});g.add(im)}return g}
-const mini=[],court=[],figs={},labels={};
-function initWorld(){R=new T.WebGLRenderer({canvas:$('c'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
- scene=new T.Scene();scene.background=new T.Color(0x7fd0f2);scene.fog=new T.Fog(0x7fd0f2,110,260);cam=new T.PerspectiveCamera(45,1,.5,600);
- scene.add(new T.HemisphereLight(0xffffff,0x8fa58a,.72));sun=new T.DirectionalLight(0xfff0d8,.75);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);const c=sun.shadow.camera;c.left=c.bottom=-34;c.right=c.top=34;c.far=140;sun.shadow.bias=-.002;scene.add(sun,sun.target);
- for(const k of['grass','leaf','wheat'])seasonMats[k]=new T.MeshLambertMaterial({flatShading:true});
- const sea=new T.Mesh(new T.CircleGeometry(420,48),new T.MeshLambertMaterial({color:0x1789a8}));sea.rotation.x=-Math.PI/2;sea.position.y=-1.5;scene.add(sea);const sea2=sea.clone();sea2.material=M(0x1789a8);sea2.scale.setScalar(4);sea2.position.set(BX+900,-3.4,0);scene.add(sea2);
- grownGroup=new T.Group();scene.add(grownGroup);const top=new T.CylinderGeometry(S*.965,S*.99,.9,6),low=new T.CylinderGeometry(S,S*1.02,.9,6);
- for(const t of tiles){const p=t.ring==4?grownGroup:scene,mt=t.kind=='home'?M(REALMS[t.i].ground):t.kind=='arena'?M(0xe9d7a0):t.i==1?M(0xb0aa9c):t.i==3?M(0xb9a6d8):seasonMats.grass;t.mesh=mesh(top,mt,t.x,-.45,t.z);p.add(t.mesh,mesh(low,M(0xe9d7a0),t.x,-1.2,t.z))}
- scene.add(decor(tiles.filter(t=>t.ring<4)));grownGroup.add(decor(tiles.filter(t=>t.ring==4)));
- const ar=new T.Group();for(let i=0;i<14;i++){const a=i/14*TAU;if(Math.abs(a-TAU/4)<.4)continue;ar.add(cyl(.28,.34,2.8,8,M(0xffffff),Math.cos(a)*5,0,Math.sin(a)*5),box(1.2,.4,1.2,M(0xe8432a),Math.cos(a)*5,2.8,Math.sin(a)*5))}ar.add(cyl(2.6,2.9,.35,6,M(0xffc83d),0,0,0));const gem=mesh(new T.OctahedronGeometry(.9),M(0x3fd6c5,{emissive:0x0f6a60}),0,3.2,0);gem.userData.bob=1;ar.add(gem);scene.add(ar);
- REALMS.forEach((_,i)=>refreshBase(i));
- const pg=new T.BufferGeometry(),a=new Float32Array(260*3);for(let i=0;i<a.length;i+=3){a[i]=(Math.random()-.5)*60;a[i+1]=Math.random()*24;a[i+2]=(Math.random()-.5)*60}pg.setAttribute('position',new T.BufferAttribute(a,3));parts=new T.Points(pg,new T.PointsMaterial({size:.35,transparent:true,opacity:.9}));parts.frustumCulled=false;scene.add(parts);
- marker=new T.Mesh(new T.RingGeometry(.5,.8,20),new T.MeshBasicMaterial({color:0xffffff}));marker.rotation.x=-Math.PI/2;marker.visible=false;scene.add(marker);
+/* The 3D scene: sea, islands, buildings, rooms, seasons and name labels. */
+let R,scene,cam,sun,snow,marker,sea;
+const isles=[],built={},figs={},ships={},labels={},spotG={},fans=[];
+const DAY={back:'#2b180d',light:3};
+function initWorld(){const K=Kit;R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.93;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
+ scene=new T.Scene();scene.background=K.col(DAY.back);scene.fog=new T.Fog(K.col(DAY.back),60,150);cam=new T.PerspectiveCamera(32,1,.5,900);
+ sun=new T.DirectionalLight(K.col('#ffe2b8'),DAY.light);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const c=sun.shadow.camera;c.left=c.bottom=-15;c.right=c.top=15;c.near=5;c.far=90;sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;sun.shadow.radius=3;scene.add(sun,sun.target,new T.HemisphereLight(K.col('#c4ad98'),K.col('#6b4a30'),.9));
+ for(const l of LANDS)isles.push(buildLand(l));buildSea();REALMS.forEach((_,i)=>refreshBase(i));
+ const pg=new T.BufferGeometry(),a=new Float32Array(160*3);for(let i=0;i<a.length;i+=3){a[i]=(Math.random()-.5)*22;a[i+1]=Math.random()*9;a[i+2]=(Math.random()-.5)*22}pg.setAttribute('position',new T.BufferAttribute(a,3));snow=new T.Points(pg,new T.PointsMaterial({size:.1,transparent:true,opacity:.9}));snow.frustumCulled=false;scene.add(snow);
+ marker=new T.Mesh(new T.RingGeometry(.16,.21,28).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.9,depthTest:false}));marker.renderOrder=6;marker.visible=false;scene.add(marker);
  size();addEventListener('resize',size)}
-let marker;
-function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-function refreshBase(i){const p=i==me?my:players[i],key=JSON.stringify(p?.plots||{});if(mini[i]?.key===key)return;for(const o of[mini[i]?.g,court[i]])if(o)scene.remove(o);const t=tiles.find(t=>t.kind=='home'&&t.i==i);
- const g=baseGroup(i,p?.plots,false);g.scale.setScalar(.27);g.position.set(t.x,0,t.z);scene.add(g);mini[i]={key,g};const c=baseGroup(i,p?.plots,true);c.position.set(BX+i*200,0,0);scene.add(c);court[i]=c}
+let dpr=Math.min(2,window.devicePixelRatio||1);
+function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(dpr);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+/* One island: ground, plants, dock, and the things to gather. */
+const WILDLAND=[['#6d9a44','#7fae50','#dcc48d','#8b7355'],['#a3a27a','#b4b088','#d2c49c','#8d8778'],['#a5ac4c','#bdbb58','#dcc48d','#8b7355'],['#8f86b0','#a197c2','#cdbfd8','#6f668f'],['#8a7f6a','#9a8b70','#c2a888','#6f5a4c']];
+function buildLand(l){const K=Kit,home=l.kind=='home',was=grown;grown=true;let seed=l.k*97+13;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,at=(x,z)=>landHeight(l,l.x+x,l.z+z),pal=(home?Realms.LAND[l.i]:l.kind=='arena'?['#c9b27a','#d8c48c','#e6d3a0','#9a8560']:WILDLAND[l.i]).map(K.col),sky=home&&l.i==SKY;
+ const path=(x,z)=>home&&z>-.1?1-Kit.ease(.2,.3,Math.abs(x-(.45+Math.sin(z*1.1)*.1))):0;K.nature=true;
+ const g=K.make(()=>{ground3d(l,pal,path,at,sky);const B=K.box;
+  if(home){for(let i=0;i<11;i++)B(.8,.07,.2,Realms.DOCKS[l.i][i%2],DOCK.x,dockY(l)-.07,4.5+i*.225);for(let i=0;i<4;i++)for(const s of[-1,1])K.cyl(.05,.055,dockY(l)+.75,Realms.DOCKS[l.i][0],DOCK.x+s*.38,-.45,4.6+i*.72,7);
+   const free=(n,f,a=2.9,b=4.6)=>{let k=0,t=0;while(k<n&&t++<700){const q=rnd()*TAU,r=a+rnd()*(b-a),x=Math.cos(q)*r,z=Math.sin(q)*r;if(rim(l,l.x+x,l.z+z)<(sky?.9:.78)&&Math.hypot((x+.3)*.95,z+1.6)>2.75&&!(z>0&&Math.abs(x-.5)<.62)&&PLOTS.every(p=>Math.hypot(p.x-x,p.z-z)>p.r+.3)&&l.solid.every(s=>Math.hypot(s[0]-l.x-x,s[1]-l.z-z)>s[2]+.12)){f(x,z,k);k++}}};
+   const block=(x,z,r)=>l.solid.push([l.x+x,l.z+z,r]);Realms.NATURE[l.i]({rnd,at,free,block,put:(n,x,z,o,r)=>{K.put(n,x,z,{...o,y:at(x,z)});if(r)block(x,z,r)},g:(x,z,r,o,f)=>{K.group(x,at(x,z),z,o,f);if(r)block(x,z,r)},palm:(x,z,s)=>{K.palm(x,at(x,z),z,s,rnd()*6);block(x,z,.1)}});
+   if(sky)for(let i=0;i<9;i++){const a=i*.7+.3;if(Math.abs(Math.sin(a)-1)<.12)continue;K.put('cloud_big',Math.cos(a)*(4.6+rnd()),Math.sin(a)*(4.4+rnd()),{y:.35+rnd()*.3,s:.75+rnd()*.4,r:rnd()*6})}}
+  else if(l.kind=='arena'){for(let i=0;i<14;i++){const a=i/14*TAU+.224;if(Math.abs(a-TAU/4)<.5)continue;const x=Math.cos(a)*3.05,z=Math.sin(a)*3.05,y=at(x,z);K.cyl(.13,.17,1.3,'#f4efe4',x,y,z,10);B(.44,.1,.44,'#e3d7bf',x,y+1.3,z);B(.4,.12,.4,'#e8432a',x,y+1.4,z);l.solid.push([l.x+x,l.z+z,.2])}K.cyl(1.5,1.6,.1,'#e8d9b4',0,.46,0,40);K.cyl(1.15,1.2,.08,'#e3b341',0,.55,0,40);K.cyl(1.0,1.0,.02,'#f6e7bd',0,.62,0,40);K.cyl(.12,.2,.4,'#f4efe4',0,.62,0,12);l.solid.push([0,0,.28]);for(let i=0;i<12;i++){const a=rnd()*TAU,x=Math.cos(a)*3.75,z=Math.sin(a)*3.75;if(at(x,z)>.3)K.put('tree_single_A',x,z,{y:at(x,z),s:.6+rnd()*.3})}}
+  else{const c=[()=>K.put('building_lumbermill_blue',0,0,{y:at(0,0),s:.75,r:.5}),()=>{K.put('mountain_A',0,0,{y:at(0,0),s:.72})},()=>K.put('building_windmill_blue',0,0,{y:at(0,0)+.5,s:1,r:.4}),()=>{for(let i=0;i<9;i++){const a=i*2.4,r=.13*Math.sqrt(i)*1.6,h=1.7-r*1.9;K.add(new T.CylinderGeometry(0,.12+h*.12,h,6),['#9b6cff','#7a4be0','#c49bff'][i%3],Math.cos(a)*r,at(0,0)+h*.42,Math.sin(a)*r,o=>o.rotation.set(Math.sin(a)*r*.7,i,-Math.cos(a)*r*.7))}},()=>K.put('building_mine_blue',0,0,{y:at(0,0),s:.72,r:.2})][l.i];c();l.solid.push([l.x,l.z,.68]);
+   for(let i=0;i<11;i++){const a=rnd()*TAU,x=Math.cos(a)*1.95,z=Math.sin(a)*1.95,y=at(x,z);if(y<.35)continue;l.i==0||l.i==2?K.put(i%2?'tree_single_A':'tree_single_B',x,z,{y,s:.5+rnd()*.3}):K.rock(x,y,z,.08+rnd()*.12,l.i==3?'#8a7fae':l.i==4?'#5e4a40':'#9a978c')}}});
+ K.nature=false;grown=was;g.position.set(l.x,0,l.z);scene.add(g);
+ if(l.kind=='wild'&&l.i==2){const f=new T.Mesh(K.geo('building_windmill_blue#fan'),K.model),h=new T.Group(),p=K.info('building_windmill_blue#fan').at;h.position.set(l.x,at(0,0)+.5,l.z);h.rotation.y=.4;f.position.set(...p);h.add(f);scene.add(h);fans.push(f);l.fan=h}
+ if(home&&l.i==9){const n=60,v=[],ix=[],top=1.15;for(let i=0;i<=n;i++){const a=i/n*TAU,r=edge(l,a)*.99;v.push(Math.cos(a)*r,0,Math.sin(a)*r,Math.cos(a)*r,top,Math.sin(a)*r)}v.push(0,top,0);for(let i=0;i<n;i++)ix.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2,i*2+1,v.length/3-1,i*2+3);const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(v,3));q.setIndex(ix);q.computeVertexNormals();const w=new T.Mesh(q,K.wear(new T.MeshLambertMaterial({color:K.col('#0a7f96'),emissive:K.col('#04505f'),transparent:true,opacity:.24,depthWrite:false,side:T.DoubleSide}),'float w1=texture2D(tN,vW.xz*vec2(.12,.2)+vec2(tM*.01,0.)).r;diffuseColor.rgb+=smoothstep(.62,.7,w1)*.12*step(1.,vW.y);'));w.position.set(l.x,0,l.z);w.renderOrder=3;scene.add(w)}
+ if(l.kind=='wild')for(const t of tiles)if(t.land==l){const o=spotShape(l.i).clone();o.position.set(t.x,landHeight0(l,t),t.z);o.rotation.y=t.id*1.7;scene.add(o);t.mesh=o}
+ return g}
+const landHeight0=(l,t)=>{const w=grown;grown=true;const y=landHeight(l,t.x,t.z);grown=w;return y};
+function spotShape(i){if(spotG[i])return spotG[i];const K=Kit;K.nature=true;const g=K.make(()=>{if(i==0)for(let j=0;j<5;j++)K.put(j%2?'tree_single_A':'tree_single_B',Math.cos(j*1.26)*.27*(j?1:0),Math.sin(j*1.26)*.27*(j?1:0),{s:.75+.1*(j%3),r:j});
+  if(i==1){K.put('resource_stone',0,.05,{s:1.1});for(let j=0;j<4;j++)K.rock(Math.cos(j*1.6)*.3,0,Math.sin(j*1.6)*.3,.14+.03*j,'#aaa79c')}
+  if(i==2)for(let a=-2;a<3;a++)for(let b=-2;b<3;b++)if(a*a+b*b<7)K.cone(.055,.42+.06*((a*3+b*5)&1),(a+b)&1?'#e8c03c':'#f2d25a',a*.14,0,b*.14,5);
+  if(i==3)for(let j=0;j<6;j++){const h=.75-.07*j,a=j*2.4,r=.1*Math.sqrt(j)*1.6;K.add(new T.CylinderGeometry(0,.05+h*.13,h,6),[['#9b6cff',1.3],['#c49bff',1.2],['#7a4be0',1.3]][j%3],Math.cos(a)*r,h*.42,Math.sin(a)*r,o=>o.rotation.set(Math.sin(a)*r*1.3,j,-Math.cos(a)*r*1.3))}
+  if(i==4)for(let j=0;j<4;j++){const x=Math.cos(j*1.6)*.2,z=Math.sin(j*1.6)*.2;K.rock(x,0,z,.2,'#4f4440');for(let q=0;q<3;q++)K.ball(.05,['#d98a4a',1.25],x+Math.cos(q*2+j)*.13,.13+.05*q,z+Math.sin(q*2+j)*.13)}});K.nature=false;return spotG[i]=g}
+/* Ground made of rings, so the shore is smooth. Sky islands get a rocky underside and hang in the air. */
+function ground3d(l,pal,path,at,sky){const A=l.kind=='home'?168:84,N=l.kind=='home'?62:26,mx=sky?.965:1.16,v=[],c=[],ix=[],q=new T.Color(),fb=Kit.fbm,ys=[];
+ const put=(x,y,z,k)=>{v.push(x,y,z);c.push(k.r,k.g,k.b)};put(0,at(0,0),0,pal[0]);
+ for(let i=1;i<=N;i++)for(let j=0;j<A;j++){const a=j/A*TAU,r=edge(l,a)*mx*i/N,x=Math.cos(a)*r,z=Math.sin(a)*r,y=at(x,z),e=Math.abs(at(x+.07,z)-y)+Math.abs(at(x,z+.07)-y),d=Math.hypot(x-CONE.x,z-CONE.z),cone=l.i==VOLCANO&&l.kind=='home'&&d<CONE.r;q.copy(pal[0]).lerp(pal[1],Kit.ease(.46,.54,fb(x*.9+l.k,z*.9)));if(!cone)q.lerp(pal[3],Kit.ease(.055,.115,e));if(!sky)q.lerp(pal[2],1-Kit.ease(.13,.24,y));const w0=path(x,z);if(y>.12&&w0)q.lerp(pal[4],w0);
+   if(cone){const w=Math.atan2(z-CONE.z,x-CONE.x)+.12*Math.sin(d*5);if(d<.4)q.copy(Kit.col('#ff8a1f')).multiplyScalar(2.2);else if(Math.abs(w-1.0)<.12+.05/d||Math.abs(w-2.4)<.1||Math.abs(w+.2)<.1)q.copy(Kit.col('#ff5a14')).multiplyScalar(2)}put(x,y,z,q)}
+ const id=(i,j)=>i?1+(i-1)*A+j%A:0;for(let j=0;j<A;j++)ix.push(0,id(1,j+1),id(1,j));for(let i=1;i<N;i++)for(let j=0;j<A;j++){const a=id(i,j),b=id(i,j+1),c=id(i+1,j),d=id(i+1,j+1);(i+j)%2?ix.push(a,b,c,b,d,c):ix.push(a,b,d,a,d,c)}
+ if(sky){const M=9,o=v.length/3,rock=Kit.col('#9c8a78'),dirt=Kit.col('#83725f');for(let i=0;i<=M;i++)for(let j=0;j<A;j++){const a=j/A*TAU,t=i/M,r=edge(l,a)*mx*(1-t*.72)*(1+.1*(Kit.vn(Math.cos(a)*5+9,Math.sin(a)*5+t*7)-.5)*(i?1:0)),y=1.9-1.55*Math.pow(t,1.3)*(.7+.6*fb(Math.cos(a)*2+3,Math.sin(a)*2+t*2));put(Math.cos(a)*r,Math.max(.12,y),Math.sin(a)*r,i<2?pal[3]:Kit.vn(a*6,t*9)>.5?rock:dirt)}for(let i=0;i<M;i++)for(let j=0;j<A;j++){const f=(a,b)=>o+a*A+b%A;ix.push(f(i,j),f(i,j+1),f(i+1,j),f(i,j+1),f(i+1,j+1),f(i+1,j))}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();Kit.add(g,'#fff')}
+let seaLate=null;
+function buildSea(){const K=Kit,g=new T.RingGeometry(.01,SEA,200,110).rotateX(-Math.PI/2),p=g.attributes.position,a=new T.Color(.12,.5,.5),b=new T.Color(.012,.15,.25),q=new T.Color();const paint=()=>{const c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)q.copy(a).lerp(b,K.ease(-.4,3,nearLand(p.getX(i),p.getZ(i)).d+.9*(K.fbm(p.getX(i)*.55,p.getZ(i)*.55)-.5))).toArray(c,i*3);g.setAttribute('color',new T.BufferAttribute(c,3))};paint();seaLate=paint;
+ sea=new T.Mesh(g,K.wear(new T.MeshStandardMaterial({vertexColors:true,roughness:.22}),'float n1=texture2D(tN,vW.xz*vec2(.07,.13)+vec2(tM*.006,tM*.01)).r,n2=texture2D(tN,vW.xz*vec2(.11,.23)-vec2(tM*.009,0.)+n1*.25).g;diffuseColor.rgb*=.8+.45*n1;diffuseColor.rgb+=smoothstep(.66,.74,n2)*.055;'));sea.receiveShadow=true;scene.add(sea);
+ const wood=(d,l,s)=>`float g1=texture2D(tN,${s}).g;diffuseColor.rgb=mix(vec3(${d}),vec3(${l}),smoothstep(.25,.75,g1));`,tray=new T.Mesh(new T.LatheGeometry([[0,-1.2],[0,.6],[.35,1.1],[2,1.1],[2.6,.6],[2.9,-3]].map(o=>new T.Vector2(SEA+o[0],o[1])),180),K.wear(new T.MeshStandardMaterial({roughness:.5,side:T.DoubleSide}),wood('.2,.085,.035','.42,.21,.09','vec2(atan(vW.z,vW.x)*5.,length(vW.xz)*.25+vW.y*.4)')));scene.add(tray);
+ const table=new T.Mesh(new T.PlaneGeometry(700,700).rotateX(-Math.PI/2),K.wear(new T.MeshLambertMaterial(),wood('.055,.026,.014','.17,.085,.045','vec2(vW.x*.12+floor(vW.x/9.)*.37,vW.z*.012)')));table.position.y=-3;scene.add(table)}
+/* Buildings on one island. Only the plots that changed are built again, and new ones pop up. */
+function refreshBase(i){if(!scene)return;const p=i==me?my:players[i],l=homeOf(i);l.built=[];for(let j=0;j<8;j++){const b=p?.plots?.[j],ok=b&&BUILD[b.t],key=ok?b.t+Math.max(1,Math.min(3,num(b.l,1)|0)):i===me?'open':'',id=i*8+j,o=built[id],P=PLOTS[j];if(ok)l.built.push([l.x+P.x,l.z+P.z,j?.56:1.12]);if(o?.key===key)continue;if(o?.g){scene.remove(o.g);Kit.free(o.g)}
+  let g=null;const y=landHeight(l,l.x+P.x,l.z+P.z);if(ok)g=Realms.building(i,b.t,+key.slice(-1),!j);else if(key)g=Kit.make(()=>{const r=j?.5:1.05,n=j?12:22,c=Realms.STYLE[i];for(let q=0;q<n;q++)Kit.ball(.055,q%2?c.trim:'#f3ead6',Math.cos(q/n*TAU)*r,.02,Math.sin(q/n*TAU)*r,1,.7,1);Kit.cyl(.02,.025,.42,c.wood,-r*.5,0,-r*.35,6);Kit.box(j?.3:.5,.16,.03,'#e8d3a0',-r*.5,.32,-r*.35+.02);Kit.box(.1,.025,.02,c.cloth[0],-r*.5,.39,-r*.35+.04);Kit.box(.025,.1,.02,c.cloth[0],-r*.5,.352,-r*.35+.04)});
+  if(g){g.position.set(l.x+P.x,y,l.z+P.z);scene.add(g)}built[id]={key,g,t:o&&ok?0:9};shade()}}
+/* Shadows are drawn once and again only when something changes or you move away. */
+const shadeAt={x:1e9,z:0};function shade(){shadeAt.x=1e9}
+function shadows(x,z){if(Math.hypot(x-shadeAt.x,z-shadeAt.z)<4.5)return;shadeAt.x=x;shadeAt.z=z;sun.position.set(x-18,34,z+14);sun.target.position.set(x,0,z);R.shadowMap.needsUpdate=true}
+/* The room you are standing in */
+let roomNow=null;
+function inside(x){if(x<500){if(roomNow){scene.remove(roomNow.g);Kit.free(roomNow.g);roomNow=null}return null}const r=baseOf(x),i=plotOf(x),b=(r==me?my:players[r])?.plots?.[i],key=b&&BUILD[b.t]?r+b.t+Math.max(1,Math.min(3,num(b.l,1)|0))+'/'+i:'';if(!key)return null;if(roomNow?.key!==key){if(roomNow){scene.remove(roomNow.g);Kit.free(roomNow.g)}const q=Rooms.build(r,b.t,+key.split('/')[0].slice(-1));q.g.position.set(roomX(r,i),0,0);scene.add(q.g);roomNow={...q,key,x:roomX(r,i)};shade()}return roomNow}
+const TINT=[[.42,.62,.2,.25],[0,0,0,0],[1.0,.36,.07,.66],[.66,.74,.84,.7]];
 let season=-1;
-function setSeason(){const s=Math.floor(Date.now()/300000)%4;if(s==season)return;const first=season<0;season=s;const k=SEASONS[s];for(const n of['grass','leaf','wheat'])seasonMats[n].color.setHex(k[n]);scene.background.setHex(k.sky);scene.fog.color.setHex(k.sky);parts.visible=!!k.p&&!calm;parts.material.color.setHex(k.p||0xffffff);if(!first&&my){hud();toast(k.n+' has arrived.')}}
+function setSeason(){const s=Math.floor(Date.now()/300000)%4;if(s==season)return;const first=season<0;season=s;const k=SEASONS[s];Kit.tint.value.set(...TINT[s]);snow.visible=!!k.p&&!calm;snow.material.color.setHex(k.p||0xffffff);if(!first&&my)toast(k.n+' has arrived.')}
 function label(id,txt,x,y,z,cls){let l=labels[id];if(!l){l=labels[id]={e:el('div','',cls)};$('labels').append(l.e)}if(l.t!==txt)l.e.textContent=l.t=txt;l.x=x;l.y=y;l.z=z;l.seen=frame}
 let frame=0;const v3=T?new T.Vector3():null;
 function drawLabels(){const w=innerWidth,h=innerHeight;for(const id in labels){const l=labels[id];if(l.seen!==frame){l.e.remove();delete labels[id];continue}v3.set(l.x,l.y,l.z).project(cam);const vis=v3.z<1&&Math.abs(v3.x)<1.1&&Math.abs(v3.y)<1.1;l.e.style.display=vis?'':'none';if(vis)l.e.style.transform=`translate(${(v3.x+1)*w/2}px,${(1-v3.y)*h/2}px) translate(-50%,-100%)`}}
