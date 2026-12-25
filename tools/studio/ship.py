@@ -2,6 +2,8 @@
 from bean import *
 from wear import leaf,fin,rod,flat,fire,puffs,spindle,shag,BOLT
 from realm_greek import tube,box
+import bean
+bean.LIMIT=60000   # ships are bigger than characters, so they may have more detail
 S=np.sin;C=np.cos
 class Hull:
     """A boat shape: length, width, side height, and how much the ends rise and lean out"""
@@ -61,3 +63,32 @@ def ropes(b,x,top,H,xs,r=.0065):
         P=[V(q0,H.top(np.array(q0))+.01,s*(H.wide(np.array(q0))-.012)) for q0 in xs]
         for q0 in P:rod(b,'Rope',[q0,V(x,top,s*.012)],r,.0056)
         for t in(.14,.28,.42,.56):rod(b,'Rope',[q0*(1-t)+V(x,top,s*.012)*t for q0 in(P[0],P[-1])],r*.9,.0056)
+def tentacle(b,P,r0,slot='Kraken',sl2='Sucker',face=(0,1,0),n=9,end=.18,m=34):   # a tapering arm through the points P with suckers on the side `face`
+    P=np.array(P,float);C1=[]
+    for t in np.linspace(0,len(P)-1,m):
+        i=min(int(t),len(P)-2);u=t-i;p0,p1,p2,p3=P[max(i-1,0)],P[i],P[i+1],P[min(i+2,len(P)-1)];C1.append(.5*(2*p1+(p2-p0)*u+(2*p0-5*p1+4*p2-p3)*u*u+(3*p1-p0-3*p2+p3)*u**3))
+    R=r0*np.linspace(1,end,m);b.add(lambda p:np.minimum.reduce([cone(p,x,y,a,c) for x,y,a,c in zip(C1[:-1],C1[1:],R[:-1],R[1:])]),*box(C1,r0+.012),slot,.0076,None,.24);f=V(*face)
+    for q in np.linspace(3,m-2,n).astype(int):d=C1[q]-C1[q-1];d/=np.linalg.norm(d);o=f-(f@d)*d;o/=np.linalg.norm(o)+1e-9;b.ball(C1[q]+o*R[q]*.84,(R[q]*.44,)*3,sl2,o,m=10)
+    return C1
+def oar(b,a,c,wood='Rail'):a=V(*a);c=V(*c);d=(c-a)/np.linalg.norm(c-a);rod(b,wood,[a,c],.013,.0060);fin(b,wood,c-d*.02,c+d*.17,.040,.009,(0,1,.2),.35)
+def crew(L):   # light characters standing on deck, joined into one mesh with their own colors
+    import importlib.util,sys as y;from scipy.sparse import coo_matrix
+    a=y.argv;y.argv=['x','--'];src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'pack.py')).read();e={'__file__':os.path.abspath(__file__)};exec(src[:src.index('class File')],e);y.argv=a
+    P=[[] for _ in range(6)];slots=[];col={};n=0;sh=json.load(open('beans/shared.json'))
+    for k,(realm,fit,hair,face,skin,hc,x,yy,z,t,w) in enumerate(L):
+        q=[f for f in json.load(open(f'beans/{realm}.json')) if f['id']==fit][0];C0={'Eyes':'#17120f','Shine':'#ffffff','Shine2':'#8f7a70','Mouth':'#7a2f28','Teeth':'#ffffff','Cheeks':'#f0917e','Skin':skin,'Hair':hc,**q['colors']}
+        for d,lim in[(sh['head'],900),(sh['face'][face],700),(q['mesh'],7000)]+([(sh['hands'],700)] if q['hands'] else [])+([(sh['under' if q['hat'] else 'hair'][hair],1200)] if q['hat']<2 else []):
+            p,m,s0,w0,b0,I=e['thin'](e['read'](d),lim);v=p/32767*1.6;v=np.stack([v[:,0]*np.cos(t)+v[:,2]*np.sin(t),v[:,1],-v[:,0]*np.sin(t)+v[:,2]*np.cos(t)],-1)*w+V(x,yy,z);mm=m/127;mm=np.stack([mm[:,0]*np.cos(t)+mm[:,2]*np.sin(t),mm[:,1],-mm[:,0]*np.sin(t)+mm[:,2]*np.cos(t)],-1);ids=[]
+            for g in d['slots']:
+                key=f'{k}{g}'
+                if key not in slots:slots.append(key);col[key]=C0.get(g,'#888888')
+                ids.append(slots.index(key))
+            for A,B in zip(P,(v,mm,np.array(ids)[s0],I+n)):A.append(B)
+            n+=len(v)
+    v,m,s0,I=[np.concatenate(P[i]) for i in range(4)];e2=lambda a:base64.b64encode(a.tobytes()).decode();assert n<65536
+    return dict(slots=slots,p=e2((v/1.6*32767).astype(np.int16)),m=e2((m*127).astype(np.int8)),s=e2(s0.astype(np.uint8)),w=e2(np.zeros(n,np.uint8)),b=e2(np.zeros(n,np.uint8)),i=e2(I.astype(np.uint16)),t=len(I)),col
+def publish_ships(L,name):   # L: id, name, about, (toughness, speed, cargo, weapons) out of 10, size, make, colors, crew
+    T=['Starter','Common','Rare','Epic','Legendary'];o=[]
+    for k,(i,n,about,stats,size,f,C0,cr) in enumerate(L):
+        d=f().save();cm,cc=crew(cr);o.append(dict(id=i,name=n,about=about,tier=T[k],cost=k,ship=1,stats=stats,size=size,colors={a:v for a,v in C0.items() if a in d['slots']},mesh=d,crew=cm,crewc=cc));print(name,i,d['t'],[s for s in d['slots'] if s not in C0],flush=True)
+    json.dump(o,open(f'beans/ship-{name}.json','w'));print(os.path.getsize(f'beans/ship-{name}.json')//1024,'KB')

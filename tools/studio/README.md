@@ -17,7 +17,7 @@ Where Ethan checks how things look before they go into the game.
 | Area | Status |
 |---|---|
 | Characters of all ten realms | Approved and in the game |
-| Ships | Three styles to pick from, all as a pirate ship: chubby toy, storybook, living ship (`ship.py`, `ship_styles.py`) |
+| Ships | Five for each realm, bought with credits, from a basic starter to a legendary one. No part upgrades for now. Pirate cove first (`ship.py`, `ships_pirate.py`); other realms not started |
 
 Prices: 100, 250, 600 and 1,500 credits. A costume can only be worn by players of its own realm.
 Every outfit is kept under 42,000 triangles (`LIMIT` in `bean.py`), so phones can handle ten players.

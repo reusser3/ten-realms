@@ -1,6 +1,67 @@
-"""Three directions for the ships, all as a pirate ship: a chubby toy, a storybook ship and a ship that is a creature."""
+"""The five ships of Pirate cove, from the leaky starter boat to the ship that a kraken carries"""
 from ship import *
 PC=dict(Hull='#8a5a38',Deck='#d9ab6c',Rail='#e8b53a',Trim='#6b3f28',Sail='#2c2c38',Emblem='#f7f0de',Mast='#7a4e30',Iron='#3f444f',Brass='#e8b53a',Dark='#15151b',Glow='#ffd873',Rope='#e2c48c',Flag='#d6322a',Red='#c8372f',Patch='#4a4a5c',Bone='#f3ead2')
+def dinghy():
+    b=Bag();H=hull(b,Hull(L=1.04,W=.50,H=.15,D=.17,bow=.10,stern=.05,lean=.05,e=2.3,tip=.72),planks=.058,rr=.022,wall=.028,deckd=.13)
+    # benches, a patched hole, a leak that is being bailed out
+    for x in(-.26,.17):w=H.wide(np.array(x));b.add(lambda p:boxy(p,(x,.105,0),(.050,.014,w-.012),6),(x-.08,.07,-w-.02),(x+.08,.14,w+.02),'Rail',.0068,None,.28)
+    for s,x,y,a in((1,.10,.035,.25),(1,.13,-.03,-.12),(-1,-.18,.02,.2)):
+        z=s*(H.wide(np.array(x))-.004);c=V(x,y,z);b.add(lambda p:(lambda q0:boxy(q0,(0,0,0),(.095,.024,.022),6))((lambda d:np.stack([d[...,0]*C(a)+d[...,1]*S(a),-d[...,0]*S(a)+d[...,1]*C(a),d[...,2]],-1))(p-c)),c-.13,c+.13,'Patch2',.0060,None,.3)
+        for q0 in(-.070,.070):b.ball(c+V(q0*C(a),q0*S(a),s*.022),(.009,)*3,'Iron',m=8)
+    # crooked stick mast with a bedsheet for a sail
+    x=.02;rod(b,'Mast',[V(x,.02,0),V(x+.03,.45,.015),V(x-.02,.82,-.01),V(x+.01,1.02,0)],[.027,.023,.020,.014],.0066);b.ball((x+.03,.45,.015),(.034,.026,.034),'Mast')
+    sail(b,'Sail',x+.030,.36,.50,.62,.13,.80,.011,skull2(1.05),patch=((-.20,-.13,.055,'Patch'),(.19,.15,.046,'Red'),(.22,-.15,.036,'Rope')),ragged=.035,sq=5);rod(b,'Mast',[V(x+.015,.865,-.31),V(x+.015,.885,0),V(x+.015,.855,.31)],.015,.0062)
+    for s in(-1,1):rod(b,'Rope',[V(x+.02,.86,s*.29),V(-.42,.21,s*.13)],.0058,.0054);oar(b,(-.02,.23,s*.10),(-.17,.10,s*.42))
+    for a in(.44,.45,.46):rod(b,'Rope',[V(x+.028+.034*C(q0),a+.03,.012+.034*S(q0)) for q0 in np.linspace(0,2*np.pi,11)],.0070,.0054)
+    # a towel as flag, a bucket, a barrel, a lonely fishbone and a rubber-ring style float
+    flag(b,'Flag',x+.01,.985,.15);keg(b,(.33,.115,0),.050,.062);c=V(-.09,.075,.09);b.add(lambda p:cut(cone(p,c,c+V(0,.075,0),.030,.042),np.maximum(cone(p,c+V(0,.02,0),c+V(0,.12,0),.022,.040),-9),.004),c-.06,c+V(.06,.13,.06),'Iron',.0056,None,.3);rod(b,'Iron',[c+V(-.042,.075,0),c+V(-.030,.125,0),c+V(.030,.125,0),c+V(.042,.075,0)],.0050,.0050)
+    R=[V(-.555,.10+.075*C(a),.075*S(a)) for a in np.linspace(0,2*np.pi,25)];rod(b,'Sail',R,.026,.0066)
+    for a in(.6,2.2,3.7,5.3):rod(b,'Red',[V(-.555,.10+.075*C(a+t),.075*S(a+t)) for t in(-.16,0,.16)],.0285,.0062)
+    lantern2(b,(.60,.33,0),.85);rod(b,'Mast',[V(.50,.22,0),V(.555,.40,0),V(.60,.405,0)],.011,.0058);return b
+def krakenship():
+    b=Bag();H=hull(b,Hull(L=1.36,W=.60,H=.36,D=.18,bow=.16,stern=.24,lean=.08,e=2.5,tip=.70),planks=.060,rr=.030);stripe(b,H,'Rail',.085,.014,.013);stripe(b,H,'Trim',.165,.030,.011)
+    # the kraken that carries the ship: its head at the bow, looking ahead
+    k=V(.70,.20,0);hd=lambda p:sm(.09,ell(p,k+V(.03,.10,0),(.215,.200,.205)),ell(p,k+V(-.12,.02,0),(.22,.18,.25)),ell(p,k+V(-.02,.30,0),(.150,.150,.130)),ell(p,k+V(-.10,.42,0),(.075,.080,.065)))+.0035*S(p[...,0]*40+1)*S(p[...,1]*38)*S(p[...,2]*40);b.add(hd,k-V(.36,.18,.27),k+V(.26,.53,.27),'Kraken',.0086,None,.26)
+    b.add(lambda p:both((abs(p[...,2])/.265+abs(p[...,1]-k[1]-.365+.25*abs(p[...,2]))/.125-1)*.10,abs(p[...,0]-k[0]+.075+.35*abs(p[...,2]))-.015,.02),k+V(-.24,.18,-.30),k+V(.0,.52,.30),'Fins',.0072,None,.28)
+    for s in(-1,1):
+        c=k+V(.150,.125,s*.128);d=V(1,.05,s*.62);d/=np.linalg.norm(d);b.ball(c,(.066,)*3,'Eye',d,m=24);b.ball(c+d*.044,(.026,.044,.030),'Dark',d,m=16);b.ball(c+d*.066+V(0,.018,0),(.011,)*3,'Sucker',m=8);P=[c+V(.055,.058,-s*.070),c+V(.055,.078,-s*.005),c+V(.0,.075,s*.062)];b.add(lambda p,P=P:sm(.012,cone(p,P[0],P[1],.024,.030),cone(p,P[1],P[2],.030,.016)),*box(P,.045),'Kraken',.0066,None,.3)
+    for x,y,z,r in((.10,.33,.05,.030),(.085,.36,-.055,.022),(.18,.235,.0,.024),(.03,.47,.02,.018)):
+        o=k+V(x,y,z);X0=np.linspace(-.1,.4,250);q0=hd(np.stack([k[0]+X0,np.full(250,o[1]),np.full(250,z)],-1));xs=X0[q0<0]
+        if len(xs):b.ball((k[0]+xs.max()-.003,o[1],z),(r,r,.010),'Sucker',(1,.4,z*5),np.pi*.6,14)
+    # arms: they hold the hull, reach over the rails and wrap the masts
+    for s in(-1,1):
+        w=lambda x:H.wide(np.array(x))
+        tentacle(b,[(.66,.06,s*.17),(.52,.02,s*.36),(.34,.12,s*.42),(.22,.34,s*.375),(.17,.52,s*.28),(.20,.60,s*.17),(.26,.57,s*.12)],.066,face=(0,-.2,-s))
+        tentacle(b,[(.62,-.03,s*.16),(.36,-.08,s*.40),(.06,.02,s*.46),(-.10,.26,s*.41),(-.17,.48,s*.32),(-.13,.58,s*.20)],.062,face=(0,-.2,-s))
+        tentacle(b,[(.50,-.08,s*.20),(.10,-.10,s*.44),(-.30,.0,s*.47),(-.50,.20,s*.44),(-.62,.42,s*.40),(-.70,.60,s*.46),(-.66,.72,s*.52),(-.58,.70,s*.52)],.060,face=(0,-.1,-s))
+        tentacle(b,[(.72,.0,s*.14),(.84,-.08,s*.34),(.90,-.02,s*.52),(.88,.17,s*.62),(.80,.34,s*.61),(.72,.36,s*.55),(.73,.28,s*.51)],.056,face=(0,.3,-s))
+    # stern castle with glowing windows and a dome of glass
+    def bx(c,r,slot,e=6):c=V(*c);b.add(lambda p:boxy(p,c,r,e),c-V(*r)*1.2-.01,c+V(*r)*1.2+.01,slot,.0084,None,.25)
+    bx((-.46,.66,0),(.150,.140,.215),'Hull');bx((-.46,.805,0),(.180,.024,.250),'Rail',4);bx((-.50,.885,0),(.105,.075,.150),'Hull');bx((-.50,.965,0),(.128,.018,.176),'Rail',4)
+    for s in(-1,1):[window(b,(-.46+q0,.665,s*.212),(0,0,s),.040) for q0 in(-.068,.068)];window(b,(-.50,.885,s*.148),(0,0,s),.030,True);lantern2(b,(-.63,.905,s*.215),1.05);window(b,(-.310,.665,s*.095),(1,0,0),.040)
+    window(b,(-.612,.68,0),(-1,0,0),.082,True);window(b,(-.606,.885,0),(-1,0,0),.036,True);wheel(b,(-.33,.945,0),.052)
+    c=V(-.50,1.045,0);b.ball(c,(.070,.075,.070),'Glow');rod(b,'Rail',[c-V(0,.075,0),c-V(0,.055,0)],.055,.0066)
+    for i in range(4):a=i*np.pi/2+.78;rod(b,'Brass',[c+V(S(a)*.074*S(t),-.075*C(t),C(a)*.074*S(t)) for t in np.linspace(.5,3.1,9)],.0085,.0056)
+    b.ball(c+V(0,.085,0),(.018,)*3,'Brass')
+    # two masts with huge torn sails that carry the sign of the kraken
+    def mark(sc):
+        def f(z,y):
+            z=z/sc;y=y/sc;a=abs(z);d=np.minimum(np.hypot(z,(y-.055)*.80)-.060,np.maximum(a+abs(y-.115)*.8-.060,-9));d=np.maximum(d,.0155-np.hypot(a-.026,y-.035))
+            for x0,x1,x2,y2 in((.018,.030,.045,-.115),(.036,.080,.118,-.075),(.050,.105,.145,.000)):
+                P=[(x0,.005),(x1,-.040 if y2<-.05 else -.015),(x2,y2),(x2+.012,y2+.035)]
+                for (ax0,ay),(bx0,by) in zip(P[:-1],P[1:]):e=V(bx0-ax0,by-ay);t=np.clip(((a-ax0)*e[0]+(y-ay)*e[1])/(e@e),0,1);d=np.minimum(d,np.hypot(a-ax0-e[0]*t,y-ay-e[1]*t)-.0125)
+            return d*sc
+        return f
+    for x,h0,ht,w,bg,e,tp in((-.10,.70,.52,.96,.17,mark(1.65),1.50),(.36,.72,.40,.70,.13,mark(1.15),1.30)):
+        rod(b,'Mast',[V(x,.20,0),V(x,h0+ht,0),V(x,tp,0)],[.036,.030,.016],.0070);sail(b,'Sail',x+.032,h0,ht,w,bg,.82,.013,e,'Emblem',ragged=.040,sq=5);rod(b,'Mast',[V(x+.018,h0+ht+.008,-w*.48),V(x+.018,h0+ht+.030,0),V(x+.018,h0+ht+.008,w*.48)],.019,.0064);[b.ball((x+.018,h0+ht+.008,s*w*.48),(.027,)*3,'Brass') for s in(-1,1)];flag(b,'Flag',x,tp-.02,.21 if x<0 else .16)
+        tentacle(b,[(x+.055*C(t*2.4*np.pi),.36+t*(h0+.05-.36),.055*S(t*2.4*np.pi)) for t in np.linspace(0,1,15)]+[(x-.09,h0+.12,.03)],.026,face=(1,0,0),n=1,m=44)
+    ropes(b,-.10,1.20,H,(-.24,-.14,-.04),.0056)
+    for s in(-1,1):
+        for q0 in(-.235,-.02,.09):cannon(b,q0,H.top(np.array(q0))-.100,s*(H.wide(np.array(q0))-.030),s,.040,.15)
+    # treasure on deck
+    c=V(.10,.345,0);b.add(lambda p:boxy(p,c,(.060,.045,.085),6),c-.12,c+.12,'Trim',.0066,None,.28);b.add(lambda p:cut(np.maximum(np.hypot(p[...,0]-c[0]+.035,p[...,1]-c[1]-.075)-.062,abs(p[...,2])-.088),p[...,1]-c[1]-.060,.004),c-.13,c+V(.13,.17,.13),'Trim',.0066,None,.28)
+    for i in range(16):a=i*2.4;r=.012+.010*np.sqrt(i)*1.5;b.ball(c+V(.02+S(a)*r*.8,.055+.010*(i%3),C(a)*r*1.5),(.016,.010,.016),'Brass',(0,1,0),m=10)
+    return b
 def toy():
     b=Bag();H=hull(b,Hull(L=1.22,W=.74,H=.30,D=.22,bow=.15,stern=.17,lean=.05,e=2.7,tip=.62),planks=.075,rr=.040,wall=.046,deckd=.11);stripe(b,H,'Red',.115,.034,.013)
     # little cabin at the back
@@ -90,29 +151,11 @@ def beast():
     for s in(-1,1):
         for q0 in(-.215,-.065,.085):cannon(b,q0,H.top(np.array(q0))-.085,s*(H.wide(np.array(q0))-.020),s,.040,.15)
     crate(b,(.20,.27,-.09),.050,r=.3);keg(b,(.22,.28,.09),.045,.055);return b
-def crew(L):   # light characters standing on deck, joined into one mesh with their own colors
-    import importlib.util,sys as y;from scipy.sparse import coo_matrix
-    a=y.argv;y.argv=['x','--'];src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'pack.py')).read();e={'__file__':os.path.abspath(__file__)};exec(src[:src.index('class File')],e);y.argv=a
-    P=[[] for _ in range(6)];slots=[];col={};n=0;sh=json.load(open('beans/shared.json'))
-    for k,(realm,fit,hair,face,skin,hc,x,yy,z,t,w) in enumerate(L):
-        q=[f for f in json.load(open(f'beans/{realm}.json')) if f['id']==fit][0];C0={'Eyes':'#17120f','Shine':'#ffffff','Shine2':'#8f7a70','Mouth':'#7a2f28','Teeth':'#ffffff','Cheeks':'#f0917e','Skin':skin,'Hair':hc,**q['colors']}
-        for d,lim in[(sh['head'],900),(sh['face'][face],700),(q['mesh'],7000)]+([(sh['hands'],700)] if q['hands'] else [])+([(sh['under' if q['hat'] else 'hair'][hair],1200)] if q['hat']<2 else []):
-            p,m,s0,w0,b0,I=e['thin'](e['read'](d),lim);v=p/32767*1.6;v=np.stack([v[:,0]*np.cos(t)+v[:,2]*np.sin(t),v[:,1],-v[:,0]*np.sin(t)+v[:,2]*np.cos(t)],-1)*w+V(x,yy,z);mm=m/127;mm=np.stack([mm[:,0]*np.cos(t)+mm[:,2]*np.sin(t),mm[:,1],-mm[:,0]*np.sin(t)+mm[:,2]*np.cos(t)],-1);ids=[]
-            for g in d['slots']:
-                key=f'{k}{g}'
-                if key not in slots:slots.append(key);col[key]=C0.get(g,'#888888')
-                ids.append(slots.index(key))
-            for A,B in zip(P,(v,mm,np.array(ids)[s0],I+n)):A.append(B)
-            n+=len(v)
-    v,m,s0,I=[np.concatenate(P[i]) for i in range(4)];e2=lambda a:base64.b64encode(a.tobytes()).decode();assert n<65536
-    return dict(slots=slots,p=e2((v/1.6*32767).astype(np.int16)),m=e2((m*127).astype(np.int8)),s=e2(s0.astype(np.uint8)),w=e2(np.zeros(n,np.uint8)),b=e2(np.zeros(n,np.uint8)),i=e2(I.astype(np.uint16)),t=len(I)),col
-INFO=dict(toy=('Chubby toy','Short, round and bouncy, like a bath toy. Big sail, big cannons. Your character looks bigger on it.'),story=('Storybook','Tall, curvy and a little crooked, with a house on the back, ladders and patched sails. The most detail.'),beast=('Living ship','The ship is a creature of its realm. Here a skull with teeth, horns, ribs and bat wing sails.'))
-CREW=dict(toy=[('pirate','captain','Short','Smirk','#d99a6c','#3b2a22',-.40,.71,0,1.4,.26),('pirate','starter','Quiff','Happy','#f0b58c','#c8722e',.24,.215,0,1.2,.26)],story=[('pirate','captain','Short','Smirk','#d99a6c','#3b2a22',-.30,.215,.05,1.4,.20),('pirate','starter','Quiff','Happy','#f0b58c','#c8722e',.12,.175,0,1.2,.20)],beast=[('pirate','captain','Short','Smirk','#d99a6c','#3b2a22',-.44,.67,0,1.4,.23),('pirate','starter','Quiff','Happy','#f0b58c','#c8722e',.10,.195,0,1.2,.23)])
-if __name__=='__main__':
-    import sys;o=[];M=dict(toy=toy,story=story,beast=beast)
-    for n,f in M.items():
-        d=f().save();C0=dict(PC);
-        if n=='story':C0.update(Hull='#7a4a2e',Sail='#34303f',Rail='#d9a441',Red='#a8302c')
-        if n=='beast':C0.update(Hull='#4a3630',Sail='#8a2026',Rail='#e8d8b0',Eye='#ffb52e',Tooth='#fffaf0',Horn='#c9a981',Mast='#5a3f33')
-        cm,cc=crew(CREW[n]);o.append(dict(id=n,name=INFO[n][0],about=INFO[n][1],ship=1,colors={k:v for k,v in C0.items() if k in d['slots']},mesh=d,crew=cm,crewc=cc));print(n,d['t'],[s for s in d['slots'] if s not in C0],flush=True)
-    json.dump(o,open('beans/ships.json','w'));print(os.path.getsize('beans/ships.json')//1024,'KB')
+cap=lambda x,y,z,w,t=1.4:('pirate','captain','Short','Smirk','#d99a6c','#3b2a22',x,y,z,t,w)
+hand=lambda x,y,z,w,t=1.2:('pirate','starter','Quiff','Happy','#f0b58c','#c8722e',x,y,z,t,w)
+SHIPS=[('starter','Leaky Dinghy','A tiny rowboat with a bedsheet for a sail and planks nailed over the holes.',(1,1,1,1),.72,dinghy,{**PC,'Hull':'#9a6c44','Deck':'#c99a62','Rail':'#b5834f','Sail':'#efe3c8','Emblem':'#3a3438','Patch':'#5f8fb0','Patch2':'#d9ab6c','Flag':'#c8372f'},[hand(-.30,.115,0,.31)]),
+ ('tub','Plunder Tub','Short, round and bouncy, with one big sail and four fat cannons.',(4,2,4,3),.92,toy,PC,[cap(-.40,.71,0,.25),hand(.24,.215,0,.25)]),
+ ('galleon','Crooked Galleon','Tall and a little crooked, with a house on the back, ladders and patched sails.',(4,6,6,5),1.0,story,{**PC,'Hull':'#7a4a2e','Sail':'#34303f','Rail':'#d9a441','Red':'#a8302c'},[cap(-.30,.215,.05,.21),hand(.12,.175,0,.21)]),
+ ('bonejaw','Bonejaw','A living ship of bone, with a horned skull that bites, and bat wing sails.',(7,7,6,8),1.1,beast,{**PC,'Hull':'#4a3630','Sail':'#8a2026','Rail':'#e8d8b0','Eye':'#ffb52e','Tooth':'#fffaf0','Horn':'#c9a981','Mast':'#5a3f33'},[cap(-.44,.67,0,.21),hand(.10,.195,0,.21)]),
+ ('kraken','Kraken Throne','A giant kraken carries this ship. Its arms hold the hull and climb the masts.',(10,9,10,10),1.22,krakenship,{**PC,'Hull':'#33293a','Deck':'#a87a52','Trim':'#4f3a5a','Sail':'#1f5f6a','Emblem':'#7dffe0','Kraken':'#8a35a8','Fins':'#b452cc','Sucker':'#f7bcd8','Eye':'#ffd23a','Flag':'#8a35a8','Glow':'#9dffe6','Mast':'#4a3444'},[cap(-.36,.835,.0,.19),('pirate','kraken','Short','Smirk','#d99a6c','#3b2a22',.22,.275,.08,1.2,.19)])]
+if __name__=='__main__':publish_ships(SHIPS,'pirate')
