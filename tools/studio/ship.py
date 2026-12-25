@@ -92,3 +92,53 @@ def publish_ships(L,name):   # L: id, name, about, (toughness, speed, cargo, wea
     for k,(i,n,about,stats,size,f,C0,cr) in enumerate(L):
         d=f().save();cm,cc=crew(cr);o.append(dict(id=i,name=n,about=about,tier=T[k],cost=k,ship=1,stats=stats,size=size,colors={a:v for a,v in C0.items() if a in d['slots']},mesh=d,crew=cm,crewc=cc));print(name,i,d['t'],[s for s in d['slots'] if s not in C0],flush=True)
     json.dump(o,open(f'beans/ship-{name}.json','w'));print(os.path.getsize(f'beans/ship-{name}.json')//1024,'KB')
+# ---------- pieces that several realms use
+def mcap(b,c,R,h,slot,spots=None,under='Gills',n=9,seed=1,spot=.17,lean=(0,1,0)):   # a mushroom cap with its middle at c
+    c=V(*c);a=V(*lean)/np.linalg.norm(lean);dn=lambda p:((p-c)@a,np.linalg.norm((p-c)-((p-c)@a)[...,None]*a,axis=-1));f=lambda p:(lambda y,r:both((np.sqrt((r/R)**2+(np.maximum(y,0)/h)**2+(np.minimum(y,0)/(h*.30))**2+1e-9)-1)*min(R,h)*.8,-y-h*.16,.02))(*dn(p));m=max(R,h)+.03;b.add(f,c-V(m,m,m),c+V(m,m,m),slot,.0088,None,.24)
+    b.add(lambda p:(lambda y,r:np.maximum(np.maximum(abs(y+h*.10-.05*h*(r/R))-.018,r-R*.90),0*y-9)+.0055*np.sin(np.arctan2(p[...,0]-c[0],p[...,2]-c[2])*28)*np.clip(r/R*2,0,1))(*dn(p)),c-V(m,h*.45,m),c+V(m,h*.2,m),under,.0084,None,.28)
+    if spots:
+        u=np.cross(a,V(.3,0,1));u/=np.linalg.norm(u);w=np.cross(a,u);r=np.random.RandomState(seed)
+        for i in range(n):
+            t=.30+1.02*((i*.618+.1)%1) if i else .12;q=i*2.4+r.rand()*.5;y,ra=np.cos(t)*h,np.sin(t)*R;o=c+a*y+(u*np.cos(q)+w*np.sin(q))*ra;nn=a*y/h**2+(u*np.cos(q)+w*np.sin(q))*ra/R**2;s=R*spot*(.65+.5*r.rand());nn=nn/np.linalg.norm(nn);T=np.cross(nn,V(.31,.2,.93));T/=np.linalg.norm(T);Y=np.cross(nn,T);b.add(lambda p,o=o,nn=nn,s=s,h=min(.020,s*.42):(lambda q0,e:((e/s)**2+(q0/h)**2+1e-9)**.5-1)((p-o)@nn,np.linalg.norm((p-o)-((p-o)@nn)[...,None]*nn,axis=-1))*.018,o-s-.01,o+s+.01,spots,max(.0056,min(.0085,s*.16)),None,.3)
+def leafsail(b,slot,vein,x,y0,h,w,bulge=.12,th=.011):
+    v=lambda p:np.clip((p[...,1]-y0)/h,0,1.0);wd=lambda p:w/2*np.sin(np.clip(v(p)**.78*.97+.02,0,1)*np.pi).clip(1e-6)**.72;X=lambda p:x+bulge*(1-np.clip(abs(p[...,2]/w)*2,0,1.2)**2)*(1-.6*np.clip(abs(v(p)-.5)*2,0,1.2)**2)
+    f=lambda p,k=0:np.maximum(np.maximum(abs(p[...,0]-X(p))-th-k,(abs(p[...,2])-wd(p))*.7),np.maximum(y0-p[...,1],p[...,1]-y0-h))*.75;lo,hi=(x-.05,y0-.02,-w/2-.03),(x+bulge+.05,y0+h+.03,w/2+.03);b.add(f,lo,hi,slot,.0086,None,.25);b.add(lambda p:np.maximum(f(p,.006),np.minimum(abs(p[...,2])-.010,np.maximum(abs(((p[...,1]-abs(p[...,2])*.8-y0)/(h*.17)%1)-.5)*h*.17-.006,abs(p[...,2])-wd(p)*.86))),lo,hi,vein,.0070,None,.3)
+def battens(b,slot,bat,x,y0,h,w,bulge=.10,n=5,top=.72,emblem=None):   # a junk sail with ribs
+    sail(b,slot,x,y0,h,w,bulge,top,.012,emblem,sq=9)
+    for i in range(n):
+        v=i/(n-1);y=y0+.012+v*(h-.024);ww=w/2*(1-(1-top)*v)*1.04;k=(1-.62*abs(v*2-1)**2);rod(b,bat,[V(x+bulge*(1-t*t)*k+.012,y+.030*(1-t*t)*(1 if i==0 else .3),t*ww) for t in np.linspace(-1,1,9)],.0125,.0066)
+def roof(b,slot,edge,c,rx,rz,h,up=.055,th=.018,tiles=26):   # a sweeping roof with raised corners
+    c=V(*c)
+    def f(p,k=0):
+        a,d=abs(p[...,0]-c[0])/rx,abs(p[...,2]-c[2])/rz;q=np.maximum(a,d);m=np.minimum(a,d);y=h*np.clip(1-q,0,1)**1.55+up*np.clip(m,0,1)**4*np.clip(q,0,1.1)**4;t=np.where(a>d,p[...,2],p[...,0]);return np.maximum((abs(p[...,1]-c[1]-y)-th-k-.004*abs(np.sin(t*np.pi/.045)))*.55,(q-1)*min(rx,rz)-k)
+    lo,hi=c-V(rx+.03,.05,rz+.03),c+V(rx+.03,h+.06,rz+.03);b.add(f,lo,hi,slot,.0084,None,.28);P=[]
+    for i in range(4):
+        s0,s1=((1,1),(1,-1),(-1,-1),(-1,1))[i],((1,-1),(-1,-1),(-1,1),(1,1))[i]
+        for t in np.linspace(0,1,9)[:-1]:
+            x,z=s0[0]*(1-t)+s1[0]*t,s0[1]*(1-t)+s1[1]*t;P.append(c+V(x*rx,up*min(abs(x),abs(z))**4+.002,z*rz))
+    rod(b,edge,P+[P[0]],.0145,.0068)
+    for s in(-1,1):
+        for q in(-1,1):o=c+V(s*rx,up,q*rz);rod(b,edge,[o,o+V(s*.030,.035,q*.030)],[.014,.007],.0060)
+        Q=[c+V(s*rx*(1-t),h*t**1.55+up*(1-t)**8+.012,s2*rz*(1-t)) for s2 in(1,) for t in np.linspace(0,1,8)];rod(b,edge,Q,.011,.0066);Q=[c+V(s*rx*(1-t),h*t**1.55+up*(1-t)**8+.012,-rz*(1-t)) for t in np.linspace(0,1,8)];rod(b,edge,Q,.011,.0066)
+def column(b,slot,x,y0,y1,z,r=.026,gold=None):
+    b.add(lambda p:np.maximum(np.hypot(p[...,0]-x,p[...,2]-z)-r*(1.06-.16*(p[...,1]-y0)/(y1-y0))+.0030*abs(np.sin(np.arctan2(p[...,0]-x,p[...,2]-z)*5)),abs(p[...,1]-(y0+y1)/2)-(y1-y0)/2),(x-r*1.4,y0-.01,z-r*1.4),(x+r*1.4,y1+.01,z+r*1.4),slot,.0062,None,.28)
+    for y in(y0+.010,y1-.010):b.add(lambda p,y=y:boxy(p,(x,y,z),(r*1.42,.013,r*1.42),8),(x-r*1.8,y-.03,z-r*1.8),(x+r*1.8,y+.03,z+r*1.8),gold or slot,.0062,None,.3)
+def oars(b,H,xs,out=.30,wood='Rail',down=.02,up=.10):
+    for s in(-1,1):
+        for x in xs:w=H.wide(np.array(x));y=H.top(np.array(x));oar(b,(x+.03,y-up,s*(w-.01)),(x-.05,down,s*(w+out)),wood)
+def block(b,c,r,slot,e=6):c=V(*c);b.add(lambda p:boxy(p,c,r,e),c-V(*r)*1.2-.01,c+V(*r)*1.2+.01,slot,.0084,None,.25)
+def sun(sc=1,rays=12):
+    def f(z,y):r=np.hypot(z,y)/sc;a=np.arctan2(z,y);k=abs(((a*rays/(2*np.pi)+.5)%1)-.5)*2*np.pi/rays;return np.minimum(r-.085,np.maximum(np.maximum(r*np.sin(k*.5)*2-.020*(1-(r-.10)/.10),r-.185),.105-r))*sc
+    return f
+def ringm(sc=1,inner=None):
+    def f(z,y):r=np.hypot(z,y)/sc;d=abs(r-.150)-.014;return np.minimum(d,inner(z/sc,y/sc))*sc if inner else d*sc
+    return f
+def paper(b,c,s=1,slot='Lamp',gold='Brass'):   # a round paper lantern with a tassel
+    c=V(*c);b.add(lambda p:ell(p,c,(.044*s,.038*s,.044*s))-.0022*np.cos(np.arctan2(p[...,0]-c[0],p[...,2]-c[2])*10),c-.055*s,c+.055*s,slot,.0062,None,.3);[b.ball(c+V(0,y*s,0),(.022*s,.009*s,.022*s),gold,(0,1,0)) for y in(-.037,.037)];rod(b,gold,[c+V(0,-.040*s,0),c+V(0,-.085*s,0)],[.007*s,.012*s],.0054);rod(b,gold,[c+V(0,.040*s,0),c+V(0,.066*s,0)],.005*s,.0052)
+def hugging(H,x,a0=-1.6,a1=1.6,n=13,g=.006):   # points around the outside of a hull at x, from rail to rail
+    P=[]
+    for a in np.linspace(a0,a1,n):
+        o=V(x,H.top(np.array(x))-.02,0);d=V(0,-np.cos(a),np.sin(a));lo,hi=0,.8
+        for _ in range(18):m=(lo+hi)/2;lo,hi=(m,hi) if H.f((o+d*m)[None])[0]<g else (lo,m)
+        P.append(o+d*lo)
+    return P

@@ -31,10 +31,14 @@
 - Crates and target rafts are separate for every player.
 
 ## Decided, not built yet
+- Ships are bought, not upgraded part by part. Every realm has five: a free starter, then 300, 800, 2,000 and 5,000 credits. They are sold at the market, next to the costumes. The designs are in `tools/studio` (`ships_*.py`).
+- Each ship has its own toughness, speed, cargo and weapons (1 to 10). A better ship is how a player gets stronger at sea.
+- Ships can knock into other players' ships. That does damage, and a damaged ship has to be repaired. A tougher ship takes less damage and deals more.
 - One special good that only each realm makes, and trading. Big upgrades should need goods from other realms.
 - Agreed duels between players, and more mini games at the Arena.
 
 ## Saving
+- While the game is still being tested, player progress does not have to be carried over when something changes. Ethan decides when that ends.
 - `save()` stores progress and where you stand, here and in the shared world. Call it after anything a player earns, spends or builds.
 - `GEN` in `js/state.js` is the age of the world. Raising it makes everyone start fresh, so ask Ethan first.
 - The owner can reset a realm. That leaves `{rs, t: 0}` as its save, and every save carries the `rs` it started from. A save with an older `rs` is refused, so an open tab cannot bring old progress back. Never drop `rs` when copying a save.

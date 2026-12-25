@@ -4,6 +4,7 @@ Where Ethan checks how things look before they go into the game.
 - `bean.py`: the body every player has, with hair, faces, and weights so arms and legs can move. Every piece has a color slot, so any color can change.
 - `wear.py`: pieces that several realms use, such as belts, hoods, turbans and swords.
 - `realm_*.py`: the five characters of a realm. Each realm gets a file like this, and a line in `REALMS` in `realms.html`.
+- `ship.py`: the pieces ships are made of. `ships_*.py`: the five ships of a realm.
 - `sculpt.py`, `chunky.py`: the shapes these are built from. Needs `numpy`, `scikit-image` and `fast-simplification`. Run `python3 bean.py`, then the realm file.
 - `pack.py`: packs all characters into `assets/beans` for the game. After changing a character: run `bean.py`, the realm file, then `python3 pack.py`.
 
@@ -17,7 +18,9 @@ Where Ethan checks how things look before they go into the game.
 | Area | Status |
 |---|---|
 | Characters of all ten realms | Approved and in the game |
-| Ships | Five for each realm, bought with credits, from a basic starter to a legendary one. No part upgrades for now. Pirate cove first (`ship.py`, `ships_pirate.py`); other realms not started |
+| Ships of Pirate cove | Approved |
+| Ships of Mushroom forest, Greek and Roman, Chinese temple | Ready for Ethan to look at |
+| Ships of Jungle, Desert, Viking, Volcano forge, Sky islands, Undersea | Not started, three at a time |
 
 Prices: 100, 250, 600 and 1,500 credits. A costume can only be worn by players of its own realm.
 Every outfit is kept under 42,000 triangles (`LIMIT` in `bean.py`), so phones can handle ten players.
