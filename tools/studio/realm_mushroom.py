@@ -87,8 +87,8 @@ def wizard():
     return b
 def snail():
     b=Bag();S='Suit';op=lambda p:ell(p,(0,HC[1]-.020,.24),(HR[0]*.86,HR[1]*.66,.26));shirt(b,S,g=.012);pants(b,S,.006,.05);hands(b,S,.004);shoes(b,S,g=.004)
-    b.add(lambda p:cut(su(ell(p,(0,HC[1]+.012,-.012),(HR[0]*1.15,HR[1]*1.10,HR[2]*1.16)),both(core(ax(p))-.026,abs(p[...,1]-NK)-.07,.02),.04),op(p),.016),(-.27,NK-.09,-.27),(.27,TOP+.05,.30),S,.0074,None,.16)
-    b.add(lambda p:np.sqrt((op(p)*1.0)**2+(ell(p,(0,HC[1]+.012,-.012),(HR[0]*1.15,HR[1]*1.10,HR[2]*1.16)))**2)-.016,(-.24,HC[1]-.24,.0),(.24,HC[1]+.22,.30),'Trim',.0062,None,.25)
+    b.add(lambda p:cut(su(ell(p,(0,HC[1]+.012,-.012),(HR[0]*1.18,HR[1]*1.11,HR[2]*1.23)),both(core(ax(p))-.026,abs(p[...,1]-NK)-.07,.02),.04),op(p),.016),(-.28,NK-.09,-.28),(.28,TOP+.05,.30),S,.0074,None,.16)
+    b.add(lambda p:np.sqrt((op(p)*1.0)**2+(ell(p,(0,HC[1]+.012,-.012),(HR[0]*1.18,HR[1]*1.11,HR[2]*1.23)))**2)-.016,(-.24,HC[1]-.24,.0),(.24,HC[1]+.22,.30),'Trim',.0062,None,.25)
     def st(p):z=ax(p);return sm(.02,cone(z,(.085,TOP-.02,.045),(.120,TOP+.110,.075),.034,.024),cone(z,(.120,TOP+.110,.075),(.150,TOP+.170,.090),.024,.026))
     b.add(st,(-.20,TOP-.06,.0),(.20,TOP+.21,.13),S,.0060,None,.25)
     for s in(-1,1):
@@ -108,11 +108,11 @@ def snail():
         for (a,ra),(e,rb) in zip(pts[:-1],pts[1:]):o=V(0,0,-1);d=np.minimum(d,cone(p,a+o*ra*.80,e+o*rb*.80,ra*.30,rb*.30))
         return d
     b.add(band,c-V(.29,.29,.20),c+V(.29,.29,.08),'Swirl',.0058,None,.2);b.add(lambda p:cut(ell(p,(0,HEM-.005,-TR[2]*.95),(.085,.060,.17)),-(p[...,2]+TR[2]*.5),.01),(-.1,HEM-.08,-.37),(.1,HEM+.07,-.08),S,.0064,None,.2);return b
-FIT=[dict(id='starter',name='Forager',tier='Starter',how='Everyone in this realm begins with this one.',hat=0,make=starter,colors=dict(Tunic='#f1e2c2',Leaves='#5f8a45',Pants='#7a5a3a',Boots='#6d8f3f',Soles='#3d4a26',Caps='#d63a2c',Caps2='#e2933a',Spots='#fff5e4',Belt='#6b4226',Straps='#8a5a34',Basket='#c99a5b',Stems='#f3e6cb',Buckle='#d9a441',Gem='#8a4fc0')),
- dict(id='redcap',name='Big Red Cap',tier='Common',how='Idea: buy it with credits.',hat=1,make=redcap,colors=dict(Cap='#d63a2c',Spots='#fff5e4',Gills='#f7e6c8',Tunic='#f1e2c2',Trim='#fbf3df',Pants='#a5764a',Boots='#c8432f',Soles='#5a241a',Belt='#6b4226',Buckle='#d9a441',Gem='#5f8a45')),
- dict(id='knight',name='Moss Knight',tier='Rare',how='Idea: beat ten crab brutes.',hat=1,make=knight,colors=dict(Armor='#9a6a3c',Trim='#d9a441',Moss='#6f9a3a',Bark='#5a3d26',Acorn='#8a5a30',Cape='#4f8a3a',Gloves='#7a4f2e',Boots='#6b4630',Soles='#33221a')),
- dict(id='wizard',name='Glowcap Wizard',tier='Epic',how='Idea: build the Elder mushroom to level 3.',hat=1,make=wizard,colors=dict(Hat='#6a3fb0',Robe='#4b2f86',Trim='#c9a6ff',Glow='#58f0dc',Gills='#e9d8ff',Boots='#3a2560',Soles='#1f1436')),
- dict(id='snail',name='Snail Suit',tier='Legendary',how='Idea: help beat the Leviathan.',hat=2,make=snail,colors=dict(Suit='#e8c86a',Belly='#fbeec2',Trim='#fbeec2',Shell='#d8623f',Swirl='#ffc27a',Eyeballs='#ffffff',Soles='#c79f45'))]
+FIT=[dict(id='starter',name='Forager',tier='Starter',cost=0,hands=1,hat=0,make=starter,colors=dict(Tunic='#f1e2c2',Leaves='#5f8a45',Pants='#7a5a3a',Boots='#6d8f3f',Soles='#3d4a26',Caps='#d63a2c',Caps2='#e2933a',Spots='#fff5e4',Belt='#6b4226',Straps='#8a5a34',Basket='#c99a5b',Stems='#f3e6cb',Buckle='#d9a441',Gem='#8a4fc0')),
+ dict(id='redcap',name='Big Red Cap',tier='Common',cost=1,hands=1,hat=1,make=redcap,colors=dict(Cap='#d63a2c',Spots='#fff5e4',Gills='#f7e6c8',Tunic='#f1e2c2',Trim='#fbf3df',Pants='#a5764a',Boots='#c8432f',Soles='#5a241a',Belt='#6b4226',Buckle='#d9a441',Gem='#5f8a45')),
+ dict(id='knight',name='Moss Knight',tier='Rare',cost=2,hands=0,hat=1,make=knight,colors=dict(Armor='#9a6a3c',Trim='#d9a441',Moss='#6f9a3a',Bark='#5a3d26',Acorn='#8a5a30',Cape='#4f8a3a',Gloves='#7a4f2e',Boots='#6b4630',Soles='#33221a')),
+ dict(id='wizard',name='Glowcap Wizard',tier='Epic',cost=3,hands=0,hat=1,make=wizard,colors=dict(Hat='#6a3fb0',Robe='#4b2f86',Trim='#c9a6ff',Glow='#58f0dc',Gills='#e9d8ff',Boots='#3a2560',Soles='#1f1436')),
+ dict(id='snail',name='Snail Suit',tier='Legendary',cost=4,hands=0,hat=2,make=snail,colors=dict(Suit='#e8c86a',Belly='#fbeec2',Trim='#fbeec2',Shell='#d8623f',Swirl='#ffc27a',Eyeballs='#ffffff',Soles='#c79f45'))]
 if __name__=='__main__':
     import sys;o=[]
     for f in FIT:d=f['make']().save();o.append({**{k:v for k,v in f.items() if k!='make'},'mesh':d});print(f['id'],d['t'],[s for s in d['slots'] if s not in f['colors']])
