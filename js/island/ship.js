@@ -36,6 +36,8 @@ function buildShip(p, look = CASTLE_LOOK) {
       const s = new T.BufferGeometry(); s.setAttribute('position', new T.Float32BufferAttribute(v, 3)); s.setAttribute('color', new T.Float32BufferAttribute(c, 3)); s.setIndex(ix); s.computeVertexNormals(); K.add(s, '#fff');
       const dv = [], di = []; for (let a = 0; a <= n; a++) { const u = a / n, y = sheer(u) - .13, w = Math.max(.02, wd(u)) * .46; dv.push((u - .5) * L * .99, y, -w, (u - .5) * L * .99, y, w); } for (let a = 0; a < n; a++) di.push(a * 2, a * 2 + 1, a * 2 + 2, a * 2 + 1, a * 2 + 3, a * 2 + 2);
       const d = new T.BufferGeometry(); d.setAttribute('position', new T.Float32BufferAttribute(dv, 3)); d.setIndex(di); d.computeVertexNormals(); K.add(d, look.deck); }
+    { const n = 12, v = [], ix = [], c = skin(0, PI / 2); v.push(c[0], sheer(0) - .1, 0); for (let b = 0; b <= n; b++) v.push(...skin(0, PI * b / n)); for (let b = 1; b <= n; b++) ix.push(0, b, b + 1); // back panel
+      const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(v, 3)); q.setIndex(ix); q.computeVertexNormals(); K.add(q, look.wood[i]); K.rod(skin(0, 0), skin(0, PI), .035 + .004 * i, look.rail[i]); if (st > 1) K.ball(.09 * st * .7, look.gold, c[0] - .01, sheer(0) - .2, 0, .3, 1, 1); }
     for (const s of [0, PI]) K.tube([...Array(13)].map((_, a) => skin(a / 12, s)), .03 + .004 * i, look.rail[i], 40);
     // Painted stripes along the side: one from hull level 2, two from level 5
     for (const h of p.hull >= 5 ? [.22, .5] : p.hull > 1 ? [.22] : []) for (const s of [h, PI - h]) K.tube([...Array(13)].map((_, a) => skin(a / 12, s, .004)), .02 + .004 * i, st == 3 ? look.gold : look.trim, 40);

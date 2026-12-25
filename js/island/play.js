@@ -24,7 +24,7 @@
   const ring = new T.Mesh(new T.RingGeometry(.16, .21, 28).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: .9, depthTest: false })); ring.renderOrder = 6; scene.add(ring);
   // Things at sea
   const floats = [[-5, 9], [7, 7.5], [-8, 1], [9.5, 1.5], [4, -9], [-6, -9], [-13, -5], [16, -3], [-3, 15], [8, 16]].map(([x, z], i) => { const g = K.make(() => { K.put(['crate_A_big', 'barrel', 'crate_B_big'][i % 3], 0, 0, { s: 1.7, y: -.12 }); }); g.position.set(x, 0, z); scene.add(g); return { g, x, z, back: 0 }; });
-  const marks = [[-10, 13.5], [12.5, 2.8], [1, -12], [-15, -9], [18, 3]].map(([x, z]) => { const g = K.make(() => { for (let i = 0; i < 5; i++) K.add(new T.CylinderGeometry(.09, .09, 1, 8), i % 2 ? '#8a5a34' : '#a97444', 0, .02, -.36 + i * .18, o => o.rotation.z = Math.PI / 2); K.put('target', 0, 0, { s: 3, y: .08 }); }); g.position.set(x, 0, z); scene.add(g); return { g, x, z, back: 0 }; });
+  const marks = [[-10, 13.5], [12.5, 2.8], [1, -12], [-15, -9], [18, 3]].map(([x, z]) => { const g = K.make(() => { for (let i = 0; i < 5; i++) K.add(new T.CylinderGeometry(.09, .09, 1, 8), i % 2 ? '#8a5a34' : '#a97444', 0, .02, -.36 + i * .18, o => o.rotation.z = Math.PI / 2); K.put('target', 0, 0, { s: 3, y: .08 }); }); g.position.set(x, 0, z); scene.add(g); return { g, x, z, hx: x, hz: z, back: 0 }; });
   const balls = [], splash = []; let hits = 0;
   // Moving
   const target = { on: false, x: 0, z: 0 }, keys = {}, ptr = {}; let zoom = 1, pinch = 0, look = { x: me.x, z: me.z }, dist = 9, panelOpen = false;
@@ -97,7 +97,7 @@
     if (aboard && ship.v > .5 && t > wakeAt) { wakeAt = t + .12; const q = wake[wakeN++ % wake.length], d = s.L * SC * .42; q.t = 0; q.m.position.x = ship.x - Math.cos(ship.a) * d; q.m.position.z = ship.z + Math.sin(ship.a) * d; } for (const q of wake) { q.t += dt; q.m.scale.setScalar(1 + q.t * 1.6); q.m.material.opacity = Math.max(0, .32 - q.t * .15); q.m.visible = q.t < 2.2; }
     // Crates, targets, cannon balls
     floats.forEach((f, i) => { if (f.back) { f.back -= dt; if (f.back <= 0) { f.back = 0; f.g.visible = true; } } f.g.position.y = Math.sin(t * 1.6 + i) * .04; f.g.rotation.set(Math.sin(t + i) * .12, i, Math.cos(t * .9 + i) * .1); });
-    marks.forEach((m, i) => { if (m.back) { m.back -= dt; if (m.back <= 0) m.back = 0; } m.g.position.y = m.back ? Math.max(-2, (m.back - 9) * 1.6) : Math.sin(t * 1.3 + i) * .04; m.g.rotation.y = Math.atan2(ship.x - m.x, ship.z - m.z); });
+    marks.forEach((m, i) => { if (m.back) { m.back -= dt; if (m.back <= 0) { m.back = 0; m.x = m.hx; m.z = m.hz; } } else { const ax = m.x - ship.x, az = m.z - ship.z, c = Math.cos(ship.a), n = Math.sin(ship.a), u = clamp(ax * c - az * n, -s.L * .42, s.L * .42), ex = ax - c * u, ez = az + n * u, d = Math.hypot(ex, ez) || .01, r = .55 + s.W * .45; if (d < r) { m.x += ex / d * (r - d); m.z += ez / d * (r - d); } m.g.position.x = m.x; m.g.position.z = m.z; } m.g.position.y = m.back ? Math.max(-2, (m.back - 9) * 1.6) : Math.sin(t * 1.3 + i) * .04; m.g.rotation.y = Math.atan2(ship.x - m.x, ship.z - m.z); });
     for (let i = balls.length - 1; i >= 0; i--) { const q = balls[i]; q.t += dt * 1.5; const u = Math.max(0, q.t); q.b.visible = q.t > 0; q.b.position.set(q.x + (q.m.x + q.dx - q.x) * u, .4 + Math.sin(u * Math.PI) * 1.3, q.z + (q.m.z - q.z) * u); if (q.t >= 1) { scene.remove(q.b); q.b.geometry.dispose(); q.b.material.dispose(); balls.splice(i, 1); puff(q.m.x + q.dx, q.m.z, q.last ? 0xffc83d : 0xeafcff); if (q.last && !q.m.back) { q.m.back = 9; toast('Direct hit! ' + ++hits + ' so far.'); } } }
     for (let i = splash.length - 1; i >= 0; i--) { const q = splash[i]; q.t += dt; q.m.position.x += q.vx * dt; q.m.position.z += q.vz * dt; q.m.position.y += (q.vy - q.t * 6) * dt; q.m.material.opacity = 1 - q.t / .9; if (q.t > .9) { scene.remove(q.m); q.m.geometry.dispose(); q.m.material.dispose(); splash.splice(i, 1); } }
     // The Leviathan circles the edge
@@ -110,7 +110,7 @@
     R.render(scene, cam);
     // Keep it smooth: lower the sharpness if this device is struggling
     if (real < .5) { sum += real; count++; } if (sum > 1.5) { const f = count / sum; $('fps').textContent = Math.round(f) + ' fps'; if (++checks > 1 && f < 40 && dpr > 1) { dpr = Math.max(1, dpr - .25); size(); checks = 0; } sum = count = 0; }
-    window.isle = { run: (n, d = .033) => { while (n--) { aboard ? sail(d) : walk(d); ready -= d; } acts(); }, me, ship, parts, target, acts: () => [$('act1').textContent, $('hint').textContent], calls: R.info.render.calls, tris: R.info.render.triangles, aboard, held, dpr };
+    window.isle = { run: (n, d = .033) => { while (n--) { aboard ? sail(d) : walk(d); ready -= d; } acts(); }, me, ship, parts, target, levi: levi.userData.parts[0].position, acts: () => [$('act1').textContent, $('hint').textContent], calls: R.info.render.calls, tris: R.info.render.triangles, aboard, held, dpr };
   }
   // A saved spot can end up inside something after the island changes
   if (!aboard && (I.ground(me.x, me.z) < .03 || I.solid.some(s => Math.hypot(s[0] - me.x, s[1] - me.z) < s[2] - .05))) { me.x = .5; me.z = 3.6; } me.y = I.ground(me.x, me.z); refit(); if (!deep(ship.x, ship.z)) Object.assign(ship, HOME); look.x = me.x; look.z = me.z;
