@@ -35,6 +35,7 @@
 ## Saving
 - `save()` stores progress and where you stand, here and in the shared world. Call it after anything a player earns, spends or builds.
 - `GEN` in `js/state.js` is the age of the world. Raising it makes everyone start fresh, so ask Ethan first.
+- The owner can reset a realm. That leaves `{rs, t: 0}` as its save, and every save carries the `rs` it started from. A save with an older `rs` is refused, so an open tab cannot bring old progress back. Never drop `rs` when copying a save.
 - Coming back puts a player straight into their own realm at the same spot. Never make someone pick again.
 - The newest visit to a realm wins. `my.t` must only go up, and an older save never replaces a newer one.
 - To test two players on one computer, use a private window for the second one.
@@ -60,6 +61,7 @@
 | `js/foes.js` | What the Leviathan and henchmen do |
 | `js/quest.js` | The goals that teach the game, and the guide light |
 | `js/ui.js` | Buttons and panels |
+| `js/owner.js` | The Reset button, only on Ethan's devices, for testing |
 | `js/minigames/` | One file per mini game |
 | `assets/`, `tools/` | Packed free models and the script that packs them |
 | `js/net.js` | The only file that talks to Firebase |
@@ -81,6 +83,6 @@
 5. Names and numbers from other players are untrusted. Show them with `textContent`, never `innerHTML`.
 6. Old saves must keep loading. New player fields need a default in `enter()` in `js/main.js`. Also add them to `share` and `cleanSave` in `js/state.js`.
 7. Live values go through `say({...})`. Send final values, not changes. Field names must be under 12 letters.
-8. Never commit the family code, passwords or keys. Do not loosen `database.rules.json` without asking Ethan.
+8. Never commit the family code, the owner key, passwords or keys. Do not loosen `database.rules.json` without asking Ethan.
 9. Draw original characters only. No copyrighted characters, music or art.
 10. Before opening a pull request, open the game in two browser windows and play one full loop.

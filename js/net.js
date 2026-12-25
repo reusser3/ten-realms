@@ -4,11 +4,14 @@
 const Net = (() => {
   const KEY = 'tr-code';
   const clean = c => String(c || '').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
-  let code = '';
-  const fromLink = clean(decodeURIComponent(location.hash.slice(1)));
+  let code = '', link = clean(decodeURIComponent(location.hash.slice(1)));
+  // The owner link carries a key instead of the family code.
+  const owner = link.startsWith('owner-') ? link : '';
+  try { if (owner) localStorage.setItem('tr-owner', owner); } catch (e) {}
+  const fromLink = owner ? '' : link;
   try { if (fromLink) localStorage.setItem(KEY, fromLink); code = localStorage.getItem(KEY) || ''; } catch (e) { code = fromLink; }
   // Keep the code out of the address bar so it does not end up in screenshots.
-  if (fromLink) history.replaceState(null, '', location.pathname + location.search);
+  if (link) history.replaceState(null, '', location.pathname + location.search);
 
   const configured = () => !!CONFIG.databaseURL && !!window.firebase;
   const ready = () => configured() && !!code;
@@ -60,8 +63,8 @@ const Net = (() => {
     doc: path => {
       const ref = world().child(path);
       return {
-        // Never replaces a newer save with an older one. Gives false when that would have happened.
-        set: async v => (await ref.transaction(c => { const o = unpack(c); return o && o.t > v.t ? undefined : pack(v); }, undefined, false)).committed,
+        // Never replaces a newer save with an older one, or brings back progress from before a reset (`rs`). Gives false when that would have happened.
+        set: async v => (await ref.transaction(c => { const o = unpack(c); const d = o ? (v.rs || 0) - (o.rs || 0) : 1; return d < 0 || !d && o.t > v.t ? undefined : pack(v); }, undefined, false)).committed,
         get: async () => snap(ref.key, (await ref.get()).val()),
         // A short hold, so two people cannot claim one realm at the same moment.
         acquire: async ({ holder, ttlMs }) => {
@@ -76,6 +79,6 @@ const Net = (() => {
     })
   });
 
-  return { ready, why, configured, code: () => code, setCode: c => { code = clean(c); try { localStorage.setItem(KEY, code); } catch (e) {} },
+  return { ready, why, configured, code: () => code, ownerKey: () => { try { return localStorage.getItem('tr-owner') || owner; } catch (e) { return owner; } }, setCode: c => { code = clean(c); try { localStorage.setItem(KEY, code); } catch (e) {} },
     use: async what => ready() ? what === 'room' ? makeRoom() : makeDb() : null };
 })();
