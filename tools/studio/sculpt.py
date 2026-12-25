@@ -1,6 +1,8 @@
 """Sculpts smooth cartoon people from blended soft shapes and saves them as meshes. Height is 1, facing +z, x is mirrored."""
 import numpy as np, json, base64, sys, time
 from skimage.measure import marching_cubes
+GS=1.2
+SIMPLE=0   # share of triangles to drop from single-color pieces
 V=lambda *a:np.array(a,float)
 def ell(p,c,r):
     r=V(*r);q=(p-V(*c));k0=np.linalg.norm(q/r,axis=-1);k1=np.linalg.norm(q/(r*r),axis=-1);return k0*(k0-1)/np.maximum(k1,1e-9)
@@ -21,10 +23,13 @@ class Out:
     def add(s,P,N,C,I):s.P.append(P);s.N.append(N);s.C.append(np.broadcast_to(C,P.shape));s.I.append(I+s.n);s.n+=len(P)
     def mesh(s,f,lo,hi,col,g=.0085,paint=None):
         """Mesh where f<0, inside a box. Only x>=0 is worked out, the rest is mirrored in f through abs(x)."""
-        if g>.0045:g*=1.2
+        if g>.0045:g*=GS
         ax=[np.arange(a,b+g,g) for a,b in zip(lo,hi)];G=np.stack(np.meshgrid(*ax,indexing='ij'),-1);d=f(G)
         if d.min()>0:return
         v,i,_,_=marching_cubes(d,0,spacing=(g,)*3);v=v+V(*lo)
+        if SIMPLE and not paint and len(i)>400:
+            import fast_simplification as fs
+            v,i=fs.simplify(v.astype(np.float32),i.astype(np.int32),SIMPLE,agg=4);v=v.astype(float)
         e=.0012;n=np.stack([f(v+V(*o))-f(v-V(*o)) for o in((e,0,0),(0,e,0),(0,0,e))],-1);n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9
         t=np.cross(v[i[:,1]]-v[i[:,0]],v[i[:,2]]-v[i[:,0]]);
         if (t*n[i[:,0]]).sum()<0:i=i[:,::-1]
