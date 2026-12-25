@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Ten Realms</title>
-<meta name="description" content="Ten Realms is a multiplayer 3D board game world. Players pick one of ten themed realms, walk a hex map together, win credits in a tapping mini game, spend credits on resources, and build up a base they can walk inside. No dice. It looks like a bright tabletop island, similar in spirit to hex resource board games.">
+<meta name="description" content="Ten Realms is a multiplayer 3D board game world. Players pick one of ten themed realms, sail between islands together, win credits in mini games, gather resources, and build up their own island from nothing. No dice. It looks like a handmade tabletop model.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
@@ -17,9 +17,9 @@
 <p id="status">Connecting to the shared world…</p>
 </section>
 
-<div id="labels"></div>
+<div id="shade"></div><div id="labels"></div><div id="fps"></div><div id="load"><div class="big">Ten Realms</div><p>Setting up the table…</p></div>
 <div id="hud" hidden></div>
-<div id="side" hidden><button id="bmap">Whole map</button><button id="bfam">Family</button><button id="bhelp">How to play</button></div>
+<div id="side" hidden><button id="bmap">Whole map</button><button id="bship">Ship parts</button><button id="bfam">Family</button></div>
 <div id="acts" hidden><div id="hint"></div><button id="act1" class="go"></button><button id="act2"></button></div>
 <div id="toast" role="status" hidden></div>
 
@@ -32,10 +32,14 @@
 <script src="js/config.js"></script>
 <script src="js/net.js"></script>
 <script src="js/data.js"></script>
+<script src="js/island/kit.js"></script>
 <script src="js/map.js"></script>
+<script src="js/island/ship.js"></script>
+<script src="js/island/people.js"></script>
+<script src="js/island/realms.js"></script>
+<script src="js/island/rooms.js"></script>
 <script src="js/state.js"></script>
 <script src="js/world.js"></script>
-<script src="js/models.js"></script>
 <script src="js/player.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/minigames/hex-rush.js"></script>

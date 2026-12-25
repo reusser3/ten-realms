@@ -2,7 +2,7 @@
 let db=null,room=null,players={},loaded=false,offline=false,pick=-1,me=-1,my=null,grown=false,view='start',peers=[],myPeer=null;
 const pos={x:0,z:6,a:0,moving:false},target={on:false,x:0,z:0};
 const levels=p=>Object.values(p?.plots||{}).reduce((a,b)=>a+num(b?.l),0);
-const rank=p=>Object.values(p?.plots||{}).reduce((a,b)=>a+num(b?.l)*(b?.t=='mon'?3:1),0);
+const rank=p=>Object.values(p?.plots||{}).reduce((a,b)=>a+num(b?.l)*(b?.t=='mon'?3:1),0)+shipLevel(cleanShip(p?.ship))-1;
 const lvl=t=>Object.values(my.plots).filter(b=>b.t==t).reduce((a,b)=>a+b.l,0);
 /* Saves on this device are kept apart for each family code. DV marks this device and SV when this visit began. The newest visit to a realm wins. */
 const LK=k=>'tr-'+k+'-'+Net.code(),DV=ls.get('tr-device')||Math.random().toString(36).slice(2,12);ls.set('tr-device',DV);let SV=0,paused=false,savedAt=0;
@@ -17,16 +17,16 @@ const others=()=>peers.filter(p=>!p.sameTab&&!leftover(p)&&p.kind!='agent'&&Numb
 const nameOf=r=>String((r==me?my:players[r])?.name||others().find(p=>p.presence.r==r)?.presence.n||REALMS[r].n).slice(0,14);
 let guest=false,joining=false;
 /* Guests cannot write to the shared save. Their progress stays on their device, travels in presence, and someone who can write stores it for them. */
-const share=()=>{if(guest&&my)say({st:{credits:my.credits,res:my.res,plots:my.plots,best:my.best,wins:my.wins,games:my.games,invites:my.invites,at:my.at,t:my.t}})};
+const share=()=>{if(guest&&my)say({st:{credits:my.credits,res:my.res,plots:my.plots,best:my.best,wins:my.wins,games:my.games,invites:my.invites,at:my.at,hold:my.hold,ship:my.ship,sp:my.sp,ab:my.ab,t:my.t}})};
 const goGuest=()=>{guest=true;say({w:null});share();ls.set(LK('save-'+me),JSON.stringify(my))};
 const cleanSave=(q)=>{const o=q.st;if(!o||typeof o!='object'||!num(o.t))return null;const plots={};for(let i=0;i<8;i++){const b=o.plots?.[i];if(b&&BUILD[b.t])plots[i]={t:b.t,l:Math.max(1,Math.min(3,num(b.l,1)|0))}}
- return{name:String(q.n||'Guest').slice(0,14),credits:num(o.credits),res:RES.map((_,i)=>num(o.res?.[i])),plots,best:num(o.best),wins:num(o.wins),games:num(o.games),invites:(Array.isArray(o.invites)?o.invites:[]).filter(i=>REALMS[i]).slice(0,10),at:place(o.at),t:o.t}};
+ return{name:String(q.n||'Guest').slice(0,14),credits:num(o.credits),res:RES.map((_,i)=>num(o.res?.[i])),plots,best:num(o.best),wins:num(o.wins),games:num(o.games),invites:(Array.isArray(o.invites)?o.invites:[]).filter(i=>REALMS[i]).slice(0,10),at:place(o.at),hold:RES.map((_,i)=>Math.max(0,num(o.hold?.[i]))),ship:cleanShip(o.ship),sp:place(o.sp),ab:o.ab===true,t:o.t}};
 const stored={},busyR={};
 async function relay(i){if(busyR[i])return;busyR[i]=true;while(my&&!guest&&!offline&&db&&i!=me&&num(players[i]?.t)>num(stored[i])){const t=players[i].t;try{await db.doc('realms/r'+i).set(JSON.parse(JSON.stringify(players[i])));stored[i]=t}catch(e){break}await new Promise(r=>setTimeout(r,1200))}busyR[i]=false}
 function absorb(){const wr=others().filter(p=>p.presence.w).map(p=>p.peer);const lead=my&&!guest&&!offline&&db&&myPeer&&wr.every(x=>myPeer<x);
  for(const p of others()){const i=p.presence.r;if(i===me)continue;const c=cleanSave(p.presence);if(!c)continue;if(c.t>num(players[i]?.t)){players[i]=c;refreshBase(i)}if(lead&&num(players[i]?.t)>num(stored[i]))relay(i)}}
 let saving=false,dirty=false;
-async function save(){if(!my||paused)return;my.at=[+pos.x.toFixed(1),+pos.z.toFixed(1),+pos.a.toFixed(2)];my.t=Math.max(Date.now(),num(my.t)+1);savedAt=Date.now();players[me]=my;hud();ls.set(LK('save-'+me),JSON.stringify(my));if(guest){share();return}dirty=true;if(saving)return;saving=true;
+async function save(){if(!my||paused)return;my.sp=[+boat.x.toFixed(1),+boat.z.toFixed(1),+boat.a.toFixed(2)];my.ab=aboard;my.at=[+pos.x.toFixed(1),+pos.z.toFixed(1),+pos.a.toFixed(2)];my.t=Math.max(Date.now(),num(my.t)+1);savedAt=Date.now();players[me]=my;hud();ls.set(LK('save-'+me),JSON.stringify(my));if(guest){share();return}dirty=true;if(saving)return;saving=true;
  while(dirty){dirty=false;try{if(await db.doc('realms/r'+me).set(JSON.parse(JSON.stringify(my)))===false)return comeBack()}catch(e){await new Promise(r=>setTimeout(r,1500));try{await db.doc('realms/r'+me).set(JSON.parse(JSON.stringify(my)))}catch(e2){dirty=false;goGuest()}}}saving=false}
 const say=p=>{if(room)room.presence(p).catch(()=>{})};
 /* Save where you stand: soon after you stop, every few seconds while you walk, and when the page is hidden or closed. */

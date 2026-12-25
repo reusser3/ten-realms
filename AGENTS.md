@@ -11,14 +11,20 @@
 - The main enemy is the Leviathan (may change). Everyone fights it together now and then; solo players can fight its scouts.
 - Seasons change only how the world looks.
 
-## Decided, not built yet
-- The hex map will be replaced. New map: a chain of islands with sea between them. Do not add new things that depend on hexes.
-- Look: a handmade tabletop model, like a painted miniature board game. Each realm has its own style within that look.
-- Everyone starts with a level 1 ship styled after their realm, and upgrades its parts. Ships are how you travel between islands.
-- Ships have five parts, level 1 to 10: hull (toughness), sails (speed), cargo (carry more), weapons (Leviathan fights), figurehead (looks only). Each part changes how the ship looks. The whole ship also grows at ship level 5 and 10 (ship level = average of the parts).
-- `island.html` is a test of the new look and sailing with the Castle realm. It does not use the shared world yet. The current game stays in `index.html` until the new map is ready.
+## The world now
+- A wooden tray of sea with the Arena in the middle, five small islands to gather on, ten home islands, and five more islands that rise when the family has 8 building levels.
+- Everyone starts with a level 1 ship and an empty island, and builds everything on it. Plot 0 on the hill is only for the great hall. Buildings have levels 1 to 3 and can be entered.
+- Gathering costs credits and fills the ship's hold. Resources count only after unloading at home.
+- Home islands are invite only. Nobody can land on an owned island without an invite.
+- Look: a handmade tabletop model. Each realm has its own buildings, plants, clothes, rooms and ship.
+- Ships have five parts, level 1 to 10: hull, sails (speed), cargo (hold size), weapons (range), figurehead (looks only). The whole ship also changes at ship level 5 and 10 (the average of the parts).
 - Money is called credits. A player's level is called rank.
-- Resources: timber, stone, food, iron, crystal, Leviathan scales, plus one special good that only each realm makes. Big upgrades need goods from other realms.
+- Crates and target rafts are separate for every player, so nobody races for them.
+
+## Decided, not built yet
+- One special good that only each realm makes, and trading. Big upgrades should need goods from other realms.
+- Leviathan scales from fighting the Leviathan. It only swims by for now, and the hull does nothing yet.
+- Agreed duels between players, and more mini games at the Arena.
 
 ## Saving
 - `save()` stores progress and where you stand, here and in the shared world. Call it after anything a player earns, spends or builds.
@@ -29,18 +35,27 @@
 ## Where things are
 | File | What |
 |---|---|
-| `js/data.js` | Realms, costs, rewards text, seasons |
-| `js/map.js` | Hex map and building plots |
+| `js/data.js` | Realms, costs, rewards text, season names |
+| `js/map.js` | Islands, ground height, docks, building plots, places to gather. No drawing |
+| `js/island/kit.js` | Shapes, free models, materials, and joining pieces so phones stay fast |
+| `js/island/realms.js` | Each realm's ground, plants and buildings |
+| `js/island/rooms.js` | The inside of buildings |
+| `js/island/ship.js` | Ships: parts, levels and each realm's look |
+| `js/island/people.js` | Player characters and the Leviathan |
 | `js/state.js` | Player data and saving |
-| `js/models.js` | 3D looks of realms, buildings, characters |
-| `js/world.js` | 3D scene |
-| `js/player.js` | Movement and camera |
+| `js/world.js` | 3D scene, sea, seasons, labels |
+| `js/player.js` | Walking, sailing, camera, crates and targets |
 | `js/ui.js` | Buttons and panels |
 | `js/minigames/` | One file per mini game |
-| `island.html`, `js/island/` | Test island: `kit.js` shapes and models, `ship.js` ships, `isle.js` land and sea, `people.js` characters, `play.js` controls |
 | `assets/`, `tools/` | Packed free models and the script that packs them |
 | `js/net.js` | The only file that talks to Firebase |
 | `js/main.js` | Start screen and joining |
+
+## Good to know
+- `pos` is the player, `boat` is their ship, `aboard` says if they are on it. Positions with x above 500 are inside a building: `baseOf(x)` gives the realm and `plotOf(x)` the plot.
+- Build shapes inside `Kit.make(() => { ... })`. It joins them into one or two pieces. Avoid adding many separate meshes to the scene.
+- Shadows are drawn only when needed. Call `shade()` after changing something that stands still. Moving things use `flat()` and `blob()`.
+- Mini games open from the Arena with `lobby()`. They can use `panel`, `item`, `say`, `others`, `my`, `save` and `toast`, as `js/minigames/hex-rush.js` does.
 
 ## How to work
 1. Never push straight to `main`. Make a branch and open a pull request. Keep each one to one feature.
