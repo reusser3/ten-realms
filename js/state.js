@@ -2,21 +2,38 @@
 let db=null,room=null,players={},loaded=false,offline=false,pick=-1,me=-1,my=null,grown=false,view='start',peers=[],myPeer=null;
 const pos={x:0,z:6,a:0,moving:false},target={on:false,x:0,z:0};
 const levels=p=>Object.values(p?.plots||{}).reduce((a,b)=>a+num(b?.l),0);
-const renown=p=>Object.values(p?.plots||{}).reduce((a,b)=>a+num(b?.l)*(b?.t=='mon'?3:1),0);
+const rank=p=>Object.values(p?.plots||{}).reduce((a,b)=>a+num(b?.l)*(b?.t=='mon'?3:1),0);
 const lvl=t=>Object.values(my.plots).filter(b=>b.t==t).reduce((a,b)=>a+b.l,0);
-const others=()=>peers.filter(p=>!p.sameTab&&p.kind!='agent'&&Number.isInteger(p.presence.r)&&REALMS[p.presence.r]);
+/* Saves on this device are kept apart for each family code. DV marks this device and SV when this visit began. The newest visit to a realm wins. */
+const LK=k=>'tr-'+k+'-'+Net.code(),DV=ls.get('tr-device')||Math.random().toString(36).slice(2,12);ls.set('tr-device',DV);let SV=0,paused=false,savedAt=0;
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
+const lastRealm=()=>{const r=ss.get(LK('realm'))??ls.get(LK('realm'));return r!==null&&r!==''&&REALMS[+r]?+r:-1};
+const rememberRealm=r=>{ss.set(LK('realm'),r);ls.set(LK('realm'),r)};
+const localSave=r=>{try{const l=JSON.parse(ls.get(LK('save-'+r))||'null');return l&&l.name?cleanSave({n:l.name,st:l}):null}catch(e){return null}};
+const place=a=>Array.isArray(a)&&a.length==3&&a.every(v=>typeof v=='number'&&isFinite(v))?a:null;
+/* A closed page can look present for a minute. Leftovers from this same device are not another player. */
+const leftover=p=>p.presence.dv===DV&&(me<0||p.presence.r===me);
+const others=()=>peers.filter(p=>!p.sameTab&&!leftover(p)&&p.kind!='agent'&&Number.isInteger(p.presence.r)&&REALMS[p.presence.r]);
 const nameOf=r=>String((r==me?my:players[r])?.name||others().find(p=>p.presence.r==r)?.presence.n||REALMS[r].n).slice(0,14);
 let guest=false,joining=false;
 /* Guests cannot write to the shared save. Their progress stays on their device, travels in presence, and someone who can write stores it for them. */
-const share=()=>{if(guest&&my)say({st:{credits:my.credits,res:my.res,plots:my.plots,best:my.best,wins:my.wins,games:my.games,invites:my.invites,t:my.t}})};
-const goGuest=()=>{guest=true;say({w:null});share();try{ls.set('tr-save-'+me,JSON.stringify(my))}catch(e){}};
+const share=()=>{if(guest&&my)say({st:{credits:my.credits,res:my.res,plots:my.plots,best:my.best,wins:my.wins,games:my.games,invites:my.invites,at:my.at,t:my.t}})};
+const goGuest=()=>{guest=true;say({w:null});share();ls.set(LK('save-'+me),JSON.stringify(my))};
 const cleanSave=(q)=>{const o=q.st;if(!o||typeof o!='object'||!num(o.t))return null;const plots={};for(let i=0;i<8;i++){const b=o.plots?.[i];if(b&&BUILD[b.t])plots[i]={t:b.t,l:Math.max(1,Math.min(3,num(b.l,1)|0))}}
- return{name:String(q.n||'Guest').slice(0,14),credits:num(o.credits),res:RES.map((_,i)=>num(o.res?.[i])),plots,best:num(o.best),wins:num(o.wins),games:num(o.games),invites:(Array.isArray(o.invites)?o.invites:[]).filter(i=>REALMS[i]).slice(0,10),t:o.t}};
+ return{name:String(q.n||'Guest').slice(0,14),credits:num(o.credits),res:RES.map((_,i)=>num(o.res?.[i])),plots,best:num(o.best),wins:num(o.wins),games:num(o.games),invites:(Array.isArray(o.invites)?o.invites:[]).filter(i=>REALMS[i]).slice(0,10),at:place(o.at),t:o.t}};
 const stored={},busyR={};
 async function relay(i){if(busyR[i])return;busyR[i]=true;while(my&&!guest&&!offline&&db&&i!=me&&num(players[i]?.t)>num(stored[i])){const t=players[i].t;try{await db.doc('realms/r'+i).set(JSON.parse(JSON.stringify(players[i])));stored[i]=t}catch(e){break}await new Promise(r=>setTimeout(r,1200))}busyR[i]=false}
 function absorb(){const wr=others().filter(p=>p.presence.w).map(p=>p.peer);const lead=my&&!guest&&!offline&&db&&myPeer&&wr.every(x=>myPeer<x);
  for(const p of others()){const i=p.presence.r;if(i===me)continue;const c=cleanSave(p.presence);if(!c)continue;if(c.t>num(players[i]?.t)){players[i]=c;refreshBase(i)}if(lead&&num(players[i]?.t)>num(stored[i]))relay(i)}}
 let saving=false,dirty=false;
-async function save(){if(!my)return;my.t=Date.now();players[me]=my;hud();if(guest){ls.set('tr-save-'+me,JSON.stringify(my));share();return}dirty=true;if(saving)return;saving=true;
- while(dirty){dirty=false;try{await db.doc('realms/r'+me).set(JSON.parse(JSON.stringify(my)))}catch(e){await new Promise(r=>setTimeout(r,1500));try{await db.doc('realms/r'+me).set(JSON.parse(JSON.stringify(my)))}catch(e2){dirty=false;goGuest()}}}saving=false}
+async function save(){if(!my||paused)return;my.at=[+pos.x.toFixed(1),+pos.z.toFixed(1),+pos.a.toFixed(2)];my.t=Math.max(Date.now(),num(my.t)+1);savedAt=Date.now();players[me]=my;hud();ls.set(LK('save-'+me),JSON.stringify(my));if(guest){share();return}dirty=true;if(saving)return;saving=true;
+ while(dirty){dirty=false;try{if(await db.doc('realms/r'+me).set(JSON.parse(JSON.stringify(my)))===false)return comeBack()}catch(e){await new Promise(r=>setTimeout(r,1500));try{await db.doc('realms/r'+me).set(JSON.parse(JSON.stringify(my)))}catch(e2){dirty=false;goGuest()}}}saving=false}
 const say=p=>{if(room)room.presence(p).catch(()=>{})};
+/* Save where you stand: soon after you stop, every few seconds while you walk, and when the page is hidden or closed. */
+const moved=()=>my&&(!my.at||Math.hypot(my.at[0]-pos.x,my.at[1]-pos.z)>.4);
+function autosave(){if(!moved()||paused)return;const d=Date.now()-savedAt;if(d>(pos.moving?6000:1500))save()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&moved())save()});addEventListener('pagehide',()=>{if(moved())save()});
+/* After a long sleep this page may be out of date, so load the newest save before playing on. */
+function comeBack(){if(paused)return;paused=true;view='paused';toast('Getting you back in…');const go=()=>fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(()=>location.reload()).catch(()=>setTimeout(go,3000));go()}
+/* The same realm was opened on another device or tab. Stop here so two copies never save over each other. */
+function stepAside(){if(paused)return;paused=true;match=null;$('rush').hidden=true;panel('Your realm is open somewhere else',p=>p.append(el('p','Everything is saved. You can carry on here at any time.')),[['Play here',()=>location.reload(),'go']]);$('panel').querySelector('.foot').lastChild.remove();$('side').hidden=true;view='paused';say({r:null,lobby:null,match:null})}

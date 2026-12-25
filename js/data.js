@@ -17,7 +17,7 @@ const BUILD={
  work:{n:'Workshop',c:[2,3,0,0],d:'+1 resource every time you gather, per level'},
  market:{n:'Market',c:[2,0,3,0],d:'Gathering costs 1 credit less, per level'},
  yard:{n:'Training yard',c:[1,2,2,1],d:'+3 credits from every mini game, per level'},
- mon:{n:'Monument',c:[1,3,1,3],d:'Counts triple toward your renown'}};
+ mon:{n:'Monument',c:[1,3,1,3],d:'Counts triple toward your rank'}};
 const SEASONS=[
  {n:'Spring',grass:0x8cc663,leaf:0xf2a7c3,wheat:0xa8d25a,sky:0x9fdcf0,p:0xffc4dc},
  {n:'Summer',grass:0x6fb34a,leaf:0x2f8a43,wheat:0xf2c53d,sky:0x7fd0f2,p:0},
