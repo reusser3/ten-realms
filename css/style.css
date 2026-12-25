@@ -33,7 +33,7 @@ button:disabled{opacity:.5;cursor:default}
 #acts{position:fixed;z-index:3;left:12px;right:12px;bottom:22px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 #acts button{pointer-events:auto;font-size:17px;min-height:52px;max-width:100%;box-shadow:0 4px 0 #0003}
 #hint{color:#fff;background:#083e52d9;border-radius:10px;padding:6px 12px;font-size:15px;text-align:center;max-width:440px}
-#toast{position:fixed;z-index:9;left:50%;top:150px;transform:translateX(-50%);width:max-content;max-width:88%;background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;text-align:center}
+#toast{position:fixed;z-index:9;left:50%;top:calc(205px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:88%;background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;text-align:center}
 #toast button{margin:8px 4px 0;color:var(--ink)}
 #labels{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}
 #labels div{position:absolute;left:0;top:0;white-space:nowrap;font-weight:800;font-size:14px;color:#fff;background:#083e52c9;border-radius:8px;padding:1px 8px;will-change:transform}
@@ -60,3 +60,18 @@ button:disabled{opacity:.5;cursor:default}
 #panel.ship{max-height:52%}
 #panel .bar{display:flex;gap:3px;margin-top:5px}#panel .bar i{flex:1;height:8px;border-radius:3px;background:var(--soft)}#panel .bar i.on{background:var(--gold)}
 #labels .dim{background:#0e2a35a0;font-size:12px;font-weight:600}#labels .gold{background:var(--gold);color:#3a2a05}
+#labels .arena{background:linear-gradient(#ffd45e,#f0a020);color:#3a2205;font-size:17px;padding:4px 14px;border-radius:10px;box-shadow:0 0 18px #ffb52e90}
+#goal{position:fixed;z-index:3;left:12px;top:calc(84px + env(safe-area-inset-top));max-width:min(64vw,420px);background:#fff6d8;color:#3a2a05;border-left:5px solid var(--gold);border-radius:4px 10px 10px 4px;padding:8px 14px;font-weight:800;font-size:15px;line-height:1.35;box-shadow:0 2px 8px #0005;pointer-events:none}
+#goal.new{animation:goal .7s}@keyframes goal{0%{transform:scale(.9);background:#ffe07a}50%{transform:scale(1.05)}}
+#side .off{display:none}
+#stick{position:fixed;z-index:4;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:#0003;border:3px solid #fff8;pointer-events:none}#stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fffc}
+@media(prefers-reduced-motion:reduce){#goal.new{animation:none}}
+#panel .pick{margin:8px 0}#panel .pick h3{font-size:14px;color:#3d616e;margin:0 0 4px}#panel .opts{display:flex;flex-wrap:wrap;gap:6px}#panel .opts button{min-height:44px;padding:6px 12px;background:var(--soft);color:var(--ink);font-size:14px;box-shadow:none}#panel .opts button[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:1px}#panel .opts .sw{width:44px;padding:0;border-radius:50%}
+@media(min-width:901px){#panel.ship{left:auto;right:12px;transform:none;width:360px;max-height:calc(100vh - 24px);bottom:12px}}
+#dread{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,#04101a30 20%,#04060cd9 100%)}
+#dread.hit{animation:hit .6s}@keyframes hit{0%{background:#d8200080;opacity:1}100%{opacity:.4}}
+#hearts{position:fixed;z-index:3;left:10px;bottom:calc(26px + env(safe-area-inset-bottom));background:#083e52d9;color:#fff;border-radius:10px;padding:4px 12px;font-weight:800;font-size:16px;letter-spacing:1px;pointer-events:none;white-space:nowrap}
+#boss{position:fixed;z-index:3;left:50%;top:calc(168px + env(safe-area-inset-top));transform:translateX(-50%);width:min(80vw,440px);text-align:center;color:#fff;font-size:18px;text-shadow:0 2px 4px #000;pointer-events:none}
+#boss div{height:14px;border-radius:7px;background:#000a;border:2px solid #fff6;overflow:hidden}#boss i{display:block;height:100%;background:linear-gradient(90deg,#ff3a12,#ffb52e);transition:width .3s}
+#labels .foe{background:#7a1420e0}
+.war #goal,.war #hud,.war #bship,.war #bfam{display:none!important}.war #boss{top:calc(14px + env(safe-area-inset-top));width:min(62vw,440px)}

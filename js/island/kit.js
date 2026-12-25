@@ -32,7 +32,7 @@ const Kit = (() => {
     if (cache[name]) return cache[name]; const d = info[name], g = new T.BufferGeometry();
     g.setAttribute('position', new T.BufferAttribute(new Float32Array(bin, d.p, d.n * 3), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(new Int8Array(bin, d.m, d.n * 3)).map(v => v / 127), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(bin, d.u, d.n * 2), 2)); g.setIndex(new T.BufferAttribute(new Uint16Array(bin, d.x, d.i), 1)); return cache[name] = g;
   }
-  const K = { T, col, noise, wear, paint, model, time, tint, load, nature: false, geo, info: n => info[n], at: null };
+  const K = { T, col, SEASON, noise, wear, paint, model, time, tint, load, nature: false, geo, info: n => info[n], at: null };
   // Pieces
   const add = K.add = (g, c, x = 0, y = 0, z = 0, f) => { const own = c && c.isMaterial, m = new T.Mesh(g, own ? c : K.nature ? paintN : paint); if (!own) m.userData.c = c; m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; f && f(m); K.at.add(m); return m; };
   K.put = (name, x, z, o = {}) => add(geo(name), K.nature || o.nature ? modelN : model, x, o.y || 0, z, m => { m.rotation.y = o.r || 0; m.scale.setScalar(o.s || 1); });

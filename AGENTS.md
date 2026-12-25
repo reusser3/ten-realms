@@ -3,31 +3,38 @@
 ## The game
 - Up to 10 family members, one realm each. Everyone plays for themselves; some mini games may use teams.
 - No dice and no luck deciding results. Mini games must be fair: same challenge for every player.
-- Loop: mini games give credits, credits gather resources, resources build and upgrade bases.
+- Loop: mini games give credits, credits gather resources, resources build and upgrade bases, buildings open new islands.
+- The game teaches itself while you play. No list of rules at the start. New things need a step in `js/quest.js`.
+- Always save finished work to GitHub, through a branch and a pull request.
 - Playing alone must always be able to earn credits, but less than playing together.
 - Open world: go anywhere, except into another player's base without an invite.
 - The world never ends. Track wins, rank and best scores.
 - Player battles are agreed duels only. The loser gives up some resources.
-- The main enemy is the Leviathan (may change). Everyone fights it together now and then; solo players can fight its scouts.
+- The main enemy is the Leviathan, a huge black deep sea horror. Everyone fights it together now and then; solo players can fight its henchmen.
 - Seasons change only how the world looks.
 
 ## The world now
-- A wooden tray of sea with the Arena in the middle, five small islands to gather on, ten home islands, and five more islands that rise when the family has 8 building levels.
-- Everyone starts with a level 1 ship and an empty island, and builds everything on it. Plot 0 on the hill is only for the great hall. Buildings have levels 1 to 3 and can be entered.
+- A big sea with the Arena in the middle: a floating island over a whirlpool, built inside a sea monster skeleton. It is the main event and must stand out.
+- Three rings around it: five gathering islands, ten home islands, five far gathering islands. Every island is walked in 3rd person; a home island takes about 30 seconds to cross.
+- Timber, Quarry and Farm island are open from the start. Storms cover the others until you have enough building levels (`NEEDS` and `FAR_NEEDS` in `js/map.js`). Building spots open with the level of the great hall (`PLOT_NEEDS`), and a building cannot be a higher level than the hall.
+- The ten realms: Mushroom forest, Greek and Roman, Chinese temple, Jungle, Desert, Viking, Pirate cove, Volcano forge, Sky islands, Undersea. Each has its own buildings, plants, rooms, ship, and clothes to choose from.
+- A character is a text of 11 digits (`my.look`, sent as `lk`). `Folk.PARTS(realm)` lists the choices. Only add choices at the end of a list, so old looks keep working.
+- Everyone starts with a level 1 ship and an empty island. Plot 0 on the hill is only for the great hall. Buildings have levels 1 to 3 and can be entered.
 - Gathering costs credits and fills the ship's hold. Resources count only after unloading at home.
-- Home islands are invite only. Nobody can land on an owned island without an invite.
-- Look: a handmade tabletop model. Each realm has its own buildings, plants, clothes, rooms and ship.
-- Ships have five parts, level 1 to 10: hull, sails (speed), cargo (hold size), weapons (range), figurehead (looks only). The whole ship also changes at ship level 5 and 10 (the average of the parts).
+- Home islands are invite only.
+- The Leviathan passes by on a ring between the islands and dives under ships. Every 20 minutes it surfaces to fight for 5 minutes. Hits from everyone add up (`lv`). It gives 4 scales and 60 credits.
+- Henchmen belong to each player alone: drowned pirates, anglerfish hunters, siren wraiths (at sea) and crab brutes (on islands). They appear at 2, 3, 4 and 5 building levels, and give a scale. Attacks always show a red circle first.
+- Ship parts go from level 1 to 10: hull (how many hits it takes), sails (speed), cargo (hold size), weapons (range and damage), figurehead (looks only). From level 5 they also cost scales.
 - Money is called credits. A player's level is called rank.
-- Crates and target rafts are separate for every player, so nobody races for them.
+- Crates and target rafts are separate for every player.
 
 ## Decided, not built yet
 - One special good that only each realm makes, and trading. Big upgrades should need goods from other realms.
-- Leviathan scales from fighting the Leviathan. It only swims by for now, and the hull does nothing yet.
 - Agreed duels between players, and more mini games at the Arena.
 
 ## Saving
 - `save()` stores progress and where you stand, here and in the shared world. Call it after anything a player earns, spends or builds.
+- `GEN` in `js/state.js` is the age of the world. Raising it makes everyone start fresh, so ask Ethan first.
 - Coming back puts a player straight into their own realm at the same spot. Never make someone pick again.
 - The newest visit to a realm wins. `my.t` must only go up, and an older save never replaces a newer one.
 - To test two players on one computer, use a private window for the second one.
@@ -41,11 +48,17 @@
 | `js/island/realms.js` | Each realm's ground, plants and buildings |
 | `js/island/rooms.js` | The inside of buildings |
 | `js/island/ship.js` | Ships: parts, levels and each realm's look |
-| `js/island/people.js` | Player characters and the Leviathan |
+| `js/island/people.js` | Player characters and everything they can wear |
+| `js/island/arena.js` | The Arena and the whirlpool |
+| `js/island/beasts.js` | Shapes of the Leviathan and its henchmen |
 | `js/island/setting.js` | What surrounds the world: the wooden table or open ocean, and clouds on the map |
 | `js/state.js` | Player data and saving |
 | `js/world.js` | 3D scene, sea, seasons, labels |
-| `js/player.js` | Walking, sailing, camera, crates and targets |
+| `js/view.js` | Camera, touch and keys, grass around your feet |
+| `js/player.js` | Walking, sailing, crates and targets |
+| `js/path.js` | Finds the way on foot around hills and houses |
+| `js/foes.js` | What the Leviathan and henchmen do |
+| `js/quest.js` | The goals that teach the game, and the guide light |
 | `js/ui.js` | Buttons and panels |
 | `js/minigames/` | One file per mini game |
 | `assets/`, `tools/` | Packed free models and the script that packs them |
@@ -54,6 +67,7 @@
 
 ## Good to know
 - `pos` is the player, `boat` is their ship, `aboard` says if they are on it. Positions with x above 500 are inside a building: `baseOf(x)` gives the realm and `plotOf(x)` the plot.
+- Islands are made in their own small units and scaled up by `l.S`. Use `toWorld(l, x, z)` to turn island units into world positions. People are half size outside (`CH`) and full size in rooms.
 - Build shapes inside `Kit.make(() => { ... })`. It joins them into one or two pieces. Avoid adding many separate meshes to the scene.
 - On the whole map (`far`), `mapK` goes to 1 and `scene.scale.y` makes everything taller. Divide by `scene.scale.y` when turning a world height back into a scene height.
 - Shadows are drawn only when needed. Call `shade()` after changing something that stands still. Moving things use `flat()` and `blob()`.
