@@ -42,6 +42,7 @@
 | `js/island/rooms.js` | The inside of buildings |
 | `js/island/ship.js` | Ships: parts, levels and each realm's look |
 | `js/island/people.js` | Player characters and the Leviathan |
+| `js/island/setting.js` | What surrounds the world: the wooden table or open ocean, and clouds on the map |
 | `js/state.js` | Player data and saving |
 | `js/world.js` | 3D scene, sea, seasons, labels |
 | `js/player.js` | Walking, sailing, camera, crates and targets |
@@ -54,6 +55,7 @@
 ## Good to know
 - `pos` is the player, `boat` is their ship, `aboard` says if they are on it. Positions with x above 500 are inside a building: `baseOf(x)` gives the realm and `plotOf(x)` the plot.
 - Build shapes inside `Kit.make(() => { ... })`. It joins them into one or two pieces. Avoid adding many separate meshes to the scene.
+- On the whole map (`far`), `mapK` goes to 1 and `scene.scale.y` makes everything taller. Divide by `scene.scale.y` when turning a world height back into a scene height.
 - Shadows are drawn only when needed. Call `shade()` after changing something that stands still. Moving things use `flat()` and `blob()`.
 - Mini games open from the Arena with `lobby()`. They can use `panel`, `item`, `say`, `others`, `my`, `save` and `toast`, as `js/minigames/hex-rush.js` does.
 

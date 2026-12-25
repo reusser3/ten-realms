@@ -1,4 +1,6 @@
 /* Walking, sailing, the camera, touch and keyboard. */
+/* The whole map: turn it with a drag, tilt it, zoom it. mapK goes from 0 (following you) to 1 (map). */
+const map={yaw:-.25,tilt:.54,zoom:1};let mapK=0;
 let zoom=1,far=false,last=0,camAt={x:0,z:0},curD=0,aboard=false;const keys={},boat={x:0,z:0,a:0,v:0,turn:0};
 const turnTo=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const solidsAt=(x,z)=>{if(x>500)return roomNow?.solid.map(s=>[s[0]+roomNow.x,s[1],s[2]])||[];const l=nearLand(x,z).l;return l?l.built.length?l.solid.concat(l.built):l.solid:[]};
@@ -46,7 +48,7 @@ let shadeTex=null;function blob(w,h){shadeTex=shadeTex||Kit.canvas((x,n)=>{const
 function fig(id,r){let f=figs[id];if(!f||f.r!==r){if(f){scene.remove(f.g,f.s)}f=figs[id]={g:flat(Folk.person(r)),s:blob(.44,.44),r};scene.add(f.g)}f.seen=frame;return f}
 function shipFor(id,r,parts){const key=r+JSON.stringify(parts);let f=ships[id];if(!f||f.key!==key){const o=f;if(f){scene.remove(f.g,f.s);Kit.free(f.g)}const g=flat(buildShip(parts,r));g.scale.setScalar(.92);scene.add(g);f=ships[id]={g,key,s:blob(g.userData.size.L*1.25,g.userData.size.W*1.85),x:o?.x,z:o?.z,a:o?.a}}f.seen=frame;return f}
 function drawShip(f,x,z,a,t,lean){const s=f.g.userData.size,fl=s.fly,b=calm?0:Math.sin(t*1.5+x)*(fl?.07:.025),w=calm?0:Math.sin(t*1.1+z)*.025;f.g.position.set(x,.1+fl+b,z);f.g.rotation.set(w-lean,a,w*.6,'YXZ');f.s.position.set(x+.2+fl*.5,.03,z-.15-fl*.4);f.s.rotation.y=a;f.g.userData.flags.forEach((m,i)=>{const p=m.geometry.attributes.position;for(let j=0;j<p.count;j++)p.setZ(j,Math.sin(t*6+p.getX(j)*14+i)*.035*Math.min(1,-p.getX(j)*5));p.needsUpdate=true})}
-const helm=(f)=>{const s=f.g.userData.size;f.g.updateMatrixWorld();return f.g.localToWorld(v3.set(s.helm,s.deck+.02,0))};
+const helm=(f)=>{const s=f.g.userData.size;f.g.updateMatrixWorld();const v=f.g.localToWorld(v3.set(s.helm,s.deck+.02,0));v.y/=scene.scale.y;return v};
 const partsOf=v=>cleanShip(typeof v=='string'&&v.length<40?Object.fromEntries(v.split(',').map((n,i)=>[PARTS[i]?.k,+n])):v),packShip=p=>PARTS.map(q=>p[q.k]).join();
 let levi=null;const wake=[];let wakeAt=0,wakeN=0;
 function loop(ms){requestAnimationFrame(loop);const t=ms/1000;if(my&&last&&t-last>60&&!offline&&!paused)comeBack();const real=t-last,dt=Math.min(.1,real||0);last=t;if(!$('rush').hidden)return;frame++;setSeason();Kit.time.value=calm?0:t;
@@ -64,21 +66,28 @@ function loop(ms){requestAnimationFrame(loop);const t=ms/1000;if(my&&last&&t-las
  REALMS.forEach((_,r)=>{if(seenShips[r]||!players[r]?.name)return;const h=shipHome(r);drawShip(shipFor('s'+r,r,partsOf(players[r].ship)),h.x,h.z,h.a,t,0)});
  for(const id in figs)if(figs[id].seen!==frame){scene.remove(figs[id].g,figs[id].s);delete figs[id]}for(const id in ships)if(ships[id].seen!==frame){scene.remove(ships[id].g,ships[id].s);Kit.free(ships[id].g);delete ships[id]}
  moveSea(dt,t);{const a0=calm?2.2:Date.now()/1000%100000*.03,r=SEA-3.1;levi.userData.parts.forEach((p,i)=>{const a=a0-[0,.062,.113,.148][i];p.position.set(Math.cos(a)*r,i?Math.sin(t*1.4-i*.9)*.14-.05:Math.sin(t*.9)*.12-.15,Math.sin(a)*r);p.rotation.y=-a-Math.PI/2})}
- const inB=baseOf(pos.x),start=view=='start',top=far||start;if(inB<0)for(const l of LANDS){if(l.late&&!grown)continue;if(l.kind=='wild'?aboard&&!far:top||aboard)label('l'+l.id,l.kind=='arena'?'Arena':l.kind=='wild'?WILD[l.i]:players[l.i]?.name?nameOf(l.i):REALMS[l.i].n,l.x,l.kind=='home'?(l.i==SKY?5:3.6):2.6,l.z,l.kind=='home'&&l.i===me?'mine':'')}
- const tall=Math.max(1,Math.min(1.7,.82/cam.aspect)),yard=shipOpen&&view=='panel';
- if(start){const a=calm?.6:t*.05,d=62*Math.max(1,.8/cam.aspect);cam.position.set(Math.sin(a)*d,d*.62,Math.cos(a)*d);cam.lookAt(0,cam.aspect<1?-34:-12,0);camAt={x:0,z:0};shadows(0,0)}
- else{const F=far&&inB<0,k=Math.min(1,dt*5),fx=F?0:yard?boat.x:inB>=0&&roomNow?roomNow.x+(pos.x-roomNow.x)*.35:pos.x,fz=F?3:yard?boat.z:inB>=0?pos.z*.25:pos.z,L=boatSize();if(Math.hypot(fx-camAt.x,fz-camAt.z)>60&&!F)camAt={x:fx,z:fz};camAt.x+=(fx-camAt.x)*k;camAt.z+=(fz-camAt.z)*k;const want=F?(grown?92:72)/2/Math.tan(.279)/Math.min(1,cam.aspect)*1.02:(yard?4.6+L*2.3:inB>=0?10.6:(aboard?14+L*1.3:9.4)*zoom)*tall;curD=curD?curD+(want-curD)*k:want;const fl=flies(me)?1.5:0,y=F?0:yard?.55+fl-curD*.15:aboard?.3+fl*.6:inB>=0?.45:ground(pos.x,pos.z)+.2,up=F?.85:yard?.5:inB>=0?.6:.66;camY+=(y-camY)*k;cam.position.set(camAt.x+(F?0:curD*.13),camY+curD*up,camAt.z+curD*(F?.53:.78));cam.lookAt(camAt.x,camY,camAt.z);shadows(camAt.x,camAt.z)}
- scene.fog.near=top?2000:60;scene.fog.far=top?3000:150;
+ const inB=baseOf(pos.x),start=view=='start',top=far||start,thin=cam.aspect<.8;if(inB<0)for(const l of LANDS){if(l.late&&!grown)continue;const home=l.kind=='home',mine=home&&l.i===me,has=home&&players[l.i]?.name;if(start?has:l.kind=='wild'?far?!thin:aboard:far||aboard)label('l'+l.id,l.kind=='arena'?'Arena':home?mine?'Your island':has?nameOf(l.i):REALMS[l.i].n:WILD[l.i],l.x,home?(l.i==SKY?5:3.6):2.6,l.z,mine?'mine':has||!top?'':l.kind=='arena'?'gold':'dim')}
+ const tall=Math.max(1,Math.min(1.7,.82/cam.aspect)),yard=shipOpen&&view=='panel',k=Math.min(1,dt*5);
+ mapK+=((top?1:0)-mapK)*(start?1:Math.min(1,dt*4.5));if(Math.abs((top?1:0)-mapK)<.002)mapK=top?1:0;const e=mapK*mapK*(3-2*mapK);scene.scale.y=1+.45*e;
+ {const fx=start?0:yard?boat.x:inB>=0&&roomNow?roomNow.x+(pos.x-roomNow.x)*.35:pos.x,fz=start?0:yard?boat.z:inB>=0?pos.z*.25:pos.z,L=my?boatSize():2;if(Math.hypot(fx-camAt.x,fz-camAt.z)>60)camAt={x:fx,z:fz};camAt.x+=(fx-camAt.x)*k;camAt.z+=(fz-camAt.z)*k;const want=(yard?4.6+L*2.3:inB>=0?10.6:(aboard?14+L*1.3:9.4)*zoom)*tall;curD=curD?curD+(want-curD)*k:want;const fl=flies(me)?1.5:0,y=yard?.55+fl-curD*.15:aboard?.3+fl*.6:inB>=0?.45:start?0:ground(pos.x,pos.z)+.2,up=yard?.5:inB>=0?.6:.66;camY+=(y-camY)*k;
+  const P=[camAt.x+curD*.13,camY+curD*up,camAt.z+curD*.78],A=[camAt.x,camY,camAt.z];
+  if(mapK>0){const w=grown?44:36,h=Math.tan(.279),yaw=start?(calm?.6:t*.04):map.yaw,tilt=start?.5:map.tilt+(thin?.16:0),d=Math.max(w/(h*cam.aspect)*(thin?.86:1),(w*Math.sin(tilt)+3)/h*1.1)*(start?.86:map.zoom),near=start?0:Math.max(0,1-map.zoom)*1.1,ax=pos.x*Math.min(1,near),az=pos.z*Math.min(1,near),A0=start?0:2.5*Math.max(0,1-near),Q=[ax+Math.sin(yaw)*Math.cos(tilt)*d,Math.sin(tilt)*d,az+Math.cos(yaw)*Math.cos(tilt)*d];for(let i=0;i<3;i++){P[i]+=(Q[i]-P[i])*e;A[i]+=([ax+Math.sin(yaw)*A0,start&&thin?-24:0,az+Math.cos(yaw)*A0][i]-A[i])*e}}
+  cam.position.set(...P);cam.lookAt(...A);cam.near=mapK>.5?4:.5;cam.updateProjectionMatrix();mapK>.5?shadows(0,0,true):shadows(camAt.x,camAt.z);Setting.frame(inB>=0?0:e,t)
+  /* Ships and people are drawn bigger on the map so you can find each other */
+  for(const i in ships)ships[i].g.scale.setScalar(.92*(1+.9*e));for(const i in figs)figs[i].g.scale.setScalar(1+.9*e)}
  if(snow.visible){const a=snow.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*.9;if(y<0)y=9;a.setY(i,y)}a.needsUpdate=true;snow.position.set(camAt.x,0,camAt.z);if(inB>=0)snow.position.y=-50}
  marker.visible=target.on&&view=='play';marker.position.set(target.x,(aboard?0:Math.max(.02,ground(target.x,target.z)))+.04,target.z);marker.scale.setScalar((aboard?2.4:.8)*(1+.1*Math.sin(t*6)));
  if(view=='play'&&frame%6==0)acts();cam.updateMatrixWorld();drawLabels();R.render(scene,cam);smooth(real)}
 let camY=0,fSum=0,fN=0,fC=0;
 /* Lower the sharpness if this device is struggling */
 function smooth(real){if(real>.5)return;fSum+=real;fN++;if(fSum<1.5)return;const f=fN/fSum;$('fps').textContent=Math.round(f)+' fps';if(++fC>2&&f<40&&dpr>1){dpr=Math.max(1,dpr-.25);size();fC=0}fSum=fN=0}
-const ptr={};let pinch=0;
+const ptr={};let pinch=0,held0={x:0,y:0,drag:false};
+function zoomBy(f){if(far)map.zoom=Math.max(.22,Math.min(1.25,map.zoom*f));else zoom=Math.max(.55,Math.min(2.4,zoom*f))}
+/* A tap on the map sets a course when you are on your ship */
+function mapTap(e){if(!aboard)return toast('Board your ship first, then tap where you want to sail.');aim(e);if(!target.on)return;const n=nearLand(target.x,target.z);toast('Setting sail'+(n.l&&n.d<3?' for '+(n.l.i===me&&n.l.kind=='home'?'your island':landName(n.l).split('. ')[0]):'')+'.')}
 function aim(e){const r=new T.Raycaster();r.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);const o=new T.Vector3();if(r.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),aboard?0:-ground(pos.x,pos.z)),o)){target.on=true;target.stuck=0;target.x=o.x;target.z=o.z;if(aboard){const n=nearLand(o.x,o.z),l=n.l;if(l&&n.d<1.2){if(l.kind=='home'){target.x=l.x+2.5;target.z=l.z+6.9}else{const a=Math.atan2(boat.z-l.z,boat.x-l.x);target.x=l.x+Math.cos(a)*(l.R+1.7);target.z=l.z+Math.sin(a)*(l.R+1.7)}}}}}
-$('c').addEventListener('pointerdown',e=>{if(view!='play')return;document.activeElement?.blur?.();ptr[e.pointerId]=e;try{$('c').setPointerCapture(e.pointerId)}catch(x){}if(Object.keys(ptr).length==1)aim(e);else target.on=false});
-$('c').addEventListener('pointermove',e=>{if(!ptr[e.pointerId])return;ptr[e.pointerId]=e;const p=Object.values(ptr);if(p.length==2){const d=Math.hypot(p[0].clientX-p[1].clientX,p[0].clientY-p[1].clientY);if(pinch)zoom=Math.max(.55,Math.min(2.4,zoom*pinch/d));pinch=d}else aim(e)});
-for(const n of['pointerup','pointercancel'])$('c').addEventListener(n,e=>{delete ptr[e.pointerId];pinch=0});
-$('c').addEventListener('wheel',e=>{zoom=Math.max(.55,Math.min(2.4,zoom*(1+e.deltaY*.001)))},{passive:true});
+$('c').addEventListener('pointerdown',e=>{if(view!='play')return;document.activeElement?.blur?.();ptr[e.pointerId]=e;held0={x:e.clientX,y:e.clientY,drag:false};try{$('c').setPointerCapture(e.pointerId)}catch(x){}if(Object.keys(ptr).length==1){if(!far)aim(e)}else{held0.drag=true;if(!far)target.on=false}});
+$('c').addEventListener('pointermove',e=>{if(!ptr[e.pointerId])return;const q=ptr[e.pointerId];ptr[e.pointerId]=e;const p=Object.values(ptr);if(far&&p.length==1){if(Math.hypot(e.clientX-held0.x,e.clientY-held0.y)>8)held0.drag=true;if(held0.drag){map.yaw-=(e.clientX-q.clientX)*.006;map.tilt=Math.max(.22,Math.min(1.35,map.tilt+(e.clientY-q.clientY)*.005))}return}if(p.length==2){const d=Math.hypot(p[0].clientX-p[1].clientX,p[0].clientY-p[1].clientY);if(pinch)zoomBy(pinch/d);pinch=d}else aim(e)});
+for(const n of['pointerup','pointercancel'])$('c').addEventListener(n,e=>{if(far&&n=='pointerup'&&ptr[e.pointerId]&&!held0.drag&&view=='play')mapTap(e);delete ptr[e.pointerId];pinch=0});
+$('c').addEventListener('wheel',e=>{zoomBy(1+Math.max(-200,Math.min(200,e.deltaY))*.001)},{passive:true});
 addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;keys[e.key.toLowerCase()]=1});addEventListener('keyup',e=>{delete keys[e.key.toLowerCase()]});addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
