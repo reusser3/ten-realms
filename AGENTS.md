@@ -15,6 +15,8 @@
 - The hex map will be replaced. New map: a chain of islands with sea between them. Do not add new things that depend on hexes.
 - Look: a handmade tabletop model, like a painted miniature board game. Each realm has its own style within that look.
 - Everyone starts with a level 1 ship styled after their realm, and upgrades its parts. Ships are how you travel between islands.
+- Ships have five parts, level 1 to 10: hull (toughness), sails (speed), cargo (carry more), weapons (Leviathan fights), figurehead (looks only). Each part changes how the ship looks. The whole ship also grows at ship level 5 and 10 (ship level = average of the parts).
+- `island.html` is a test of the new look and sailing with the Castle realm. It does not use the shared world yet. The current game stays in `index.html` until the new map is ready.
 - Money is called credits. A player's level is called rank.
 - Resources: timber, stone, food, iron, crystal, Leviathan scales, plus one special good that only each realm makes. Big upgrades need goods from other realms.
 
@@ -35,6 +37,8 @@
 | `js/player.js` | Movement and camera |
 | `js/ui.js` | Buttons and panels |
 | `js/minigames/` | One file per mini game |
+| `island.html`, `js/island/` | Test island: `kit.js` shapes and models, `ship.js` ships, `isle.js` land and sea, `people.js` characters, `play.js` controls |
+| `assets/`, `tools/` | Packed free models and the script that packs them |
 | `js/net.js` | The only file that talks to Firebase |
 | `js/main.js` | Start screen and joining |
 
