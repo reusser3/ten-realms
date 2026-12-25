@@ -2,8 +2,6 @@
 from wear import *
 CR=Cracks(.120,3)
 def rockp(p,a=.0042):return a*np.sin(p[...,0]*36+1.2*np.sin(p[...,1]*23))*np.sin(p[...,1]*31+1)*np.sin(p[...,2]*34)
-def disc(b,slot,c,n,r,h,g=.0058,wt=None,hole=0,keep=.28):
-    c=V(*c);n=V(*n)/np.linalg.norm(n);f=lambda p:(lambda u,q0:np.maximum(both(np.linalg.norm(q0,axis=-1)-r,abs(u)-h,min(h,.010)),hole-np.linalg.norm(q0,axis=-1)))((p-c)@n,(p-c)-((p-c)@n)[...,None]*n);b.add(f,c-r-.015-h,c+r+.015+h,slot,g,wt,keep)
 def miner():
     b=Bag();pants(b,'Overalls',.012);shoes(b,'Boots',cuff='Boots',top=.128);shirt(b,'Shirt',sleeve=.045);cuffs(b,'Shirt',1.30,.055,.016);b.add(lambda p:np.maximum(np.maximum(np.minimum(core(ax(p)),torso(ax(p)))-.018,HEM-.03-p[...,1]),np.where(p[...,2]>0,np.maximum(p[...,1]-(NK-.085),np.where(p[...,1]>HEM+.09,abs(p[...,0])-.125,-9)),p[...,1]-HEM-.10)),(-.27,HEM-.05,-.26),(.27,NK-.05,.27),'Overalls',.0064,None,.25)
     for s in(-1,1):

@@ -85,6 +85,27 @@ def lantern(b,c,frame,glow,s=1.,wt=None):
 def studs(b,slot,L,g,r=.014,f=None):
     for x,y in L:
         z=(fr if y>-9 else fr)(abs(x),y,f or core)+g;b.ball((x,y,z),(r,r,r*.7),slot,(x*2.5,0,1),np.pi*.6,12)
+def disc(b,slot,c,n,r,h,g=.0058,wt=None,hole=0,keep=.28):   # a round plate or ring facing n
+    c=V(*c);n=V(*n)/np.linalg.norm(n);f=lambda p:(lambda u,q0:np.maximum(both(np.linalg.norm(q0,axis=-1)-r,abs(u)-h,min(h,.010)),hole-np.linalg.norm(q0,axis=-1)))((p-c)@n,(p-c)-((p-c)@n)[...,None]*n);b.add(f,c-r-.015-h,c+r+.015+h,slot,g,wt,keep)
+def flat(b,slot,o,pts,th=.010,x=(1,0,0),y=(0,1,0),g=.0056,wt=None,keep=.3,rnd=.003):   # a flat plate cut to the outline pts
+    o=V(*o);x=V(*x)/np.linalg.norm(x);y=V(*y);y=y-(y@x)*x;y/=np.linalg.norm(y);n=np.cross(x,y);Q=np.array(pts,float)
+    def f(p):
+        u,v,h=(p-o)@x,(p-o)@y,(p-o)@n;d=np.full(u.shape,1e9);sg=np.ones(u.shape)
+        for i in range(len(Q)):
+            a,c=Q[i],Q[i-1];e=c-a;wx,wy=u-a[0],v-a[1];t=np.clip((wx*e[0]+wy*e[1])/(e@e),0,1);d=np.minimum(d,np.hypot(wx-e[0]*t,wy-e[1]*t));k=(v>=a[1]);l=(v<c[1]);m=(e[0]*wy>e[1]*wx);sg=np.where((k&l&m)|(~k&~l&~m),-sg,sg)
+        return both(d*sg-rnd,abs(h)-th,.006)
+    b.add(f,*box([o+x*a+y*c for a,c in Q],th+.02),slot,g,wt,keep)
+BOLT=[(.02,.5),(.20,.5),(.08,.12),(.22,.12),(-.12,-.5),(-.02,-.06),(-.18,-.06)]   # a lightning bolt, 1 high
+bolt=lambda s,m=1:[(a*s*m,c*s) for a,c in BOLT]
+def puffs(b,slot,L,k=.025,g=.0064,wt=None,keep=.22):   # a cloud made of round puffs: (x,y,z,r)
+    L=[(V(*q0[:3]),q0[3]) for q0 in L];b.add(lambda p:sm(k,*[np.linalg.norm(p-c,axis=-1)-r for c,r in L]),np.min([c-r for c,r in L],0)-.02,np.max([c+r for c,r in L],0)+.02,slot,g,wt,keep)
+def shell(b,slot,rim,c,r,n=(0,0,1),up=(0,1,0),wt=None,ribs=9,g=.0054):   # a scallop shell with its hinge at the bottom
+    if r<.07:g=.0046;ribs=7
+    c=V(*c);n=V(*n)/np.linalg.norm(n);up=V(*up);up=up-(up@n)*n;up/=np.linalg.norm(up);x=np.cross(up,n)
+    def f(p,k=0):
+        u,v,h=(p-c)@x,(p-c)@up+r*.75,(p-c)@n;R=np.hypot(u,v);t=np.arctan2(u,v);e=1.62*r*(1-.10*t*t)+.030*r*np.cos(t*ribs);return np.maximum(np.maximum(abs(h-.42*r*np.sin(np.clip(R/e,0,1)*np.pi*.80)-.05*r*np.cos(t*ribs)*np.clip(R/r,0,1))-max(.085*r,.0062)-k,R-e-k),(abs(t)-1.12)*np.maximum(R,.02))*.8
+    lo,hi=c-r*1.35,c+r*1.35;b.add(f,lo,hi,slot,g,wt,.32);b.add(lambda p:np.maximum(f(p,.0045),-(np.hypot((p-c)@x,(p-c)@up+r*.75)-1.30*r*(1-.10*np.arctan2((p-c)@x,(p-c)@up+r*.75)**2))),lo,hi,rim,g,wt,.32)
+    h=c-up*r*.80;b.add(lambda p:boxy((p-h)@np.stack([x,up,n],1),(0,0,0),(r*.42,r*.15,r*.13),3),h-r*.5,h+r*.5,slot,.0052,wt,.35)
 def publish(FIT,name):
     import sys;o=[]
     for f in FIT:
