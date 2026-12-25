@@ -57,24 +57,40 @@ const Folk = (() => {
     if (n == 5) for (let i = 0; i < 16; i++) { const a = i * 2.4, u = hat ? .1 : i / 16; if (Math.sin(a) > .45 && u < .55) continue; S(.034, c, Math.cos(a) * .088 * Math.sqrt(1 - u * u), .465 + u * .095, Math.sin(a) * .088 * Math.sqrt(1 - u * u) - .012); } if (n == 6) S(.042, c, 0, hat ? .46 : .575, hat ? -.11 : -.04);
     if (n == 7) for (const s of [-1, 1]) { for (let i = 0; i < 5; i++) S(.024 - i * .002, c, s * (.085 + i * .004), .44 - i * .034, .02 + i * .006); S(.016, '#e3b341', s * .1, .27, .045); } if (n == 8 && !hat) for (let i = 0; i < 9; i++) K.add(new T.ConeGeometry(.026, .08, 5), c, Math.cos(i * .75) * .05, .56 + (i % 3) * .012, Math.sin(i * .75) * .05 - .01, o => { o.rotation.z = -Math.cos(i * .75) * .7; o.rotation.x = Math.sin(i * .75) * .7; });
   }
-  function face(n, c, skin) {
-    for (const s of [-1, 1]) { if (n == 8 && s > 0) continue; S(.0165, '#fff', s * .034, .468, .074, 1, 1.15, .6); S(.0105, '#1c1c22', s * .034, .467, .083, 1, 1.2, .6); K.add(new T.BoxGeometry(.03, .006, .01), c, s * .035, .494, .082, o => o.rotation.z = -s * .12); } S(.013, skin, 0, .45, .09, .9, 1.1, .9);
+  /* The build of every character. All numbers are 1 for the normal size. eye: 0 round, 1 dots, 2 big and shiny. Ethan sets these in the studio. */
+  const STYLE = { head: 1, eyes: 1, eye: 0, nose: 1, width: 1, torso: 1, legs: 1, arms: 1, hands: 1, feet: 1, hat: 1, back: 1, held: 1, height: 1 };
+  /* Draw something bigger or smaller around a point */
+  const sized = (k, x, y, z, f) => K.group(x * (1 - k), y * (1 - k), z * (1 - k), { s: k }, f);
+  function eyes(s, q) {
+    const e = q.eyes, x = s * (.034 + (e - 1) * .008); if (q.eye == 1) { S(.0125 * e, '#1c1c22', x, .466, .083, 1, 1.35, .5); S(.0038 * e, '#fff', x + .004 * e, .473, .0895, 1, 1, .5); return; }
+    if (q.eye == 2) { S(.021 * e, '#fff', x, .466, .073, 1, 1.25, .6); S(.0155 * e, '#4a7a96', x * .97, .464, .0795, 1, 1.25, .6); S(.0095 * e, '#141418', x * .97, .463, .0855, 1, 1.35, .5); S(.0045 * e, '#fff', x + .004 * e, .4725, .0905, 1, 1, .5); return; }
+    S(.0165 * e, '#fff', x, .468, .074, 1, 1.15, .6); S(.0105 * e, '#1c1c22', x, .467, .083, 1, 1.2, .6);
+  }
+  function face(n, c, skin, q) {
+    for (const s of [-1, 1]) { if (n == 8 && s > 0) continue; eyes(s, q); K.add(new T.BoxGeometry(.03, .006, .01), c, s * .035, .494 + (q.eyes - 1) * .016 + (q.eye == 2 ? .006 : 0), .082 - (q.eyes - 1) * .008, o => o.rotation.z = -s * .12); } if (q.nose > .05) S(.013 * q.nose, skin, 0, .45, .09, .9, 1.1, .9);
     if (n < 6) K.tube(n ? [[-.024, .428, .08], [0, .419, .086], [.024, .428, .08]] : [[-.018, .424, .082], [0, .423, .085], [.018, .424, .082]], .0042, '#8a3a34', 8);
     if (n == 2) for (let i = 0; i < 6; i++) S(.0045, '#b0714a', (i < 3 ? -1 : 1) * (.036 + (i % 3) * .009), .447 + (i % 2) * .008, .078 - (i % 3) * .005); if (n == 3) for (const s of [-1, 1]) S(.014, '#f08a80', s * .052, .442, .066, 1, .7, .4);
     if (n == 4 || n == 6) for (const s of [-1, 1]) K.tube([[0, .437, .092], [s * .025, .434, .088], [s * .044, .444, .076]], .009, c, 7); if (n == 5) S(.07, c, 0, .418, .024, 1.05, .62, .9); if (n == 6) { S(.07, c, 0, .4, .035, 1.05, .9, .8); K.cone(.05, -.13, c, 0, .4, .055, 9); }
     if (n == 7) K.rod([-.055, .5, .072], [-.03, .43, .088], .004, '#c86a5a'); if (n == 8) { S(.022, '#1b1b20', .034, .467, .078, 1, 1, .5); K.tube([[-.09, .5, .01], [0, .51, .09], [.06, .485, .072], [.09, .46, 0]], .005, '#1b1b20', 12); }
   }
-  function person(r, v) { // about .55 tall, faces +z
+  function person(r, v, set) { // about .55 tall, faces +z
+    const q = { ...STYLE, ...set }, lift = .17 * (q.legs - 1), tall = .215 * (q.torso - 1);
     const [b, s0, h, hc, f, o, c1, c2, hat, back, held] = clean(v, r).split('').map(Number), g = new T.Group(), skin = (HUMAN[s0] || SKIN[r]), P = PAL[r], coat = P[c1], trim = c1 == c2 ? '#efe6d2' : P[c2], hc0 = HAIRC[hc], w = [.88, 1, 1.18, .92][b], metal = ['#8a9a7a', '#c9a13a', '#8a2a24', '#8a7a4a', '#d9a03a', '#8a9299', '#6a6f7a', '#4a4448', '#dfe6ee', '#3f8a8a'][r], dark = '#3a3230', legs = o == 1 ? coat : dark, bare = o == 3;
-    const leg = s => { const l = K.make(() => { C(.036, .034, .15, legs, 0, -.15, 0, 10); B(.075, .045, .12, '#4a3222', 0, -.17, .015); C(.042, .04, .06, '#5a3e2a', 0, -.14, 0, 10); if (o == 2) S(.03, metal, 0, -.05, .03, 1, 1.3, .6); }); l.position.set(s * .052 * w, .17, 0); return l; };
-    const arm = s => { const a = K.make(() => { S(.046, o == 2 ? metal : bare ? skin : coat, 0, 0, 0, o == 2 ? 1.25 : 1, 1, o == 2 ? 1.25 : 1); C(.032, .028, .15, bare ? skin : coat, 0, -.15, 0, 10); if (!bare) C(.034, .034, .03, trim, 0, -.15, 0, 10); S(.032, skin, 0, -.17, 0); if (s > 0 && held) HELD[r][held - 1](); }); a.position.set(s * .118 * w, .345, 0); return a; };
-    g.add(K.make(() => {
+    const leg = s => { const l = K.make(() => { C(.036, .034, .15, legs, 0, -.15, 0, 10); sized(q.feet, 0, -.17, 0, () => B(.075, .045, .12, '#4a3222', 0, -.17, .015)); C(.042, .04, .06, '#5a3e2a', 0, -.14, 0, 10); if (o == 2) S(.03, metal, 0, -.05, .03, 1, 1.3, .6); }); l.scale.y = q.legs; l.position.set(s * .052 * w * q.width, .17 * q.legs, 0); return l; };
+    const arm = s => { const a = K.make(() => { S(.046, o == 2 ? metal : bare ? skin : coat, 0, 0, 0, o == 2 ? 1.25 : 1, 1, o == 2 ? 1.25 : 1); C(.032, .028, .15, bare ? skin : coat, 0, -.15, 0, 10); if (!bare) C(.034, .034, .03, trim, 0, -.15, 0, 10); S(.032 * q.hands / q.arms, skin, 0, -.17, 0, 1, q.arms, 1); }); a.scale.set(q.arms, 1, q.arms); const h = new T.Group(); h.add(a); if (s > 0 && held) h.add(K.make(() => sized(q.held, 0, -.17, .04, () => HELD[r][held - 1]()))); h.position.set(s * (.118 * w * q.width + (q.arms - 1) * .02), .345 + lift + tall, 0); return h; };
+    const trunk = K.make(() => {
       const long = o == 1; K.lathe(long ? [[.135, .035], [.13, .06], [.1, .2], [.104, .3], [.075, .365], [.035, .385]] : [[.112, .145], [.11, .17], [.092, .22], [.104, .3], [.08, .365], [.035, .385]], bare ? trim : coat, 0, 0, 0); if (long) C(.137, .139, .022, trim, 0, .035, 0, 20); C(.098, .1, .024, bare ? coat : trim, 0, .195, 0, 18); S(.017, '#e3b341', 0, .207, .096, 1, 1, .5); C(.036, .04, .04, skin, 0, .365, 0, 12);
       if (o == 0) { B(.03, .13, .012, trim, 0, .225, .093); C(.07, .092, .03, trim, 0, .345, 0, 16); } if (o == 1) { K.rod([-.09, .36, .04], [.085, .215, .075], .02, trim); } if (o == 2) { S(.105, metal, 0, .29, .006, 1, .85, .95); B(.05, .05, .02, trim, 0, .265, .098); for (let i = -2; i < 3; i++) B(.038, .06, .014, i % 2 ? metal : trim, i * .038, .13, .1 - Math.abs(i) * .014, -i * .25); } if (bare) { for (const s of [-1, 1]) S(.075, coat, s * .055, .29, .006, .75, 1.1, 1.18); K.rod([-.1, .2, .06], [-.13, .1, .07], .018, coat); }
-      S(.09, skin, 0, .465, 0, 1, 1.03, 1); for (const s of [-1, 1]) S(.02, skin, s * .09, .458, 0, .6, 1, 1); face(f, hc0, skin); hair(h, hc0, hat); if (hat) HAT[r][hat - 1]();
-      if (back == 1) { const m = new T.CylinderGeometry(.1, .185, .3, 18, 5, true, PI * .64, PI * .72), a = m.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); a.setZ(i, a.getZ(i) - (.15 - y) * .12 + Math.sin(a.getX(i) * 40) * .008 * (.15 - y) / .3); } m.computeVertexNormals(); K.add(m, trim, 0, .225, .0); C(.085, .1, .03, trim, 0, .355, 0, 16); } else if (back) BACK[r][back - 2]();
-    }));
-    const L = [leg(-1), leg(1)], A = [arm(-1), arm(1)]; g.add(...L, ...A); if (b == 3) { g.children.forEach(m => { m.scale.y *= .86; m.position.y *= .86; }); } g.children[0].scale.x = w; g.userData = { L, A }; return g;
+    }), top = K.make(() => sized(q.head, 0, .385, 0, () => {
+      S(.09, skin, 0, .465, 0, 1, 1.03, 1); for (const s of [-1, 1]) S(.02, skin, s * .09, .458, 0, .6, 1, 1); face(f, hc0, skin, q); hair(h, hc0, hat); if (hat) sized(q.hat, 0, .48, 0, () => HAT[r][hat - 1]());
+    })), rear = back && K.make(() => {
+      if (back == 1) { const m = new T.CylinderGeometry(.1, .185, .3, 18, 5, true, PI * .64, PI * .72), a = m.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); a.setZ(i, a.getZ(i) - (.15 - y) * .12 + Math.sin(a.getX(i) * 40) * .008 * (.15 - y) / .3); } m.computeVertexNormals(); K.add(m, trim, 0, .225, .0); C(.085, .1, .03, trim, 0, .355, 0, 16); } else sized(q.back, 0, .3, -.09, () => BACK[r][back - 2]());
+    });
+    const robe = o == 1, all = new T.Group(), L = [leg(-1), leg(1)], A = [arm(-1), arm(1)], up = lift + tall;
+    /* A robe stretches down to the floor, everything else stands on the legs */
+    trunk.scale.set(w * q.width, robe ? (.385 + up) / .385 : q.torso, 1 + (q.width - 1) * .6); trunk.position.y = robe ? 0 : .17 * q.legs - .17 * q.torso; top.position.y = up;
+    if (rear) { rear.scale.set(back == 1 ? w * q.width : 1, back == 1 ? (.385 + up) / .385 : 1, 1); rear.position.set(0, back == 1 ? 0 : up, -(q.width - 1) * .06); }
+    all.add(trunk, top, ...L, ...A); if (rear) all.add(rear); const n = .56 / (.385 + up + .175 * q.head) * q.height; all.scale.set(n, n * (b == 3 ? .86 : 1), n); g.add(all); g.userData = { L, A }; return g;
   }
-  return { person, PARTS, clean, BASE };
+  return { STYLE, PAL, person, PARTS, clean, BASE };
 })();
