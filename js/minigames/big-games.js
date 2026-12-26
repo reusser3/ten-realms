@@ -5,8 +5,8 @@
 const BigGames = (() => {
   const V_FILES = ['engine', 'mushroom', 'greek', 'china', 'jungle', 'desert', 'viking', 'pirate', 'volcano', 'sky', 'sea', 'stage'], C_FILES = ['engine', 'all', 'duel', 'team', 'one', 'solo', 'stage'], STEP = 1 / 60, NAMES = ['Easy', 'Normal', 'Hard'];
   /* Games where you tap or cut on the stage itself, and which buttons a game has (from Ian's test page) */
-  const TAP = { 13: 1, 20: 1, 45: 1, 50: 1 }, HASB = { 2: 1, 4: 1, 8: 1, 28: 1, 33: 1, 34: 1, 37: 1, 50: 1 }, NOA = { 13: 1, 18: 1, 19: 1, 15: 1 }, TH = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'], RANGE = { close: 'close up weapon', far: 'far away weapon', both: 'both weapons' };
-  let loading = null, X = null, V = null, G = null, game = null, foe = true, level = 1, role = 'one', curses = {}, acc = 0, hudT = 0, sayT = 0, wait = 0, near = null, built = {}, hudKey = '';
+  const TAP = { 13: 1, 20: 1, 45: 1, 50: 1 }, HASB = { 2: 1, 4: 1, 8: 1, 28: 1, 33: 1, 34: 1, 37: 1, 50: 1 }, NOA = { 13: 1, 18: 1, 19: 1, 15: 1 }, WORD = { 17: { A: 'Let go' }, 26: { A: 'Throw' }, 32: { A: 'Fire' }, 47: { A: 'Pull' } }, TH = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'], RANGE = { close: 'close up weapon', far: 'far away weapon', both: 'both weapons' };
+  let loading = null, X = null, V = null, G = null, game = null, foe = true, level = 1, role = 'one', curses = {}, acc = 0, hudT = 0, sayT = 0, wait = 0, near = null, moved = false, built = {}, hudKey = '';
   const key = g => g.kind0 ? 'c' + String.fromCharCode(97 + ('PS'.indexOf(g.no[0]))) + String(g.no).slice(1).split('').map(c => String.fromCharCode(97 + +c)).join('') : 'v' + g.id;
   const stars = (g, l) => num(my.mg?.[key(g)]?.[l]), people = g => g.kind == 'solo' ? 'alone' : g.kind == 'duel' ? '1 against 1' : g.kind == 'team' ? g.size + ' against ' + g.size : g.kind == 'one' ? '1 against ' + g.size : g.size + ' players';
   const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = () => { s.remove(); no(Error(src)); }; document.head.append(s); });
@@ -20,7 +20,7 @@ const BigGames = (() => {
   }
   const mark = g => { const s = Math.max(...[0, 1, 2].map(l => stars(g, l))); return s ? g.kind0 && g.kind0 != 'solo' ? 'Won before' : '★'.repeat(s) + '☆'.repeat(3 - s) : ''; };
   /* What a game pays. Playing with the family pays more, so this stays below it. */
-  const pay = (won, s) => Math.round((won ? 6 + 2 * s : 4) * (won ? [.8, 1.1, 1.5][level] : 1) * (won ? 1 + .2 * Object.keys(curses).length : 1)) + lvl('yard') * 3;
+  const pay = (won, s, time = 0) => won ? Math.round((6 + 2 * s) * [.8, 1.1, 1.5][level] * (1 + .2 * (foe ? Object.keys(curses).length : 0))) + lvl('yard') * 3 : Math.min(4, Math.floor(time / 6)); /* losing at once pays nothing */
 
   /* ---------- Before the game ---------- */
   function card(g) {
@@ -33,7 +33,7 @@ const BigGames = (() => {
       const others0 = foe ? g.vs[0] > 1 : g.kind != 'solo'; item(p, 'Up to ' + pay(true, 3) + ' credits', (others0 ? 'Computer players take the other places for now.' : '') + (mark(g) ? ' Your best: ' + mark(g).toLowerCase() + '.' : ''), 'Play', () => start(), false, 1);
     }, [['Other games', () => Games.open()]]);
   }
-  const words = (g, p) => { if (!g.kind0) { const t = g.keys || '', q = l => (t.match(new RegExp(l + ': ([a-z]+)')) || [])[1] || ''; const cap = s => s ? s[0].toUpperCase() + s.slice(1) : ''; return [TAP[g.no] || NOA[g.no] ? '' : cap(q('A')) || 'Go', HASB[g.no] ? cap(q('B')) || 'B' : '']; } if (g.keys) return g.keys; if (p?.only) return [p.only == 'far' ? 'Shoot' : 'Strike', p.special ? 'Stomp' : (p.b ?? g.b) == 'dodge' ? 'Dodge' : '']; if (g.range == 'both') return ['Strike', 'Shoot']; return [g.range == 'far' ? 'Shoot' : 'Strike', { dodge: 'Dodge', block: 'Block' }[g.b] || '']; };
+  const words = (g, p) => { if (!g.kind0) { const t = g.keys || '', q = l => WORD[g.no]?.[l] || (t.match(new RegExp(l + ': ([a-z]+)')) || [])[1] || ''; const cap = s => s ? s[0].toUpperCase() + s.slice(1) : ''; return [TAP[g.no] || NOA[g.no] ? '' : cap(q('A')) || 'Go', HASB[g.no] ? cap(q('B')) : '']; } if (g.keys) return g.keys; if (p?.only) return [p.only == 'far' ? 'Shoot' : 'Strike', p.special ? 'Stomp' : (p.b ?? g.b) == 'dodge' ? 'Dodge' : '']; if (g.range == 'both') return ['Strike', 'Shoot']; return [g.range == 'far' ? 'Shoot' : 'Strike', { dodge: 'Dodge', block: 'Block' }[g.b] || '']; };
   const keysText = (g, a, b) => { if (!g.kind0) return thumbs ? g.keys.replace(/\bA: /, a ? 'First button: ' : 'A: ').replace(/\bB: /, 'Second button: ') + '.' : g.keys.replace(/\bA: /, 'Space: ').replace(/\bB: /, 'Shift: ') + '.' + (TAP[g.no] ? '' : ' Move with W A S D or the arrows.'); return thumbs ? 'Left thumb to ' + (g.stand || g.free ? 'aim or move' : 'walk') + ', buttons for ' + [a, b].filter(Boolean).join(' and ').toLowerCase() + '.' : 'Move with W A S D and point with the mouse. ' + a + ' with the left button or space' + (b ? ', ' + b.toLowerCase() + ' with the right button or shift' : '') + '.'; };
 
   /* ---------- The game ---------- */
@@ -43,7 +43,7 @@ const BigGames = (() => {
     try { if (foe) await VersusStage.load(g); } catch (e) { busy = false; toast('This game did not load. Check the connection and try again.'); if (b) { b.disabled = false; b.textContent = 'Play'; } return; } busy = false;
     if (view != 'panel' || game !== g || !Games.choosing) return; /* closed in the meantime */
     if (!built[foe]) { built[foe] = true; X.build(); }
-    const seed = Math.random() * 1e9 | 0; G = foe ? V.create(g, { level, seed, curses }) : V.create(g, { level, seed, role, realm: me }); foe ? X.set(G) : X.set(G, [my.wn, my.wf]); clear(); acc = 0; wait = 0; hudKey = ''; sayT = 0;
+    const seed = Math.random() * 1e9 | 0; G = foe ? V.create(g, { level, seed, curses }) : V.create(g, { level, seed, role, realm: me }); foe ? X.set(G) : X.set(G, [my.wn, my.wf]); clear(); acc = 0; wait = 0; hudKey = ''; sayT = 0; moved = false;
     $('panel').hidden = true; inLobby = false; lobbyKey = ''; Games.choosing = false; view = 'game'; target.on = false; hop.on = hop.up = false; pos.x = 0; pos.z = 3; tell(); say({ lobby: null, big: g.n });
     for (const e of ['goal', 'side', 'acts', 'brun', 'bjump', 'beat', 'hearts', 'boss', 'mgcue', 'mgsay']) $(e).hidden = true; $('mg').hidden = $('bgp').hidden = false; document.body.classList.add('foe', 'bigg'); $('toast').textContent = '';
     for (const id in figs) figs[id].g.visible = figs[id].s.visible = false; for (const id in labels) { labels[id].e.remove(); delete labels[id]; } marker.visible = false;
@@ -65,13 +65,13 @@ const BigGames = (() => {
   /* What the henchman says, in the bar at the top */
   function talk(dt) { sayT -= dt; const f = G.foes[0]; if (f && f.line && f.line.n != f.line0) { f.line0 = f.line.n; if (!game.quiet) { const s = f.h?.say(f.line.k); if (s) { $('mgsay').textContent = s; sayT = 2.2; } } } $('mgsay').hidden = !(sayT > 0); }
   function finish() {
-    const g = game, h = G.human, k = g.kind, won = G.won, s = foe ? G.stars() : k == 'solo' ? G.stars : won ? 2 : 0, ok = foe ? won : k == 'solo' ? s > 0 : won, got = pay(ok, s), rows = []; let title, text = '';
+    const g = game, h = G.human, k = g.kind, won = G.won, s = foe ? G.stars() : k == 'solo' ? G.stars : won ? 2 : 0, ok = foe ? won : k == 'solo' ? s > 0 : won, got = moved ? pay(ok, s, G.human.outT ?? G.t) : 0, rows = []; let title, text = '';
     if (foe) { title = won ? s > 2 ? 'Flawless!' : 'You win!' : G.foes[0].h.cast.n + ' wins'; text = G.text; }
     else if (k == 'solo') { title = g.low && !s && !h.score ? 'Out of time' : h.score + (g.unit || ' points'); const nx = g.marks[s]; text = s > 2 ? 'Three stars!' : (s + 1) + (s ? ' stars' : ' star') + ' at ' + nx + (g.unit ? g.unit + ' or faster' : ' points') + '.'; }
     else if (k == 'all') { title = G.place == 1 ? G.tie ? 'A tie for first!' : 'You win!' : 'You are ' + TH[G.place - 1]; G.rank().forEach(({ p }, i) => rows.push([(i + 1) + '. ' + (p === h ? 'You' : REALMS[p.realm].n), g.lasting ? p.out ? 'Out' : p.hearts + (p.hearts == 1 ? ' heart' : ' hearts') : g.no == 'P03' ? p.out ? 'Out' : p.hearts + ' left' : p.score + (p.score == 1 ? ' point' : ' points')])); }
     else { title = G.tie ? 'A tie!' : won ? 'You win!' : k == 'duel' ? 'They win' : k == 'team' ? 'The other team wins' : 'You lose this one'; text = k == 'duel' && !g.lasting ? h.score + ' to ' + G.players[1].score : k == 'team' ? G.pts[0] + ' to ' + G.pts[1] : ''; }
     const l = level, id = key(g), was = stars(g, l), best = ok && s > was; if (best) my.mg = { ...my.mg, [id]: [0, 1, 2].map(i => i == l ? s : stars(g, i)) }; my.games++; my.credits += got; stop(); save();
-    panel(title, p => { if (foe || k == 'solo') p.append(el('p', '★'.repeat(s) + '☆'.repeat(3 - s), 'bgstars')); if (text) p.append(el('p', text)); for (const [a, b] of rows) item(p, a, b); item(p, '+' + got + ' credits', 'You now have ' + my.credits.toLocaleString('en-US') + '.' + (best ? ' A new best' + (k == 'solo' ? '' : ' on ' + NAMES[l].toLowerCase()) + '!' : '')); }, [['Play again', () => card(g), 'go'], ['Other games', () => Games.open()]]); Games.choosing = true;
+    panel(title, p => { if (foe || k == 'solo') p.append(el('p', '★'.repeat(s) + '☆'.repeat(3 - s), 'bgstars')); if (text) p.append(el('p', text)); for (const [a, b] of rows) item(p, a, b); item(p, got ? '+' + got + ' credits' : 'No credits this time', (moved ? '' : 'You have to play along to earn some. ') + 'You now have ' + my.credits.toLocaleString('en-US') + '.' + (best ? ' A new best' + (k == 'solo' ? '' : ' on ' + NAMES[l].toLowerCase()) + '!' : '')); }, [['Play again', () => card(g), 'go'], ['Other games', () => Games.open()]]); Games.choosing = true;
   }
   /* Puts the Arena back the way it was */
   function stop() { if (!G) return; G = null; X.set(null); X.draw(0, last); clear(); if (!foe) Arms.frame(9, last); $('mg').hidden = $('bgp').hidden = $('mgsay').hidden = $('mgcue').hidden = $('bgban').hidden = true; document.body.classList.remove('foe', 'bigg'); sun.intensity = DAY.light; cam.near = .1; cam.updateProjectionMatrix(); view = 'play'; $('side').hidden = $('acts').hidden = false; hop.on = hop.up = false; Colosseum.stage('temple'); jump(0, 3); pos.a = Math.PI; eyeBehind(); say({ big: null }); shade(); acts(); }
@@ -97,7 +97,7 @@ const BigGames = (() => {
   $('bgcam').onclick = () => { X.behind = !X.behind; if (!foe) near = X.behind; $('bgcam').textContent = X.behind ? 'Far' : 'Near'; };
   /* a1 and b1 remember a quick tap until the next step, so it is never missed on a slow phone */
   function input() {
-    const x = (down.d || down.arrowright ? 1 : 0) - (down.a || down.arrowleft ? 1 : 0) + st.x, z = (down.s || down.arrowdown ? 1 : 0) - (down.w || down.arrowup ? 1 : 0) + st.y, c = Math.cos(X.yaw), s = Math.sin(X.yaw), I = G.input; I.x = x * c + z * s; I.z = z * c - x * s; I.a = !!(down[' '] || down.enter || held.a || held.a1 || !foe && (down.e || mouse.a)); I.b = !!(down.shift || held.b || held.b1 || foe && down.e || !foe && (down.q || mouse.b)); held.a1 = held.b1 = false;
+    const x = (down.d || down.arrowright ? 1 : 0) - (down.a || down.arrowleft ? 1 : 0) + st.x, z = (down.s || down.arrowdown ? 1 : 0) - (down.w || down.arrowup ? 1 : 0) + st.y, c = Math.cos(X.yaw), s = Math.sin(X.yaw), I = G.input; I.x = x * c + z * s; I.z = z * c - x * s; I.a = !!(down[' '] || down.enter || held.a || held.a1 || !foe && (down.e || mouse.a)); I.b = !!(down.shift || held.b || held.b1 || foe && down.e || !foe && (down.q || mouse.b)); held.a1 = held.b1 = false; moved = moved || !!(I.x || I.z || I.a || I.b || tap || cut);
     if (foe) { I.tap = tap; I.drag = cut ? { x: cut.x, y: cut.y } : null; I.jumped = jumped; } else { I.aim = null; const p = G.human; if (mouse.on) { const q = X.point(mouse.x, mouse.y); if (q && Math.hypot(q.x - p.x, q.z - p.z) > .2) I.aim = Math.atan2(q.x - p.x, q.z - p.z); } }
   }
   return { load, card, get on() { return !!G; }, get G() { return G; }, get game() { return game; }, frame, jump() {}, look() {}, playing: () => false, /* for testing */ start, stop, set(o) { if ('level' in o) level = o.level; if ('role' in o) role = o.role; } };
