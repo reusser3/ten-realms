@@ -21,6 +21,7 @@ const Pets = (() => {
     const br = S(t * 2.2), sway = S(t * 1.7), h = G.userData.d.size[4];
     G.position.set(0, 0, 0); G.rotation.set(0, 0, 0); for (const n of ['head', 'stl', 'str']) K[n]?.scale.setScalar(1);
     if (gait == 'egg') { const k = (t % 3.2) / 1.3, q = k < 1 ? S(k * Math.PI) * S(k * TAU * 3) : 0; r('body', .05 * q * go, 0, (.03 * S(t * 1.5) + .16 * q) * go); return; }
+    if (gait == 'fish') { const v = 1.1 + 1.3 * go, a = .10 + .16 * go; G.position.y = h * .05 * S(t * 1.6); r('body', .03 * S(t * 1.6), a * .5 * S(t * v * TAU), .04 * sway); for (let i = 1; i < 6; i++) r('s' + i, 0, a * 1.3 * S(t * v * TAU - i * .8), 0); r('tail', 0, a * 2 * S(t * v * TAU - 1.5), 0); both('f', s => [0, s * (.12 + .15 * S(t * 3)), s * .18 * S(t * 3 + 1)]); if (K.wl) both('w', s => [0, 0, s * (.12 + (.12 + .3 * go) * S(t * 5))]); return; }
     r('tail', .06 * sway, .25 * S(t * 2.3) + go * .12 * S(w), 0); r('tip', 0, .3 * S(t * 2.3 - .8), 0); r('head', .035 * br + go * .05 * S(w * 2), .16 * S(t * .6) * (1 - go), 0);
     if (gait == 'walk' || gait == 'low') {
       const a = (gait == 'low' ? .42 : .52) * go, W = w * 1.15; both('f', (s, o) => [a * S(W + o), 0, 0]); both('b', (s, o) => [a * S(W + o + Math.PI * .85), 0, 0]); up('body', go * .022 * h * Math.abs(S(W)) + .004 * br); r('body', go * .03 * S(W * 2), gait == 'low' ? go * .10 * S(W) : 0, go * .025 * S(W));
