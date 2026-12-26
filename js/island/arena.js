@@ -53,7 +53,7 @@ const Colosseum = (() => {
       // Fire bowls held by claws, around the floor
       for (let i = 0; i < 8; i++) { const [x, z] = bowl(i); K.group(x, Y, z, {}, () => { C(.16, .26, .22, stone3, 0, 0, 0, 8); C(.07, .1, .5, stone2, 0, .2, 0, 7); C(.3, .14, .2, stone3, 0, .66, 0, 10); for (let j = 0; j < 5; j++) { const a = j * TAU / 5; spike(.05, .36, bone, Math.cos(a) * .3, .92, Math.sin(a) * .3, o => o.rotation.set(-Math.sin(a) * .3, 0, Math.cos(a) * .3)); } }); }
       // Below: hanging teeth of rock and crystals, and the shaft up to the stage with glowing rings
-      const r1 = rng(5); for (let i = 0; i < 34; i++) { const a = r1() * TAU, d = 4.6 + r1() * 5.9, h = 1.2 + r1() * 2.6, y = Y - 5.2 + d * .34; spike(.3 + r1() * .4, h, i % 4 ? '#262a35' : ['#1fb4d8', 1.3], Math.cos(a) * d, y - h * .4, Math.sin(a) * d, o => o.rotation.x = PI); }
+      const r1 = rng(5); for (let i = 0; i < 34; i++) { const a = r1() * TAU, d = 4.6 + r1() * 5.9, h = 1.7 + r1() * 2.6, y = Y + .3 - 4.3 * Math.pow((1 - d / 13) / .72, 1.3) /* just inside the rock */; spike(.3 + r1() * .4, h, i % 4 ? '#262a35' : ['#1fb4d8', 1.3], Math.cos(a) * d, y - h * .5, Math.sin(a) * d, o => o.rotation.x = PI); }
       K.lathe([[STAGE_R - .1, Y - 1.45], [3.8, Y - 3.4], [3.45, .9], [4.3, 1.5]], stone, 0, 0, 0, 48); for (let i = 0; i < 4; i++) K.add(new T.TorusGeometry(3.93 - i * .1, .05, 6, 60), rune, 0, Y - 2.1 - i * 1.15, 0, o => o.rotation.x = PI / 2); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; B(.09, 4.6, .06, i % 3 ? stone3 : rune, Math.cos(a) * 3.66, 1.3, Math.sin(a) * 3.66, -a + PI / 2); }
     });
     scene.add(g);

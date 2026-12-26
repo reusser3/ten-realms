@@ -59,13 +59,13 @@ let shadeTex=null;function blob(w,h){shadeTex=shadeTex||Kit.canvas((x,n)=>{const
 const PARTS={
  whole:['Whole temple','The dark temple of the Leviathan, on a floating rock over a whirlpool.',[0,8.3,0],-.48,.32,36],
  ship:['From your ship','About what you see when you sail up to it. From here you leap into the whirlpool.',[0,6.5,0],0,.02,34],
- gate:['Gate','A lookout over the sea. Two clawed pillars, a black road, and the back of the Leviathan as the arch.',[0,9.4,10.5],.22,.06,11.5],
+ gate:['Gate','The way out. You run through it and leap down to your ship. Two clawed pillars, a black road, and the back of the Leviathan as the arch.',[0,9.4,10.5],.22,.06,11.5],
  head:['Leviathan head','It looks down at the stage from the north side.',[0,10.6,-8.4],.42,-.04,8.5],
- floor:['Stage and floor','The round stage for every mini game. The tiles in the middle fly apart when someone rides up or down.',[0,7.2,0],0,.72,14],
+ floor:['Stage and floor','The round stage for every mini game. The tiles in the middle fly apart when someone rides up.',[0,7.2,0],0,.72,14],
  crowd:['Crowd and banners','Three steps of people, fire bowls, and a banner and a great fang for every realm.',[6.6,9,-5.2],-.9,.06,10.5],
  body:['Leviathan body','It lies on the wall all the way around, from the head to the tip of the tail.',[10.5,10.4,-2],1.0,.42,11],
  under:['Underside','Hanging rock and crystals, the shaft you ride up through, and the whirlpool.',[0,3.2,0],1.45,-.02,29]};
-const items={};for(const k in PARTS)items['part-'+k]={n:PARTS[k][0],d:PARTS[k][1],v:PARTS[k]};items.ride={n:'Whirlpool ride',d:'Leap off your ship, spiral into the middle, rise through the rock and land on the stage. Tap Ride up to try it.',v:[0,0,[0,1,6],.3,.3,27]};
+const items={};for(const k in PARTS)items['part-'+k]={n:PARTS[k][0],d:PARTS[k][1],v:PARTS[k]};items.ride={n:'Whirlpool ride',d:'Leap off your ship, spiral into the middle, rise through the rock and land on the stage. Tap Ride up to try it. Jump off takes you out through the gate and down to your ship.',v:[0,0,[0,1,6],.3,.3,27]};
 let at='part-whole',walk=false,ten=true,spin=false,ready=false;
 const orbit={yaw:-.48,tilt:.32,d:36,t:new T.Vector3(0,8.3,0)},goal={yaw:-.48,tilt:.32,d:36,t:new T.Vector3(0,8.3,0)},me3={x:0,z:10.4,a:Math.PI,yaw:0,pitch:.2,y:null,zoom:1,cam:1.55},keys={},stick={x:0,y:0,id:null};
 const coarse=matchMedia('(pointer:coarse)').matches;
@@ -75,12 +75,12 @@ let db=null,data={},busy={},timers={},loaded=false;const status=s=>$('save').tex
 async function send(id){if(busy[id])return busy[id]=2;busy[id]=1;try{do{busy[id]=1;status('Saving…');await db.doc('arena/'+id).set(JSON.parse(JSON.stringify(data[id])))}while(busy[id]==2);status('Saved')}catch(e){status('Not saved. Check the connection, then change it again.')}busy[id]=0}
 function put(id,o){data[id]={...data[id],...o,t:Date.now()};marks();if(!db)return status('Notes cannot be saved in this view. Tell Claude in the chat instead.');clearTimeout(timers[id]);timers[id]=setTimeout(()=>send(id),500)}
 function marks(){for(const b of document.querySelectorAll('.set button')){b.setAttribute('aria-pressed',b.dataset.id==at);b.className=data[b.dataset.id]?.v||''}for(const v of['good','change'])$(v).setAttribute('aria-pressed',data[at]?.v==v)}
-function panel(){const o=items[at];$('nname').textContent=o.n;$('nabout').textContent=o.d;$('text').value=data[at]?.note||'';$('text').disabled=$('good').disabled=$('change').disabled=$('ideas').disabled=!loaded;$('bride').textContent=Lift.on?'Skip':walk?'Ride down':'Ride up';$('bwalk').hidden=Lift.on;$('name').textContent=Lift.on?'Whirlpool ride':walk?'Walking inside':o.n;$('bwalk').setAttribute('aria-pressed',walk);$('bwalk').textContent=walk?'Stop walking':'Walk inside';$('bspin').hidden=walk||Lift.on;$('bten').setAttribute('aria-pressed',ten);$('bspin').setAttribute('aria-pressed',spin);
+function panel(){const o=items[at];$('nname').textContent=o.n;$('nabout').textContent=o.d;$('text').value=data[at]?.note||'';$('text').disabled=$('good').disabled=$('change').disabled=$('ideas').disabled=!loaded;$('bride').textContent=Lift.on?'Skip':walk?'Jump off':'Ride up';$('bwalk').hidden=Lift.on;$('name').textContent=Lift.on?Lift.now.up?'Whirlpool ride':'Jumping off':walk?'Walking inside':o.n;$('bwalk').setAttribute('aria-pressed',walk);$('bwalk').textContent=walk?'Stop walking':'Walk inside';$('bspin').hidden=walk||Lift.on;$('bten').setAttribute('aria-pressed',ten);$('bspin').setAttribute('aria-pressed',spin);
  $('tip').hidden=Lift.on;$('tip').textContent=walk?coarse?'Left thumb walks, right thumb looks around':'W A S D to walk, drag to look around':coarse?'Drag to turn, pinch to zoom, two fingers to move':'Drag to turn, scroll to zoom, right drag to move';marks()}
 function look(v){const w=()=>innerWidth/innerHeight<.8||$('stage').clientWidth/$('stage').clientHeight<1.05?1.3:1;goal.t.set(...v[2]);goal.yaw=orbit.yaw+Math.atan2(Math.sin(v[3]-orbit.yaw),Math.cos(v[3]-orbit.yaw));goal.tilt=v[4];goal.d=v[5]*w();if(calm){orbit.t.copy(goal.t);Object.assign(orbit,{yaw:goal.yaw,tilt:goal.tilt,d:goal.d})}}
 function pick(id){if(Lift.on)return;at=id;document.querySelector(`[data-id="${id}"]`).scrollIntoView({block:'nearest',inline:'center',behavior:calm?'auto':'smooth'});const o=items[id];if(walk)setWalk(false);look(o.v);panel()}
 /* The ride, with the same code as in the game. The ship waits at the edge of the whirlpool. */
-const SHIP={x:5.5,z:20.5,a:.5},onShip=()=>{const h=ship.userData.size.helm;ship.updateMatrixWorld();const v=ship.localToWorld(new T.Vector3(...h));return{x:v.x,y:v.y,z:v.z}};
+const SHIP={x:4.6,z:21.1,a:-1.36},onShip=()=>{const h=ship.userData.size.helm;ship.updateMatrixWorld();const v=ship.localToWorld(new T.Vector3(...h));return{x:v.x,y:v.y,z:v.z}};
 function rideNow(){if(Lift.on)return Lift.skip();const b=Math.atan2(SHIP.z,SHIP.x);if(walk){eye.yaw=me3.yaw;Lift.start(false,{x:me3.x,y:ground(me3.x,me3.z),z:me3.z,a:me3.a},b,onShip,()=>{setWalk(false);at='part-ship';look(PARTS.ship)});}else{Lift.start(true,{...onShip(),a:0},b,onShip,()=>{setWalk(true);Object.assign(me3,{x:0,z:0,a:Math.PI,yaw:0,pitch:.3});panel()})}stick.x=stick.y=0;panel()}
 function setWalk(v){walk=v;stick.x=stick.y=0;stick.id=null;$('stick').hidden=true;if(v){Object.assign(me3,{x:0,z:10.4,a:Math.PI,yaw:0,pitch:.2,y:null})}panel()}
 for(const id in items){const b=el('button');b.dataset.id=id;b.append(el('i'),items[id].n);b.onclick=()=>pick(id);$('parts').append(b)}
@@ -121,7 +121,7 @@ function draw(ms){requestAnimationFrame(draw);const t=ms/1000,real=t-last,dt=Mat
   const c=Math.cos(p.pitch),D=[Math.sin(p.yaw)*c,Math.sin(p.pitch),Math.cos(p.yaw)*c],A=[p.x,p.y+.27,p.z];let d=1.55*p.zoom*(cam.aspect<.8?1.12:1);for(let u=.2;u<=1;u+=.1){const x=A[0]+D[0]*d*u,y=A[1]+D[1]*d*u,z=A[2]+D[2]*d*u;if(y<ground(x,z)+.06||arena.solid.some(s=>Math.hypot(s[0]-x,s[1]-z)<s[2]*.95&&y<ground(s[0],s[1])+s[2]*2.2)){d*=Math.max(.24,u-.1);break}}p.cam+=(d-p.cam)*Math.min(1,dt*(d<p.cam?14:5));
   cam.position.set(A[0]+D[0]*p.cam,A[1]+D[1]*p.cam,A[2]+D[2]*p.cam);cam.position.y=Math.max(cam.position.y,ground(cam.position.x,cam.position.z)+.1);cam.lookAt(...A);cam.fov=52;shadows(p.x,p.z,7);pos.x=p.x;pos.z=p.z}
  else{if(spin)goal.yaw+=dt*.18;orbit.t.lerp(goal.t,k);for(const q of['yaw','tilt','d'])orbit[q]+=(goal[q]-orbit[q])*k;const c=Math.cos(orbit.tilt),P=orbit.t;cam.position.set(P.x+Math.sin(orbit.yaw)*c*orbit.d,Math.max(.7,P.y+Math.sin(orbit.tilt)*orbit.d),P.z+Math.cos(orbit.yaw)*c*orbit.d);cam.lookAt(P);cam.fov=46;shadows(0,0,24);pos.x=cam.position.x;pos.z=cam.position.z}
- cam.updateProjectionMatrix();cam.updateMatrixWorld();Colosseum.frame(t,dt,g&&Math.hypot(g.x,g.z)<1.2?[{y:g.y,open:g.open}]:[]);Setting.frame(0,t,false);R.render(scene,cam);
+ cam.updateProjectionMatrix();cam.updateMatrixWorld();Colosseum.frame(t,dt,g?.up&&Math.hypot(g.x,g.z)<1.2?[{y:g.y,open:g.open}]:[]);Setting.frame(0,t,false);R.render(scene,cam);
  if(real<.5){sum+=real;if(++count,sum>2){if(count/sum<32&&sharp>1){sharp=Math.max(1,sharp-.25);fit()}sum=count=0}}}
 
 const start=s=>{if(s&&items[s.at]){at=s.at;walk=!!s.walk;ten=s.ten!==false}panel();

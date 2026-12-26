@@ -3,7 +3,7 @@
 const Quest = (() => {
   const touch = matchMedia('(pointer:coarse)').matches, plot = i => { const l = homeOf(me); return toWorld(l, PLOTS[i].x, PLOTS[i].z + PLOTS[i].r * .6); }, dock = () => { const l = homeOf(me); return toWorld(l, DOCK.x, 6.2); }, wild = i => { const l = LANDS.find(l => l.kind == 'wild' && l.i == i); return l; };
   /* On the way to a place over the sea. On foot, first back to the ship. */
-  const viaShip = p => aboard ? p : on() == homeOf(me) ? dock() : on() == arena ? [0, 0] : [boat.x, boat.z];
+  const viaShip = p => aboard ? p : on() == homeOf(me) ? dock() : on() == arena ? [0, 11.5] : [boat.x, boat.z];
   const hall = () => Realms.HALL[me], on = () => pos.x > 500 ? null : nearLand(pos.x, pos.z).l, have = i => my.res[i] + my.hold[i], tree = i => { const l = wild(i), t = tiles.filter(t => t.land == l && t.rest < Date.now()).sort((a, b) => Math.hypot(a.x - pos.x, a.z - pos.z) - Math.hypot(b.x - pos.x, b.z - pos.z))[0]; return on() == l && !aboard && t ? [t.x, t.z] : viaShip(berth(l)); };
   const homeward = () => viaShip(berth(homeOf(me))), seen = { walk: 0, look: 0 };
   /* Where to get what is still missing for a price */

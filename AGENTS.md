@@ -14,7 +14,7 @@
 - Seasons change only how the world looks.
 
 ## The world now
-- A big sea with the Arena in the middle: the dark temple of the Leviathan, on a floating rock over a whirlpool. Its stone body lies around the walls, with the head over the north side and an arch over the gate. Nothing holds it up. Players leap off their ship into the whirlpool, which pulls them to its middle and lifts them through the rock; the tiles of the stage fly apart, close again, and they float down. Leaving goes the other way around. It is the main event and must stand out.
+- A big sea with the Arena in the middle: the dark temple of the Leviathan, on a floating rock over a whirlpool. Its stone body lies around the walls, with the head over the north side and an arch over the gate. Nothing holds it up. Players leap off their ship into the whirlpool, which pulls them to its middle and lifts them through the rock; the tiles of the stage fly apart, close again, and they float down. To leave they run out through the gate and leap down onto their ship, which waits below it. It is the main event and must stand out.
 - The Arena has one great stage for all mini games. Its floor is made of tiles that rise and sink, so it takes another shape for every game. While no game is in use it is always the temple floor. There will be more than 100 mini games.
 - Three rings around it: five gathering islands, ten home islands, five far gathering islands. Every island is walked in 3rd person; a home island takes about 30 seconds to cross.
 - Timber, Quarry and Farm island are open from the start. Storms cover the others until you have enough building levels (`NEEDS` and `FAR_NEEDS` in `js/map.js`). Building spots open with the level of the great hall (`PLOT_NEEDS`), and a building cannot be a higher level than the hall.
@@ -36,6 +36,7 @@
 
 ## Decided, not built yet
 - One special good that only each realm makes, and trading. Big upgrades should need goods from other realms.
+- When a mini game starts, the great fangs (the bones around the outside of the Arena) make a dome, and the inside of the Arena changes into the environment of that mini game. Ethan's idea; build it together with the mini games.
 - Agreed duels between players, and more mini games at the Arena. Next come the henchmen, then the mini games. Henchmen will be the opponents in mini games against foes (`npc`).
 
 ## Saving
@@ -64,7 +65,7 @@
 | `js/world.js` | 3D scene, sea, seasons, labels |
 | `js/view.js` | Camera, touch and keys, grass around your feet |
 | `js/player.js` | Walking, sailing, crates and targets |
-| `js/lift.js` | The ride through the whirlpool, up to the Arena and down again |
+| `js/lift.js` | The ride through the whirlpool up to the Arena, and the leap off it |
 | `js/path.js` | Finds the way on foot around hills and houses |
 | `js/foes.js` | What the Leviathan and henchmen do |
 | `js/quest.js` | The goals that teach the game, and the guide light |
