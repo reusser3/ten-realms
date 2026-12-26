@@ -15,7 +15,7 @@ const Games = (() => {
       const box = el('div', '', 'row'), find = el('input'), kinds = Object.keys(KINDS).filter(k => list.some(g => g.kind == k)), rows = el('div');
       find.placeholder = 'Search ' + list.length + ' mini games'; find.setAttribute('aria-label', 'Search mini games'); find.autocomplete = 'off'; find.value = text; box.append(find); p.append(box);
       if (kinds.length > 1) chips(p, 'Kind', ['All', ...kinds.map(k => KINDS[k])], i => (kinds[i - 1] || '') == kind, i => { kind = kinds[i - 1] || ''; choose(); });
-      const fill = () => { const w = text.trim().toLowerCase(), hit = list.filter(g => (!kind || g.kind == kind) && (g.n + ' ' + g.d).toLowerCase().includes(w)).sort((a, b) => a.n.localeCompare(b.n)); rows.textContent = ''; for (const g of hit) item(rows, g.n, KINDS[g.kind] + '. ' + g.d, 'Play', () => start(g), false, 1); if (!hit.length) rows.append(el('p', 'No mini game matches that.')); };
+      const fill = () => { const w = text.trim().toLowerCase(), hit = list.filter(g => (!kind || g.kind == kind) && (g.n + ' ' + g.d).toLowerCase().includes(w)).sort((a, b) => a.n.localeCompare(b.n)); rows.textContent = ''; for (const g of hit) item(rows, g.n, KINDS[g.kind] + '. ' + g.d + (waiting(g.id).length ? ' Waiting there now: ' + waiting(g.id).map(p => nameOf(p.presence.r)).join(', ') + '.' : ''), 'Play', () => start(g), false, 1); if (!hit.length) rows.append(el('p', 'No mini game matches that.')); };
       find.oninput = () => { text = find.value; fill(); }; fill(); p.append(rows);
     });
   }

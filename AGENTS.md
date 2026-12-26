@@ -14,7 +14,9 @@
 - There are no seasons. Every hour has 50 minutes of day and then 10 minutes of night, at the same moment for everyone.
 
 ## The world now
-- A big sea with the Arena in the middle: a floating island over a whirlpool, built inside a sea monster skeleton. It is the main event and must stand out.
+- A big sea with the Arena in the middle: the dark temple of the Leviathan, on a floating rock over a whirlpool. Its stone body lies around the walls, with the head over the north side and an arch over the gate. Players leap off their ship into the whirlpool, which lifts them through the rock onto the stage (`js/lift.js`). To leave they press the button or walk off the edge at the gate. It is the main event and must stand out.
+- The whole floor of the Arena is one stage for all mini games. It is made of hexagon tiles that flip over, rise and sink. While no game is in use it is the temple floor. There will be more than 100 mini games.
+- Playable now: Hex Rush, Puffbell Panic, Root Stomp and Whack-a-Truffle. The last three are against henchmen, on easy, normal and hard (`js/minigames/foe-games.js`). Every device runs the same plan with the same seed on the shared clock, so everyone gets the same challenge. Best scores are in `my.mg`: game id to `[easy, normal, hard]`.
 - Three rings around it: five gathering islands, ten home islands, five far gathering islands. Every island is walked in 3rd person; a home island takes about 25 seconds to cross when you run.
 - Timber, Quarry and Farm island are open from the start. Storms cover the others until you have enough building levels (`NEEDS` and `FAR_NEEDS` in `js/map.js`). A home island has 11 building spots along its roads (`PLOTS`, `ROADS`), plus the hill. They open with the level of the great hall (`PLOT_NEEDS`), and a building cannot be a higher level than the hall.
 - The ten realms: Mushroom forest, Greek and Roman, Chinese temple, Jungle, Desert, Viking, Pirate cove, Volcano forge, Sky islands, Undersea. Each has its own buildings, plants, rooms, ship and costumes.
@@ -90,7 +92,7 @@
 | `js/quest.js` | The goals that teach the game, and the guide light |
 | `js/ui.js` | Buttons and panels |
 | `js/owner.js` | The Reset button, only on Ethan's devices, for testing |
-| `js/minigames/` | One file per mini game |
+| `js/minigames/` | The mini games. `games.js` is the list and the panel to choose one, `foe-games.js` has the games against henchmen |
 | `assets/`, `tools/` | Packed models and the scripts that pack them. `assets/beans` is made by `tools/studio/pack.py` `assets/ships` by `tools/studio/pack_ships.py` and `assets/homes` by `tools/studio/pack_homes.py`; never edit them by hand |
 | `tools/studio/` | How the characters, ships, buildings, plants and rooms are sculpted, and the studio page where Ethan reviews designs |
 | `js/net.js` | The only file that talks to Firebase |
