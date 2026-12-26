@@ -1,0 +1,56 @@
+/* Buildings, plants and rooms of the ten realms. The shapes come from tools/studio and are packed in assets/homes by pack_homes.py.
+   Everything appears in a light version first. The sharp one is loaded and shown only for what is close, so phones stay fast. */
+const Homes = (() => {
+  const T = THREE, DIR = 'assets/homes/', files = {}, shapes = {}, BRIGHT = { Glow: 1.5, Lamp: 1.3, Lava: 1.35, Core: 1.4, Fire: 1.3, Bolt: 1.2, Teal: 1.15, Violet: 1.15 };
+  /* What shines at night */
+  const SHINE = { Glow: 1, Lamp: 1, Fire: 1, Core: 1, Lava: 1, Bolt: .6, Jelly: .5, Crys: .4 }, MUSH = { Teal: .9, Violet: .9 };
+  const night = { value: 0 }; let data = null;
+  const mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .66 });
+  mat.onBeforeCompile = s => { s.uniforms.uN = night; s.vertexShader = 'attribute float aG;varying float vG;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vG=aG;'); s.fragmentShader = 'uniform float uN;varying float vG;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor*vG*(.15+1.25*uN);'); };
+  async function load() { data = await fetch(DIR + 'index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error('homes'); return r.json(); }); }
+  /* Files are fetched once. A failed one is tried again a few times. */
+  function get(n) { if (files[n]) return files[n]; const go = k => fetch(DIR + n + '.bin?v=' + data.v).then(r => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }).catch(e => { if (k > 3) { delete files[n]; throw e; } return new Promise(r => setTimeout(r, 1500 * k)).then(() => go(k + 1)); }); return files[n] = go(1); }
+  function shape(r, b, [at, v, t], slots, colors, size) {
+    const o1 = at + t * 6, o2 = o1 + v * 6, o3 = o2 + v * 3, x = new Int16Array(b, o1, v * 3), k = new Uint8Array(b, o3, v), X = new Float32Array(v * 3), C = new Float32Array(v * 3), G = new Uint8Array(v), pal = slots.map(n => { const c = Kit.col(colors[n] || '#888888').multiplyScalar(BRIGHT[n] || 1); return [c.r, c.g, c.b]; }), sh = slots.map(n => 255 * (SHINE[n] || r === 0 && MUSH[n] || 0)), q = 1.6 * size / 32767;
+    for (let i = 0; i < v * 3; i++) X[i] = x[i] * q; for (let i = 0; i < v; i++) { C.set(pal[k[i]], i * 3); G[i] = sh[k[i]]; }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(X, 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(b, o2, v * 3), 3, true)); g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setAttribute('aG', new T.BufferAttribute(G, 1, true)); g.setIndex(new T.BufferAttribute(new Uint16Array(b, at, t * 3), 1)); return g;
+  }
+  /* One shape from a file. Shapes are shared and kept. */
+  const want = (r, file, id, d, slots, colors, size) => shapes[id] ? Promise.resolve(shapes[id]) : get(file).then(b => shapes[id] = shapes[id] || shape(r, b, d, slots, colors, size));
+  const mesh = g => { const m = new T.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m; };
+  /* A building. near(true) shows the sharp version as soon as it is there. */
+  function building(r, t, l, then) {
+    const R = data.realms[r], b = R.build[t], d = b.m[l - 1], g = new T.Group(), id = R.key + '-' + t + l; let low = null, hi = null, on = false, dead = false; const show = () => { if (low) low.visible = !(on && hi); if (hi) hi.visible = on; };
+    want(r, R.key + '-s', id + '-s', d.l, d.s, b.colors, b.size * BIG).then(q => { if (dead) return; g.add(low = mesh(q)); show(); then && then(); }).catch(() => {});
+    g.userData = { h: d.h * BIG, near(v) { if (v == on || dead) return; on = v; if (v && !hi) want(r, id, id, d.b, d.s, b.colors, b.size * BIG).then(q => { if (dead || hi) return; g.add(hi = mesh(q)); show(); then && then(); }).catch(() => {}); show(); then && then(); }, free() { dead = true; } }; return g;
+  }
+  /* The inside of a building, at full size. Furniture you cannot walk through comes as a small map (free()). */
+  function room(r, t, l, then) {
+    const R = data.realms[r], q = R.rooms[t], d = q.m[l - 1], g = new T.Group(), id = R.key + '-in-' + t + l, bits = Uint8Array.from(atob(d.g), c => c.charCodeAt(0)); let dead = false;
+    want(r, id, id, d.b, d.s, q.colors, 2).then(s => { if (dead) return; g.add(mesh(s)); then && then(); }).catch(() => {});
+    const P = []; for (let i = 0; i < q.o.length; i += 2) P.push([q.o[i] * 2, q.o[i + 1] * 2]); let front = 0; for (const p of P) front = Math.max(front, p[1]);
+    const taken = (x, z) => { const i = Math.floor(x * 10 + 32), j = Math.floor(z * 10 + 32); return i < 0 || j < 0 || i > 63 || j > 63 || bits[j * 8 + (i >> 3)] >> (i & 7) & 1; };
+    const inside = (x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [e, f] = P[j]; if (b > z != f > z && x < (e - a) * (z - b) / (f - b) + a) c = !c; } return c; };
+    const free = (x, z) => { for (let i = 0; i < 8; i++) { const a = i * .785, u = x + Math.cos(a) * .07, w = z + Math.sin(a) * .07; if (!inside(u, w) || taken(u, w)) return false; } return !taken(x, z); };
+    const two = (a, ...more) => a && [a[0] * 2, a[1] * 2, ...more];
+    return { g, front, free, throne: q.throne && { x: 0, z: q.throne[1] * 2, y: (.036 * l + .14) * 2 }, bed: q.bed && { x: q.bed[0] * 2, z: q.bed[1] * 2, a: q.bed[2] }, closet: q.closet && { x: q.closet[0] * 2, z: q.closet[1] * 2, a: q.closet[2] },
+      stands: t == 'market' ? [...q.stands.map(s => two(s, 0)), ...[0, 1, 2, 3].map(k => [(k - 1.5) * .84, -.95, 1])].map(([x, z, ship]) => ship ? [x, .455, z, 1] : [x, .166, z]) : [], stop() { dead = true; } };
+  }
+  /* Everything that grows on a home island, plus the lamps along its roads. Drawn in groups of the same kind. */
+  function flora(l, list) {
+    const R = data.realms[l.i], g = new T.Group(), kinds = R.plants.map((p, k) => ({ p, k, at: list.filter(q => q.k == k), low: null, hi: null })).filter(q => q.at.length), m4 = new T.Matrix4(), e = new T.Euler(), Q = new T.Quaternion(), v = new T.Vector3(), S = new T.Vector3(); let lx = 1e9, lz = 0, how = '';
+    const cloud = (geo, n) => { const m = new T.InstancedMesh(geo, mat, n); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; g.add(m); return m; };
+    const put = (m, i, q) => { m4.compose(v.set(q.x, q.y, q.z), Q.setFromEuler(e.set(0, q.r, 0)), S.setScalar(q.s * l.S)); m.setMatrixAt(i, m4); };
+    for (const q of kinds) want(l.i, R.key + '-plants-s', R.key + q.p.id + '-s', q.p.l, q.p.s, q.p.colors, q.p.size).then(s => { q.low = cloud(s, q.at.length); lx = 1e9; shade(); }).catch(() => {});
+    let asked = false; const sharp = () => { if (asked) return; asked = true; for (const q of kinds) want(l.i, R.key + '-plants', R.key + q.p.id, q.p.b, q.p.s, q.p.colors, q.p.size).then(s => { q.hi = cloud(s, Math.min(28, q.at.length)); lx = 1e9; shade(); }).catch(() => {}); };
+    /* mode: 'walk' (sharp ones around x, z), 'sail' (all light) or 'map' (light, and fewer) */
+    function update(mode, x, z) {
+      if (mode == 'walk') sharp(); if (mode == how && (mode != 'walk' || Math.hypot(x - lx, z - lz) < 1.5) && lx < 1e8) return; how = mode; lx = x; lz = z;
+      for (const q of kinds) { let a = 0, b = 0; const n = mode == 'map' ? Math.ceil(q.at.length * (q.p.size > 1.8 ? 1 : .4)) : q.at.length, far2 = q.p.size > 1.8 ? 13 : 6.5; for (let i = 0; i < n; i++) { const o = q.at[i]; if (mode == 'walk' && q.hi && a < 28 && Math.hypot(o.x - x, o.z - z) < far2) put(q.hi, a++, o); else if (q.low) put(q.low, b++, o); } for (const [m, c] of [[q.hi, a], [q.low, b]]) if (m) { m.count = c; m.visible = c > 0; m.instanceMatrix.needsUpdate = true; } }
+    }
+    return { g, update };
+  }
+  /* A small thing that is the same in every realm */
+  function thing(n) { const g = new T.Group(), q = data.shared[n]; want(-1, n, n, q.b, q.s, q.colors, q.size).then(s => g.add(mesh(s))).catch(() => {}); return flat(g); }
+  return { load, thing, night, mat, building, room, flora, plants: r => data.realms[r].plants, name: (r, t) => data.realms[r].build[t].name, has: r => !!data.realms[r] };
+})();

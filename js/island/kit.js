@@ -11,18 +11,18 @@ const Kit = (() => {
     px[(y * N + x) * 4 + c] = v / .9375 * 255; px[(y * N + x) * 4 + 3] = 255;
   }
   const noise = new T.DataTexture(px, N, N, T.RGBAFormat); noise.wrapS = noise.wrapT = T.RepeatWrapping; noise.magFilter = T.LinearFilter; noise.minFilter = T.LinearMipmapLinearFilter; noise.generateMipmaps = true; noise.needsUpdate = true;
-  const time = { value: 0 }, tint = { value: new T.Vector4(0, 0, 0, 0) };
+  const time = { value: 0 }, night = { value: 0 };
+  // Colors brighter than 1 are lamps and fires. They shine at night.
+  const SHINE = '\n vec3 shine=vColor.rgb*step(1.05,max(vColor.r,max(vColor.g,vColor.b)))*tK*.55;';
   // Adds paint wear (or other code) to a material. `code` can read vW (world position), vL (position on the piece itself), tN (noise) and tM (time).
   function wear(m, code = 'diffuseColor.rgb*=.8+.4*texture2D(tN,vec2(vL.x+vL.z*.6,vL.z*.8+vL.y)*.33).g;') {
-    m.onBeforeCompile = s => { s.uniforms.tN = { value: noise }; s.uniforms.tM = time; s.uniforms.tS = tint; s.vertexShader = 'varying vec3 vW,vL;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vL=transformed;vW=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = 'varying vec3 vW,vL;uniform sampler2D tN;uniform float tM;uniform vec4 tS;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + code); };
+    m.onBeforeCompile = s => { s.uniforms.tN = { value: noise }; s.uniforms.tM = time; s.uniforms.tK = night; s.vertexShader = 'varying vec3 vW,vL;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vL=transformed;vW=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = 'varying vec3 vW,vL;uniform sampler2D tN;uniform float tM,tK;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + code + (m.vertexColors && m.isMeshStandardMaterial ? SHINE : '')).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (m.vertexColors && m.isMeshStandardMaterial ? ' totalEmissiveRadiance+=shine;' : '')); };
     m.customProgramCacheKey = () => code; return m;
   }
-  // Plants and ground change color with the season. Only green parts change.
-  const SEASON = 'float gr=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*9.,0.,1.)*tS.w;diffuseColor.rgb=mix(diffuseColor.rgb,tS.rgb*(.35+2.2*dot(diffuseColor.rgb,vec3(.33))),gr);';
   const WEAR = 'diffuseColor.rgb*=.8+.4*texture2D(tN,vec2(vL.x+vL.z*.6,vL.z*.8+vL.y)*.33).g;';
   const paint = wear(new T.MeshStandardMaterial({ vertexColors: true, roughness: .55, side: T.DoubleSide }));
   const model = wear(new T.MeshStandardMaterial({ roughness: .6 }));
-  const paintN = wear(new T.MeshStandardMaterial({ vertexColors: true, roughness: .75, side: T.DoubleSide }), SEASON + WEAR), modelN = wear(new T.MeshStandardMaterial({ roughness: .7 }), SEASON + WEAR);
+  const paintN = wear(new T.MeshStandardMaterial({ vertexColors: true, roughness: .75, side: T.DoubleSide }), WEAR), modelN = wear(new T.MeshStandardMaterial({ roughness: .7 }), WEAR);
   let info = null, bin = null; const cache = {};
   async function load() {
     const [j, b, t] = await Promise.all([fetch('assets/models.json').then(r => r.json()), fetch('assets/models.bin').then(r => r.arrayBuffer()), new Promise((ok, no) => new T.TextureLoader().load('assets/models.png', ok, 0, no))]);
@@ -32,7 +32,7 @@ const Kit = (() => {
     if (cache[name]) return cache[name]; const d = info[name], g = new T.BufferGeometry();
     g.setAttribute('position', new T.BufferAttribute(new Float32Array(bin, d.p, d.n * 3), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(new Int8Array(bin, d.m, d.n * 3)).map(v => v / 127), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(bin, d.u, d.n * 2), 2)); g.setIndex(new T.BufferAttribute(new Uint16Array(bin, d.x, d.i), 1)); return cache[name] = g;
   }
-  const K = { T, col, SEASON, noise, wear, paint, model, time, tint, load, nature: false, geo, info: n => info[n], at: null };
+  const K = { T, col, noise, wear, paint, model, time, night, load, nature: false, geo, info: n => info[n], at: null };
   // Pieces
   const add = K.add = (g, c, x = 0, y = 0, z = 0, f) => { const own = c && c.isMaterial, m = new T.Mesh(g, own ? c : K.nature ? paintN : paint); if (!own) m.userData.c = c; m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; f && f(m); K.at.add(m); return m; };
   K.put = (name, x, z, o = {}) => add(geo(name), K.nature || o.nature ? modelN : model, x, o.y || 0, z, m => { m.rotation.y = o.r || 0; m.scale.setScalar(o.s || 1); });
