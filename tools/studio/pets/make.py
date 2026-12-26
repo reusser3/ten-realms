@@ -2,22 +2,26 @@
 import sys,json,importlib,os,time
 from multiprocessing import Pool
 from pet import Pet
+TEEN='snail griffin dragon toucan scorpion mammoth parrot rhino manta seahorse'.split()   # the pets that Ethan picked
 def one(a):
     mod,i,b=a;r,id,n,about,trick,f,gait,col=importlib.import_module(mod).PETS[i];t=time.time();p=Pet(b)
-    try:f(p);d=p.build(h=.0175 if not b else .0165)
+    try:
+        f(p)
+        if b==.5 and p.scale==1:q=Pet(1);f(q);p.scale=(1+q.scale)/2
+        d=p.build(h=.0165 if b==1 else .0175)
     except Exception as e:
         import traceback;traceback.print_exc();return r,id,b,None
     C={'Eye':'#17120f','Shine':'#ffffff',**col};miss=[c for c in d['pal'] if c not in C]
     if miss:print('NO COLOR',id,miss)
-    d['pal']=[C.get(c,'#ff00ff') for c in d['pal']];print(id,b,d['tris'],'tris',d['size'],'seat',d['seat'],round(time.time()-t,1),'s',flush=True);return r,id,b,d
+    d['slots']=d['pal'];d['pal']=[C.get(c,'#ff00ff') for c in d['pal']];print(id,b,d['tris'],'tris',d['size'],'seat',d['seat'],round(time.time()-t,1),'s',flush=True);return r,id,b,d
 if __name__=='__main__':
     os.makedirs('page/data',exist_ok=True)
     want=sys.argv[2:];J=[]
     for mod in sys.argv[1].split(','):
         for i,x in enumerate(importlib.import_module(mod).PETS):
-            if not want or x[1] in want:J+=[(mod,i,0),(mod,i,1)]
+            if not want or x[1] in want:J+=[(mod,i,0),(mod,i,1)]+[(mod,i,.5)]*(x[1] in TEEN)
     with Pool(2) as P:R=P.map(one,J,1)
     for mod in sys.argv[1].split(','):
         for x in importlib.import_module(mod).PETS:
             g={b:d for r,id,b,d in R if id==x[1] and d}
-            if len(g)==2:json.dump(dict(realm=x[0],id=x[1],name=x[2],about=x[3],trick=x[4],gait=x[6],grown=g[0],baby=g[1]),open(f'page/data/{x[1]}.json','w'),separators=(',',':'))
+            if len(g)>1:json.dump(dict(**({'teen':g[.5]} if .5 in g else {}),realm=x[0],id=x[1],name=x[2],about=x[3],trick=x[4],gait=x[6],grown=g[0],baby=g[1]),open(f'page/data/{x[1]}.json','w'),separators=(',',':'))

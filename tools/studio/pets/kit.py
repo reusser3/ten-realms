@@ -1,8 +1,8 @@
 from pet import *
 def quad(p,L=.42,W=.23,D=.24,leg=.36,lr=.085,ur=.12,foot=(.095,.06,.12),neck=(.20,.24),nr=.15,head=(.20,.19,.20),chest=1.,rump=1.,col='Main',low=None,footc=None,baby=None,bs=.6,seat=.02,st=.62,bk=0,hipz=.72):
     """A four legged body with a neck and a head. Returns the places other pieces hang on."""
-    if p.b:
-        q=dict(leg=.62,L=.68,W=.86,D=.84,neck=.62,nr=.86,head=1.10,lr=.98,ur=.86,foot=.92);q.update(baby or {});leg*=q['leg'];L*=q['L'];W*=q['W'];D*=q['D'];neck=(neck[0]*q['neck'],neck[1]*q['neck']);nr*=q['nr'];head=tuple(h*q['head'] for h in head);lr*=q['lr'];ur*=q['ur'];foot=tuple(f*q['foot'] for f in foot);p.scale=bs
+    if p.age:
+        q=dict(leg=.62,L=.68,W=.86,D=.84,neck=.62,nr=.86,head=1.10,lr=.98,ur=.86,foot=.92);q.update(baby or {});q={k:1+(v-1)*p.age for k,v in q.items()};leg*=q['leg'];L*=q['L'];W*=q['W'];D*=q['D'];neck=(neck[0]*q['neck'],neck[1]*q['neck']);nr*=q['nr'];head=tuple(h*q['head'] for h in head);lr*=q['lr'];ur*=q['ur'];foot=tuple(f*q['foot'] for f in foot);p.scale=1+(bs-1)*p.age
     y=leg+D*.80;bc=A(0,y,0);hc=A(0,y+D*.35+neck[0],L*.72+neck[1]);low=low or col
     p.bone('body','root',(0,y,0));p.bone('head','body',(0,y+D*.3,L*.72));p.bone('tail','body',(0,y+D*.25,-L*.95));p.bone('tip','tail',(0,y+D*.3,-L*1.5))
     p.e((0,y,L*.36),(W*chest,D*chest,L*.70),col);p.e((0,y+bk*D,-L*.40),(W*rump,D*rump*.97,L*.66),col,k=.12)
@@ -11,12 +11,12 @@ def quad(p,L=.42,W=.23,D=.24,leg=.36,lr=.085,ur=.12,foot=(.095,.06,.12),neck=(.2
         p.paintf(lambda q:np.where(1,q[:,1]-.0,0)*1.+9,col)
     p.pt.clear();p.c((0,y+D*.25,L*.62),tuple(hc-A(0,.02,.05)),nr*1.15,nr*.92,col,'head',k=.10);p.e(tuple(hc),head,col,'head',k=.05);p.seat=(L*seat,0);return NS(y=y,L=L,W=W,D=D,leg=leg,hc=hc,hr=A(*head),X=W*st,top=y+D,z0=-L*1.02,lr=lr)
 def muzzle(p,q,l=.13,r=(.095,.075),drop=.05,col='Belly',nose='Nose',nr=(.036,.026,.02),mouth=True,k=.04,fwd=.62):
-    h=q.hc;m=A(0,h[1]-drop,h[2]+q.hr[2]*fwd);f=1 if not p.b else .80;l*=f;p.e(tuple(m+A(0,0,l*.45)),(r[0],r[1],l),col,'head',k=k);q.m=m+A(0,0,l*.5);q.ml=l
+    h=q.hc;m=A(0,h[1]-drop,h[2]+q.hr[2]*fwd);f=1-.20*p.age;l*=f;p.e(tuple(m+A(0,0,l*.45)),(r[0],r[1],l),col,'head',k=k);q.m=m+A(0,0,l*.5);q.ml=l
     if nose:p.stud(q.m,(0,.42,1),nr,nose,'head',.2)
     if mouth:smile(p,q.m-A(0,r[1]*.05,0),r[0]*.62)
 def smile(p,o,w,dy=-.34,curve=.30,r=.0075,col='Eye',bone='head'):p.late.append(NS(smile=1,o=o,w=w,dy=dy,curve=curve,r=r,col=col,bone=bone))
 def eyes(p,q,x=.62,y=.12,z=.80,w=.040,h=.052,**k):
-    f=1.22 if p.b else 1;p.eye(q.hc,(x,y,z),w*f,h*f,**{**(dict(lid=None) if p.b else {}),**{a:b for a,b in k.items() if not(p.b and a=='lid')}})
+    f=1+.22*p.age;p.eye(q.hc,(x,y,z),w*f,h*f,**{**(dict(lid=None) if p.b else {}),**{a:b for a,b in k.items() if not(p.b and a=='lid')}})
 def ear(p,c,r,rt,col='Main',inn='Inner',bone='head',k=.03,g='skin',d=.5):
     c=A(*c);p.e(tuple(c),r,col,bone,g,k,rt)
     if inn:R=rot(rt);f=R@A(0,0,1);p.paint(tuple(c+f*r[2]*.95-R@A(0,r[1]*.08,0)),(r[0]*.62,r[1]*.74,r[2]*.9),inn,rt,g=g,only=[col])

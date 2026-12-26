@@ -3,9 +3,9 @@ const Pets = (() => {
   const T = THREE, hex = h => new T.Color(h).convertSRGBToLinear();
   const un = (s, A) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new A(u.buffer); };
   const mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .62, skinning: true }), GLOW = new Set(['#5ff0d4']);
-  function make(d) {
+  function make(d, tint) {
     const P = un(d.p, Int16Array), N = un(d.n, Int8Array), C = un(d.c, Uint8Array), B = un(d.b, Uint8Array), W = un(d.w, Uint8Array), I = un(d.i, Uint16Array), n = C.length;
-    const p = new Float32Array(n * 3), q = new Float32Array(n * 3), c = new Float32Array(n * 3), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), pal = d.pal.map(hex);
+    const p = new Float32Array(n * 3), q = new Float32Array(n * 3), c = new Float32Array(n * 3), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), pal = d.pal.map((h, i) => hex(tint?.[d.slots?.[i]] || h));
     for (let i = 0; i < n * 3; i++) { p[i] = P[i] / 32767 * d.q; q[i] = N[i] / 127; }
     for (let i = 0; i < n; i++) { pal[C[i]].toArray(c, i * 3); si[i * 4] = B[i * 2]; si[i * 4 + 1] = B[i * 2 + 1]; sw[i * 4] = W[i] / 255; sw[i * 4 + 1] = 1 - W[i] / 255; }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(q, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); g.setIndex(new T.BufferAttribute(I, 1));

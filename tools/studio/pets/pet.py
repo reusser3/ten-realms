@@ -1,4 +1,4 @@
-"""Sculpts one animal out of soft shapes. Everything faces +z, y is up, the ground is y=0. b=1 is the baby."""
+"""Sculpts one animal out of soft shapes. Everything faces +z, y is up, the ground is y=0. b=1 is the baby, b=.5 the teen."""
 import numpy as np,json,base64
 from types import SimpleNamespace as NS
 from skimage.measure import marching_cubes
@@ -25,8 +25,12 @@ def spline(P,n=5):
         for t in np.arange(n)/n:a,b,c,d=Q[i-1:i+3];o.append(.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3))
     return np.array(o+[P[-1]])
 class Pet:
-    def __init__(s,b):s.b=b;s.pr=[];s.pt=[];s.late=[];s.bones=[('root',None,A(0,0,0))];s.pal=[];s.gh={};s.seat=(0,0);s.scale=1
-    def m(s,a,b):return b if s.b else a
+    def __init__(s,b):s.age=b;s.b=b==1;s.pr=[];s.pt=[];s.late=[];s.bones=[('root',None,A(0,0,0))];s.pal=[];s.gh={};s.seat=(0,0);s.scale=1
+    def m(s,a,b):
+        """The value for this age: a full grown, b baby, and halfway between for a teen"""
+        if s.age!=.5:return b if s.b else a
+        if isinstance(a,(tuple,list)):return type(a)(s.m(x,y) for x,y in zip(a,b))
+        return round((a+b)/2) if isinstance(a,int) and isinstance(b,int) and a>1 else (a+b)/2
     def bone(s,n,par,piv,mirror=False):
         if mirror:
             for e,g in(('l',1),('r',-1)):q=par+e if any(x[0]==par+e for x in s.bones) else par;s.bones.append((n+e,q,A(*piv)*A(g,1,1)))
