@@ -1,167 +1,223 @@
 /* The henchmen of the mini games: every realm has five, and each one stars in one Player vs NPC game. All of them are menacing.
    (The henchmen you meet in the open world are in js/island/beasts.js and js/foes.js.)
    A realm is only loaded when it is needed. A mini game uses them like this:
-     await Henchmen.load('volcano');                          one realm: its shapes, moves and lines
-     const h = Henchmen.make('kilnguard'); scene.add(h.g);    a henchman, facing +z, feet at y = 0
+     await Henchmen.load('volcano', 'kilnguard');             one henchman: body, moves and lines. Without a name: the whole realm
+     const h = Henchmen.make('kilnguard'); scene.add(h.g);    a henchman, facing +z, feet at y = 0, 4 to 7 times as tall as a player
      h.play('strike', { hit: () => boom() });                 do a move. `hit` runs at the moment it lands, `end` when it is over
      h.tick(dt);                                              every frame, in seconds
      h.say('win');                                            the next line of that kind, as plain text
      Henchmen.plan('kilnguard', 1, seed);                     everything they will do in a 45 second game: level 0 easy, 1 normal, 2 hard
    The same seed gives the same plan, so every player gets the same challenge.
-   Bodies never squash or stretch. Weight comes from slow wind-ups, sudden strikes and holding still. */
+   Bodies are sculpted in tools/studio/henchmen (assets/henchmen, never edit those by hand). They never squash or stretch: only joints turn.
+
+   How moves are written: a move is a row of beats with | between them. A beat is its seconds, marks, and the pose it goes to:
+     '.5 crouch cockR twR|.14! fwd1.5 reachR1.2 twL|.3 =|.5 -'
+   Marks: ! strikes (starts slow, lands hard, counts as a hit)   ^ shoots out and slows down   > steady   ~ trembles, eyes burn
+   A pose is a row of words from BODY and SIDE below, each with L or R behind it if it has a side, and a number for how much (1 if there is none).
+   = keeps the last pose (more words are added to it), - stands at rest. spin, flip and roll count whole turns and carry on from beat to beat. */
 const Henchmen = (() => {
-  const T = THREE, PI = Math.PI, sin = Math.sin, cos = Math.cos, all = {}, models = {}, LEN = 45, LEVELS = ['Easy', 'Normal', 'Hard'], base = document.currentScript.src.replace(/[^/]*$/, '');
+  const T = THREE, PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos, all = {}, LEN = 45, LEVELS = ['Easy', 'Normal', 'Hard'], base = document.currentScript.src.replace(/[^/]*$/, ''), bin = base + '../../assets/henchmen/';
   const REALMS = { mushroom: 'Mushroom forest', greek: 'Greek and Roman', china: 'Chinese temple', jungle: 'Jungle', desert: 'Desert', viking: 'Viking', pirate: 'Pirate cove', volcano: 'Volcano forge', sky: 'Sky islands', sea: 'Undersea' };
-  const clamp = x => Math.max(0, Math.min(1, x)), ease = (x, a, b) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
-  const pulse = (x, a, b, c, d) => ease(x, a, b) - ease(x, c, d), slam = (x, a, b) => clamp((x - a) / (b - a)) ** 3;
-  /* A line through points [time, value] */
-  const keys = (...k) => u => { let i = 1; while (i < k.length - 1 && u > k[i][0]) i++; const [a, x] = k[i - 1], [b, y] = k[i]; return x + (y - x) * clamp((u - a) / (b - a)); };
+  const clamp = x => Math.max(0, Math.min(1, x)), smooth = x => x * x * (3 - 2 * x), fract = x => x - Math.floor(x);
   const lots = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
-  /* ---------- Loading ---------- */
-  const got = {}, script = f => got[f] = got[f] || new Promise((ok, no) => { const s = document.createElement('script'); s.src = base + f; s.onload = ok; s.onerror = () => { delete got[f]; no(Error('Could not load ' + f)); }; document.head.append(s); });
-  const load = async realm => { if (['pirate', 'volcano', 'sky', 'sea'].includes(realm)) await script('creatures.js'); await script(realm + '-models.js'); await script(realm + '.js'); return list(realm); };
-
-  /* ---------- Bodies ---------- */
-  const mats = {}, matOf = m => { const k = m.roughness + '/' + m.metalness; return mats[k] = mats[k] || new T.MeshStandardMaterial({ vertexColors: true, roughness: m.roughness, metalness: m.metalness, side: T.DoubleSide }); };
-  /* Joins all pieces of a joint that never move on their own, so a henchman takes a few draw calls and not a hundred */
-  function pack(actor) {
-    const all = [], print = m => [m.visible, m.geometry.attributes.position.version, m.material.opacity, m.material.emissiveIntensity, ...m.position.toArray(), ...m.quaternion.toArray(), ...m.scale.toArray()].join();
-    actor.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.name && o.parent !== actor && !o.children.length && o.material.isMeshStandardMaterial && !o.material.transparent && !o.material.map) all.push(o); });
-    const was = all.map(print), moves = new Set(); for (let i = 0; i < 14; i++) { actor.pose(i * .37, i < 11 ? i / 10 : 0, i > 11); all.forEach((m, k) => { if (!moves.has(m) && print(m) != was[k]) moves.add(m); }); } actor.pose(0, 0, false);
-    const by = new Map(); for (const m of all) if (!moves.has(m)) { const k = m.parent.uuid + matOf(m.material).uuid; by.has(k) || by.set(k, []); by.get(k).push(m); }
-    const v = new T.Vector3(), nm = new T.Matrix3();
-    for (const set of by.values()) {
-      const P = [], N = [], C = [], I = [], home = set[0].parent, mat = matOf(set[0].material);
-      for (const m of set) {
-        m.updateMatrix(); nm.getNormalMatrix(m.matrix); const g = m.geometry, a = g.attributes, at = P.length / 3, c = m.material.color, tint = a.color && m.material.vertexColors;
-        for (let i = 0; i < a.position.count; i++) { v.fromBufferAttribute(a.position, i).applyMatrix4(m.matrix); P.push(v.x, v.y, v.z); v.fromBufferAttribute(a.normal, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); C.push(c.r * (tint ? a.color.getX(i) : 1), c.g * (tint ? a.color.getY(i) : 1), c.b * (tint ? a.color.getZ(i) : 1)); }
-        if (g.index) for (let i = 0; i < g.index.count; i++) I.push(at + g.index.getX(i)); else for (let i = 0; i < a.position.count; i++) I.push(at + i);
-        home.remove(m);
-      }
-      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(I);
-      const o = new T.Mesh(g, mat); o.castShadow = o.receiveShadow = true; home.add(o);
+  /* ---------- The words of a pose. Each one turns some joints; angles in radians, distances in the units of the body ---------- */
+  const BODY = {
+    crouch: { cy: -.34, bend: .16 }, press: { cz: .4 }, shift: { cx: .32 }, lean: { rx: .4 }, rear: { rx: -.72, ff: 1 }, bank: { rz: -.32 }, tw: { ry: .3, tw: .5 }, face: { ry: 1 }, bend: { bend: .55 },
+    nod: { nk: .28, hd: .36 }, low: { nk: .72, hd: -.5 }, look: { hy: .65 }, tilt: { hz: -.42 }, jaw: { jaw: .62 }, up: { up: 1 }, fwd: { gz: 1 }, go: { gx: 1 },
+    fall: { fz: -1.42 }, drop: { fx: 1.42 }, keel: { fx: -1.42 }, tail: { tx: .3 }, lash: { ty: .42 }, curl: { tx: .62 }, wave: { wv: 1 }, dark: { lit: -1 }, burn: { lit: 1 }, flap: { fl: 1 }, beat: { fr: 1 },
+    gun: { gun: -.5 }, kickback: { gun: -.3, gk: 1 }, bell: { bell: .28 }, bag: { bag: .25 }, lure: { lure: .8 }, fuse: { fuse: .5 }, shield: { shield: .6 }, grip: { cv: .55 }, whirl: { ky: .6 }, spine: { sp: 1 }
+  };
+  const SIDE = {
+    raise: { ax: -2.5, e: -.3 }, wide: { az: 1.25, e: -.25 }, reach: { ax: -1.45, e: .15 }, guard: { ax: -.75, e: -1.5 }, cock: { ax: .75, az: .6, e: -1.35 }, cross: { ax: -1.15, ay: -.95, e: -.35 }, drag: { ax: .55, az: .2 }, grab: { ax: -1.2, az: .25, e: -.8 }, pound: { ax: -.7, az: .1, e: -.15 }, flex: { az: 1.1, e: -1.9 },
+    wup: { wz: .8 }, wdn: { wz: -.75 }, wfwd: { wy: -.75 }, wback: { wy: .7, wf: -.35 }, cloak: { wy: -.55, wf: 1, wz: -.2 },
+    paw: { fy: .95, fz: .5 }, swipe: { fy: .5, fz: 1, fx: -1 }, claws: { fy: .7, fz: 1.1 }, plant: { fz: .55 }, dig: { fz: -.6, fy: .12 }, stomp: { by: .95, bz: .35 }, step: { bz: .6 }, kick: { by: .8, bz: -1.1 }, talon: { by: .25, bz: 1.3 }, trail: { by: .45, bz: -.8 },
+    fore: { l0y: 1.5, l0z: .7 }, mid: { l1y: 1.1, l1x: .3 }, hind: { l2y: 1, l2z: -.4 }, stab: { l0y: .3, l0z: 1.3, l0x: -.4 }, claw: { c: .55 },
+    tf: { k0: 1.5 }, ts: { k1: 1.3 }, tb: { k2: 1.3 }, tr: { k3: 1.4 }, tall: { k0: .8, k1: .8, k2: .8, k3: .8 }, hyd: { yx: .5 }, hup: { yx: -.4, yy: .25 }, hin: { yy: -.5 }, hj: { yj: .7 }
+  };
+  const CH = [...new Set(Object.values(BODY).flatMap(Object.keys)), 'spin', 'flip', 'roll', 'shake']; for (const s of 'LR') for (const c of new Set(Object.values(SIDE).flatMap(Object.keys))) CH.push(c + s);
+  const N = CH.length, I = Object.fromEntries(CH.map((c, i) => [c, i])), TURNS = { spin: I.spin, flip: I.flip, roll: I.roll }, MIRROR = { bank: 1, tw: 1, shift: 1, look: 1, tilt: 1, go: 1, fall: 1, lash: 1, face: 1, whirl: 1, spin: 1, roll: 1 };
+  function pose(words, last, put) {
+    const p = words[0] == '=' ? last.slice() : new Float32Array(N); if (words[0] != '=') for (const k in TURNS) p[TURNS[k]] = last[TURNS[k]]; p[I.shake] = 0;
+    for (const w of words) {
+      if (w == '=' || w == '-' || !w) continue; const m = /^([a-z]+)([LR]?)(-?[\d.]*)$/.exec(w), n = m && m[1]; if (!m || !(BODY[n] || SIDE[n] || TURNS[n])) throw Error('No such pose word: ' + w); let k = m[3] ? +m[3] : 1;
+      if (TURNS[n]) p[TURNS[n]] += k * TAU * (m[2] == 'R' ? -1 : 1); else if (BODY[n]) { if (m[2] && !MIRROR[n]) throw Error(w + ' has no sides'); if (m[2] == 'R') k = -k; for (const c in BODY[n]) p[I[c]] += BODY[n][c] * k; } else for (const s of m[2] || 'LR') for (const c in SIDE[n]) p[I[c + s]] += SIDE[n][c] * k;
     }
-    return actor;
+    return put ? put(p) || p : p;
   }
-  let glowTex = null; const soft = () => { if (glowTex) return glowTex; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.25, '#ffffffb0'); q.addColorStop(1, '#ffffff00'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return glowTex = new T.CanvasTexture(c); };
-  /* One body: the model, a pivot to throw it around with, and its joints by name */
-  function body(model) {
-    const lights = [], hsl = {}; model.traverse(m => { if (m.isMesh && m.userData.glow) { const c = m.material.color.clone(); c.getHSL(hsl); if (hsl.l < .12) c.set('#ff2a12'); else c.setHSL(hsl.h, 1, .5); lights.push([m.parent, m.position.clone(), Math.max(m.scale.x, m.scale.y), m.scale.z, c]); } });
-    const pivot = new T.Group(), actor = pack(model), j = {}, rest = []; pivot.add(actor);
-    const glow = lights.map(([p, at, r, d, c]) => { const s = new T.Sprite(new T.SpriteMaterial({ map: soft(), color: c, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending })); s.position.copy(at); s.position.z += d + .1; s.scale.setScalar(r * 3.7); s.visible = false; p.add(s); return s; });
-    actor.traverse(o => { if (o.isGroup && o.name && o !== actor) { j[o.name] = o; rest.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone()]); } });
-    const warn = []; actor.traverse(o => { if (o.name == 'warn') warn.push(o); });
-    const box = new T.Box3(), q = new T.Box3(); pivot.updateMatrixWorld(true); actor.traverse(o => { if (o.isMesh && o.visible && o.parent !== actor && !/wing|fan|arm|palm|claw|thumb|plume|tail|train|tentacle/.test(o.parent.name)) { o.geometry.computeBoundingBox(); box.union(q.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); } });
-    const lids = Object.keys(j).filter(n => /^(lid|eye)-?1/.test(n)).map(n => j[n]);
-    return { pivot, actor, j, rest, home: Object.fromEntries(rest.map(r => [r[0].name, r[1]])), size: { w: Math.min(1.2, Math.max(box.max.x, -box.min.x)), h: box.max.y, d: Math.min(1.4, -box.min.z), front: Math.min(1.4, box.max.z), low: Math.max(0, box.min.y) },
-      reset() { pivot.position.set(0, 0, 0); pivot.rotation.set(0, 0, 0); pivot.scale.set(1, 1, 1); for (const [o, p, r, s] of rest) { o.position.copy(p); o.quaternion.copy(r); o.scale.copy(s); } },
-      quiet() { for (const o of warn) o.visible = false; },
-      /* 1 is open, 0 is shut */
-      eyes(k) { for (const o of lids) o.scale.y *= Math.max(.07, k); },
-      glow(k) { for (const s of glow) { s.visible = k > .01; s.material.opacity = Math.min(1, k); } },
-      /* Turns the whole body around its middle, c high, and not around its feet */
-      spin(axis, a, c) { pivot.rotation[axis] += a; pivot.position.y += c * (1 - cos(a)); pivot.position[axis == 'z' ? 'x' : 'z'] += (axis == 'z' ? 1 : -1) * c * sin(a); },
-      /* Falls over its own edge: 'left', 'right', 'back' or 'front' */
-      topple(way, a) { const s = this.size, x = way == 'left' || way == 'right', sign = way == 'left' || way == 'front' ? 1 : -1, e = x ? s.w : way == 'back' ? s.d : s.front; if (x) { pivot.rotation.z += sign * a; pivot.position.x -= sign * e * (1 - cos(a)); pivot.position.y += e * sin(a); } else { pivot.rotation.x += sign * a; pivot.position.z += sign * e * (1 - cos(a)); pivot.position.y += e * sin(a); } pivot.position.y -= s.low * Math.min(1, a) * .9; } };
+  function compile(text, tempo = 1, stay) {
+    const out = []; let last = new Float32Array(N), t = 0; const beat = s => { const m = /^\s*([\d.]+)([!^>~]*)\s*(.*?)\s*$/.exec(s); if (!m) throw Error('Not a beat: ' + s); const d = +m[1] * tempo, p = pose(m[3].split(/\s+/), last); if (m[2].includes('~')) p[I.shake] = 1; out.push({ t, d, k: m[2].replace('~', ''), a: last, b: p }); last = p; t += d; };
+    text.split('|').forEach(beat); if (!stay && last.some((x, i) => x && !Object.values(TURNS).includes(i))) beat('.45 -');
+    return { beats: out, d: Math.round(t * 1000) / 1000, hits: out.filter(b => b.k == '!').map(b => b.t + b.d).filter((x, i, l) => !i || x - l[i - 1] > .13).map(x => x / t) };
+  }
+  const EASE = { '': smooth, '!': x => .12 * x + .88 * x * x * x, '^': x => 1 - (1 - x) ** 2.6, '>': x => x };
+  function sample(beats, t, out) { let i = 0; while (i < beats.length - 1 && t >= beats[i].t + beats[i].d) i++; const b = beats[i], x = (EASE[b.k] || smooth)(clamp((t - b.t) / b.d)); for (let c = 0; c < N; c++) out[c] = b.a[c] + (b.b[c] - b.a[c]) * x; return out; }
+
+  /* ---------- Loading ---------- */
+  const got = {}, geos = {}, data = {}; let index = null;
+  const once = (k, f) => got[k] = got[k] || f().catch(e => { delete got[k]; throw e; });
+  const script = f => once(f, () => new Promise((ok, no) => { const s = document.createElement('script'); s.src = base + f; s.onload = ok; s.onerror = () => no(Error('Could not load ' + f)); document.head.append(s); }));
+  const file = async (f, how) => { const r = await fetch(bin + f); if (!r.ok) throw Error('Could not load ' + f); return r[how](); };
+  const LIN = Float32Array.from({ length: 256 }, (_, i) => (i / 255) ** 2.2);
+  async function body(id) {
+    const m = index[id], b = await file(id + '.bin', 'arrayBuffer'), n = m.v, g = new T.BufferGeometry(); let o = 0; const take = (A, k) => { const a = new A(b, o, k); o += a.byteLength; return a; }, set = (name, a, k, norm) => g.setAttribute(name, new T.BufferAttribute(a, k, norm));
+    g.setIndex(new T.BufferAttribute(take(Uint16Array, m.t * 3), 1)); set('position', Float32Array.from(take(Int16Array, n * 3), x => x / 32767 * m.s), 3); set('normal', take(Int8Array, n * 3), 3, true); set('color', Float32Array.from(take(Uint8Array, n * 3), x => LIN[x]), 3);
+    set('skinIndex', Uint16Array.from(take(Uint8Array, n * 4)), 4); set('skinWeight', take(Uint8Array, n * 4), 4, true); const shine = take(Uint8Array, n), glow = take(Uint8Array, n), fx = new Uint8Array(n * 2); for (let i = 0; i < n; i++) { fx[i * 2] = shine[i]; fx[i * 2 + 1] = glow[i]; } set('fx', fx, 2, true);
+    geos[id] = g; data[id] = m;
+  }
+  const load = async (realm, ...only) => { index = await once('index', () => file('index.json', 'json')); await script(realm + '.js'); await Promise.all(list(realm).filter(c => !only.length || only.includes(c.id)).map(c => once('body ' + c.id, () => body(c.id)))); return list(realm); };
+
+  /* ---------- A body: skin over a skeleton ---------- */
+  function skinOf(lit) {
+    const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .78, skinning: true });
+    m.onBeforeCompile = s => { s.uniforms.lit = lit; s.vertexShader = 'attribute vec2 fx;varying vec2 vF;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvF=fx;'); s.fragmentShader = 'varying vec2 vF;uniform float lit;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=mix(1.,min(1.,.1+lit),smoothstep(.2,.5,vF.y));').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness,.22,vF.x);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*vF.y*1.6*lit;'); };
+    m.customProgramCacheKey = () => 'henchman'; return m;
+  }
+  let glowTex = null; const soft = () => { if (glowTex) return glowTex; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.25, '#ffffffa0'); q.addColorStop(1, '#ffffff00'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return glowTex = new T.CanvasTexture(c); };
+  const v1 = new T.Vector3(), v2 = new T.Vector3(), v3 = new T.Vector3(), pole = new T.Vector3(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), eu = new T.Euler(), X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), ID = new T.Quaternion(), q4 = new T.Matrix4();
+  function rig(c, n) {
+    const m = data[c.id], lit = { value: 1 }, pivot = new T.Group(), names = m.b.map(b => b[0]), at = m.b.map(b => new T.Vector3(b[2], b[3], b[4])), par = m.b.map(b => b[1]), J = Object.fromEntries(names.map((x, i) => [x, i]));
+    const bones = m.b.map((b, i) => { const o = new T.Bone(); o.name = b[0]; if (par[i] >= 0) { bones0[par[i]].add(o); o.position.copy(at[i]).sub(at[par[i]]); } bones0[i] = o; return o; }); bones0.length = 0;
+    const mesh = new T.SkinnedMesh(geos[c.id], skinOf(lit)); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.add(bones[0]); mesh.bind(new T.Skeleton(bones, at.map(p => new T.Matrix4().makeTranslation(-p.x, -p.y, -p.z))), new T.Matrix4()); pivot.add(mesh);
+    const glow = (m.eyes || []).map(([b, x, y, z, r, col]) => { const s = new T.Sprite(new T.SpriteMaterial({ map: soft(), color: new T.Color(col), transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending })); s.position.set(x, y, z + r * .6).sub(at[J[b]]); s.scale.setScalar(r * 4.6); s.visible = false; bones[J[b]].add(s); return s; });
+    const P = at.map(p => p.clone()), Q = at.map(() => new T.Quaternion()), hips = at[J.hips], legs = {}, order = m.legs.map(l => l[0]);
+    m.legs.forEach((l, i) => { const [a, b, f] = l.map(x => J[x]), up = at[b].clone().sub(at[a]), dn = at[f].clone().sub(at[b]), line = at[f].clone().sub(at[a]).normalize(), pl = up.clone().addScaledVector(line, -up.dot(line)); if (pl.length() < .02) pl.set(0, 0, 1); const side = l[0].includes('R') ? 'R' : 'L', kind = /^l/.test(l[0]) ? l[0].slice(0, 2) : l[0][0], bug = kind[0] == 'l';
+      legs[a] = { a, b, f, la: up.length(), lb: dn.length(), ud: up.normalize(), ld: dn.normalize(), pole: pl.normalize(), kind, side, s: side == 'L' ? 1 : -1, bug, n: i, wq: [new T.Quaternion(), new T.Quaternion(), new T.Quaternion()], off: bug ? ((+kind[1] + (side == 'L' ? 0 : 1)) % 2) * .5 : kind == 'f' ? (side == 'L' ? .25 : .75) : side == 'L' ? 0 : .5 }; });
+    const joint = {}; for (const l of Object.values(legs)) [l.a, l.b, l.f].forEach((j, k) => joint[j] = [l, k]);
+    const tails = names.filter(x => /^tail\d/.test(x)), rad = i => { const d = v1.copy(at[J[`t${i}L2`]]).sub(at[J[`t${i}L1`]]); return new T.Vector3(d.x, 0, d.z).normalize(); }, tent = [0, 1, 2, 3].filter(i => J[`t${i}L1`] != null).map(i => { const d = rad(i), e = new T.Vector3(-d.x, 0, d.z); return [d.clone().cross(new T.Vector3(0, -1, 0)).negate(), e.clone().cross(new T.Vector3(0, -1, 0)).negate()]; });
+    const wide = Math.max(m.hi[0], -m.lo[0]), mid = (Math.max(0, m.lo[1]) + m.h) / 2;
+    return { c, m, n, pivot, mesh, bones, names, at, par, J, P, Q, hips, legs, joint, tails, tent, glow, lit, mid, low: m.lo[1], wide, dist: 0, step: 0, wing: n * 2, last: [0, 0], free() { mesh.material.dispose(); mesh.skeleton.dispose(); for (const s of glow) s.material.dispose(); } };
+  }
+  const bones0 = [];
+
+  /* Puts a body in a pose. p: the channels now. lag(s): the channels s seconds ago, so that tails, elbows and wing tips follow through */
+  function strikePose(b, p, lag, t, dt, walking, place, lie) {
+    const { J, bones, at, par, P, Q, c } = b, st = c.style, g = n => p[I[n]], set = (n, x, y = 0, z = 0) => { const j = J[n]; if (j != null) bones[j].quaternion.setFromEuler(eu.set(x, y, z, 'YZX')); }, air = c.air, br = sin(t * st.breath + b.n), sh = g('shake'), trem = sh ? sh * sin(t * 61 + b.n) : 0;
+    /* the whole body: where it is, whole turns, and falling over */
+    const gx = g('gx'), gz = g('gz'), speed = dt > 0 ? Math.hypot(gx - b.last[0], gz - b.last[1]) / dt : 0; b.last[0] = gx; b.last[1] = gz; const go = walking ? st.pace : Math.min(14, speed), want = Math.min(1, go / 1.2) * (g('up') > .25 ? 0 : 1); b.dist += go * dt * (walking || g('gz') >= 0 ? 1 : -1); b.step += (want - b.step) * Math.min(1, dt * 14);
+    const hover = air ? c.hover + .13 * sin(t * st.bob + b.n * 2) * (1 - Math.min(1, lie)) : 0, up = g('up') * (air && g('up') > 0 ? .7 : 1), spin = g('spin'), flip = g('flip'), roll = g('roll');
+    q1.setFromEuler(eu.set(flip, spin, roll, 'YXZ')); v1.set(0, b.mid, 0); v2.copy(v1).applyQuaternion(q1); const fx = g('fx'), fz = g('fz'), r = Math.min(1.2, b.wide * .6); q2.setFromEuler(eu.set(fx, 0, fz, 'XYZ'));
+    b.pivot.position.copy(v1).sub(v2); v3.set(-Math.sign(fz) * r, 0, Math.sign(fx) * .8); v1.copy(b.pivot.position).sub(v3).applyQuaternion(q2).add(v3); b.pivot.quaternion.copy(q2).multiply(q1); b.pivot.position.copy(v1); b.pivot.position.x += gx + trem * .025; b.pivot.position.y += up + hover * (1 - lie) + b.lie * lie; b.pivot.position.z += gz; b.pivot.position.multiplyScalar(b.pivot.scale.x); if (place) { b.pivot.position.x += place[0]; b.pivot.position.y += place[1]; b.pivot.position.z += place[2]; }
+    /* walking: every foot stands still on the ground while the body passes over it */
+    const w = b.step, S = st.stride, ph = b.dist / (2 * S), sway = sin(ph * TAU) * w, bob = Math.abs(cos(ph * TAU)) * w;
+    const root = bones[0], rx = g('rx') + trem * .012 + .012 * br, ry = g('ry') + sway * st.sway, rz = g('rz') + sway * st.sway * .5; root.quaternion.setFromEuler(eu.set(rx, ry, rz, 'YXZ')); v1.copy(b.hips).applyQuaternion(root.quaternion); root.position.copy(b.hips).sub(v1); root.position.x += g('cx') + sway * st.sway * .35; root.position.y += g('cy') * b.hips.y * .8 + (air ? 0 : .012 * br - .045) - st.bounce * (1 - bob) * w; root.position.z += g('cz');
+    /* back, neck and head. The eyes stay on whoever is in front */
+    const bend = g('bend'), tw = g('tw'), hold = .55 * (rx + bend * .8), turn = .6 * (ry + tw); set('hips', 0); set('spine', bend * .4 + .02 * br + st.hunch * .3, tw * .45); set('chest', bend * .5 + .025 * br + st.hunch * .4, tw * .55 - sway * st.sway * .8);
+    const e1 = lag(.05), nk = e1[I.nk], hy = g('hy') + st.scan * sin(t * .8 + b.n) - turn; set('neck', nk - hold * .45 - st.hunch * .3, hy * .4, g('hz') * .4); set('head', g('hd') - hold * .5 - st.hunch * .3 + bob * .04, hy * .6, g('hz') * .6 + trem * .02); const jaw = Math.max(0, g('jaw') + .03 + .03 * br + trem * .05); set('jaw', jaw); set('mouth', jaw * .8);
+    /* arms */
+    for (const s of ['L', 'R']) { const k = s == 'L' ? 1 : -1, A = n => p[I[n + s]], sw = sin(ph * TAU + (k > 0 ? PI : 0)) * w * st.swing, el = e1[I['e' + s]]; set('a' + s + '1', A('ax') + sw + .03 * br, k * A('ay'), k * (A('az') + .03 * br + st.open)); set('a' + s + '2', el - Math.max(0, -sw) * .5 - st.open * .4, 0, 0); set('a' + s + '3', el * .25 - A('ax') * .06, 0, trem * .05); set('a' + s + '4', 0, k * -A('c'), 0); }
+    /* wings */
+    if (J.wL1 != null) { const f = Math.max(0, st.flap + p[I.fl]); b.wing += dt * st.wing * Math.max(.1, 1 + p[I.fr]); const fw = sin(b.wing), fl = sin(b.wing - .75), ft = sin(b.wing - 1.5); for (const s of ['L', 'R']) { const k = s == 'L' ? 1 : -1, W = n => p[I[n + s]], W1 = n => e1[I[n + s]], fold = W1('wf') - st.fold; set('w' + s + '1', st.wingx * fw * f, k * (W('wy') + st.fold * .5), k * (W('wz') + .5 * fw * f + st.lift)); set('w' + s + '2', 0, k * -fold * 1.05, k * (.42 * fl * f + W1('wz') * .25)); set('w' + s + '3', 0, k * -fold * .85, k * (.5 * ft * f + W1('wz') * .3)); } b.pivot.position.y += air ? -.1 * fw * f * b.pivot.scale.x : 0; }
+    /* tail: a wave runs down it, and it trails behind every turn of the body */
+    const nt = b.tails.length; if (nt) { const now = spin + ry + tw * .5; b.tails.forEach((n, i) => { const l = lag(.045 * (i + 1)), drag = Math.max(-.5, Math.min(.5, (l[I.spin] + l[I.ry] + l[I.tw] * .5 - now) * .35)), a = st.tail * (.5 + i / nt) * (1 + p[I.wv] * 2.2), W = sin(t * st.tailspeed - i * st.kink + b.n) * a; if (c.serpent) set(n, l[I.tx] * .12, W * .35 + l[I.ty] * .2, 0); else set(n, l[I.tx] * (i ? 1 : .8) + (st.upright ? W : 0), l[I.ty] + drag + (st.upright ? 0 : W) + sway * .1, 0); }); if (c.serpent) for (const [n, k] of [['spine', .5], ['chest', .8], ['neck', .6]]) { q1.setFromEuler(eu.set(0, 0, sin(t * st.tailspeed + k * 3) * .05 * (1 + p[I.wv] * 3))); bones[J[n]].quaternion.multiply(q1); } }
+    /* tentacles */
+    b.tent.forEach((ax, i) => { ['L', 'R'].forEach((s, k) => { const l = lag(.06), l2 = lag(.12), n = 'k' + i + s, wv = sin(t * st.tailspeed + i * 1.7 + k * 2.6); [p[I[n]] + .07 * wv, l[I[n]] * .45 - l[I.cv] * .9 + .12 * sin(t * st.tailspeed + i * 1.7 + k * 2.6 - .8), l2[I[n]] * .5 - l2[I.cv] * 1.2 + .18 * sin(t * st.tailspeed + i * 1.7 + k * 2.6 - 1.6)].forEach((a, j) => { const o = bones[J[`t${i}${s}${j + 1}`]]; if (!o) return; o.quaternion.setFromAxisAngle(ax[k], -a); if (!j) o.quaternion.premultiply(q1.setFromAxisAngle(Y, p[I.ky] + .05 * wv)); }); }); });
+    /* parts that only some have */
+    set('gun', g('gun'), 0, 0); if (J.gun != null) bones[J.gun].position.z = at[J.gun].z - at[par[J.gun]].z - .35 * g('gk'); set('bell', -g('bell') - .03 * br, 0, .03 * sin(t * 1.3)); set('bag', g('bag'), 0, .04 * sin(t * 1.1)); set('lure1', lag(.05)[I.lure] * .8 + .08 * sin(t * 1.4), .1 * sin(t * .9)); set('lure2', lag(.12)[I.lure] * .9 + .1 * sin(t * 1.4 - .9)); set('fuse', g('fuse') + .1 * sin(t * 9), 0, .12 * sin(t * 7)); set('shield', 0, g('shield'), 0); set('barb', 0, .2 * sin(t * 5)); set('fang', jaw * .3);
+    for (const s of ['L', 'R']) if (J['h' + s + '1'] != null) { const k = s == 'L' ? 1 : -1, l = lag(.06), y = p[I['yx' + s]], wv = sin(t * 1.25 + k * 1.4); set('h' + s + '1', y * .8 + .05 * wv, k * p[I['yy' + s]] * .5, 0); set('h' + s + '2', l[I['yx' + s]] * .5 + .06 * wv, k * l[I['yy' + s]] * .5 + .08 * sin(t * .9 + k), 0); set('h' + s + '3', -l[I['yx' + s]] * 1.05 - .08 * wv - hold * .5, k * l[I['yy' + s]] * .3 - turn * .5, 0); set('h' + s + '4', jaw * .75 + p[I['yj' + s]]); }
+    /* legs: from the hips to where each foot stands */
+    const free = air ? 1 : clamp((up - .3) * 2);
+    for (let i = 0; i < bones.length; i++) {
+      const o = bones[i], pi = par[i]; if (pi < 0) { P[i].copy(o.position); Q[i].copy(o.quaternion); continue; }
+      P[i].copy(o.position).applyQuaternion(Q[pi]).add(P[pi]); const jo = b.joint[i];
+      if (jo) { const [l, k] = jo;
+        if (!k) {
+          const A = P[i], qp = Q[pi], L = n => { const j = I[l.kind + n + l.side]; return j == null ? 0 : p[j]; }, f = Math.max(free, l.kind == 'f' ? clamp(g('ff')) : l.kind == 'l0' ? clamp(g('ff')) : 0), F = at[l.f], ox = L('x') * l.s, oy = L('y'), oz = L('z');
+          const cyc = fract(ph + l.off), a = cyc < .5 ? .5 - 2 * cyc : smooth((cyc - .5) * 2) - .5, sy = cyc < .5 ? 0 : sin((cyc - .5) * TAU) * st.step, dl = Math.hypot(gx, gz) && !walking ? Math.atan2(gx, gz) * (Math.abs(gx) > Math.abs(gz) ? 1 : 0) : 0;
+          v1.set(F.x + ox + sin(dl) * a * S * w, F.y + oy + sy * w, F.z + oz + cos(dl) * a * S * w); v2.copy(F).sub(at[l.a]).applyQuaternion(qp).add(A); v2.x += ox; v2.y += oy + .22 * free; v2.z += oz - (air ? .3 : 0); v1.lerp(v2, f);
+          v1.sub(A); const reach = l.la + l.lb, d = Math.max(reach * .32, Math.min(reach * .998, v1.length())); v1.normalize(); pole.copy(l.pole).applyQuaternion(qp); pole.addScaledVector(v1, -pole.dot(v1)); if (pole.lengthSq() < 1e-4) pole.set(0, 0, 1).addScaledVector(v1, -v1.z); pole.normalize();
+          const ca = Math.max(-1, Math.min(1, (l.la * l.la + d * d - l.lb * l.lb) / (2 * l.la * d))), sa = Math.sqrt(1 - ca * ca); v2.copy(v1).multiplyScalar(ca).addScaledVector(pole, sa); v3.copy(v1).multiplyScalar(d).addScaledVector(v2, -l.la).normalize();
+          pole.copy(l.ud).applyQuaternion(qp); l.wq[0].setFromUnitVectors(pole, v2).multiply(qp); pole.copy(l.ld).applyQuaternion(qp); l.wq[1].setFromUnitVectors(pole, v3).multiply(qp); q2.setFromAxisAngle(X, l.bug ? 0 : Math.min(.9, .55 * Math.max(0, oy) + sy * w * .8)); l.wq[2].copy(ID).slerp(qp, f).multiply(q2); if (l.bug) l.wq[2].copy(l.wq[1]);
+        }
+        Q[i].copy(l.wq[k]); o.quaternion.copy(q1.copy(Q[pi]).invert()).multiply(Q[i]);
+      } else Q[i].copy(Q[pi]).multiply(o.quaternion);
+    }
+    const L = g('lit'); b.lit.value = Math.max(0, 1 + (L > 0 ? L * .8 : L)); const k = Math.max(0, .16 + .06 * sin(t * 1.7) + L + sh * .55); for (const s of b.glow) { s.visible = k > .02; s.material.opacity = Math.min(1, k); }
+  }
+  /* Where the underside of the body is in this pose, to lay it down on the ground. Horns and spines may stick into it */
+  function lowest(b) {
+    b.pivot.updateMatrixWorld(true); const k = b.mesh.skeleton, g = b.mesh.geometry.attributes, inv = new T.Matrix4().copy(b.pivot.parent.matrixWorld).invert(); k.update(); const ys = [];
+    for (let i = 0; i < g.position.count; i += 5) { v2.set(0, 0, 0); for (let j = 0; j < 4; j++) { const w = g.skinWeight.array[i * 4 + j] / 255; if (w) v2.addScaledVector(v1.fromBufferAttribute(g.position, i).applyMatrix4(q4.fromArray(k.boneMatrices, g.skinIndex.array[i * 4 + j] * 16)), w); } ys.push(v2.applyMatrix4(inv).y); }
+    return ys.sort((a, b) => a - b)[ys.length * .07 | 0] / b.pivot.scale.x;
   }
 
-  /* Dust, a shock wave over the ground, and sparks */
+  /* Rubble that flies up, and a shock wave over the ground */
   function extras(g) {
-    const puff = new T.MeshStandardMaterial({ color: new T.Color('#b9a78c').convertSRGBToLinear(), roughness: 1, transparent: true, opacity: .85 }), ball = new T.IcosahedronGeometry(.17, 1), wave = new T.MeshBasicMaterial({ color: new T.Color('#fff1d0').convertSRGBToLinear(), transparent: true, side: T.DoubleSide, depthWrite: false });
-    const dust = [...Array(14)].map(() => new T.Mesh(ball, puff)), ring = new T.Mesh(new T.RingGeometry(.9, 1, 48).rotateX(-PI / 2), wave), list = [...dust, ring]; g.add(...list); const hide = () => { for (const o of list) o.visible = false; }; hide();
+    const puff = new T.MeshStandardMaterial({ color: new T.Color('#6d6156').convertSRGBToLinear(), roughness: 1, flatShading: true }), ball = new T.DodecahedronGeometry(.13, 0), wave = new T.MeshBasicMaterial({ color: new T.Color('#fff1d0').convertSRGBToLinear(), transparent: true, side: T.DoubleSide, depthWrite: false });
+    const dust = [...Array(16)].map(() => new T.Mesh(ball, puff)), ring = new T.Mesh(new T.RingGeometry(.9, 1, 48).rotateX(-PI / 2), wave), list = [...dust, ring]; g.add(...list); const hide = () => { for (const o of list) o.visible = false; }; hide();
     return { hide, free() { ball.dispose(); puff.dispose(); wave.dispose(); ring.geometry.dispose(); },
       /* u runs from 0 to 1 after the moment of impact */
-      dust(u, x = 0, z = 0, k = 1) { if (u <= 0 || u >= 1) return; dust.forEach((o, i) => { const a = i * 2.4, r = (.7 + (i % 3) * .25) * k * (.5 + 1.2 * Math.sqrt(u)); o.visible = true; o.position.set(x + sin(a) * r, .1 + (.35 + (i % 4) * .18) * k * sin(PI * u), z + cos(a) * r); o.scale.setScalar(k * (1.25 - u) * (.8 + (i % 3) * .3)); }); },
-      ring(u, x = 0, z = 0, r = 3.6) { if (u <= 0 || u >= 1) return; ring.visible = true; ring.position.set(x, .04, z); ring.scale.setScalar(.5 + r * Math.sqrt(u)); wave.opacity = .75 * (1 - u); } };
+      dust(u, x = 0, z = 0, k = 1) { if (u <= 0 || u >= 1) return; dust.forEach((o, i) => { const a = i * 2.4, r = (.9 + (i % 3) * .3) * k * (.5 + 1.3 * Math.sqrt(u)); o.visible = true; o.position.set(x + sin(a) * r, .05 + (.35 + (i % 4) * .3) * k * sin(PI * u), z + cos(a) * r); o.rotation.set(i + u * 6, i * 2, u * 5); o.scale.set(1, .7, 1.25).multiplyScalar(k * Math.min(1, 3 - 3 * u) * (.55 + (i % 3) * .4)); }); },
+      ring(u, x = 0, z = 0, r = 4) { if (u <= 0 || u >= 1) return; ring.visible = true; ring.position.set(x, .04, z); ring.scale.setScalar(.5 + r * Math.sqrt(u)); wave.opacity = .75 * (1 - u); } };
   }
 
-  /* ---------- Moves ----------
-     A henchman is described by its body and its own attack, and gets its moves from that:
-       kind   beast (four feet), brute (two feet), fly, swim or creep (low, many legs)
-       d      seconds of its own attack.   hit  the parts of it (0 to 1) at which it lands.   w  how far into it the wind-up goes
-       head, jaw, arms, wings, tail       names of joints.   open  how far the jaw turns.   r  a part of the attack that looks good in a roar (rearing up, fists in the air)
-       enter  drop, rise, swoop or stalk.   fall  how it goes down
-       turn, bite, place   own ways to move the head and the mouth, and where each one stands if there are several
-       acts   more moves, for its own game.   plan  its own game pattern
-       sig    [name, seconds, hits, movement]   a move that only this one has */
-  function moves(c) {
-    const { d, hit, w = .28 } = c, air = c.kind == 'fly' || c.kind == 'swim', H = c.hover || 0, last = hit[hit.length - 1], names = x => x ? [].concat(x) : [];
-    const limb = (b, list, x, y, z) => names(list).forEach((n, i) => { const o = b.j[n], s = i % 2 ? 1 : -1; if (o) { o.rotation.x += x; o.rotation.y += s * y; o.rotation.z += s * z; } });
-    const kit = { ease, pulse, slam, sin, cos, PI,
-      head(b, x, y = 0, z = 0) { if (c.turn) return c.turn(b, x, y, z); const l = names(c.head); if (l.length) for (const n of l) { const o = b.j[n]; o.rotation.x += x; o.rotation.y += y; o.rotation.z += z; } else { b.pivot.rotation.x += x * .45; b.pivot.rotation.y += y * .8; b.pivot.rotation.z += z * .5; } },
-      jaw(b, k) { if (c.bite) c.bite(b, k); else if (c.jaw) b.j[c.jaw].rotation.x += (c.open || .6) * k; },
-      arms(b, x, z = 0, y = 0) { limb(b, c.arms, x, y, z); }, wings(b, z, y = 0, x = 0) { limb(b, c.wings, x, y, z); }, tail(b, k) { if (c.tail) b.j[c.tail].rotation.y += k; },
-      shake(b, t, k) { b.pivot.position.x += .035 * k * sin(t * 71); b.pivot.rotation.z += .014 * k * sin(t * 57); } }, k = kit;
-    /* Shows size: chest out, arms or wings wide, mouth open */
-    const loom = (b, t, x) => { k.head(b, -.2 * x); k.jaw(b, x); k.wings(b, .55 * x, 0); k.arms(b, -.25 * x, .6 * x); b.pivot.rotation.x -= .1 * x; };
-    const glare = (b, x) => { k.head(b, .16 * x); b.glow(x); b.eyes(1 - .3 * x); };
-    const E = {
-      drop: { d: 2.3, f(b, u, t) { const f = slam(u, .04, .3); b.pivot.position.y += 8 * (1 - f) - .12 * pulse(u, .3, .32, .34, .5); const low = pulse(u, .28, .32, .5, .72); k.head(b, .42 * low); b.pivot.rotation.x += .12 * low; k.arms(b, -.5 * (1 - f) + .3 * low, .3 * low); k.shake(b, t, pulse(u, .3, .31, .34, .44) * 2); b.glow(pulse(u, .52, .62, .85, 1)); }, fx(x, u) { const q = (u - .3) / .4; x.dust(q, 0, 0, 1.25); x.ring((u - .3) / .28, 0, 0, 5); } },
-      rise: { d: 2.8, f(b, u, t) { const r = ease(u, .06, .66); b.pivot.position.y -= (b.size.h + .5) * (1 - r); k.shake(b, t, 1.6 * pulse(u, .02, .1, .55, .68)); k.head(b, .4 * (1 - ease(u, .6, .8))); loom(b, t, pulse(u, .7, .8, .88, 1)); b.glow(pulse(u, .3, .5, .88, 1)); }, fx(x, u) { x.dust((u * 2.2) % 1 * (u < .66 ? 1 : 0), 0, 0, 1.2); } },
-      swoop: { d: 2.4, f(b, u, t) { const r = 1 - ease(u, 0, .62), q = pulse(u, .56, .68, .8, 1); b.pivot.position.y += 4.2 * r * r; b.pivot.position.z -= 7 * r; b.pivot.position.x += 2.6 * sin(r * 3.1); b.pivot.rotation.z += .75 * sin(r * 3.1); b.pivot.rotation.x += .5 * r - .28 * q; k.wings(b, .5 * q); k.jaw(b, q); b.glow(.4 + .6 * q - .9 * ease(u, .9, 1)); } },
-      stalk: { d: 3.2, walk: u => u < .68, f(b, u, t) { const r = 1 - clamp(u / .7), q = pulse(u, .7, .78, .88, 1); b.pivot.position.z -= 5.5 * r; k.head(b, .22 * (1 - q)); loom(b, t, q); b.glow(.75 * (1 - ease(u, .92, 1))); k.shake(b, t, q); }, fx(x, u) { x.ring((u - .74) / .2, 0, .4, 3); } }
-    };
-    const hits = map => { const out = []; let a = map(0); for (let i = 1; i <= 600; i++) { const b = map(i / 600); for (const h of hit) if (a < h && b >= h) out.push(i / 600); a = b; } return out; };
-    const act = (sec, map, f, fx) => { const at = hits(map); return { d: Math.round(sec * 100) / 100, hits: at, p: map, f, fx: fx || ((x, u) => { for (const h of at) x.dust((u - h) / .2, 0, c.far || 3, .8); }) }; };
-    const twice = keys([0, 0], [.38, Math.min(.96, last + .05)], [.52, w], [.72, Math.min(.96, last + .05)], [1, 1]), slow = keys([0, 0], [.3, w], [.6, w * 1.04], [.72, hit[0]], [1, 1]), feint = keys([0, 0], [.3, w], [.72, w * 1.05], [1, 0]);
-    const A = {
-      idle: { d: 4, loop: 1, f(b, u, t) { k.head(b, .1, .16 * sin(t * .7)); k.tail(b, .12 * sin(t * 1.1)); b.glow(.22 + .16 * sin(t * 1.6)); } },
-      walk: { d: 3, loop: 1, walk: () => 1, f(b, u, t) { k.head(b, .2); b.glow(.45); b.pivot.rotation.x += air ? .1 : .05; } },
-      enter: E[c.enter || (c.kind == 'fly' || c.kind == 'swim' ? 'swoop' : c.kind == 'brute' ? 'drop' : 'stalk')],
-      threat: { d: 2.2, p: feint, f(b, u, t) { const q = pulse(u, .12, .3, .72, .95); glare(b, q); k.shake(b, t, .9 * q); } },
-      roar: { d: 2.2, p: c.r ? u => c.r * pulse(u, .12, .34, .68, .92) : 0, quiet: 1, f(b, u, t) { const low = pulse(u, 0, .16, .2, .34), q = pulse(u, .24, .36, .7, .92); k.head(b, .32 * low); b.pivot.rotation.x += .14 * low; loom(b, t, c.r ? .5 * q : q); k.head(b, 0, .1 * sin(t * 23) * q); k.shake(b, t, 1.3 * q); b.glow(1.1 * pulse(u, .1, .3, .75, 1)); if (air) b.pivot.position.y += .3 * q; }, fx(x, u) { x.ring((u - .32) / .3, 0, 0, 4.6); x.ring(u > .62 ? (u - .62) / .3 : 0, 0, 0, 4.6); x.dust((u - .33) / .4, 0, 0, air ? 0 : 1); } },
-      strike: act(d, u => u, (b, u) => { b.glow(pulse(u, 0, .15, last, .9)); }),
-      combo: act(d * 1.6, twice, (b, u) => b.glow(pulse(u, 0, .12, .75, .95))),
-      heavy: act(d * 1.5, slow, (b, u, t) => { const q = pulse(u, .15, .32, .58, .66); glare(b, q); k.shake(b, t, 1.7 * q); }, (x, u) => { const q = u - .72; x.dust(q / .26, 0, c.far || 3, 1.35); x.ring(q / .2, 0, c.far || 3, 3.2); }),
-      sig: { d: c.sig[1], hits: c.sig[2], quiet: 1, f(b, u, t, i) { b.glow(pulse(u, 0, .2, .75, 1)); c.sig[3](b, u, k, t, i); }, fx: c.sig[4] || ((x, u) => { for (const h of c.sig[2]) { x.dust((u - h) / .25, 0, .4, 1.1); x.ring((u - h) / .2, 0, .4, 4.4); } }) },
-      hurt: { d: 1, f(b, u, t) { const q = pulse(u, 0, .08, .2, .62); b.pivot.position.z -= .5 * q; b.pivot.rotation.x -= .24 * q; k.head(b, -.3 * q + .28 * pulse(u, .45, .65, .8, 1), .35 * q); k.arms(b, .3 * q, .3 * q); b.eyes(1 - .8 * pulse(u, 0, .06, .22, .4)); b.glow(1.2 * pulse(u, .45, .62, .8, 1)); } },
-      stun: { d: 3, f(b, u, t) { const q = pulse(u, 0, .14, .74, .86); k.head(b, .5 * q, .12 * sin(t * 1.7) * q); b.pivot.rotation.x += .16 * q; b.pivot.rotation.z += .1 * sin(t * 2.2) * q; b.pivot.position.y -= air ? .45 * q : 0; k.arms(b, .25 * q); k.wings(b, -.45 * q); b.eyes(1 - .62 * q); b.glow(1.1 * pulse(u, .8, .88, .92, 1)); }, fx(x, u) { x.dust(u / .3, 0, 0, .8); } },
-      win: { d: 4, loop: 1, quiet: 1, walk: u => u < .4, p: c.r ? u => c.r * pulse(u, .46, .58, .8, .92) : 0, f(b, u, t) { b.pivot.position.z += 1.1 * (ease(u, 0, .4) - ease(u, .9, 1)); const q = pulse(u, .44, .56, .82, .94); k.head(b, .24 * (1 - q)); loom(b, t, c.r ? .5 * q : q); k.shake(b, t, q); b.glow(.6 + .5 * q); }, fx(x, u) { x.ring((u - .54) / .22, 0, 1.1, 4.6); } },
-      lose: { d: 3, stay: 1, f(b, u, t) { const way = c.fall || (air ? 'right' : c.kind == 'brute' ? 'back' : 'left'), up = pulse(u, 0, .12, .2, .34); k.head(b, -.35 * up + .2 * ease(u, .3, .6)); k.jaw(b, .8 * up); k.arms(b, -.4 * up, .5 * up); const f = slam(u, .26, .58), a = (c.flat || (way == 'back' || way == 'front' ? 1.45 : 1.35)) * f - .1 * pulse(u, .58, .64, .64, .74); if (way == 'sink') { b.pivot.position.y -= (c.sink || .62) * f * b.size.h; b.pivot.rotation.z += .22 * f; } else { b.pivot.position.y -= b.base * f; b.topple(way, a); } k.wings(b, -.5 * f); b.eyes(1 - .95 * ease(u, .5, .75)); b.glow(1 - ease(u, .2, .6)); }, fx(x, u) { x.dust((u - .57) / .35, c.fall == 'left' || c.kind == 'beast' ? -1 : 0, 0, 1.3); x.ring((u - .57) / .22, 0, 0, 3.6); } }
-    };
-    if (c.acts) Object.assign(A, c.acts(k, act, loom, glare));
-    return A;
+  /* ---------- Who they are ----------
+     m       their moves, written as above. idle, enter, threat, roar, strike, combo, heavy, sig, fury, win, lose, and more for their own game
+     style   how they hold themselves: breath, bob, stride, step (how high a foot lifts), pace, sway, bounce, swing (arms), hunch, scan (how much they look around), open (arms), tail, tailspeed, kink, wing, flap, fold, lift
+     air     floats or flies, hover high.   tempo  how long everything takes.   plan  their own game pattern.   mix  how much they like each move.   place  where each one stands if there are several */
+  const STYLE = { breath: 1.7, bob: 1.6, stride: .8, step: .4, pace: 1.5, sway: .1, bounce: .08, swing: .35, hunch: .1, scan: .1, open: .08, tail: .16, tailspeed: 1.6, kink: .7, wing: 5, flap: 0, wingx: 0, fold: 0, lift: 0 }, FLY = { flap: 1, wing: 5.5, wingx: .12 };
+  const NAMES = { idle: 'Stand', walk: 'Stalk', enter: 'Enter', threat: 'Threaten', roar: 'Roar', hurt: 'Get hit', stun: 'Staggered', win: 'Win', lose: 'Fall' }, LOOP = { idle: 1, walk: 1, win: 1, sleep: 1, hidden: 1 };
+  /* Being hit and staggering: everyone reels in their own way, always the same for one henchman */
+  function reel(c) {
+    let s = 7; for (const x of c.id) s = Math.imul(s, 31) + x.charCodeAt(0) | 0; const r = lots(s), n = (a, b) => (a + (b - a) * r()).toFixed(2), a = r() < .5 ? 'L' : 'R', b = a == 'L' ? 'R' : 'L', m = data[c.id], has = x => m.b.some(q => q[0] == x), limb = has('aL1') ? [`wide${a}${n(.3, .9)} drag${b}${n(.2, .9)}`, `drag${n(.1, .5)}`] : has('t0L1') ? [`ts${a}${n(.3, .8)} tf${b}${n(.2, .6)}`, `grip${n(.3, .8)}`] : has('wL1') ? [`wup${a}${n(.3, .8)} wfwd${b}${n(.2, .7)}`, `wdn${n(.3, .8)}`] : has('fL1') ? [`paw${a}${n(.2, .6)}`, `plant${b}${n(.2, .6)}`] : ['', ''], tl = b2 => has('tail1') ? `lash${b2}${n(.3, 1)}` : '';
+    c.m.hurt = c.m.hurt || `.09^ lean-${n(.5, .95)} fwd-${n(.3, .8)} bank${a}${n(.1, .6)} look${b}${n(.3, .9)} tilt${a}${n(.1, .7)} jaw${n(.4, 1)} ${limb[0]} ${tl(a)}|${n(.18, .3)} = tw${a}${n(.1, .5)}|${n(.3, .45)}~ low${n(.4, .9)} crouch${n(.2, .6)} look${a}${n(-.2, .3)} ${limb[1]}|.35 -`;
+    const up = `|.3^ rear${has('fL1') ? n(.1, .3) : 0} look${a}${n(.1, .5)} tilt${b}${n(0, .7)} jaw${n(.5, 1)} burn|.4 -`, way = Math.floor(r() * 4);
+    c.m.stun = c.m.stun || [
+      /* sways on the spot */
+      `.3 crouch${n(.5, 1)} nod${n(.8, 1.4)} bank${a}${n(.3, .8)} ${limb[1]} dark.6|${n(.45, .7)} crouch${n(.6, 1.1)} nod${n(.7, 1.2)} bank${b}${n(.3, .8)} shift${b}${n(.2, .7)} jaw${n(.2, .6)} dark.7 ${tl(b)}|${n(.45, .7)} crouch${n(.7, 1.1)} nod${n(1, 1.5)} bank${a}${n(.2, .7)} tw${b}${n(.1, .5)} dark.7 ${tl(a)}|${n(.4, .6)} crouch${n(.5, .9)} nod1.2 look${b}${n(.2, .6)} dark.5`,
+      /* sinks down on one side and pushes itself up again */
+      `.35 crouch${n(.8, 1.2)} bank${a}${n(.7, 1.2)} go${a}${n(.2, .5)} nod${n(.5, 1)} dark.5 ${limb[0]}|${n(.8, 1.1)} = nod.3 jaw${n(.2, .6)} dark.2 ${tl(b)}|.25 crouch.6 bank${a}.3 go${a}.2 dark.4|.2 crouch1.2 bank${a}${n(.8, 1.2)} go${a}.3 nod.9 dark.6|${n(.5, .8)}~ = nod-.4`,
+      /* stumbles backwards and shakes its head clear */
+      `.3 lean-${n(.4, .8)} fwd-${n(.5, .9)} nod-${n(.3, .7)} ${limb[0]} dark.4|.3 crouch${n(.5, .9)} fwd-${n(1, 1.4)} nod${n(.6, 1)} dark.6 ${tl(a)}|${n(.6, .9)} = nod.4 bank${b}${n(.2, .5)}|.16 crouch.5 fwd-1 look${a}.8 nod.6 dark.4|.16 crouch.5 fwd-1 look${b}.8 nod.6 dark.4|.16 crouch.4 fwd-.9 look${a}.7 nod.4 dark.3|.16 crouch.4 fwd-.8 look${b}.5 dark.2`,
+      /* folds up, twitches, and is suddenly back */
+      `.4 crouch${n(1, 1.3)} bend${n(.5, .9)} nod${n(.7, 1.2)} ${limb[1]} dark.8|${n(.6, .9)} = tilt${a}${n(.5, 1)}|.07^ = look${b}.5 dark-.3|.4 = look${b}-.5 dark.3|.07^ = tilt${b}1 dark-.4 ${tl(a)}|${n(.4, .7)} = nod.2 dark.4`][way] + up;
   }
-  const NAMES = { idle: 'Stand', walk: 'Stalk', enter: 'Enter', threat: 'Threaten', roar: 'Roar', strike: 'Strike', combo: 'Double strike', heavy: 'Heavy strike', hurt: 'Get hit', stun: 'Staggered', win: 'Win', lose: 'Fall' };
-  const add = (realm, list) => list.forEach((c, i) => { c.realm = realm; c.build = c.build || (() => [models[realm].make(i, true)]); c.moves = moves(c); c.names = { ...NAMES, strike: c.own[0], heavy: c.own[1], sig: c.sig[0], ...c.names }; c.plan = c.plan || pattern; all[c.id] = c; });
+  const add = (realm, list) => list.forEach(c => {
+    c.realm = realm; const m = data[c.id] || index[c.id]; data[c.id] = m; c.serpent = m.arch == 'serpent'; c.style = { ...STYLE, ...(['bird', 'ray'].includes(m.arch) ? FLY : {}), ...c.style }; c.size = m.size; c.hover = c.hover || 0; reel(c); c.moves = {};
+    c.m.walk = c.m.walk || c.stalk || 'low.3'; for (const k of ['idle', 'walk', ...Object.keys(c.m)]) { if (c.moves[k]) continue; const text = k == 'walk' ? (/^\d|^\./.test(c.m.walk) ? c.m.walk : '3 ' + c.m.walk) : c.m[k], extra = (c.set || {})[k] || {}, stay = k == 'lose' || LOOP[k] || k == 'walk' || extra.open; try { c.moves[k] = compile(text, ['idle', 'walk'].includes(k) || (c.exact || []).includes(k) ? 1 : c.tempo || 1, stay); } catch (e) { throw Error(c.id + ' ' + k + ': ' + e.message); } const o = c.moves[k]; if (LOOP[k]) { o.loop = 1; o.hits = []; const z = o.beats[0].a = o.beats[o.beats.length - 1].b.slice(); for (const x of Object.values(TURNS)) z[x] = 0; } if (k == 'walk') o.walk = 1; if (k == 'lose') o.stay = 1; Object.assign(o, extra); }
+    c.names = { ...NAMES, ...c.names }; c.plan = c.plan || pattern; all[c.id] = c;
+  });
 
   function make(id) {
-    const c = all[id], g = new T.Group(), bodies = c.build().map(body), fx = extras(g), said = {}; g.name = c.n; for (const b of bodies) g.add(b.pivot);
-    let t = 0, act = 'idle', at = 0, on = c.moves.idle, opts = {}, fired = 0, from = null; const h = { g, id, cast: c, bodies, fx, get act() { return act; } };
-    /* A new move starts from the pose of the last one */
-    const snap = () => bodies.map(b => [b.pivot, ...b.rest.map(r => r[0]).filter(o => o.name != 'main')].map(o => [o, o.position.clone(), o.quaternion.clone(), o.scale.clone()]));
-    const q = new T.Quaternion(), v = new T.Vector3();
-    h.play = (name, o = {}) => { if (!c.moves[name]) throw Error(c.n + ' has no move called ' + name); from = act == name && c.moves[name].loop ? null : snap(); act = name; at = t; on = c.moves[name]; opts = o; fired = 0; return h; };
+    const c = all[id], g = new T.Group(), k = data[id].size / data[id].h, bodies = Array.from({ length: data[id].many || 1 }, (_, i) => rig(c, i)), fxg = new T.Group(), fx = extras(fxg), said = {}; g.name = c.n; for (const b of bodies) { b.pivot.scale.setScalar(k * (c.place ? c.place[b.n][3] : 1)); b.lie = 0; g.add(b.pivot); } fxg.scale.setScalar(k); g.add(fxg);
+    let t = 0, act = 'idle', at = 0, on = c.moves.idle, opts = {}, fired = 0, from = null; const h = { g, id, cast: c, bodies, fx, size: data[id].size, get act() { return act; } }, bufs = {}, now = new Float32Array(N), idle = new Float32Array(N);
+    const snap = () => bodies.map(b => [b.pivot.position.clone(), b.pivot.quaternion.clone(), b.bones[0].position.clone(), b.bones.map(o => o.quaternion.clone())]);
+    const put = (b, time, dt, lie, solo) => {
+      const m = solo ? c.moves.idle : on, tt = solo ? t : time, cache = {}; sample(m.beats, tt, now); const lag = s => cache[s] || (cache[s] = sample(m.beats, m.loop ? (tt - s + m.d) % m.d : Math.max(0, tt - s), bufs[s] = bufs[s] || new Float32Array(N)));
+      /* A blow that lands sends a shudder through the body */
+      if (!solo && !m.loop) for (const x of m.beats) if (x.k == '!') { const s = tt - x.t - x.d; if (s > 0 && s < .45) { const a = Math.exp(-s * 9) * sin(s * 42); now[I.rx] += .05 * a; now[I.hd] += .09 * a; now[I.cy] += .1 * a; } }
+      strikePose(b, now, lag, t, dt, !!m.walk, c.place && c.place[b.n], lie);
+    };
+    h.play = (name, o = {}) => { if (!c.moves[name]) throw Error(c.n + ' has no move called ' + name); from = act == name && c.moves[name].loop || name == 'enter' ? null : snap(); act = name; at = t; on = c.moves[name]; opts = o; fired = 0; if (name == 'lose' && !c.sinks) for (const b of bodies) { b.lie = 0; put(b, on.d, 0, 1); b.lie = -lowest(b); } return h; };
     h.time = name => timing(id, name);
     h.say = kind => { const l = c.lines[kind] || []; said[kind] = (said[kind] ?? -1) + 1; return l[said[kind] % l.length] || ''; };
     h.tick = dt => {
-      t += dt; let u = (t - at) / (opts.d || on.d); const list = on.hits || [];
-      while (fired < list.length && u >= list[fired]) { fired++; opts.hit && opts.hit(fired - 1); }
+      t += dt; let u = (t - at) / (opts.d || on.d); const hits = on.hits;
+      while (fired < hits.length && u >= hits[fired]) { fired++; opts.hit && opts.hit(fired - 1); }
       if (u >= 1 && !(on.loop && !opts.d)) { if (on.stay) { u = 1; if (!opts.done) { opts.done = 1; opts.end && opts.end(); } } else { const end = opts.end; h.play(on.next || 'idle'); end && end(); u = 0; } } else u %= 1;
-      fx.hide(); const walk = !!(on.walk && on.walk(u));
-      bodies.forEach((b, i) => { b.reset(); c.place && c.place(b, i); b.base = b.pivot.position.y; b.glow(0); b.actor.pose(t + i * .7, on.p ? on.p(u) : 0, walk); if (on.quiet) b.quiet(); on.f && on.f(b, u, t, i, opts); });
-      if (on.fx) on.fx(fx, u, t);
-      if (from) { const k = (t - at) / .16; if (k >= 1) from = null; else for (const l of from) for (const [o, p, r, s] of l) { o.position.lerpVectors(p, v.copy(o.position), k); o.quaternion.copy(q.copy(r).slerp(o.quaternion, k)); o.scale.lerpVectors(s, v.copy(o.scale), k); } }
+      const time = u * on.d; let lie = 0; if (act == 'lose' && !c.sinks) { const x = on.beats.filter(x => x.k == '!').reduce((a, b) => b.d > a.d ? b : a); lie = EASE['!'](clamp((time - x.t) / x.d)); }
+      bodies.forEach(b => { const off = on.wave ? b.n * on.wave : 0; put(b, on.loop ? time : Math.max(0, Math.min(on.d, (time - off) / (on.wave ? 1 - on.wave * (bodies.length - 1) / on.d : 1))), dt, lie, on.solo && b.n != (opts.who || 0)); on.f && on.f(b, u, t, opts); });
+      fx.hide(); if (!on.loop && !on.quiet) { sample(on.beats, time, now); for (const x of on.beats) if (x.k == '!' && x.d >= .13) { const s = time - x.t - x.d; if (s > 0 && s < .55) { fx.dust(s / .55, now[I.gx], now[I.gz] + 1, 1.2); fx.ring(s / .45, now[I.gx], now[I.gz] + 1, 4.6); } } if (on.dust) { const q = (u - on.dust[0]) / (on.dust[1] - on.dust[0]); if (q > 0 && q < 1) fx.dust(fract(q * on.dust[2]), 0, 0, 1.3); } }
+      if (from) { const k = (t - at) / .15; if (k >= 1) from = null; else bodies.forEach((b, i) => { const [p, r, q, l] = from[i], x = smooth(clamp(k)); b.pivot.position.lerpVectors(p, v1.copy(b.pivot.position), x); b.pivot.quaternion.copy(q1.copy(r).slerp(b.pivot.quaternion, x)); b.bones[0].position.lerpVectors(q, v1.copy(b.bones[0].position), x); b.bones.forEach((o, j) => o.quaternion.copy(q1.copy(l[j]).slerp(o.quaternion, x))); }); }
     };
-    h.free = () => { g.parent && g.parent.remove(g); fx.free(); for (const b of bodies) b.actor.traverse(o => { if (o.isMesh) { o.geometry.dispose(); Object.values(mats).includes(o.material) || o.material.dispose(); } else if (o.isSprite) o.material.dispose(); }); };
+    h.free = () => { g.parent && g.parent.remove(g); fx.free(); for (const b of bodies) b.free(); };
     h.tick(0); return h;
   }
 
   /* ---------- What they do in a game ----------
      Attacks aim at one of 12 directions around them (0 is straight ahead). Two attacks in a row are at most 3 apart, so there is always time to get away.
-     mix: how much a henchman likes each move. rest: attacks between two moments in which it is staggered and open to a hit. */
+     mix: how much a henchman likes each move. rest: attacks between two moments in which it is staggered and open to a hit. The long fury only comes on harder levels. */
   function pattern(L, r, LEN, c) {
-    const o = [], gap = [1.4, .85, .4][L] * (c.pace || 1), mix = { strike: 3, sig: 2, heavy: 1, combo: L, ...(c.mix || {}) }; if (!L) mix.combo = 0; const bag = Object.entries(mix), sum = bag.reduce((s, m) => s + m[1], 0), rest = [3, 4, 6][L]; let t = 1.2, n = 0, aim = 0, was = '';
-    o.push({ t: 0, act: 'threat' }); t = c.moves.threat.d + .2;
+    const o = [], M = c.moves, gap = [1.4, .85, .4][L] * (c.pace || 1), mix = { strike: 3, sig: 2, heavy: 1, combo: L, fury: [0, .5, 1][L], ...(c.mix || {}) }, bag = Object.entries(mix).filter(m => m[1]), sum = bag.reduce((s, m) => s + m[1], 0), rest = [3, 4, 6][L]; let t, n = 0, aim = 0, was = '';
+    o.push({ t: 0, act: 'threat' }); t = M.threat.d + .2;
     while (t < LEN - 1) {
-      let act; if (n && n % rest == 0 && was != 'stun') act = 'stun'; else if (L && was != 'threat' && r() < [0, .12, .22][L]) act = 'threat'; else { let x = r() * sum; act = bag[0][0]; for (const [a, k] of bag) { if ((x -= k) <= 0) { act = a; break; } } n++; }
-      if (t + c.moves[act].d > LEN) break; was = act; const e = { t, act }; if (act != 'stun') { aim = (aim + Math.floor(r() * 7) - 3 + 12) % 12; e.aim = aim; } o.push(e); t += c.moves[act].d + (act == 'stun' || act == 'threat' ? .2 : gap * (1 - .35 * t / LEN));
+      let act; if (n && n % rest == 0 && was != 'stun') act = 'stun'; else if (L && was != 'threat' && r() < [0, .1, .18][L]) act = 'threat'; else { let x = r() * sum; act = bag[0][0]; for (const [a, k] of bag) if ((x -= k) <= 0) { act = a; break; } n++; }
+      if (t + M[act].d > LEN) { act = 'strike'; if (t + M.strike.d > LEN) break; } was = act; const e = { t, act }; if (act != 'stun') { aim = (aim + Math.floor(r() * 7) - 3 + 12) % 12; e.aim = aim; } o.push(e); t += M[act].d + (act == 'stun' || act == 'threat' ? .2 : gap * (1 - .35 * t / LEN));
     }
     return o;
   }
-  const timing = (id, name) => { const a = all[id].moves[name]; return { d: a.d, hits: (a.hits || []).map(x => x * a.d) }; };
+  const timing = (id, name) => { const a = all[id].moves[name]; return { d: a.d, hits: a.hits.map(x => x * a.d) }; };
   const plan = (id, level = 1, seed = 1) => all[id].plan(Math.max(0, Math.min(2, level | 0)), lots(seed), LEN, all[id]).map(m => ({ ...m, t: Math.round(m.t * 100) / 100 }));
   const list = realm => Object.values(all).filter(c => !realm || c.realm == realm);
-  return { REALMS, models, load, add, make, plan, timing, list, get: id => all[id], ease, pulse, slam, keys, LEN, LEVELS };
+  return { REALMS, CH, load, add, make, plan, timing, list, get: id => all[id], LEN, LEVELS };
 })();

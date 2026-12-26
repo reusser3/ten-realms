@@ -30,6 +30,7 @@
 - The Leviathan is at the same spot, and moves and attacks the same, on every screen. The player an attack is aimed at tells the others (`lw`), and it hits everyone in the circle. While it can be fought, a small message with a Join button takes a player and their ship there.
 - The Leviathan passes by on a ring between the islands and dives under ships. Every 20 minutes it surfaces to fight for 5 minutes. Hits from everyone add up (`lv`). It gives 4 scales and 60 credits.
 - Henchmen belong to each player alone: drowned pirates, anglerfish hunters, siren wraiths (at sea) and crab brutes (on islands). They appear at 2, 3, 4 and 5 building levels, and give a scale. Attacks always show a red circle first. An anglerfish chases for 7 seconds, then gives up, swims home and waits a minute.
+- Every realm also has five mini game henchmen (50 in all). Each one stars in one Player vs NPC game, and does the same moves for every player. They are not the four henchmen of the open world. All 50 are intimidating and menacing: slow wind-ups, sudden strikes, threatening lines, eyes that burn before an attack. No jokes, and their bodies never squash or stretch. They are 4 to 8 times as tall as a player. No two share a face, and no two share a move.
 - Every realm has five ships: a free starter and four for 300, 800, 2,000 and 5,000 credits, sold on the counter of the market. Ships are bought, not upgraded. Each has its own toughness, speed, cargo and weapons (1 to 10). A better ship is how a player gets stronger at sea. Sky ships float above the water and Undersea ships are submarines.
 - A saved ship is its id (`my.ship`). Owned ships are in `my.ships`, and damage is kept per ship in `my.dmg`. Others get the id (`sh`) and the hull (`hp`). Players switch ships at their own dock with the Ship button.
 - Damage to a ship stays until it is repaired at the own dock, for timber and credits. A ship that runs out of health sends its player home with half of the cargo lost and the ship patched up halfway.
@@ -77,7 +78,7 @@
 | `js/island/people.js` | Player characters: loading, looks, costumes and prices |
 | `js/island/arena.js` | The Arena, the stage and its shapes (`SHAPES`), and the whirlpool |
 | `js/island/beasts.js` | Shapes of the Leviathan and its henchmen |
-| `js/henchmen/` | The 50 mini game henchmen: how to use them is at the top of `henchmen.js`. Per realm one file with shapes and one with moves, lines and game patterns. Only `henchmen.js` is in `index.html`; a realm loads when a game asks for it. Review them at `tools/studio/mini-henchmen.html` |
+| `js/henchmen/` | The 50 mini game henchmen: how to use them is at the top of `henchmen.js`. Per realm one file with moves, lines and game patterns. Moves are written as short rows of poses, and the words for them are listed there too. Only `henchmen.js` is in `index.html`; a realm loads when a game asks for it. Review them at `tools/studio/mini-henchmen.html` |
 | `js/island/setting.js` | What surrounds the world: the wooden table or open ocean, and clouds on the map |
 | `js/state.js` | Player data and saving |
 | `js/world.js` | 3D scene, islands, sea, labels, and what is drawn sharp or light (`detail`) |
@@ -93,7 +94,7 @@
 | `js/ui.js` | Buttons and panels |
 | `js/owner.js` | The Reset button, only on Ethan's devices, for testing |
 | `js/minigames/` | The mini games. `games.js` is the list and the panel to choose one, `foe-games.js` has the games against henchmen |
-| `assets/`, `tools/` | Packed models and the scripts that pack them. `assets/beans` is made by `tools/studio/pack.py` `assets/ships` by `tools/studio/pack_ships.py` and `assets/homes` by `tools/studio/pack_homes.py`; never edit them by hand |
+| `assets/`, `tools/` | Packed models and the scripts that pack them. `assets/beans` is made by `tools/studio/pack.py` `assets/ships` by `tools/studio/pack_ships.py`, `assets/henchmen` by `tools/studio/henchmen/build.py` and `assets/homes` by `tools/studio/pack_homes.py`; never edit them by hand |
 | `tools/studio/` | How the characters, ships, buildings, plants and rooms are sculpted, and the studio page where Ethan reviews designs |
 | `js/net.js` | The only file that talks to Firebase |
 | `js/main.js` | Start screen and joining |

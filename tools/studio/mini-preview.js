@@ -11,10 +11,10 @@ const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), near = (v, to, by) => v 
 const HOLES = [[0, 0], [5, 0], [0, 5], [-5, 5], [-5, 0], [0, -5], [5, -5]].map(([i, j]) => ({ x: W * (i + j / 2), z: HEX * 1.5 * j }));
 const burrow = p => HOLES.some(h => Math.hypot(p.x - h.x, p.z - h.z) < .8) ? [-1.15, '#24140c'] : [0, p.r < .16 ? '#7da33f' : p.r < .55 ? '#5d4326' : '#4c371f'];
 const GAMES = [
-  { id: 'puffbell', n: 'Puffbell Panic', stage: 'comb', S: .8, tip: 'Puffbell lets go of rings of spores. The gap in each ring glows green first, so run there. Stay clean longest.' },
-  { id: 'snapbud', n: 'Root Stomp', stage: 'temple', S: .8, tip: 'Every stomp sends a wave across the tiles. Jump over it. Three hits and you are out.' },
-  { id: 'tunneler', n: 'Whack-a-Truffle', stage: burrow, S: .58, tip: 'Bonk the mole before he ducks to win a truffle back. Backwards counts double. Leave the baby mushrooms alone.' }];
-const CUE = { stomp: ['Jump!'], double: ['Jump, jump!'], taunt: ['He bows: safe!', 1], puff: ['Run to the green gap!'], hiccup: ['Hiccup! Step aside'], pop: ['Bonk him!'], wrong: ['Backwards! Counts double'], fake: ['Fake! Wait', 1] };
+  { id: 'puffbell', n: 'Puffbell Panic', stage: 'comb', S: .8, B: .74, tip: 'Puffbell lets go of rings of spores. The gap in each ring glows green first, so run there. Stay clean longest.' },
+  { id: 'snapbud', n: 'Root Stomp', stage: 'temple', S: .8, B: .74, tip: 'Every stomp sends a wave across the tiles. Jump over it. Three hits and you are out.' },
+  { id: 'tunneler', n: 'Whack-a-Truffle', stage: burrow, S: .58, B: .42, tip: 'Bonk the mole before he ducks to win a truffle back. All the way out counts double. Leave the baby mushrooms alone.' }];
+const CUE = { stomp: ['Jump!'], double: ['Jump, jump!'], puff: ['Run to the green gap!'], lash: ['Leave the red lane!'], pop: ['Bonk him!'], surge: ['All the way out! Counts double'], fake: ['Fake! Wait', 1] };
 const WHO = [['You', 0, { h: 0, f: 0 }], ['Olive Picker', 1, { sk: Folk.SKINS[2], hc: Folk.HAIRC[0], h: 5, f: 4 }], ['Rice Farmer', 2, { sk: Folk.SKINS[0], hc: Folk.HAIRC[0], h: 6, f: 2 }], ['Fruit Gatherer', 3, { sk: Folk.SKINS[4], hc: Folk.HAIRC[0], h: 8, f: 1 }]];
 /* How long each player needs to react, and how often they make a mistake on easy, normal and hard */
 const SKILL = [[.2, .02, .05, .1], [.26, .05, .12, .2], [.3, .08, .15, .24], [.36, .1, .2, .3]];
@@ -56,7 +56,7 @@ function buildStage() {
 const talk = k => { const s = h.say(k); $('say').textContent = s; sayFor = 2.8; }, cue = (t, c, d = 1.5) => { $('cue').textContent = t; $('cue').className = c || ''; $('cue').hidden = !t; cueFor = d; };
 function start() {
   T0 = -INTRO; at = 0; events = []; kept = 0; over = false; sayFor = 0; rand = rng(SEED * 97 + level); plan = Henchmen.plan(game.id, level, SEED);
-  h && h.free(); h = Henchmen.make(game.id); h.g.scale.setScalar(game.S); flat(h.g); scene.add(h.g); h.g.visible = false; if (!h.shadow) { bossShade.scale.setScalar(game.S); }
+  h && h.free(); h = Henchmen.make(game.id); h.g.scale.setScalar(game.B); flat(h.g); scene.add(h.g); h.g.visible = false; if (!h.shadow) { bossShade.scale.setScalar(game.S); }
   h.g.position.set(0, FLOOR + (game.id == 'tunneler' ? 0 : .03), 0); h.g.rotation.y = 0;
   Colosseum.stage(game.stage); team.forEach(seat); babies.forEach(b => { b.from = b.to = -9; b.hit = 0; }); truffles.forEach(q => q.t = 9);
   $('end').hidden = true; cue(game.tip, 'plain', INTRO); ui(); hud();
@@ -65,15 +65,15 @@ function start() {
 function move(m) {
   const S = game.S, wave = k => { if (game.id == 'puffbell') events.push({ k: m.lane != null ? 'hic' : 'ring', t: T0, r: .45 * S, v: (m.speed || 3.4) * S, gap: m.gap, wide: m.wide, lane: m.lane }); else events.push({ k: 'wave', t: T0, r: .5 * S, v: m.speed * S }); };
   if (game.id == 'tunneler') {
-    const q = HOLES[m.hole], tm = Henchmen.timing('tunneler', m.act), hidden = () => { h.play('hidden'); h.g.visible = false; }; m.done = false; m.up = T0 + m.d * (m.act == 'pop' ? .2 : m.act == 'wrong' ? .12 : .3); m.down = T0 + m.d * (m.act == 'wrong' ? .9 : .84); m.end = T0 + m.d;
+    const q = HOLES[m.hole], tm = Henchmen.timing('tunneler', m.act), hidden = () => { h.play('hidden'); h.g.visible = false; }; m.done = false; m.up = T0 + m.d * (m.act == 'pop' ? .2 : m.act == 'surge' ? .13 : .3); m.down = T0 + m.d * .84; m.end = T0 + m.d;
     h.g.position.set(q.x, FLOOR, q.z); h.g.visible = true; h.play(m.act, { d: m.d, end: () => { if (!m.done && m.worth) { kept += m.worth; hud(); } hidden(); } }); game.now = m; for (const b of m.baby) Object.assign(babies[b], { from: T0 + .1, to: T0 + m.d, hit: 0 });
     for (const p of team) { const bad = rand() < SKILL[p.i][level + 1], go = p.i && m.baby.length && bad ? m.baby[0] : m.hole; p.plan = { m, hole: go, go: T0 + SKILL[p.i][0] + (bad ? .45 : 0) + rand() * .12, baby: go != m.hole }; }
   } else {
     h.play(m.act, { hit: wave }); const tm = h.time(m.act);
     if (m.act == 'puff') { events.push({ k: 'gap', t: T0, to: T0 + tm.hits[0] + 3.2 / (m.speed * S), gap: m.gap, wide: m.wide }); for (const p of team) { const f = group ? [.5, .24, .76, .38][p.i] : .5, bad = rand() < SKILL[p.i][level + 1], n = m.wide * LANE; p.next = { t: T0 + SKILL[p.i][0] + (bad ? .35 : 0) + rand() * .15, a: (m.gap * LANE) + n * (bad ? (rand() < .5 ? -.3 : 1.3) : f) }; } }
-    if (m.act == 'hiccup') { events.push({ k: 'lane', t: T0, to: T0 + 1.1, lane: m.lane }); for (const p of team) { const mid = (m.lane + .5) * LANE, off = wrap(p.ang - mid); if (Math.abs(off) < LANE * .95) { const bad = rand() < SKILL[p.i][level + 1] * 1.5; p.next = { t: T0 + SKILL[p.i][0] * .8 + (bad ? 1 : 0), a: mid + (off < 0 ? -1 : 1) * LANE * 1.05 }; } } }
+    if (m.act == 'lash') { events.push({ k: 'lane', t: T0, to: T0 + 1.1, lane: m.lane }); for (const p of team) { const mid = (m.lane + .5) * LANE, off = wrap(p.ang - mid); if (Math.abs(off) < LANE * .95) { const bad = rand() < SKILL[p.i][level + 1] * 1.5; p.next = { t: T0 + SKILL[p.i][0] * .8 + (bad ? 1 : 0), a: mid + (off < 0 ? -1 : 1) * LANE * 1.05 }; } } }
   }
-  const c = CUE[m.act]; if (c) cue(m.act == 'taunt' ? 'Bowing: you are safe' : c[0], c[1] ? 'safe' : '', m.d || 1.4); if (m.act == 'taunt') talk('taunt'); if (m.act == 'wrong') talk('oops');
+  const c = CUE[m.act]; if (c) cue(c[0], c[1] ? 'safe' : '', m.d || 1.4); if (m.act == 'threat') talk('threat');
 }
 function hurt(p) { if (p.stun > 0) return; p.stun = .7; p.hitT = T0; if (game.id == 'puffbell') p.dirty = 2.5; else if (--p.hearts <= 0) { p.out = true; } hud(); }
 
@@ -191,7 +191,7 @@ function draw(t, dt) {
   drawStage(clock); drawPeople(clock, dt); look(dt); bubble(paused ? 0 : dt); Colosseum.frame(t, dt); Setting.frame(0, t, false); R.render(scene, cam);
 }
 function loop(ms) { requestAnimationFrame(loop); const t = ms / 1000, real = t - last; last = t; draw(t, Math.min(.1, real || 0)); if (real < .5) { sum += real; if (++count, sum > 2) { if (count / sum < 32 && sharp > 1) { sharp = Math.max(1, sharp - .25); fit(); } sum = count = 0; } } }
-(async () => { try { $('wbar').style.width = '25%'; await Promise.all([Kit.load(), Folk.load()]); $('wbar').style.width = '70%'; await new Promise(r => setTimeout(r, 40)); build(); ready = true; start(); $('wait').remove(); if (!location.hash.includes('frames')) requestAnimationFrame(loop); } catch (e) { console.error(e); $('wtext').textContent = 'The Arena could not be built. Reload the page, or try another browser.'; } })();
+(async () => { try { $('wbar').style.width = '25%'; await Promise.all([Kit.load(), Folk.load(), Henchmen.load('mushroom', ...GAMES.map(g => g.id))]); $('wbar').style.width = '70%'; await new Promise(r => setTimeout(r, 40)); build(); ready = true; start(); $('wait').remove(); if (!location.hash.includes('frames')) requestAnimationFrame(loop); } catch (e) { console.error(e); $('wtext').textContent = 'The Arena could not be built. Reload the page, or try another browser.'; } })();
 /* For checking single frames: open with #frames */
 window.preview = { draw, go: i => go(GAMES[i]), set(o) { if ('level' in o) level = o.level; if ('group' in o) group = o.group; if ('behind' in o) behind = o.behind; ui(); }, run(s) { for (let i = 0; i < s * 60; i++) { simulate(STEP); clock += STEP; Colosseum.frame(clock, STEP); cueFor -= STEP; sayFor = Math.max(0, sayFor - STEP); } eye.jump = true; draw(clock, STEP); }, get ready() { return ready; }, get state() { return { T0, over, kept, n: game.n, team: agents().map(p => [p.n, +p.clean.toFixed(1), p.hearts, p.score, +p.x.toFixed(2), +p.z.toFixed(2)]), end: $('end').innerText }; } };
 }
