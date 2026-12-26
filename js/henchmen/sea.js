@@ -1,0 +1,28 @@
+/* Undersea henchmen: things that live where the light stops. */
+Henchmen.add('sea', [
+  { id: 'thornpuffer', n: 'Thorn Puffer', no: 'N49', game: 'Puffer Pong', tag: 'There is no safe side', who: 'He guards the palace door by floating in front of it. The marks in the door frame are from the last visitors. They tried to squeeze past.',
+    how: 'Hit him back and forth across the court. He grows more spines with every hit and then fires them all. First to 7 goals.',
+    kind: 'swim', d: 2.03, hit: [.54], jaw: 'jaw', open: .5, wings: ['fin-1', 'fin1'], tail: 'tail', own: ['Spine burst', 'A thousand thorns'], far: 3,
+    sig: ['Spiked wheel', 1.9, [.5], (b, u, k, t) => { b.spin('x', k.PI * 4 * k.ease(u, .24, .64), 1.15); b.pivot.position.z += -.4 * k.pulse(u, .02, .16, .2, .28) + 2.7 * k.pulse(u, .26, .5, .58, .95); k.shake(b, t, 1.4 * k.pulse(u, .04, .14, .2, .28)); }],
+    lines: { enter: ['The door is behind me. Try.', 'Every side of me is the sharp side.'], threat: ['Go on. Touch me again.', 'I keep the ones that miss in the wall.'], hurt: ['You hurt your own hand.'], win: ['Nobody passes.'], lose: ['The door... guard it...'] } },
+  { id: 'electriceel', n: 'Electric Eel', no: 'N50', game: 'Shock Grid', tag: 'The water is already live', who: 'Divers say the wreck still has its lights on. It does not. That is her, moving from room to room.',
+    how: 'She hides under the tiles. Numbers show how many live tiles are next door. Every board can be solved without guessing. One mistake lights it up.',
+    kind: 'swim', d: 2.11, hit: [.54], own: ['Arc shock', 'Live water'], far: 3, hover: 1, enter: 'swoop', fall: 'left', pace: .9,
+    sig: ['Lightning coil', 1.8, [.4, .58], (b, u, k, t) => { const q = k.pulse(u, .1, .24, .7, .94); b.pivot.rotation.y += k.PI * 4 * k.ease(u, .16, .8); b.pivot.position.y += .5 * k.sin(u * 16) * q; b.pivot.position.z += 1.3 * q; k.shake(b, t, 2 * q); }],
+    lines: { enter: ['Your lamp flickered. That was me.', 'Do you feel your hair moving?'], threat: ['One wrong tile.', 'I am under this one. Or that one.'], hurt: ['You closed the circuit. Thank you.'], win: ['Lights on.'], lose: ['Power... low...'] } },
+  { id: 'snappingcrab', n: 'Snapping Crab', no: 'N47', game: 'Claw Tug', tag: 'Once he holds something, it is his', who: 'He has never let go of anything. The anchors, masts and chains around his cave are all things that people pulled on from the other side.',
+    how: 'Tug of war across the pit. Pull on the beat. When his claws open he is about to yank: let go of the rope for a moment.',
+    kind: 'creep', d: 2.23, hit: [.54], arms: ['claw-1', 'claw1'], own: ['Pincer snap', 'The iron grip'], far: 2.8, enter: 'rise', fall: 'back', mix: { heavy: 2 },
+    sig: ['Scuttle crush', 1.9, [.36, .6], (b, u, k, t) => { [[1, .36], [-1, .6]].forEach(([s, a]) => { const g = k.pulse(u, a - .16, a - .03, a + .04, a + .18); b.pivot.position.x += s * 1.1 * g; b.pivot.position.z += .8 * g; b.j['claw' + s].rotation.x += -.7 * k.pulse(u, a - .16, a - .07, a - .05, a) + .7 * k.pulse(u, a - .02, a, a + .05, a + .16); k.shake(b, t, 1.8 * k.pulse(u, a, a + .01, a + .05, a + .11)); }); }],
+    lines: { enter: ['Take the rope. I insist.', 'I still have the last one\'s boots.'], threat: ['Your hands are slipping.', 'I have not even started pulling.'], hurt: ['The shell holds. So do I.'], win: ['Mine.'], lose: ['Let... go...?'] } },
+  { id: 'lanternlurker', n: 'Lantern Lurker', no: 'N46', game: 'Lights Out', tag: 'Do not swim toward the light', who: 'In the deepest dark there is one small light, warm and friendly. Nobody knows what it looks like up close, because of who has seen it up close.',
+    how: 'The Arena goes dark. Find pearls by the glow of your lamp. One of the lights out there is not a pearl, and it moves when you look away.',
+    kind: 'swim', d: 2.17, hit: [.54], jaw: 'jaw', open: .6, wings: ['fin-1', 'fin1'], tail: 'tail', own: ['Lure bite', 'The light goes out'], far: 2.9, mix: { heavy: 2 },
+    sig: ['Jaws of the deep', 1.8, [.54], (b, u, k, t) => { const g = k.pulse(u, .4, .54, .6, .94); k.jaw(b, 1.5 * k.pulse(u, .06, .34, .5, .55)); b.pivot.position.z += -.6 * k.pulse(u, .04, .28, .36, .46) + 2.4 * g; b.pivot.rotation.z += .5 * k.sin(u * 60) * k.pulse(u, .54, .58, .72, .84); }],
+    lines: { enter: ['Come to the light. It is warm.', 'There. Now you can see my teeth.'], threat: ['Your lamp is getting weak.', 'That one was not a pearl.'], hurt: ['You found me. Bad idea.'], win: ['Good night.'], lose: ['The light... wait...'] } },
+  { id: 'crownshark', n: 'Crown Shark', no: 'N48', game: 'Undertow', tag: 'The sea has one king', who: 'He did not inherit the crown. The old king of the reef is part of the reef now. He circles his court once an hour and the water goes quiet.',
+    how: 'The current drags you toward him. Steer against it and pick up 12 shells without drifting into his circle. When the fin disappears, move.',
+    kind: 'swim', d: 2.34, hit: [.54], jaw: 'jaw', open: .55, wings: ['fin-1', 'fin1'], tail: 'tail', own: ['Breach', 'King\'s feast'], far: 2.9, pace: .9,
+    sig: ['Royal frenzy', 1.9, [.34, .5, .68], (b, u, k) => { [[1, .34], [-1, .5], [0, .68]].forEach(([s, a]) => { const q = k.pulse(u, a - .1, a, a + .02, a + .13); b.pivot.position.z += 1.5 * q; b.pivot.position.x += s * .8 * q; b.pivot.rotation.y -= s * .4 * q; b.pivot.rotation.z += s * .35 * q; k.jaw(b, 1.2 * k.pulse(u, a - .12, a - .04, a - .01, a + .02)); }); }],
+    lines: { enter: ['Bow. Or do not. It ends the same.', 'I heard one drop fall in the water.'], threat: ['You are in the royal circle now.', 'Look for the fin. It is gone.'], hurt: ['Nobody touches the crown.'], win: ['The king has eaten.'], lose: ['The crown... sinks...'] } }
+]);

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ten Realms henchmen studio</title>
+<meta name="claude:search" content="A 3D studio for the four henchmen of the Leviathan in the family game Ten Realms: drowned pirates, anglerfish hunter, siren wraith and crab brute. You turn and zoom each one, watch it calm, attacking and tired, compare its size with a player and a ship, and mark it as good or needing a change, with notes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+/* One tool: a henchman from the game files on the water, with the choices and notes under it (beside it on a wide screen). */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1f2c);--ink:light-dark(#12303b,#eef7f9);--dim:light-dark(#48636d,#a9c4cc);--soft:light-dark(#e3f2f5,#163a4b);--gold:#ffc83d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,textarea{font:inherit;color:inherit}button{min-height:44px;border:0;border-radius:12px;padding:8px 14px;background:var(--soft);font-weight:800;cursor:pointer}
+button[aria-pressed=true]{background:#083e52;color:#fff;box-shadow:0 0 0 3px var(--gold)}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0}p{margin:0;max-width:62ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#stage{position:sticky;top:0;z-index:2;height:56vh;height:56svh;min-height:300px;background:#7dbbe6;overflow:hidden}#c{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+#stage h1{position:absolute;left:14px;top:12px;font-size:21px;color:#fff;background:#083e52d9;border-radius:12px;padding:10px 14px;pointer-events:none;max-width:56%}
+#tools{position:absolute;right:10px;top:10px;display:grid;gap:8px}#tools button{background:#083e52e6;color:#fff;font-size:15px}#tools button[aria-pressed=true]{background:var(--gold);color:#3a2205;box-shadow:none}
+#tip{position:absolute;left:0;right:0;bottom:10px;margin:auto;width:fit-content;max-width:calc(100% - 24px);text-align:center;font-size:14px;color:#fff;background:#083e52d9;border-radius:10px;padding:5px 12px;pointer-events:none}
+#wait{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#101a30;color:#fff;font-size:17px;padding:20px}
+#side{padding:14px 16px 40px;display:grid;gap:14px;align-content:start}#side h2{font-size:20px}.set{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.set button{display:flex;align-items:center;gap:8px}.set button i{width:11px;height:11px;border-radius:50%;background:#0002;box-shadow:inset 0 0 0 1px #8888}.set .good i{background:#2f9c6a}.set .change i{background:#ff8a2a}
+#note{background:var(--soft);border-radius:16px;padding:14px;display:grid;gap:10px}#note button{background:var(--bg)}#note button[aria-pressed=true]{background:#083e52}.row{display:flex;gap:8px;flex-wrap:wrap}
+textarea{width:100%;min-height:84px;font-size:16px;border:0;border-radius:12px;padding:10px 12px;background:var(--bg);resize:vertical}label{display:grid;gap:6px;font-size:15px}.dim{color:var(--dim);font-size:15px}
+@media(min-width:900px){body{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100vh;overflow:hidden}#stage{height:100vh}#side{height:100vh;overflow:auto}}
+</style>
+<main id="stage"><canvas id="c" aria-label="The henchman in 3D. Drag to turn, scroll or pinch to zoom."></canvas><h1 id="name">Henchmen</h1>
+<div id="tools"><button id="bmood">Attack</button><button id="bsize" aria-pressed="true">Show size</button><button id="bspin" aria-pressed="false">Turn slowly</button></div>
+<div id="tip">Drag to turn, scroll or pinch to zoom</div><div id="wait" role="status">Calling the henchmen…</div></main>
+<section id="side">
+<div><h2>Henchmen</h2><div class="set" id="kinds"></div></div>
+<div id="note"><h2 id="nname"></h2><p id="nabout"></p><p class="dim" id="nfight"></p><div class="row"><button id="good">Good</button><button id="change">Needs a change</button></div><label>What would you change?<textarea id="text" maxlength="3000"></textarea></label><p class="dim" id="save" role="status">Loading your notes…</p></div>
+<label><b>Anything else for these henchmen</b><textarea id="ideas" maxlength="3000" style="background:var(--soft)"></textarea></label>
+</section>
+<script>
+/* The packed models travel as text files here (name.json holding name.bin), and the game code asks for .bin. */
+{const real=window.fetch.bind(window);window.fetch=(u,o)=>{const m=typeof u=='string'&&u.match(/^(assets\/[\w\/-]+)\.bin/);return m?real(m[1]+'.bin.json').then(async r=>{if(!r.ok)return r;const s=atob((await r.json()).b),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new Response(b.buffer)}):real(u,o)}}
+</script>
+<script src="vendor/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/island/kit.js"></script>
+<script src="js/island/ship.js"></script>
+<script src="js/island/people.js"></script>
+<script src="js/island/beasts.js"></script>
+<script>
+/* What the game code expects from the rest of the game */
+const me=0,my={ship:'starter',dmg:{}};
+{
+/* k is the size in the game, look: height to look at, distance, turn */
+const LIST={
+ wreck:{n:'Drowned pirates',d:'A wreck that the Leviathan dragged up again. Sea monster bones hold the hull together, two arms still cling to it, and a captain sails it with his skeleton crew.',f:'At sea, from 2 building levels. 10 hits.',k:1.15,h:2,far:13.5,yaw:.75},
+ angler:{n:'Anglerfish hunter',d:'All you see is a pretty light, until the rest comes up. Mostly mouth, with one pale eye and one burning eye.',f:'At sea, from 3 building levels. 6 hits.',k:1.25,h:1.6,far:11.5,yaw:.7},
+ siren:{n:'Siren wraith',d:'A drowned singer with a coral crown, crying light. Rings of song run toward your ship while she pulls it in.',f:'At sea, from 4 building levels. 8 hits.',k:1,h:1.35,far:7.5,yaw:.75},
+ crab:{n:'Crab brute',d:'Carries a piece of reef and a broken ship on its back. One claw is far too big.',f:'On islands, from 5 building levels. 6 hits.',k:.62,h:.65,far:5.2,yaw:.65}},ids=Object.keys(LIST);
+let at='wreck',mood=0,size=true,spin=false;const orbit={yaw:.75,tilt:.2,d:13,h:2},goal={yaw:.75,tilt:.2,d:13,h:2};
+let db=null,data={},busy={},timers={},loaded=false;const status=s=>$('save').textContent=s;
+async function send(id){if(busy[id])return busy[id]=2;busy[id]=1;try{do{busy[id]=1;status('Saving…');await db.doc('henchmen/'+id).set(JSON.parse(JSON.stringify(data[id])))}while(busy[id]==2);status('Saved')}catch(e){status('Not saved. Check the connection, then change it again.')}busy[id]=0}
+function put(id,o){data[id]={...data[id],...o,t:Date.now()};marks();if(!db)return status('Notes cannot be saved in this view. Tell Claude in the chat instead.');clearTimeout(timers[id]);timers[id]=setTimeout(()=>send(id),500)}
+function marks(){for(const b of document.querySelectorAll('.set button')){b.setAttribute('aria-pressed',b.dataset.id==at);b.className=data[b.dataset.id]?.v||''}for(const v of['good','change'])$(v).setAttribute('aria-pressed',data[at]?.v==v)}
+const MOODS=['Attack','Tired','Calm'];
+function panel(){const o=LIST[at];$('name').textContent=$('nname').textContent=o.n;$('nabout').textContent=o.d;$('nfight').textContent=o.f;$('text').value=data[at]?.note||'';$('text').disabled=$('good').disabled=$('change').disabled=$('ideas').disabled=!loaded;$('bmood').textContent=MOODS[mood];$('bmood').hidden=at=='wreck'||at=='siren';$('bsize').setAttribute('aria-pressed',size);$('bspin').setAttribute('aria-pressed',spin);marks()}
+function frameAll(){const o=LIST[at],w=$('stage').clientWidth/$('stage').clientHeight;goal.yaw=orbit.yaw+Math.atan2(Math.sin(o.yaw-orbit.yaw),Math.cos(o.yaw-orbit.yaw));goal.tilt=.2;goal.h=o.h;goal.d=o.far*(w<1.05?1.25:1)}
+function pick(id){at=id;mood=0;frameAll();for(const k in beasts)beasts[k].visible=k==id;place();panel()}
+for(const id of ids){const b=el('button');b.dataset.id=id;b.append(el('i'),LIST[id].n);b.onclick=()=>pick(id);$('kinds').append(b)}
+$('good').onclick=()=>put(at,{v:data[at]?.v=='good'?null:'good'});$('change').onclick=()=>{put(at,{v:data[at]?.v=='change'?null:'change'});if(data[at].v)$('text').focus({preventScroll:true})};$('text').oninput=()=>put(at,{note:$('text').value,...($('text').value.trim()&&!data[at]?.v?{v:'change'}:{})});$('ideas').oninput=()=>put('ideas',{note:$('ideas').value});
+$('bmood').onclick=()=>{mood=(mood+1)%3;panel()};$('bsize').onclick=()=>{size=!size;place();panel()};$('bspin').onclick=()=>{spin=!spin;panel()};
+const cv=$('c'),ptr={};let gap=0;const zoom=f=>goal.d=Math.max(1.6,Math.min(26,goal.d*f));
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr[e.pointerId]={x:e.clientX,y:e.clientY};gap=0});
+cv.addEventListener('pointermove',e=>{const q=ptr[e.pointerId];if(!q)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;q.x=e.clientX;q.y=e.clientY;const P=Object.values(ptr);if(P.length>1){const g=Math.hypot(P[0].x-P[1].x,P[0].y-P[1].y);if(gap)zoom(gap/g);gap=g;return}if(spin){spin=false;panel()}goal.yaw-=dx*.008;goal.tilt=Math.max(-.05,Math.min(1.45,goal.tilt+dy*.006))});
+const up=e=>{delete ptr[e.pointerId];gap=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.002))},{passive:false});
+let R,scene,cam,water,sand,ship,bean;const beasts={};
+function build(){R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.93;scene=new T.Scene();scene.fog=new T.Fog(Kit.col('#a9d3dc'),30,95);cam=new T.PerspectiveCamera(40,1,.1,400);
+ const sun=new T.DirectionalLight(Kit.col('#ffe2b8'),3);sun.position.set(14,26,17);scene.add(sun,new T.HemisphereLight(Kit.col('#c4ad98'),Kit.col('#6b4a30'),.9));
+ scene.background=Kit.canvas((x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2f7fc4');g.addColorStop(.55,'#9ccfe8');g.addColorStop(1,'#cfe8ec');x.fillStyle=g;x.fillRect(0,0,w,h)},16,256);
+ water=new T.Mesh(new T.CircleGeometry(120,80).rotateX(-Math.PI/2),Kit.wear(new T.MeshStandardMaterial({color:Kit.col('#0f7f92'),roughness:.3}),'float n2=texture2D(tN,vW.xz*vec2(.08,.17)-vec2(tM*.008,0.)).g,n3=texture2D(tN,vW.xz*vec2(.5,.8)+vec2(tM*.03,-tM*.02)).b;diffuseColor.rgb*=.7+.5*n3;diffuseColor.rgb+=smoothstep(.62,.7,n2)*.2;'));scene.add(water);
+ sand=new T.Mesh(new T.CylinderGeometry(4.6,5.4,.5,60),Kit.wear(new T.MeshStandardMaterial({color:Kit.col('#dcc48d'),roughness:.9})));sand.position.y=-.2;scene.add(sand);
+ for(const k of ids){const g=beasts[k]=Beasts[k]();g.scale.setScalar(LIST[k].k);g.visible=false;scene.add(g);const u=g.userData;if(u.lure)u.lure.position.set(2,2.45,0);if(u.fog)u.fog.forEach((m,i)=>{m.material.opacity=.4;m.position.multiplyScalar(1.15)})}
+ ship=Ships.make(0,'starter',true);ship.scale.setScalar(2.3);scene.add(ship);bean=Folk.person(0,Folk.pack(Folk.fresh()),true);bean.scale.setScalar(.5);scene.add(bean);const ro=new ResizeObserver(fit);ro.observe($('stage'));fit()}
+function place(){if(!ship)return;const land=at=='crab';water.visible=true;sand.visible=land;ship.visible=size&&!land;bean.visible=size;const a={wreck:[1.2,-4.6],angler:[-1,-4.4],siren:[-1.2,-3.6]}[at];if(land){bean.position.set(1.25,.05,-1.15);bean.rotation.y=-.6}else{ship.position.set(a[0],.05,a[1]);ship.rotation.y=.25;ship.updateMatrixWorld();const h=ship.localToWorld(new T.Vector3(...ship.userData.size.helm));bean.position.copy(h);bean.scale.setScalar(ship.userData.size.crew*2.3/.6);bean.rotation.y=1.8}if(land)bean.scale.setScalar(.5);beasts.crab.position.y=.05}
+function fit(){const s=$('stage');R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setSize(s.clientWidth,s.clientHeight,false);cam.aspect=s.clientWidth/s.clientHeight;cam.updateProjectionMatrix()}
+let last=0;
+function draw(ms){requestAnimationFrame(draw);const t=ms/1000,dt=Math.min(.1,t-last||0),k=Math.min(1,dt*6);last=t;Kit.time.value=calm?0:t;const g=beasts[at],u=g.userData,m=['idle','hit','tired'][mood];
+ const st=at=='crab'?['idle','slam','stun'][mood]:['idle','chase','tired'][mood];u.live?.(calm?1:t,st,dt);if(u.claws){const c=(t%1.6)/1.15;u.claws.forEach((q,i)=>q.rotation.z=mood==1&&!calm?1.25*Math.min(1,c*1.6)*(c>1?0:1):mood==2?-.25:.18+(calm?0:Math.sin(t*3+i*2)*.12))}
+ if(!calm){if(at=='wreck'){g.position.y=-.05+Math.sin(t*1.2)*.06;g.rotation.x=Math.sin(t*.9)*.05}if(at=='angler'){u.body.position.y=.1+Math.sin(t*5)*.06;u.body.rotation.z=mood==1?.1+Math.sin(t*9)*.1:mood==2?-.15:0;u.lure.position.y=u.body.position.y+2.35;u.lure.scale.setScalar(1+.12*Math.sin(t*5))}if(at=='siren')u.body.position.y=.35+Math.sin(t*1.3)*.25;if(at=='crab')g.rotation.x=mood==2?Math.sin(t*16)*.03:0;ship.position.y=.05+Math.sin(t*1.5)*.03}
+ if(spin)goal.yaw+=dt*.3;for(const q in orbit)orbit[q]+=(goal[q]-orbit[q])*k;const c=Math.cos(orbit.tilt);cam.position.set(Math.cos(orbit.yaw)*c*orbit.d,Math.max(.25,orbit.h+Math.sin(orbit.tilt)*orbit.d),Math.sin(orbit.yaw)*c*orbit.d);cam.lookAt(0,orbit.h,0);R.render(scene,cam)}
+const start=s=>{if(s&&LIST[s.at])at=s.at;panel();
+ (async()=>{try{await Promise.all([Kit.load(),Folk.load(),Ships.load()]);await new Promise(r=>setTimeout(r,40));build();pick(at);Object.assign(orbit,goal);$('wait').remove();requestAnimationFrame(draw)}catch(e){console.error(e);$('wait').textContent='The henchmen could not be built. Reload the page, or try another browser.'}})();
+ (async()=>{const slow=setTimeout(()=>loaded||status('Still connecting to your notes…'),8000);try{db=window.claude?.use?await window.claude.use('db'):null;if(db){const q=await db.collection('henchmen').limit(100).get();for(const d of q.docs)data[d.id]=JSON.parse(JSON.stringify(d.data()))}status(db?'Your notes save by themselves.':'Notes cannot be saved in this view. Tell Claude in the chat instead.')}catch(e){db=null;status('Your notes did not load. Reload the page.')}clearTimeout(slow);loaded=true;$('ideas').value=data.ideas?.note||'';panel()})()};
+window.claude?.hot?.snapshot?.(()=>({at}));window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script></body></html>

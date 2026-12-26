@@ -1,6 +1,7 @@
 # Studio
 Where Ethan checks how things look before they go into the game.
 - `realms.html`: the page he uses now, one realm at a time. Published as `index.html`, with the models in `beans/`.
+- `arena.html`: the Arena in 3D, with its parts, the whirlpool ride, walking at player height, and notes. `python3 arena_page.py <folder>` puts it together with the real game files. Publish it again after changing the Arena.
 - `bean.py`: the body every player has, with hair, faces, and weights so arms and legs can move. Every piece has a color slot, so any color can change.
 - `wear.py`: pieces that several realms use, such as belts, hoods, turbans and swords.
 - `realm_*.py`: the five characters of a realm. Each realm gets a file like this, and a line in `REALMS` in `realms.html`.
@@ -14,6 +15,8 @@ Where Ethan checks how things look before they go into the game.
 - `sculpt.py`, `chunky.py`: the shapes these are built from. Needs `numpy`, `scikit-image` and `fast-simplification`. Run `python3 bean.py`, then the realm file.
 - `pack.py`: packs all characters into `assets/beans` for the game. After changing a character: run `bean.py`, the realm file, then `python3 pack.py`.
 
+`henchmen.html` shows the four henchmen of the world in 3D, with notes. `python3 henchmen_page.py <folder>` puts it together with the real game files. Publish it again after changing them.
+
 ## Decided by Ethan
 - Everyone is a bean. Players choose skin, hair, face and all colors at the start.
 - Every realm starts with five characters. The most basic one is free and is what a new player begins with. The other four cost credits, more for each cooler one. More costumes come later.
@@ -23,6 +26,7 @@ Where Ethan checks how things look before they go into the game.
 ## Where we are
 | Area | Status |
 |---|---|
+| Henchmen of the world (pirates, anglerfish, siren, crab), new look | Ready for Ethan to look at |
 | Characters of all ten realms | Approved and in the game |
 | Ships of all ten realms | Approved, in the game |
 | Buildings of Mushroom forest | Approved by Ethan |

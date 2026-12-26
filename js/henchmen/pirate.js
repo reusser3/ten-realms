@@ -1,0 +1,28 @@
+/* Pirate cove henchmen: a drowned crew that still wants its gold back. */
+Henchmen.add('pirate', [
+  { id: 'reefraider', n: 'Reef Raider', no: 'N31', game: 'Raider\'s Orders', tag: 'The captain is gone. The orders remain', who: 'He sat on the captain\'s shoulder until the ship went down. Now he gives the orders himself, and the crew at the bottom still obeys.',
+    how: 'Do what he orders, but only when he says "Captain\'s orders". He gets faster and tries to trick you. Disobey and he dives.',
+    kind: 'fly', d: 2.22, hit: [.54], head: 'head', wings: ['wing-1', 'wing1'], own: ['Hook dive', 'Dead man\'s order'], far: 2.8,
+    sig: ['Reef cyclone', 2, [.5], (b, u, k) => { const q = k.pulse(u, .1, .26, .74, .95), a = u * 13; b.pivot.position.x += 1.4 * k.sin(a) * q; b.pivot.position.z += (1.3 - 1.3 * k.cos(a)) * q; b.pivot.rotation.z -= .7 * k.cos(a) * q; b.pivot.rotation.x += .3 * q; }],
+    lines: { enter: ['All hands on deck. Even the drowned.', 'You are standing on my gold.'], threat: ['Captain\'s orders: walk.', 'The crew is under your feet.'], hurt: ['Mutiny.'], win: ['Welcome to the crew. Forever.'], lose: ['Abandon... ship...'] } },
+  { id: 'broadside', n: 'Broadside', no: 'N32', game: 'Cannon Duel', tag: 'He fires first and never misses twice', who: 'A cannon fell on him in a sea battle. He kept it. The ship that dropped it was his first shot.',
+    how: 'Set your angle and power to hit him over the rocks. Flags show the wind for every shot. He corrects his aim after every miss.',
+    kind: 'beast', d: 2.14, hit: [.54], head: 'head', own: ['Cannon shot', 'Sink them all'], far: 3.2, fall: 'right', mix: { heavy: 2 }, pace: 1.1,
+    sig: ['Anchor stomp', 2.1, [.54], (b, u, k, t) => { const up = k.pulse(u, .1, .34, .42, .54); b.pivot.rotation.x -= .5 * up; b.pivot.position.y += .4 * up; k.head(b, .5 * k.pulse(u, .52, .56, .66, .84)); k.shake(b, t, 2.4 * k.pulse(u, .53, .55, .64, .78)); }],
+    lines: { enter: ['Loaded.', 'I have sunk nineteen ships. I left room on the shell.'], threat: ['Too far left. This one will not be.', 'You hear the shot after you are hit.'], hurt: ['Reload.'], win: ['Twenty.'], lose: ['Powder... wet...'] } },
+  { id: 'barreljack', n: 'Barrel Jack', no: 'N33', game: 'Walk the Plank', tag: 'His fuse is always lit', who: 'The crew locked him in the powder room to be rid of him. He came out as the powder.',
+    how: 'Strike, block and dodge on a narrow plank. Each hit pushes the other one back a step. When the fuse glows white, jump over him.',
+    kind: 'brute', d: 1.82, hit: [.54], arms: ['arm-1', 'arm1'], own: ['Keg crash', 'Powder room'], far: 2.8, enter: 'drop', fall: 'front', flat: 1.3,
+    sig: ['Iron fists', 1.7, [.36, .52, .7], (b, u, k) => { [[-1, .36], [1, .52], [-1, .7]].forEach(([s, a]) => { const o = b.j['arm' + s], w = k.pulse(u, a - .16, a - .07, a - .06, a), h = k.pulse(u, a - .05, a, a + .02, a + .12); o.rotation.x += .5 * w - 1.5 * h; b.pivot.rotation.y += s * (.25 * w - .4 * h); b.pivot.position.z += .5 * h; }); }],
+    lines: { enter: ['Smell that? That is me.', 'Short plank. Shorter fuse.'], threat: ['I do not need to win. I need to be close.', 'Tick. Tick.'], hurt: ['Careful. You will set me off.'], win: ['Boom.'], lose: ['Fuse... went out...'] } },
+  { id: 'wraithfin', n: 'Wraithfin', no: 'N35', game: 'Ghost Run', tag: 'Walls do not stop it', who: 'It swims through the hulls of ships as if they were water. Whoever wakes up on board in the morning finds an empty bunk beside theirs.',
+    how: 'This time you hunt. Close doors and cut corners to trap it in the hold. It passes through one wall each round, and then it comes for you.',
+    kind: 'swim', d: 1.97, hit: [.54], wings: ['wing-1', 'wing1'], own: ['Ghost pass', 'Through the hull'], far: 3.2, hover: 1, pace: .85,
+    sig: ['Cold spiral', 2.1, [.54], (b, u, k) => { const g = k.pulse(u, .2, .54, .6, .95); b.spin('z', k.PI * 4 * k.ease(u, .16, .7), 1.2); b.pivot.position.z += 2.7 * g; b.pivot.position.y += .5 * k.sin(u * 12) * k.pulse(u, .1, .3, .7, .95); }],
+    lines: { enter: ['Your door was locked. I noticed.', 'Count the crew again.'], threat: ['There is a cold spot behind you.', 'Close the hatch. I will wait inside.'], hurt: ['You touched me. Now you are cold too.'], win: ['One empty bunk.'], lose: ['Fading... below...'] } },
+  { id: 'captaininky', n: 'Captain Inky', no: 'N34', game: 'Crew Rescue', tag: 'Eight arms and every one holds a grudge', who: 'He took the hat from the last captain who tried to sail across his bay. He collects crews now. He keeps them in the dark and makes them sing.',
+    how: 'He grabs your crew one by one. Dodge the slams and hit the glowing suckers to make him let go. The arms that rise are the arms that fall.',
+    kind: 'creep', d: 2.43, hit: [.54], arms: ['tentacle-1:0', 'tentacle1:0'], own: ['Twin lash', 'Drag them down'], far: 2.8, enter: 'rise', fall: 'sink',
+    sig: ['Kraken storm', 2.3, [.3, .44, .58, .72], (b, u, k, t) => { ['tentacle-1:0', 'tentacle1:1', 'tentacle1:0', 'tentacle-1:1'].forEach((n, i) => { const a = .3 + i * .14, o = b.j[n]; o.rotation.x += -.8 * k.pulse(u, a - .2, a - .07, a - .05, a) + .3 * k.pulse(u, a - .02, a, a + .03, a + .12); k.shake(b, t, k.pulse(u, a, a + .01, a + .04, a + .09)); }); }],
+    lines: { enter: ['Fine crew. I will take it.', 'This was the last captain\'s hat.'], threat: ['Which hand am I holding them in?', 'Sing. The others do.'], hurt: ['I have seven more.'], win: ['Below deck with you.'], lose: ['My hat... leave me the hat...'] } }
+]);
