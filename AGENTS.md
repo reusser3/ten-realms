@@ -7,7 +7,7 @@
 - The game teaches itself while you play. No list of rules at the start. New things need a step in `js/quest.js`.
 - Always save finished work to GitHub, through a branch and a pull request.
 - Playing alone must always be able to earn credits, but less than playing together.
-- Open world: go anywhere, except into another player's base without an invite.
+- Open world: go anywhere, except onto the island of another player. For that they must say yes, every single time.
 - The world never ends. Track wins, rank and best scores.
 - Player battles are agreed duels, where the loser gives up some resources. The one exception is knocking into ships at sea.
 - The main enemy is the Leviathan, a huge black deep sea horror. Everyone fights it together now and then; solo players can fight its henchmen.
@@ -25,7 +25,9 @@
 - A look is `my.look`: `{sk, hc, h, f, o, c}` (skin, hair color, hair, face, costume, changed colors). Owned costumes are in `my.own`. Others get the look as one line of text (`lk`). `Folk.read` checks it. Only add hair and faces at the end of their lists.
 - Everyone starts with the free ship and an empty island. Plot 0 on the hill is only for the great hall. Buildings have levels 1 to 3 and can be entered.
 - Gathering costs credits and fills the ship's hold. Resources count only after unloading at home.
-- Home islands are invite only.
+- Home islands: a visitor asks at the dock, the owner gets a small question, and a yes is good for one visit (`js/visit.js`). It ends when the visitor boards their ship again or is sent home under Family. If the owner is not playing, nobody can land. Nothing about visits is saved.
+- Messages (`toast`) slide in on the left and go away by themselves. Never in the middle of the screen, and never with a button just to close them. Buttons only for a real question.
+- The health of a ship is a row of hearts above its mast, on every screen (`shipHearts` in `js/player.js`).
 - The shared world runs on one clock, `Net.now()`, the time of the server. Never use `Date.now()` for something everyone must see at the same moment: devices can be minutes off.
 - The Leviathan is at the same spot, and moves and attacks the same, on every screen. The player an attack is aimed at tells the others (`lw`), and it hits everyone in the circle. While it can be fought, a small message with a Join button takes a player and their ship there.
 - The Leviathan passes by on a ring between the islands and dives under ships. Every 20 minutes it surfaces to fight for 5 minutes. Hits from everyone add up (`lv`). It gives 4 scales and 60 credits.
@@ -37,9 +39,9 @@
 - Money is called credits. A player's level is called rank.
 - Crates, target rafts and treasure chests are separate for every player. Every island hides one chest (`js/finds.js`): 5 credits, and 8 minutes later there is another one in a new place.
 - Buildings, plants and rooms are sculpted in `tools/studio`, with 3 levels for now. Every room has the shape of its building: a round hut is round inside, a longhouse is long under a pointed roof. Never the same box everywhere.
-- In the great hall of every realm a player can sit on the throne, sleep in the bed and change at the closet.
-- Critters: three kinds in every realm (easy, medium, tough), on the player's own home island once the great hall stands, and more of them at night (`js/critters.js`). They belong to each player alone, like henchmen. They leave you in peace until you come close or hit them. Every attack shows a red circle or stripe first; step out of it, or be in the air when it goes off. A beaten critter comes back after 5 minutes.
-- A critter gives its food and 1, 2 or 3 of the special good of the realm (`GOODS` in `js/data.js`). Buildings cost that good where they used to cost food: it is number 2 in `my.res`. Players only get the good of their own realm for now.
+- In the great hall of their own realm a player can sit on the throne, sleep in the bed and change at the closet. Visitors can only look.
+- Critters: three kinds in every realm (easy, medium, tough), on every home island, and more of them at night (`js/critters.js`). They belong to each player alone, like henchmen: two players on the same island each see their own. Visitors can fight them for food. They leave you in peace until you come close or hit them. Every attack shows a red circle or stripe first; step out of it, or be in the air when it goes off. A beaten critter comes back after 5 minutes.
+- A critter gives its food and, only on your own island, 1, 2 or 3 of the special good of the realm (`GOODS` in `js/data.js`). Buildings cost that good where they used to cost food: it is number 2 in `my.res`. Players only get the good of their own realm for now.
 - Food is for eating (`js/food.js`). `my.food` counts it, by critter id or `bread`. Easy food gives 2 health, medium 4, tough 6, bread 1. Wheat of the Farm island becomes bread when it is unloaded at home.
 - Health on foot is `my.hl`, 6 at most, shown as hearts (`Food.hearts`). Food and sleep bring it back; by itself it only grows by one every 45 seconds. The hull of a ship is separate.
 - Sleeping heals a player. When everyone who is online lies in bed at night, it is morning for everyone (`js/day.js`). A game in the background does not count. Each of them stores the number of that night (`my.nt`), so people who come later see the morning too.
@@ -48,7 +50,7 @@
 - The guide (goals, glowing ball and light beams) can be turned off with the × on a goal, or under Family. New players have it on.
 - Inside a building the camera walks with you and the room fills the whole screen: walls, ceiling and a door around you (`js/island/shells.js`). Training yards are outdoors, with grass, plants and the sky around them.
 - Weapons: every realm has ten, five for close up and five for far away (`js/island/arms.js`). Everyone has two free ones, one of each kind. The other eight are welded in the workshop, for 150, 400, 1,000 and 2,500 credits plus resources (`COST`, `NEED`). Only players of that realm can use them. Owned ones are in `my.arms`, the two in use are `my.wn` (close up) and `my.wf` (far away). Others get `wp` (the weapon in your hands) and `wu` (goes up with every use).
-- Weapons are only in your hands in the workshop, in the training yard (`js/armory.js`), near critters on your own island, and in Arena games made for them. In the Arena every weapon is equally strong and equally fast, so it stays fair.
+- Weapons are only in your hands in the workshop, in the training yard (`js/armory.js`), near critters, and in Arena games made for them. In the Arena every weapon is equally strong and equally fast, so it stays fair.
 - Bows, slingshots, staffs, horns and the like are used with both hands. Guns, launchers and thrown weapons with one.
 - Fog lies on the water under the Sky islands, which float.
 
@@ -59,6 +61,7 @@
 - Every building has a purpose, as the market sells costumes and ships. The training yard still needs real ways to train. Leave open floor for this in the rooms.
 - Big upgrades should need goods from other realms once players can trade.
 - The names of the ten special goods are approved. Their 3D shapes are in the studio (`tools/studio/goods.py`), waiting for Ethan, and go into the game with trading.
+- Trading happens on an island of its own, where everybody may land. Three ideas for it (`tools/studio/trade.py`) and a new start page are in the studio, waiting for Ethan. Trading starts after he picked one.
 - When a mini game starts, the great fangs (the bones around the outside of the Arena) make a dome. Once it is closed, the dome turns into clear hexagons, and then changes into the environment of that mini game, while the tiles of the floor flip over and become its ground. Ethan's idea; build it together with the mini games.
 - Agreed duels between players, and more mini games at the Arena. Mini games against foes (`npc`) get their own 50 henchmen, five for each realm. Those are other ones than the four henchmen in the world (pirates, anglerfish, sirens, crabs).
 
@@ -101,7 +104,8 @@
 | `js/foes.js` | What the Leviathan and henchmen do, and being hurt |
 | `js/finds.js` | The treasure chests |
 | `js/quest.js` | The goals that teach the game, and the guide light |
-| `js/ui.js` | Buttons and panels |
+| `js/ui.js` | Buttons, panels and messages |
+| `js/visit.js` | Asking to land, letting in, inviting over and sending home |
 | `js/owner.js` | The Reset button, only on Ethan's devices, for testing |
 | `js/minigames/` | The mini games. `games.js` is the list and the panel to choose one, `foe-games.js` has the games against henchmen |
 | `assets/`, `tools/` | Packed models and the scripts that pack them. `assets/beans` is made by `tools/studio/pack.py` `assets/ships` by `tools/studio/pack_ships.py` `assets/homes` by `tools/studio/pack_homes.py`, `assets/critters` by `tools/studio/pets/pack_critters.py` and `assets/weapons` by `tools/studio/pack_weapons.py`; never edit them by hand |

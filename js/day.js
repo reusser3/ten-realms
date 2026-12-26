@@ -43,7 +43,7 @@ const Day = (() => {
 /* Sitting on a throne or lying in a bed. `rest` says where, and where you stood before. */
 let rest = null;
 function settle(k) {
-  const q = roomNow; if (!q) return; const back = [pos.x, pos.z];
+  const q = roomNow; if (!q || baseOf(pos.x) !== me) return; /* only in your own hall */ const back = [pos.x, pos.z];
   if (k == 'sit') { rest = { k, back, x: q.x, z: q.throne.z, y: q.throne.y, a: 0 }; if (!(my.met & 1024)) { my.met |= 1024; save(); } }
   else { const b = q.bed; rest = { k, back, x: q.x + b.x + Math.sin(b.a) * .22, z: b.z + Math.cos(b.a) * .22, y: .33, a: b.a }; if (Day.dark) say({ bed: Day.hour() }); }
   target.on = false; pos.x = rest.x; pos.z = rest.z; pos.a = rest.a; pos.moving = false; /* look at yourself from the front */eye.yaw = rest.a + .25; eye.pitch = k == 'sit' ? .2 : .75; eye.touched = last; say({ ps: k == 'sit' ? 1 : 2, py: +rest.y.toFixed(2) }); tell(); acts();
