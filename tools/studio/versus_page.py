@@ -11,4 +11,6 @@ for f in ['vendor/three.min.js', 'js/data.js', 'js/map.js', 'js/world.js', 'asse
 for b in ['assets/models', 'assets/beans/shared-s'] + ['assets/beans/' + r + '-starter-s' for r in realms]: put(b + '.bin.json', json.dumps({'b': base64.b64encode(arena(b + '.bin')).decode()}).encode())
 for d in ('js/henchmen', 'js/minigames/versus'):
     for p in sorted((root / d).glob('*.js')): put(f'{d}/{p.name}', p.read_bytes())
+if (root / 'assets/henchmen').exists():  # the sculpted bodies
+    for p in sorted((root / 'assets/henchmen').iterdir()): put(f'assets/henchmen/{p.name}' + ('.json' if p.suffix == '.bin' else ''), json.dumps({'b': base64.b64encode(p.read_bytes()).decode()}).encode() if p.suffix == '.bin' else p.read_bytes())
 put('index.html', (root / 'tools/studio/versus.html').read_bytes()); put('versus-page.js', (root / 'tools/studio/versus-page.js').read_bytes())

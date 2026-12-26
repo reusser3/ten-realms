@@ -38,7 +38,7 @@ button[aria-pressed=true]{background:var(--gold);color:#3a2205}:focus-visible{ou
 <div id="wait" role="status"><span id="wtext">Building the Arena…</span><div><i id="wbar"></i></div></div></main>
 <script>
 /* The packed models travel as text files here (name.json holding name.bin), and the game code asks for .bin. */
-{const real=window.fetch.bind(window);window.fetch=(u,o)=>{const m=typeof u=='string'&&u.match(/^(assets\/[\w\/-]+)\.bin/);return m?real(m[1]+'.bin.json').then(async r=>{if(!r.ok)return r;const s=atob((await r.json()).b),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new Response(b.buffer)}):real(u,o)}}
+{const real=window.fetch.bind(window);window.fetch=(u,o)=>{const m=typeof u=='string'&&u.match(/(?:^|\/)(assets\/[\w\/-]+)\.bin/);return m?real(m[1]+'.bin.json').then(async r=>{if(!r.ok)return r;const s=atob((await r.json()).b),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new Response(b.buffer)}):real(u,o)}}
 </script>
 <script src="vendor/three.min.js"></script>
 <script src="js/data.js"></script>
