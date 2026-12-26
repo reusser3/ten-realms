@@ -13,6 +13,7 @@ Where Ethan checks how things look before they go into the game.
 - `pack_ships.py`: packs the ships into `assets/ships` for the game. Run it after changing a ship.
 - `ship.py`: the pieces ships are made of. `ships_*.py`: the five ships of a realm.
 - `sculpt.py`, `chunky.py`: the shapes these are built from. Needs `numpy`, `scikit-image` and `fast-simplification`. Run `python3 bean.py`, then the realm file.
+- `seeds/`: the 50 realm seeds, five per realm, made in three.js instead of Python. `index.html` is the page to look at them. `kit.js` has the shapes they are made of and `plants.js` the plants: `growPlant(i, stage)` gives a plant and how it moves (1 sprout, 2 half grown, 3 fully grown). The packets are made in `page.js`. Not in the game yet.
 - `pack.py`: packs all characters into `assets/beans` for the game. After changing a character: run `bean.py`, the realm file, then `python3 pack.py`.
 
 `henchmen.html` shows the four henchmen of the world in 3D, with notes. `python3 henchmen_page.py <folder>` puts it together with the real game files. Publish it again after changing them.

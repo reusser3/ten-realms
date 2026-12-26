@@ -67,6 +67,7 @@
 ## Where things are
 | File | What |
 |---|---|
+| `IDEAS.md` | The family's ideas for the game and the to-do list |
 | `js/data.js` | Realms, costs, rewards text |
 | `js/map.js` | Islands, ground height, roads, docks, building plots, places to gather. No drawing |
 | `js/island/kit.js` | Shapes, free models, materials, and joining pieces so phones stay fast |
