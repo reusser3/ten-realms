@@ -12,7 +12,7 @@ The models are done. Do not design new ones: run `make.py`, make them light enou
 5. **Training yard.** The seven skills, drills and dummies. Basic targets are in the game already. Skills must not count in the Arena, where all weapons are equal.
 6. **The new Leviathan.** Last, after Ethan has seen its three lives in 3D. Not before he says so.
 
-Not ready to build: cooking, daily quests, treasure maps and shipwrecks. Ethan still has to brainstorm those.
+Not ready to build: cooking, daily quests, treasure maps and shipwrecks. Samples of the last three are on the ideas page, see Adventures below.
 
 ## Pets
 One wild animal per realm. A player tames only the pet of their own realm.
@@ -122,8 +122,19 @@ My numbers, shown to him: 10% of the XP that the rank needs for a sunk ship and 
 
 Voices: he wants them cuter and quicker. The third set has eight small characters (Button, Bubble, Mochi, Pip, Peep, Giggle, Squeak, Gruff) and a parrot, in `../audio/voices/`. `../audio/voices.py` makes them (Piper with the LibriTTS voice, CC BY 4.0: credit it in `assets/CREDITS.md` if they go in the game). Waiting for his picks.
 
+## New rules from Ethan, Dec 26 2026 (for the chat that builds the game)
+These change how the game works today, so update `AGENTS.md` when they go in.
+- **Voice**: he picked **Pip** (`../audio/voices/voice-pip.json`, and `speak()` in `page/more.js`). The others are not needed.
+- **Weapons anywhere**: players can take out a weapon whenever they want, and hit other players with it. This replaces "weapons are only in your hands in the workshop, the training yard, near critters and in Arena games" and "player battles are agreed duels". Open, ask Ethan first: how much it hurts, where players are safe, and what the loser loses.
+- **Critters on every island**: whoever visits a home island sees the critters of that realm, for example lava crabs at Volcano forge. Only players of that realm can hurt them. Today critters only show on a player's own island (`js/critters.js`).
+- **Food**: it does not heal right away. It has to be cooked at Ian's shops first. Today food heals when eaten (`js/food.js`), so this changes when the shops are ready.
+
+## Adventures: samples waiting for Ethan's picks (do not build yet)
+Tab **Adventures** on the ideas page (`page/quests.js`, models in `zoo10.py`): daily quests, a treasure hunt with three kinds of maps, and a shipwreck dive with air, a bag and jellyfish. All three can be played. Nothing depends on luck.
+They add to what exists: Ian's daily orders at his shops, the small treasure chests (5 credits) and the henchmen stay as they are. All credits and XP are first suggestions.
+
 ## Build the ideas page from a fresh copy
 1. In `tools/studio`: run `bean.py` and all `realm_*.py` (they write `beans/`).
-2. In `tools/studio/pets`: `python3 make.py zoo1,zoo2,zoo3,zoo4,zoo5,zoo7,zoo8,zoo9` and `python3 riders.py`.
+2. In `tools/studio/pets`: `python3 make.py zoo1,zoo2,zoo3,zoo4,zoo5,zoo7,zoo8,zoo9,zoo10` and `python3 riders.py`.
 3. In `tools/studio/audio`: `python3 pack_page.py`.
 4. Serve `tools/studio/pets/page/` from a web server.
