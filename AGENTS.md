@@ -24,8 +24,10 @@
 - Everyone starts with the free ship and an empty island. Plot 0 on the hill is only for the great hall. Buildings have levels 1 to 3 and can be entered.
 - Gathering costs credits and fills the ship's hold. Resources count only after unloading at home.
 - Home islands are invite only.
+- The shared world runs on one clock, `Net.now()`, the time of the server. Never use `Date.now()` for something everyone must see at the same moment: devices can be minutes off.
+- The Leviathan is at the same spot, and moves and attacks the same, on every screen. The player an attack is aimed at tells the others (`lw`), and it hits everyone in the circle. While it can be fought, a small message with a Join button takes a player and their ship there.
 - The Leviathan passes by on a ring between the islands and dives under ships. Every 20 minutes it surfaces to fight for 5 minutes. Hits from everyone add up (`lv`). It gives 4 scales and 60 credits.
-- Henchmen belong to each player alone: drowned pirates, anglerfish hunters, siren wraiths (at sea) and crab brutes (on islands). They appear at 2, 3, 4 and 5 building levels, and give a scale. Attacks always show a red circle first.
+- Henchmen belong to each player alone: drowned pirates, anglerfish hunters, siren wraiths (at sea) and crab brutes (on islands). They appear at 2, 3, 4 and 5 building levels, and give a scale. Attacks always show a red circle first. An anglerfish chases for 7 seconds, then gives up, swims home and waits a minute.
 - Every realm has five ships: a free starter and four for 300, 800, 2,000 and 5,000 credits, sold on the counter of the market. Ships are bought, not upgraded. Each has its own toughness, speed, cargo and weapons (1 to 10). A better ship is how a player gets stronger at sea. Sky ships float above the water and Undersea ships are submarines.
 - A saved ship is its id (`my.ship`). Owned ships are in `my.ships`, and damage is kept per ship in `my.dmg`. Others get the id (`sh`) and the hull (`hp`). Players switch ships at their own dock with the Ship button.
 - Damage to a ship stays until it is repaired at the own dock, for timber and credits. A ship that runs out of health sends its player home with half of the cargo lost and the ship patched up halfway.
@@ -36,7 +38,8 @@
 - In the great hall of every realm a player can sit on the throne, sleep in the bed and change at the closet.
 - Sleeping heals a player. When everyone who is online lies in bed at night, it is morning for everyone (`js/day.js`). A game in the background does not count. Each of them stores the number of that night (`my.nt`), so people who come later see the morning too.
 - At night lamps and windows shine, and more henchmen come out. All henchmen pay double at night.
-- Running on land: hold Shift on a computer, or tap the Run button on a phone. Players never get tired. Jumping: space bar, or the Jump button (`hop` in `js/player.js`; others get `j`).
+- Running on land: hold Shift on a computer, or tap the Run button on a phone. Players never get tired. Jumping: space bar, or the Jump button (`hop` in `js/player.js`; others get `j`). You can jump onto anything low enough and stand on it: small mushrooms, stones, tables, beds (`js/tops.js`; others get `e`, how high you stand above the ground).
+- The guide (goals, glowing ball and light beams) can be turned off with the × on a goal, or under Family. New players have it on.
 - Inside a building the camera walks with you and the room fills the whole screen: walls, ceiling and a door around you (`js/island/shells.js`). Training yards are outdoors, with grass, plants and the sky around them.
 - Fog lies on the water under the Sky islands, which float.
 
@@ -76,6 +79,7 @@
 | `js/world.js` | 3D scene, islands, sea, labels, and what is drawn sharp or light (`detail`) |
 | `js/day.js` | Day and night, sleeping and the throne |
 | `js/view.js` | Camera, touch and keys, grass around your feet |
+| `js/tops.js` | What you can stand on, measured from the shapes themselves |
 | `js/player.js` | Walking, sailing, crates and targets |
 | `js/path.js` | Finds the way on foot around hills and houses |
 | `js/foes.js` | What the Leviathan and henchmen do |

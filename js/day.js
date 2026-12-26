@@ -4,7 +4,7 @@
    so people who come in later see the morning too. */
 const Day = (() => {
   const HOUR = 3600, LIGHT = 3000; let k = 0, clock = null, dark = false, told = -1, asleep = 0, stars, moon, veil = 0, healed = false, tick = 0;
-  const now = () => (clock ?? Date.now()) / 1000, hour = () => Math.floor(now() / HOUR);
+  const now = () => (clock ?? Net.now()) / 1000, hour = () => Math.floor(now() / HOUR);
   const over = n => my?.nt === n || Object.values(players).some(p => num(p?.nt) === n) || others().some(p => p.presence.nt === n);
   const isDark = () => now() % HOUR >= LIGHT && !over(hour());
   /* Who still has to go to bed. Someone with the game in the background does not count. */
