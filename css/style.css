@@ -79,7 +79,7 @@ button:disabled{opacity:.5;cursor:default}
 .war #goal,.war #hud,.war #bship,.war #bfam,.war #breset{display:none!important}.war #boss{top:calc(14px + env(safe-area-inset-top));width:min(62vw,440px)}
 #panel .opts .any{height:44px;position:relative;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red);cursor:pointer}#panel .any input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}#panel .any:focus-within{outline:3px solid var(--gold)}
 .dress #hud span:not(.cr){display:none}
-@media(max-width:700px){#hearts{bottom:calc(158px + env(safe-area-inset-bottom))}}
+@media(max-width:700px){#hearts{bottom:calc(200px + env(safe-area-inset-bottom))}}
 #brun{position:fixed;z-index:4;right:14px;bottom:calc(150px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;padding:0;background:#083e52d9;color:#fff;font-size:16px;border:3px solid #fff8}#brun[aria-pressed=true]{background:var(--gold);color:#3a2a05;border-color:#fff}
 #sleep{position:fixed;inset:0;z-index:4;background:#050914;opacity:0;pointer-events:none;transition:opacity .7s}#sleep.on{opacity:1}
 #bjump{position:fixed;z-index:4;right:14px;bottom:calc(226px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;padding:0;background:#083e52d9;color:#fff;font-size:16px;border:3px solid #fff8;touch-action:none}#bjump:active{background:var(--gold);color:#3a2a05}
@@ -94,3 +94,8 @@ button:disabled{opacity:.5;cursor:default}
 #panel h3{font-size:15px;color:#3d616e;margin:10px 0 2px}
 .foe.two #brun{display:block;width:82px;height:82px;right:18px;bottom:calc(200px + env(safe-area-inset-bottom));font-size:18px;background:#0f6f9a;color:#fff;border-color:#fff8;touch-action:none}
 .yard #brun{bottom:calc(214px + env(safe-area-inset-bottom))}.yard #bjump{bottom:calc(290px + env(safe-area-inset-bottom))}
+
+/* Eating, and snow or ink on the screen */
+#beat{position:fixed;z-index:4;right:92px;bottom:calc(182px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;padding:0;background:#2f8a5a;color:#fff;font-size:16px;border:3px solid #fff8}.yard #beat{bottom:calc(214px + env(safe-area-inset-bottom))}@media(pointer:fine){#beat{right:18px}}
+#splat{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none}#splat i{position:absolute;border-radius:46% 54% 60% 40%/55% 45% 55% 45%;transform:translate(-50%,-50%)}#splat.ink i{background:radial-gradient(#150f26 55%,#150f26d0 66%,#150f2600 72%)}#splat.snow i{background:radial-gradient(#fff 40%,#fffffff0 55%,#fff0 71%)}
+body.yard #hearts{bottom:calc(230px + env(safe-area-inset-bottom))}
