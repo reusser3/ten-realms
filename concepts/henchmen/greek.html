@@ -1,0 +1,260 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Greek Roman v3</title><style>body{--background:#102e36;background:var(--background);color:#fff;font:16px system-ui;max-width:850px;margin:24px auto;padding:0 12px}button,select{background:#214753;color:white;border:2px solid transparent;border-radius:12px;min-height:44px;font:600 14px system-ui;padding:6px;cursor:pointer}button[aria-pressed=true]{border-color:#ffce53;background:#315967}h2,p{margin:4px 0}.viz-controls{display:flex;gap:6px;flex-wrap:wrap}select{flex:1}textarea{font:16px system-ui;border-radius:8px;padding:9px}.viz-controls{align-items:center}strong{margin-right:auto}body{margin:8px auto}input[type=range]{min-height:44px;vertical-align:middle}#lineup button{min-height:44px}</style><meta charset="utf-8"><script src="../../vendor/three.min.js"></script>
+<script src="greek.js"></script>
+<script src="reference.js"></script>
+<script>
+const library={
+ "head": [
+  "head.bin",
+  1613,
+  3222,
+  [
+   "#fbeccc"
+  ]
+ ],
+ "face": [
+  "face-moustache.bin",
+  1025,
+  1774,
+  [
+   "#17120f",
+   "#ffffff",
+   "#8f7a70",
+   "#63321e"
+  ]
+ ],
+ "hands": [
+  "hands.bin",
+  302,
+  604,
+  [
+   "#fbeccc"
+  ]
+ ],
+ "starter": [
+  "greek-starter.bin",
+  20756,
+  40839,
+  [
+   "#fbeccc",
+   "#5a3a22",
+   "#8a5a34",
+   "#f3ead6",
+   "#3f6fb0",
+   "#c4613a",
+   "#d9b77a",
+   "#c8743a",
+   "#3a2a24",
+   "#7f9a4a",
+   "#4a3a5a"
+  ],
+  1,
+  "Olive Picker"
+ ],
+ "senator": [
+  "greek-senator.bin",
+  19437,
+  38566,
+  [
+   "#fbeccc",
+   "#5a3a22",
+   "#a87a3a",
+   "#e6dcc8",
+   "#e3b341",
+   "#fbf7ee",
+   "#7a2f8a",
+   "#f0dfb8"
+  ],
+  1,
+  "Senator"
+ ],
+ "legion": [
+  "greek-legion.bin",
+  21160,
+  41268,
+  [
+   "#fbeccc",
+   "#3f2a1c",
+   "#7a4a2a",
+   "#b5302a",
+   "#e0ab3a",
+   "#a9b2bc",
+   "#c8372f",
+   "#a9b2bc",
+   "#c8372f",
+   "#b5302a"
+  ],
+  1,
+  "Legionary"
+ ],
+ "gorgon": [
+  "greek-gorgon.bin",
+  22684,
+  41453,
+  [
+   "#e3b341",
+   "#8a6420",
+   "#fbeccc",
+   "#1f6f62",
+   "#2f9a7a",
+   "#e3b341",
+   "#b03fc0",
+   "#5fa84a",
+   "#ffd23a",
+   "#17120f",
+   "#d8374a"
+  ],
+  1,
+  "Gorgon"
+ ],
+ "minotaur": [
+  "greek-minotaur.bin",
+  20847,
+  40981,
+  [
+   "#8a5230",
+   "#2f2320",
+   "#1c1412",
+   "#d9a878",
+   "#e3b341",
+   "#ffcf3a",
+   "#17120f",
+   "#3a2218",
+   "#f3e6cb",
+   "#5a3220",
+   "#d63a2c"
+  ],
+  0,
+  "Minotaur Suit"
+ ]
+}
+function reference(T,k){return warrior(T,[library.head,library.face,...(library[k][4]?[library.hands]:[]),library[k]])}
+const full=true,east=false;
+</script><div id="greekStudio">
+<div class="viz-controls"><select class="form-select" aria-label="Henchman"></select><button class="btn" id="compare">Compare</button><button class="btn" id="rotate">Rotate</button></div>
+<div id="lineup"></div><canvas aria-label="Realm henchman. Drag to turn the model" tabindex="0"></canvas><p id="caption" style="font-size:14px;margin:8px 0"></p>
+<div class="viz-controls"><button class="btn" id="idle">Idle</button><button class="btn" id="walk">Walk</button><button class="btn btn-primary" id="attack">Overhead slash</button><button class="btn" id="play">Pause</button><button class="btn" id="speed">1×</button></div>
+<label class="form-label">Attack timeline <output></output><input class="form-range" type="range" min="0" max="1000" value="0"></label>
+<div class="viz-controls"><button class="btn" id="approve">Approve</button><button class="btn" id="revise">Revise</button><span id="status"></span></div>
+<textarea class="form-control" rows="2" maxlength="700" aria-label="Review notes" placeholder="Design and attack notes"></textarea>
+</div>
+<style>#lineup{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#lineup button{min-width:0;padding:0;border-radius:11px;overflow:hidden;background:#f7d6a1}#lineup img{width:100%;display:block;pointer-events:none}#greekStudio select{width:auto;flex:1;min-width:122px}
+#greekStudio canvas{width:100%;display:block;height:clamp(310px,65vw,500px);border-radius:17px;touch-action:none;background:linear-gradient(#a9dfee,#d9f1f7 65%,#deb986 65.2%,#f5dcb9);cursor:grab}
+#greekStudio .viz-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0}
+#greekStudio strong{margin-right:auto}
+#greekStudio input,#greekStudio textarea{width:100%;box-sizing:border-box}
+#greekStudio output{float:right}
+#greekStudio button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #f6b73b}
+</style>
+<script>
+(()=>{
+const host=document.querySelector('#greekStudio'),q=x=>host.querySelector(x),T=THREE,canvas=q('canvas'),renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true})
+renderer.outputEncoding=T.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+const scene=new T.Scene(),cam=new T.OrthographicCamera(-2,2,2,-2,.01,35),group=new T.Group()
+
+const models=RealmModels.roster.map((_,i)=>RealmModels.make(i)),refs={},keys=["minotaur","senator","starter","legion","gorgon"],names=["Minotaur Suit","Senator","Olive Picker","Legionary","Gorgon"]
+const selector=q('select'),line=q('#lineup')
+let active=0,cat=models[0],ref=new T.Group(),duration=2
+group.add(cat,ref);scene.add(group,new T.HemisphereLight(0xfffaff,0xffd7b6,.675))
+for(let [x,y,z,c,i] of [[-5,6,4,0xfff1dc,.918],[4,4,-5,0xffebc8,.47],[3,1,4,0xfffaff,.212]]){
+ const l=new T.DirectionalLight(c,i);l.position.set(x,y,z);if(x<0){l.castShadow=true;l.shadow.mapSize.set(1024,1024);Object.assign(l.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:.1,far:21});l.shadow.bias=-.0004;l.shadow.normalBias=.022}
+ scene.add(l)
+}
+const floor=new T.Mesh(new T.PlaneGeometry(32,32),new T.ShadowMaterial({opacity:.28}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor)
+let turn=-.48,tilt=.164,spin=false,compare=false,mode='idle',paused=matchMedia('(prefers-reduced-motion: reduce)').matches,speed=1,t=0,p=0,last=0,drag
+const range=q('input'),btn=id=>q('#'+id),mark=(id,v)=>btn(id).setAttribute('aria-pressed',String(v))
+function draw(){
+ cat.pose(t,p,mode==='walk')
+ const a=cat.strength,w=canvas.clientWidth,h=canvas.clientHeight,r=w/h
+ const airborne=east?[1,4].includes(active):active===2
+ cat.position.y=airborne?.5:0
+ ref.visible=compare;ref.position.x=1.723;cat.position.x=compare?-1.532:0
+ ref.rotation.y=cat.rotation.y=turn+(east?[1.59,1.49,1.256,1.465,1.29]:[1.518,1.445,1.45,1.388,1.363])[active]*a
+ const high=(east?[1.542,1.88,1.57,1.46,2.016]:[1.481,1.45,1.81,1.361,1.86])[active]
+ const wide=(east?[1.787,1.56,2.019,1.57,2.36]:[1.785,1.405,2.194,1.654,1.972])[active]
+ const k=Math.max(high+(east?[.248,.686,.462,.459,.312]:[.485,.507,.526,.416,.3])[active]*a,(compare?3.785:wide+((east?[3.35,2.394,2.619,2.81,3.769]:[3.427,2.688,3.287,3.281,3.44])[active]-wide)*a)/r,compare?1.998:0)
+ cam.top=k;cam.bottom=-k;cam.left=-k*r;cam.right=k*r
+ const reach=(east?[1.47,1.16,1.022,1.28,1.481]:[1.451,1.396,1.276,1.23,1.281])[active]*a
+ const x=Math.sin(cat.rotation.y)*reach,y=compare?1.536:(east?[1.218,1.542,1.268,1.183,1.75]:[1.175,1.174,1.61,1.102,1.536])[active]+(east?[.05,.637,.02,.09,.03]:[.03,.311,.32,.08,.04])[active]*a,z=Math.cos(cat.rotation.y)*reach
+ cam.position.set(x,y+12*Math.sin(tilt),z+12*Math.cos(tilt));cam.lookAt(x,y,z);cam.updateProjectionMatrix()
+ renderer.render(scene,cam)
+ range.value=Math.round(1000*p);const labels=[[[0.33,"Scrape"],[0.52,"Charge"],[0.65,"Impact"]],[[0.35,"Lift"],[0.65,"Throw"],[0.76,"Impact"]],[[0.23,"Charge"],[0.42,"First bolt"],[0.61,"Second bolt"],[0.79,"Third bolt"]],[[0.236,"Tuck"],[0.53,"Spin"],[0.83,"Rebound"]],[[0.3,"Left flame"],[0.51,"Center flame"],[0.76,"Right flame"]]]
+ q('output').textContent=p===0?'':labels[active].find(v=>p<v[0])?.[1]||'Recover'
+}
+function sync(){
+ for(let id of ['idle','walk','attack'])mark(id,mode===id)
+ btn('compare').textContent=compare?'Solo':full?'Compare':'With Cat';btn('compare').hidden=false
+ q('canvas').setAttribute('aria-label',RealmModels.roster[active][0]+' drag to turn')
+ q('#caption').textContent=compare?'Alongside '+(full?names[active]:'Canopy Cat'):RealmModels.roster[active][1]
+ mark('compare',compare);mark('rotate',spin)
+ btn('play').textContent=paused?'Play':'Pause';btn('speed').textContent=speed===1?'1×':'½×'
+}
+for(let id of ['idle','walk','attack'])btn(id).onclick=()=>{mode=id;paused=false;p=0;t=0;if(id==='attack'){compare=false;spin=false;turn=-.48}sync();draw()}
+btn('compare').onclick=async()=>{
+ const button=btn('compare'),index=active
+ if(!compare&&!refs[keys[index]]){
+  button.disabled=true
+  try{await loadCostume(keys[index])}
+  catch{q('#status').textContent='Serve the repository over HTTP to compare costumes.';return}
+  finally{button.disabled=false}
+  if(active!==index)return
+ }
+ compare=!compare;
+
+ group.remove(ref)
+ if(compare){
+ const k=keys[active]
+ ref=full?(refs[k]||=reference(T,k)):(refs.cat||=CatModels.make(0))
+ group.add(ref)
+ }
+ btn('compare').textContent=compare?'Solo':full?'Compare':'With Cat';mode='idle';p=0;turn=-.27;sync();draw()}
+btn('rotate').onclick=()=>{spin=!spin;sync()}
+btn('speed').onclick=()=>{speed=speed===1?.5:1;sync()}
+btn('play').onclick=()=>{paused=!paused;sync()}
+range.oninput=()=>{compare=false;mode='attack';spin=false;paused=true;p=Number(range.value)/1000;t=duration*p;sync();draw()}
+canvas.onpointerdown=e=>{spin=false;sync();drag=[e.clientX,e.clientY,turn,tilt];canvas.setPointerCapture(e.pointerId)}
+canvas.onpointermove=e=>{if(drag){turn=drag[2]+.012*(e.clientX-drag[0]);tilt=Math.max(-.06,Math.min(1,drag[3]+.009*(e.clientY-drag[1])));draw()}}
+canvas.onpointerup=canvas.onpointercancel=()=>drag=null
+canvas.onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){turn+=e.key==='ArrowLeft'?-.29:.29;draw()}}
+const key='greek-v3',note=q('textarea')
+let data={model:0,items:RealmModels.roster.map(([name])=>({name,decision:'Pending',notes:''}))}
+try{data=JSON.parse(localStorage.getItem(key))||data}catch{}
+if(window.openai?.widgetState?.modelContent?.items?.[0]?.name===RealmModels.roster[0][0])data=window.openai.widgetState.modelContent
+function review(save){
+ const state=data.items[active]
+ mark('approve',state.decision==='Approved');mark('revise',state.decision==='Revise')
+ btn('status').textContent=state.decision
+ if(save){try{localStorage.setItem(key,JSON.stringify(data))}catch{}window.openai?.setWidgetState?.({modelContent:data,privateContent:null})?.catch(()=>{})}
+}
+btn('approve').onclick=()=>{data.items[active].decision='Approved';review(true)}
+btn('revise').onclick=()=>{data.items[active].decision='Revise';review(true)}
+note.oninput=()=>{data.items[active].notes=note.value;review(true)}
+function choose(i,save=true){
+ group.remove(cat,ref);active=data.model=i;cat=models[i];group.add(cat);duration=[2.07,2.11,2.61,1.86,2.93][i]
+ turn=i===2?-.23:-.41;tilt=.164;mode='idle';spin=false;compare=false;t=p=0;selector.value=i
+ ;[...line.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+ btn('attack').textContent=["Horn rush","Paver toss","Storm call","Shield spin","Triple flame"][i]
+ btn('walk').textContent=["Trot","March","Fly","Walk","Stalk"][i]
+ note.value=data.items[i].notes;review(save);sync();draw()
+}
+selector.onchange=()=>choose(+selector.value)
+renderer.setSize(188,188,false)
+for(let i=0;i<5;i++){
+ const name=RealmModels.roster[i][0]
+ selector.add(new Option(name,i))
+ group.remove(cat);cat=models[i];group.add(cat);active=i;draw()
+ const b=document.createElement('button'),img=new Image()
+ img.src=canvas.toDataURL();img.alt=name;b.title=name;b.append(img);b.onclick=()=>choose(i);line.append(b)
+}
+choose(data.model,false)
+function size(){renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);draw()}
+new ResizeObserver(size).observe(canvas);size()
+function tick(time){
+ const dt=Math.min(.067,(time-last)*.001);last=time
+ if(spin)turn+=.719*dt
+ if(!paused){t+=dt*speed;if(mode==='attack'){p=t/duration;if(p>=1){p=0;mode='idle';sync()}}}
+ if(!paused||spin)draw()
+ if(host.isConnected)requestAnimationFrame(tick)
+}
+requestAnimationFrame(tick)
+})()
+</script>
