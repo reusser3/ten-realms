@@ -35,7 +35,7 @@ def darthopper():
 @hench('jungle',5.6,arch='serpent')
 def vineviper():
     G,D,U,Y='#2f7a34','#0c2a18','#b8c46a','#f0c030'
-    m=serpent('vineviper',G,P=[(1.0,.3,1.1),(1.5,.3,.0),(.4,.32,-1.4),(-1.3,.36,-.7),(-1.0,.5,.75),(.55,.75,.75),(.75,1.0,-.45),(-.25,1.3,-.6),(-.05,1.95,-.35),(0,2.6,.0)],R=[.03,.2,.33,.42,.44,.42,.38,.36,.36,.3],n=10,pat=('scale',.05,7.5),k=.06,col2='#3f8a30')
+    m=serpent('vineviper',G,P=way([(1.0,.3,1.1),(1.5,.3,.0),(.4,.32,-1.4),(-1.3,.36,-.7),(-1.0,.5,.75),(.55,.75,.75),(.75,1.0,-.45),(-.25,1.3,-.6),(-.05,1.95,-.35),(0,2.6,.0)]),R=[.03,.2,.33,.42,.44,.42,.38,.36,.36,.3],n=tails(),pat=('scale',.05,7.5),k=.06,col2='#3f8a30')
     # a hood like two torn leaves, with ribs, and a false face on it
     m.e('neck',(.42,2.75,-.2),(.62,.72,.1),G,.12);m.e('neck',(.72,2.98,-.16),(.48,.5,.09),G,.12);m.e('neck',(.5,2.8,-.1),(.4,.5,.06),U,.06,pat=('ring',.02,9));m.eye('neck',(.72,3.0,-.28),.2,'ring',Y,D,yaw=180,glow=.5)
     for i in range(6):a=.2+.24*i;m.horn('neck',[(.2,2.4+.12*i,-.08),(.75+.1*math.sin(a*2),2.35+.2*i,-.06),(1.22+.16*math.sin(a*2.2),2.3+.27*i,-.2)],.05,D,U,n=8,seg=6)
@@ -47,8 +47,11 @@ def vineviper():
     for s in(-1,1):m.horn('jaw',[(.02,2.8,1.74),(s*.08,2.78,1.95),(s*.18,2.88,2.1)],.022,'#c81e3a',one=True,n=5)
     crown(m,'head',(0,3.42,.25),(.26,.3),9,.55,.1,'#4f9a3a','#c8e060',out=.5,tilt=-.3);m.horn('head',[H+V(0,.22,.55),H+V(0,.5,.62),H+V(0,.72,.5)],.08,'#d87a2a','#fff0b0')
     L=m.L
-    for i in range(7):p=spline([(1.5,.6,.0),(.4,.66,-1.4),(-1.3,.74,-.7),(-1.0,.9,.75),(.55,1.12,.75)],7)[i];m.horn('tail%d'%max(1,9-i),[p-V(0,.1,0),p+V(.12,.18,.05),p+V(.4,.2,.18)],.13,'#5aa03a','#c8e060',flat=.2,wide=(0,.3,1),prof=(.4,1,.6,.03),one=True)
-    m.paint=stripes(lambda x,y,z:np.sin(np.arctan2(x,z+.2)*7+y*3)*(y<1.9),'#c8d040',.55);return m.build()
+    if LONG:
+        for i in range(3,15):q=1 if i%2 else -1;p=L[i]+V(0,.3,0);m.horn('tail%d'%(16-i),[p-V(0,.1,0),p+V(.12*q,.18,-.1),p+V(.4*q,.2,-.25)],.13,'#5aa03a','#c8e060',flat=.2,wide=(0,.3,1),prof=(.4,1,.6,.03),one=True)
+    else:
+      for i in range(7):p=spline([(1.5,.6,.0),(.4,.66,-1.4),(-1.3,.74,-.7),(-1.0,.9,.75),(.55,1.12,.75)],7)[i];m.horn('tail%d'%max(1,9-i),[p-V(0,.1,0),p+V(.12,.18,.05),p+V(.4,.2,.18)],.13,'#5aa03a','#c8e060',flat=.2,wide=(0,.3,1),prof=(.4,1,.6,.03),one=True)
+    m.paint=stripes(lambda x,y,z:np.sin(z*6+np.abs(x)*4 if LONG else np.arctan2(x,z+.2)*7+y*3)*(y<1.9),'#c8d040',.55);return m.build()
 @hench('jungle',6.6,arch='bird')
 def mangomacaw():
     R,B,Y,D='#c81e22','#1a4a9a','#ffc020','#3a0a0c'

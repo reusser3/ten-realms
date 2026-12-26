@@ -75,9 +75,17 @@ def membrane(m,cols,pts,bones,thick=.03,n=7,edge=.25):
     P=np.array(P);t=I[0];g=np.cross(P[t[1]]-P[t[0]],P[t[2]]-P[t[0]])
     if g[2]<0:I=[(x,z,y) for x,y,z in I]
     m._part(P,I,C,S,.15,0,any('L' in x for x in bones))
+LONG=[]   # while something is in here, snakes are sculpted stretched out instead of in a coil (r_long.py)
+def way(P):
+    """The points of a long body, from the tip of the tail to the head. Stretched out it keeps its neck and its length, and the rest lies straight behind it"""
+    if not LONG:return P
+    P=[V(*p) for p in P];D=[np.linalg.norm(b-a)*1.06 for a,b in zip(P,P[1:])];q=P[-2]*V(0,1,1);out=[P[-1]*V(0,1,1),q]
+    for d in D[-2::-1]:dy=-min((q[1]-.42)*.6,d*.8);q=q+V(0,dy,-math.sqrt(d*d-dy*dy));out.append(q)
+    return [tuple(p) for p in out[::-1]]
+def tails():return 16 if LONG else 10
 def serpent(id,col,belly=None,P=None,R=None,n=8,head=None,step=.044,pat=None,k=.16,col2=None):
     """A long body along points, from the tip of the tail to the head. The bones run from the middle outward: hips, spine, chest, neck, head and tail1.."""
-    m=Monster(id,step)
+    m=Monster(id,step,.42 if LONG else .2)
     if pat:m.pat=pat
     L=spline(P,n+5);T=L[:n][::-1];m.bone('hips','root',L[n]);m.bone('spine','hips',L[n+1]);m.bone('chest','spine',L[n+2]);m.bone('neck','chest',L[n+3]);m.bone('head','neck',L[n+4]);m.bone('jaw','head',L[n+4]+V(0,-.1,.1));pr='hips'
     for i,p in enumerate(T):m.bone(f'tail{i+1}',pr,p);pr=f'tail{i+1}'

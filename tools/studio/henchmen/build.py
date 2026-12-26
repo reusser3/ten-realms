@@ -5,6 +5,7 @@ import kit
 R='mushroom greek china jungle desert viking pirate volcano sky sea'.split();HERE=os.path.dirname(os.path.abspath(__file__));OUT=os.path.join(HERE,'../../../assets/henchmen');os.makedirs(OUT,exist_ok=True)
 for r in R:
     if os.path.exists(f'{HERE}/r_{r}.py'):importlib.import_module('r_'+r)
+import r_long
 f=OUT+'/index.json';I=json.load(open(f)) if os.path.exists(f) else {};want=sys.argv[1:]
 for id,(realm,size,x,g) in kit.ALL.items():
     if want and id not in want and realm not in want:continue

@@ -5,6 +5,7 @@
      const h = Henchmen.make('kilnguard'); scene.add(h.g);    a henchman, facing +z, feet at y = 0, 4 to 7 times as tall as a player
      h.play('strike', { hit: () => boom() });                 do a move. `hit` runs at the moment it lands, `end` when it is over
      h.tick(dt);                                              every frame, in seconds
+     load and make 'vineviper_long' for a snake that is stretched out, and call h.slither(track) every frame, see make()
      h.say('win');                                            the next line of that kind, as plain text
      Henchmen.plan('kilnguard', 1, seed);                     everything they will do in a 45 second game: level 0 easy, 1 normal, 2 hard
    The same seed gives the same plan, so every player gets the same challenge.
@@ -65,7 +66,7 @@ const Henchmen = (() => {
     set('skinIndex', Uint16Array.from(take(Uint8Array, n * 4)), 4); set('skinWeight', take(Uint8Array, n * 4), 4, true); const shine = take(Uint8Array, n), glow = take(Uint8Array, n), fx = new Uint8Array(n * 2); for (let i = 0; i < n; i++) { fx[i * 2] = shine[i]; fx[i * 2 + 1] = glow[i]; } set('fx', fx, 2, true);
     geos[id] = g; data[id] = m;
   }
-  const load = async (realm, ...only) => { index = await once('index', () => file('index.json', 'json')); await script(realm + '.js'); await Promise.all(list(realm).filter(c => !only.length || only.includes(c.id)).map(c => once('body ' + c.id, () => body(c.id)))); return list(realm); };
+  const load = async (realm, ...only) => { index = await once('index', () => file('index.json', 'json')); await script(realm + '.js'); await Promise.all(list(realm).flatMap(c => only.length ? [c.id, c.id + '_long'].filter(i => only.includes(i)) : [c.id]).map(i => { const c = i.replace('_long', ''); data[c] = data[c] || index[c]; return once('body ' + i, () => body(i)); })); return list(realm); };
 
   /* ---------- A body: skin over a skeleton ---------- */
   function skinOf(lit) {
@@ -75,10 +76,10 @@ const Henchmen = (() => {
   }
   let glowTex = null; const soft = () => { if (glowTex) return glowTex; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.25, '#ffffffa0'); q.addColorStop(1, '#ffffff00'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return glowTex = new T.CanvasTexture(c); };
   const v1 = new T.Vector3(), v2 = new T.Vector3(), v3 = new T.Vector3(), pole = new T.Vector3(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), eu = new T.Euler(), X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), ID = new T.Quaternion(), q4 = new T.Matrix4();
-  function rig(c, n) {
-    const m = data[c.id], lit = { value: 1 }, pivot = new T.Group(), names = m.b.map(b => b[0]), at = m.b.map(b => new T.Vector3(b[2], b[3], b[4])), par = m.b.map(b => b[1]), J = Object.fromEntries(names.map((x, i) => [x, i]));
+  function rig(c, n, id) {
+    const m = data[id], lit = { value: 1 }, pivot = new T.Group(), names = m.b.map(b => b[0]), at = m.b.map(b => new T.Vector3(b[2], b[3], b[4])), par = m.b.map(b => b[1]), J = Object.fromEntries(names.map((x, i) => [x, i]));
     const bones = m.b.map((b, i) => { const o = new T.Bone(); o.name = b[0]; if (par[i] >= 0) { bones0[par[i]].add(o); o.position.copy(at[i]).sub(at[par[i]]); } bones0[i] = o; return o; }); bones0.length = 0;
-    const mesh = new T.SkinnedMesh(geos[c.id], skinOf(lit)); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.add(bones[0]); mesh.bind(new T.Skeleton(bones, at.map(p => new T.Matrix4().makeTranslation(-p.x, -p.y, -p.z))), new T.Matrix4()); pivot.add(mesh);
+    const mesh = new T.SkinnedMesh(geos[id], skinOf(lit)); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.add(bones[0]); mesh.bind(new T.Skeleton(bones, at.map(p => new T.Matrix4().makeTranslation(-p.x, -p.y, -p.z))), new T.Matrix4()); pivot.add(mesh);
     const glow = (m.eyes || []).map(([b, x, y, z, r, col]) => { const s = new T.Sprite(new T.SpriteMaterial({ map: soft(), color: new T.Color(col), transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending })); s.position.set(x, y, z + r * .6).sub(at[J[b]]); s.scale.setScalar(r * 4.6); s.visible = false; bones[J[b]].add(s); return s; });
     const P = at.map(p => p.clone()), Q = at.map(() => new T.Quaternion()), hips = at[J.hips], legs = {}, order = m.legs.map(l => l[0]);
     m.legs.forEach((l, i) => { const [a, b, f] = l.map(x => J[x]), up = at[b].clone().sub(at[a]), dn = at[f].clone().sub(at[b]), line = at[f].clone().sub(at[a]).normalize(), pl = up.clone().addScaledVector(line, -up.dot(line)); if (pl.length() < .02) pl.set(0, 0, 1); const side = l[0].includes('R') ? 'R' : 'L', kind = /^l/.test(l[0]) ? l[0].slice(0, 2) : l[0][0], bug = kind[0] == 'l';
@@ -179,7 +180,7 @@ const Henchmen = (() => {
   });
 
   function make(id) {
-    const c = all[id], g = new T.Group(), k = data[id].size / data[id].h, bodies = Array.from({ length: data[id].many || 1 }, (_, i) => rig(c, i)), fxg = new T.Group(), fx = extras(fxg), said = {}; g.name = c.n; for (const b of bodies) { b.pivot.scale.setScalar(k * (c.place ? c.place[b.n][3] : 1)); b.lie = 0; g.add(b.pivot); } fxg.scale.setScalar(k); g.add(fxg);
+    const c = all[id.replace('_long', '')], g = new T.Group(), k = data[id].size / data[id].h, bodies = Array.from({ length: data[id].many || 1 }, (_, i) => rig(c, i, id)), fxg = new T.Group(), fx = extras(fxg), said = {}; g.name = c.n; for (const b of bodies) { b.pivot.scale.setScalar(k * (c.place ? c.place[b.n][3] : 1)); b.lie = 0; g.add(b.pivot); } fxg.scale.setScalar(k); g.add(fxg);
     let t = 0, act = 'idle', at = 0, on = c.moves.idle, opts = {}, fired = 0, from = null; const h = { g, id, cast: c, bodies, fx, size: data[id].size, get act() { return act; } }, bufs = {}, now = new Float32Array(N), idle = new Float32Array(N);
     const snap = () => bodies.map(b => [b.pivot.position.clone(), b.pivot.quaternion.clone(), b.bones[0].position.clone(), b.bones.map(o => o.quaternion.clone())]);
     const put = (b, time, dt, lie, solo) => {
@@ -200,6 +201,30 @@ const Henchmen = (() => {
       fx.hide(); if (!on.loop && !on.quiet) { sample(on.beats, time, now); for (const x of on.beats) if (x.k == '!' && x.d >= .13) { const s = time - x.t - x.d; if (s > 0 && s < .55) { fx.dust(s / .55, now[I.gx], now[I.gz] + 1, 1.2); fx.ring(s / .45, now[I.gx], now[I.gz] + 1, 4.6); } } if (on.dust) { const q = (u - on.dust[0]) / (on.dust[1] - on.dust[0]); if (q > 0 && q < 1) fx.dust(fract(q * on.dust[2]), 0, 0, 1.3); } }
       if (from) { const k = (t - at) / .15; if (k >= 1) from = null; else bodies.forEach((b, i) => { const [p, r, q, l] = from[i], x = smooth(clamp(k)); b.pivot.position.lerpVectors(p, v1.copy(b.pivot.position), x); b.pivot.quaternion.copy(q1.copy(r).slerp(b.pivot.quaternion, x)); b.bones[0].position.lerpVectors(q, v1.copy(b.bones[0].position), x); b.bones.forEach((o, j) => o.quaternion.copy(q1.copy(l[j]).slerp(o.quaternion, x))); }); }
     };
+    /* Snakes, dragons and eels: stretches the body out along a track instead of keeping it in a coil. Call it every frame after tick, once h.g stands where the head is.
+       track(u, out): the point of the track u behind the head, in the space h.g is in. lift: how high the front rises (0 flat). belly: how high the middle of the body is above the track.
+       Every joint keeps its distance to the next one, so the body bends but never stretches. */
+    if (data[id].long) {
+      const b = bodies[0], tick = h.tick, C = ['head', 'neck', 'chest', 'spine', 'hips', ...b.tails].map(n => b.J[n]), n = C.length, B = C.map(i => b.at[i]), L = B.slice(1).map((p, i) => p.distanceTo(B[i])), V = () => new T.Vector3(), W = B.map(V), R = B.map(() => new T.Quaternion()), rest = b.bones.map((o, i) => b.par[i] < 0 ? null : o.position.clone()), m4 = new T.Matrix4(), side = V(), up = V(), fw = V(), qa = new T.Quaternion(), qb = new T.Quaternion(), PITCH = [.2, .75, 1, .5], u = []; let was = null, push = 0, high = 0, last = t;
+      h.long = L.reduce((x, y) => x + y, 0) * k;
+      const frame = (f, out) => { fw.copy(f).normalize(); up.set(0, 1, 0).addScaledVector(fw, -fw.y); if (up.lengthSq() < .01) up.set(0, 0, -1).addScaledVector(fw, fw.z); up.normalize(); side.crossVectors(up, fw); return out.setFromRotationMatrix(m4.makeBasis(side, up, fw)); };
+      const along = (P, i, out) => out.copy(P[i - 1]).sub(P[i]), home = B.map((p, i) => i ? frame(along(B, i, v1), new T.Quaternion()).invert() : new T.Quaternion());
+      h.tick = dt => { if (was) { b.pivot.position.copy(was[0]); b.pivot.quaternion.copy(was[1]); b.bones.forEach((o, i) => { o.quaternion.copy(was[2][i]); if (rest[i]) o.position.copy(rest[i]); else o.position.copy(was[3]); }); } tick(dt); };
+      h.slither = (track, { lift = 1, belly = .4 } = {}) => {
+        const S = k * g.scale.x || 1, dt = Math.min(.1, t - last); last = t; was = [b.pivot.position.clone(), b.pivot.quaternion.clone(), b.bones.map(o => o.quaternion.clone()), b.bones[0].position.clone()];
+        /* a blow of the head becomes a lunge: the raised neck stretches forward and the whole body slides after it */
+        const hd = C[0]; v1.copy(b.P[hd]).applyQuaternion(b.pivot.quaternion).addScaledVector(b.pivot.position, 1 / k).sub(B[0]); const e = 1 - Math.exp(-dt * 22); push += (Math.max(-1, Math.min(1.6, v1.z)) - push) * e; high += (Math.max(-1, Math.min(1, v1.y)) - high) * e; qa.copy(b.pivot.quaternion).multiply(b.Q[hd]); const ang = 2 * Math.acos(Math.min(1, Math.abs(qa.w)));
+        const rise = Math.max(0, Math.min(1.5, lift * (1 - .55 * push + .4 * high))); let x = 0; for (let i = 0; i < 4; i++) x += L[i] * cos(PITCH[i] * lift); u[4] = x - push * .9; let y = belly; const ys = [0, 0, 0, 0, y]; for (let i = 3; i >= 0; i--) { u[i] = u[i + 1] - L[i] * cos(PITCH[i] * rise); y += L[i] * sin(PITCH[i] * rise); ys[i] = y; } for (let i = 5; i < n; i++) { u[i] = u[i - 1] + L[i - 1]; ys[i] = belly * (1 - .7 * ((i - 4) / (n - 5)) ** 2); }
+        const a = -g.rotation.y, ca = cos(a), sa = sin(a), put = i => { track(u[i] * S, v2); v2.sub(g.position).multiplyScalar(1 / S); W[i].set(v2.x * ca + v2.z * sa, v2.y + ys[i], -v2.x * sa + v2.z * ca); };
+        /* a bend in the track makes the straight line between two joints shorter: move on until it fits */
+        for (let i = 0; i < n; i++) put(i); for (let i = 5; i < n; i++) { u[i] = Math.max(u[i], u[i - 1] + L[i - 1]); put(i); for (let q = 0; q < 3; q++) { u[i] += Math.max(-.2, Math.min(.5, L[i - 1] - W[i].distanceTo(W[i - 1]))); put(i); } if (i < n - 1) u[i + 1] = u[i] + L[i]; }
+        for (let i = 3; i >= 0; i--) { v1.copy(W[i]).sub(W[i + 1]); W[i].copy(W[i + 1]).addScaledVector(v1.normalize(), L[i]); }
+        for (let i = 1; i < n; i++) frame(along(W, i, v1), R[i]).multiply(home[i]);
+        v1.copy(W[0]).sub(W[2]).setY(0).normalize().multiplyScalar(.5); v1.z += .8; frame(v1, R[0]).multiply(ang > .01 ? qa.slerp(ID, 1 - Math.min(.8, .7 / ang)) : ID);
+        b.pivot.position.set(0, 0, 0); b.pivot.quaternion.copy(ID); b.bones[0].position.set(0, 0, 0); b.bones[0].quaternion.copy(ID);
+        for (let i = 0; i < n; i++) { const o = b.bones[C[i]], p = i == 4 ? -1 : i < 4 ? i + 1 : i - 1; if (p < 0) { o.position.copy(W[i]); o.quaternion.copy(R[i]); } else { qb.copy(R[p]).invert(); o.position.copy(W[i]).sub(W[p]).applyQuaternion(qb); o.quaternion.copy(qb).multiply(R[i]); } }
+      };
+    }
     h.free = () => { g.parent && g.parent.remove(g); fx.free(); for (const b of bodies) b.free(); };
     h.tick(0); return h;
   }

@@ -26,15 +26,15 @@ def thornpuffer():
 @hench('sea',6,arch='serpent')
 def electriceel():
     N,U,D,E='#2a2c4a','#7a7a9a','#0c0e1e','#5affff'
-    m=serpent('electriceel',N,P=[(1.3,1.0,-2.9),(-.3,.75,-2.7),(-1.3,.85,-1.7),(-.3,1.1,-.9),(.95,1.35,-.75),(.95,1.85,.05),(-.05,2.25,.2),(0,2.7,.75)],R=[.04,.2,.3,.38,.44,.46,.44,.42],n=10,pat=('wrinkle',.012,4),k=.08,col2='#3a3c60')
+    m=serpent('electriceel',N,P=way([(1.3,1.0,-2.9),(-.3,.75,-2.7),(-1.3,.85,-1.7),(-.3,1.1,-.9),(.95,1.35,-.75),(.95,1.85,.05),(-.05,2.25,.2),(0,2.7,.75)]),R=[.04,.2,.3,.38,.44,.46,.44,.42],n=tails(),pat=('wrinkle',.012,4),k=.08,col2='#3a3c60')
     H=V(0,2.8,1.05);m.e('head',H,(.46,.36,.55),N,.15);m.e('head',H+V(0,-.02,.5),(.36,.22,.32),N,.12);m.cut('head',H+V(0,-.2,.5),(.42,.09,.52),'#1a4a6a',.03);m.e('jaw',H+V(0,-.36,.42),(.4,.12,.5),U,.05);m.bone('barb','jaw',H+V(0,-.45,.6))
     # rows of glass needles, blind white eyes, organs that light up along the jaw
     m.teeth('head',H+V(0,-.12,.45),.38,.5,-105,105,19,.2,-1,.02,'#d8ffff',.6,.2,E);m.teeth('jaw',H+V(0,-.28,.44),.36,.48,-100,100,18,.2,1,.02,'#d8ffff',.6,.2,E);m.eye('head',H+V(.33,.14,.38),.09,'void',E,'#c8d8e0',yaw=46,glow=1,lid=D,tilt=28)
     for i in range(5):m.eye('jaw',H+V(.3-.015*i,-.36,.7-.2*i),.045,'full',E,yaw=70,glow=1)
     m.horn('head',[H+V(.4,.05,-.1),H+V(.8,.2,-.35),H+V(1.05,.05,-.75)],.24,'#6a4aa0',E,flat=.15,wide=(0,1,0),prof=(.7,1,.6,.03));m.horn('head',[H+V(.38,-.1,-.15),H+V(.7,-.2,-.45),H+V(.8,-.4,-.8)],.18,'#6a4aa0',E,flat=.15,wide=(0,1,0),prof=(.7,1,.6,.03));m.horn('jaw',[H+V(.12,-.45,.65),H+V(.2,-.8,.85),H+V(.1,-1.1,.8)],.03,U,E,glow=.6)
-    L=spline([(1.3,1.0,-2.9),(-.3,.75,-2.7),(-1.3,.85,-1.7),(-.3,1.1,-.9),(.95,1.35,-.75),(.95,1.85,.05),(-.05,2.25,.2),(0,2.7,.75)],40);nm=[f'tail{i}' for i in range(10,0,-1)]+['hips','spine','chest','neck']
+    L=spline(way([(1.3,1.0,-2.9),(-.3,.75,-2.7),(-1.3,.85,-1.7),(-.3,1.1,-.9),(.95,1.35,-.75),(.95,1.85,.05),(-.05,2.25,.2),(0,2.7,.75)]),40);nm=[f'tail{i}' for i in range(tails(),0,-1)]+['hips','spine','chest','neck']
     for i in range(2,38):
-        r=np.interp(i/39,np.linspace(0,1,8),[.04,.2,.3,.38,.44,.46,.44,.42]);T=L[i+1]-L[i-1];T/=np.linalg.norm(T);sd=np.cross(T,V(0,1,0));sd/=np.linalg.norm(sd);up=np.cross(sd,T);b=nm[min(13,i*14//40)];h=.3+.12*math.sin(i*1.7);m.horn(b,[L[i]+up*r*.9,L[i]+up*(r+h*.6)-T*.06,L[i]+up*(r+h)-T*.2],.13,'#6a4aa0',E,flat=.18,wide=T,one=True,n=4,seg=5)
+        r=np.interp(i/39,np.linspace(0,1,8),[.04,.2,.3,.38,.44,.46,.44,.42]);T=L[i+1]-L[i-1];T/=np.linalg.norm(T);sd=np.cross(T,V(0,1,0));sd/=np.linalg.norm(sd);up=np.cross(sd,T);b=nm[min(len(nm)-1,i*len(nm)//40)];h=.3+.12*math.sin(i*1.7);m.horn(b,[L[i]+up*r*.9,L[i]+up*(r+h*.6)-T*.06,L[i]+up*(r+h)-T*.2],.13,'#6a4aa0',E,flat=.18,wide=T,one=True,n=4,seg=5)
         if i%2==0:
             for s in(-1,1):o=sd*s*.86+up*.32;m.horn(b,[L[i]+o*r*.9,L[i]+o*(r+.05)],.075*min(1,r*3),E,'#fff',glow=1,n=3,seg=7,end=.5,one=True)
         if i%6==3:
