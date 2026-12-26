@@ -52,6 +52,7 @@
 - The guide (goals, glowing ball and light beams) can be turned off with the × on a goal, or under Family. New players have it on.
 - Inside a building the camera walks with you and the room fills the whole screen: walls, ceiling and a door around you (`js/island/shells.js`). Training yards are outdoors, with grass, plants and the sky around them.
 - Weapons: every realm has ten, five for close up and five for far away (`js/island/arms.js`). Everyone has two free ones, one of each kind. The other eight are welded in the workshop, for 150, 400, 1,000 and 2,500 credits plus resources (`COST`, `NEED`). Only players of that realm can use them. Owned ones are in `my.arms`, the two in use are `my.wn` (close up) and `my.wf` (far away). Others get `wp` (the weapon in your hands) and `wu` (goes up with every use).
+- Music follows the place: every realm, the open sea, the Arena, the night and the Leviathan have their own tune. Ethan picked every tune and sound (`assets/audio`); do not swap them without asking. Footsteps, night crickets, wind and a Leviathan roar are left out on purpose. Volume is per device, under Family.
 - Weapons are only in your hands in the workshop, in the training yard (`js/armory.js`), near critters on your own island, and in Arena games made for them. In the Arena every weapon is equally strong and equally fast, so it stays fair.
 - Bows, slingshots, staffs, horns and the like are used with both hands. Guns, launchers and thrown weapons with one.
 - Fog lies on the water under the Sky islands, which float.
@@ -108,6 +109,7 @@
 | `js/quest.js` | The goals that teach the game, and the guide light |
 | `js/ui.js` | Buttons, panels and messages |
 | `js/visit.js` | Asking to land, letting in, inviting over and sending home |
+| `js/sound.js` | Music and sounds. `Sound.play('tap')` plays one; most start by themselves when credits, food, health or buildings change |
 | `js/owner.js` | The Reset button, only on Ethan's devices, for testing |
 | `js/minigames/` | The mini games. `games.js` is the list and the panel to choose one, `foe-games.js` has the games against henchmen |
 | `js/minigames/clash/` | 35 weapon games (25 player vs player, 10 alone): the rules in `engine.js`, the games by kind, and drawing in `stage.js`. Test page: `python3 tools/studio/clash_page.py <folder>`. Let computer players try them with `node tools/studio/clash_test.js P02` |

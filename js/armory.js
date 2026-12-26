@@ -33,7 +33,7 @@ const Armory = (() => {
   let told = null; function tellArm(m) { const id = m && !look0 ? m.w.id : ''; if (id !== told) { told = id; say({ wp: id || null }); } }
   function dressMe(f, t, dt) { const m = mine(); tellArm(m); if (!m) { if (f.userData.rig) Arms.drop(f); return; } const q = Arms.hold(f, m.r, m.w.id, true), u = last - forge; if (!q) return; const hot = !!look0 && u < 3.4; q.gone = !!look0 && u < 1.1; if (hot != !!q.hot) { q.hot = hot; Arms.heatUp(q); } if (hot) Arms.heat.value = Math.max(0, 1 - (u - 1.1) / 2.1); Arms.pose(f, t, dt, m); }
   function dressOther(p, f, t, dt, shown) { const q = p.presence, id = Arms.id0(q.wp), n = num(q.wu); if (!id || !shown || !Arms.one(q.r, id)) { if (f.g.userData.rig) Arms.drop(f.g); f.wu = n; return; } const w = Arms.one(q.r, id); Arms.hold(f.g, q.r, id, false); if (f.wu !== n) { if (f.wu != null) { f.wt = t; f.wd = false; } f.wu = n; } const D = Games.live()?.arm && w ? Games.live().armTime(w) : Arms.time(w), s = t - (f.wt ?? -9); Arms.pose(f.g, t, dt, { since: s, D, ready: !f.go }); if (w.far && !f.wd && s > D * Arms.when(w) && s < D) { f.wd = true; const a = f.g.rotation.y, k = f.k, v = Arms.muzzle(f.g); if (v) Arms.fly(q.r, w, v, V(v.x + Math.sin(a) * 5 * k, v.y - .1, v.z + Math.cos(a) * 5 * k), .35, k); } }
-  const swing = () => { usedAt = last; say({ wu: ++uses % 1000 }); };
+  const swing = () => { usedAt = last; Sound.weapon(Arms.now(far0)); say({ wu: ++uses % 1000 }); };
 
   /* ---------- Training yard ---------- */
   function pick(far) { far0 = far; usedAt = -9; const w = Arms.now(far); if (said !== w.id) { said = w.id; } bar(true); acts(); }
