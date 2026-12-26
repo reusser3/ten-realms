@@ -3,7 +3,7 @@
    A beaten critter gives its food (js/food.js) and some of the special good of the realm, and comes back later.
    The shapes come from tools/studio/pets and are packed in assets/critters by pack_critters.py. */
 const Critters = (() => {
-  const DIR = 'assets/critters/', S = Math.sin, PI = Math.PI, files = {}, HP = [9, 16, 26], GOOD = [1, 2, 3], SIZE = [.4, .44, .52], BACK = 90, LEASH = 5.5, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  const DIR = 'assets/critters/', S = Math.sin, PI = Math.PI, files = {}, HP = [9, 16, 26], GOOD = [1, 2, 3], SIZE = [.4, .44, .52], BACK = 300, LEASH = 5.5, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   /* mv: how it moves in a fight. near: how close it wants to be. a: its attack, T: seconds of warning, r: size of the circle, len and w: size of a stripe, hit: health it takes (1 if not said).
      guard: only open to hits right after its own attack (the number is how much still gets through). hi: what players read when they meet it. */
   const K = {
