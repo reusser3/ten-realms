@@ -48,7 +48,7 @@ def pbow():
     b=Bag();P=bow(b,[(-.25,-.55),(-.13,-.53),(-.05,-.36),(.02,-.13),(0,0),(.02,.13),(-.05,.36),(-.13,.53),(-.25,.55)],[.010,.018,.026,.032,.030,.018,.010],'Wood');wrap(b,'Red',-.08,.08,.035,7,.011,.004);[wrap(b,'Rope',P[i][1]-.02,P[i][1]+.02,.030,2,.009,P[i][0]) for i in(8,17)]
     for i in(3,4,5,6,7,18,19,20,21,22):
         s=1 if i>12 else -1;plume2(b,P[i]+V(.01,0,.012),(1,.55*s,.1),.17-.012*abs((i if s>0 else 25-i)-20),('Red','Yellow','Blue2','Leaf','Teal2')[i%5],.028)
-    arrow(b,-.27,.36,.012,.038,feather='Red',head='Obs',shaft='Bamboo',s=1.15);return b
+    arrow(b,-.27,.36,.012,.038,feather='Red',head='Obs',shaft='Bamboo',s=1.15,loose=True);return b
 def piranha():
     b=Bag()
     def f(q):cane(q,-.30,.24,.095,3,k=24);[wrap(q,'Rope',y,y+.045,.099,3,.012) for y in(-.27,.165)]
@@ -75,6 +75,6 @@ publish_weapons([
 ('quetzal','Feathered Serpent Spear','A snake with feathers and a jade tooth. Very long reach.',quetzal,(8,6,9),'up',.72,None,w(Glow='#aaffd8')),
 ('bolas','Coconut Bolas','Three coconuts on a rope. Every Jungle player begins with them.',bolas,(4,5,5),'throw',.70,'#7a4c2c',W0),
 ('boomer','Boomerang','Hits on the way out and on the way back.',boomer,(4,7,5),'throw',.78,'#8a5a34',W0),
-('pbow','Parrot Bow','Bright feathers and fast bamboo arrows.',pbow,(6,7,7),'aim',.76,'#b9c25a',W0),
+('pbow','Parrot Bow','Bright feathers and fast bamboo arrows.',pbow,(6,7,7),'bow',.76,'#b9c25a',W0),
 ('piranha','Piranha Launcher','Shoots a hungry fish. The fish comes back by itself.',piranha,(8,4,6),'aim',.80,'#3f86a8',W0),
 ('idolm','Golden Sun Mask','Its eyes light up, and then a beam of sunlight.',idolm,(9,6,8),'face',.74,'#ffc83d',w(Glow='#ff6a1f'))],'jungle') if __name__=='__main__' else 0
