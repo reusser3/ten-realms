@@ -1,11 +1,11 @@
 # Pets, training and Leviathan: Ethan's decisions (Dec 26, 2026)
 
-From the ideas chat. Nothing here is in the game yet. "Open" means that Ethan has not decided.
+From the ideas chat. Only step 1 is in the game so far. "Open" means that Ethan has not decided.
 
 ## What to build, in this order
 The models are done. Do not design new ones: run `make.py`, make them light enough for phones, and pack them like the ships and weapons. One pull request per step, and Ethan tries each one before the next starts.
 
-1. **Critters and eating.** Three per realm on the home island, more at night. Beating one gives its food. Food becomes an item that players eat to heal, and buildings cost special goods in place of food.
+1. **Critters and eating.** (Built, waiting for Ethan's OK.) Three per realm on the home island, more at night. Beating one gives its food. Food becomes an item that players eat to heal, and buildings cost special goods in place of food.
 2. **Special goods and trading.** Needed as soon as buildings cost them: face to face, and at a trading post that also works while others are offline.
 3. **Fishing.** Copy the rules of the game in `page/index.html`. Three rods, and the fish wall in the great hall.
 4. **Pets.** The egg, hatching, taming, the pet house, growing up, riding, colors, food and the trick.
@@ -85,6 +85,7 @@ One wild animal per realm. A player tames only the pet of their own realm.
 - `pet.py`: turns soft shapes into one colored mesh with bones. `kit.py`: shared bodies, eyes, ears, wings. `zoo1.py` to `zoo4.py`: the 30 pets. `zoo5.py`: the 30 critters. `zoo6.py`: the ten eggs. `zoo7.py`: the 30 fish.
 - `make.py`: builds them as baby and full grown, and the ten picked ones also as teen (needs numpy, scikit-image, fast-simplification). `riders.py`: the characters that ride them.
 - `page/pets.js`: draws and moves a pet, and seats a rider. `page/index.html`: the page Ethan picks on. It holds a copy of `colors.json`, `care.json` and the critters' texts. The models are not saved here because they are large (about 40 MB). Build them with `make.py` and `riders.py`, then serve `page/` from a web server.
+- `pack_critters.py`: makes the critters light (about 6,000 triangles) and packs them for the game.
 - The full models have 17,000 to 60,000 triangles. Make them lighter before they go in the game.
 
 

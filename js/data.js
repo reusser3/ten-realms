@@ -1,6 +1,8 @@
 /* Realms, buildings, costs and small helpers. Balance changes go here. */
 const $=i=>document.getElementById(i), T=window.THREE, TAU=Math.PI*2;
-const RES=['Timber','Stone','Food','Crystal','Iron','Scales'], LAND=['Trees','Rocks','Wheat','Crystals','Iron ore'];
+const RES=['Timber','Stone','','Crystal','Iron','Scales'], 
+/* The third one is the special good of your own realm, set when you enter. Critters give it, and buildings cost it. */
+GOODS=['Spore dust','Marble','Silk','Amber','Spices','Furs','Sea glass','Obsidian','Cloud wool','Pearls'], LAND=['Trees','Rocks','Wheat','Crystals','Iron ore'];
 const REALMS=[
  {n:'Mushroom forest',wall:0xf0e2c8,roof:0xc8372f,ground:0x4f8a4a,c:'#8a4fc0'},
  {n:'Greek and Roman',wall:0xf4efe4,roof:0xc9653f,ground:0xc9c08d,c:'#c9653f'},
@@ -12,13 +14,13 @@ const REALMS=[
  {n:'Volcano forge',wall:0x35303a,roof:0xff5a1f,ground:0x59484a,c:'#ff5a1f'},
  {n:'Sky islands',wall:0xf7f7ff,roof:0x5aa9f0,ground:0xb7e08c,c:'#5aa9f0'},
  {n:'Undersea',wall:0xf39aa9,roof:0x19a7a0,ground:0x3f9fb0,c:'#19a7a0'}];
-/* c is the price of level 1, 2 and 3. Order: timber, stone, food, crystal, iron, Leviathan scales. */
+/* c is the price of level 1, 2 and 3. Order: timber, stone, special good, crystal, iron, Leviathan scales. */
 const BUILD={
- hall:{n:'Great hall',c:[[6,0,0,0,0,0],[14,12,8,0,4,0],[26,24,16,8,12,3]],d:'Earns credits while you are away'},
- work:{n:'Workshop',c:[[6,4,0,0,0,0],[12,10,4,0,4,0],[22,18,8,6,10,0]],d:'+1 resource every time you gather, per level'},
- market:{n:'Market',c:[[6,2,6,0,0,0],[12,6,14,0,3,0],[20,12,26,6,6,0]],d:'Sells ships and costumes. Gathering costs 1 credit less, per level'},
- yard:{n:'Training yard',c:[[5,6,4,0,0,0],[10,14,8,0,6,0],[18,24,14,6,12,2]],d:'+3 credits from every mini game, per level'},
- mon:{n:'Monument',c:[[6,10,4,0,0,0],[12,20,8,6,6,0],[20,34,14,14,12,4]],d:'Counts triple toward your rank'}};
+ hall:{n:'Great hall',c:[[6,0,0,0,0,0],[14,12,4,0,4,0],[26,24,10,8,12,3]],d:'Earns credits while you are away'},
+ work:{n:'Workshop',c:[[6,4,0,0,0,0],[12,10,4,0,4,0],[22,18,5,6,10,0]],d:'Weld weapons here. +1 resource every time you gather, per level'},
+ market:{n:'Market',c:[[6,2,3,0,0,0],[12,6,8,0,3,0],[20,12,14,6,6,0]],d:'Sells ships and costumes. Gathering costs 1 credit less, per level'},
+ yard:{n:'Training yard',c:[[5,6,2,0,0,0],[10,14,5,0,6,0],[18,24,9,6,12,2]],d:'Practice with your weapons here. +3 credits from every mini game, per level'},
+ mon:{n:'Monument',c:[[6,10,3,0,0,0],[12,20,6,6,6,0],[20,34,10,14,12,4]],d:'Counts triple toward your rank'}};
 const BX=4000, REST=15000, calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};

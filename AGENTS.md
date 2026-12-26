@@ -16,7 +16,7 @@
 ## The world now
 - A big sea with the Arena in the middle: the dark temple of the Leviathan, on a floating rock over a whirlpool. Its stone body lies around the walls, with the head over the north side and an arch over the gate. Players leap off their ship into the whirlpool, which lifts them through the rock onto the stage (`js/lift.js`). To leave they press the button or walk off the edge at the gate. It is the main event and must stand out.
 - The whole floor of the Arena is one stage for all mini games. It is made of hexagon tiles that flip over, rise and sink. While no game is in use it is the temple floor. There will be more than 100 mini games.
-- Playable now: Hex Rush, Puffbell Panic, Root Stomp and Whack-a-Truffle. The last three are against henchmen, on easy, normal and hard (`js/minigames/foe-games.js`). Every device runs the same plan with the same seed on the shared clock, so everyone gets the same challenge. Best scores are in `my.mg`: game id to `[easy, normal, hard]`.
+- Playable now: Hex Rush, Guard the Beacon (`js/minigames/beacon.js`, the first game with weapons), Puffbell Panic, Root Stomp and Whack-a-Truffle. The last three are against henchmen, on easy, normal and hard (`js/minigames/foe-games.js`). Every device runs the same plan with the same seed on the shared clock, so everyone gets the same challenge. Best scores are in `my.mg`: game id to `[easy, normal, hard]`.
 - Three rings around it: five gathering islands, ten home islands, five far gathering islands. Every island is walked in 3rd person; a home island takes about 25 seconds to cross when you run.
 - Timber, Quarry and Farm island are open from the start. Storms cover the others until you have enough building levels (`NEEDS` and `FAR_NEEDS` in `js/map.js`). A home island has 11 building spots along its roads (`PLOTS`, `ROADS`), plus the hill. They open with the level of the great hall (`PLOT_NEEDS`), and a building cannot be a higher level than the hall.
 - The ten realms: Mushroom forest, Greek and Roman, Chinese temple, Jungle, Desert, Viking, Pirate cove, Volcano forge, Sky islands, Undersea. Each has its own buildings, plants, rooms, ship and costumes.
@@ -38,20 +38,27 @@
 - Crates, target rafts and treasure chests are separate for every player. Every island hides one chest (`js/finds.js`): 5 credits, and 8 minutes later there is another one in a new place.
 - Buildings, plants and rooms are sculpted in `tools/studio`, with 3 levels for now. Every room has the shape of its building: a round hut is round inside, a longhouse is long under a pointed roof. Never the same box everywhere.
 - In the great hall of every realm a player can sit on the throne, sleep in the bed and change at the closet.
+- Critters: three kinds in every realm (easy, medium, tough), on the player's own home island once the great hall stands, and more of them at night (`js/critters.js`). They belong to each player alone, like henchmen. They leave you in peace until you come close or hit them. Every attack shows a red circle or stripe first; step out of it, or be in the air when it goes off. A beaten critter comes back after 5 minutes.
+- A critter gives its food and 1, 2 or 3 of the special good of the realm (`GOODS` in `js/data.js`). Buildings cost that good where they used to cost food: it is number 2 in `my.res`. Players only get the good of their own realm for now.
+- Food is for eating (`js/food.js`). `my.food` counts it, by critter id or `bread`. Easy food gives 2 health, medium 4, tough 6, bread 1. Wheat of the Farm island becomes bread when it is unloaded at home.
+- Health on foot is `my.hl`, 6 at most, shown as hearts (`Food.hearts`). Food and sleep bring it back; by itself it only grows by one every 45 seconds. The hull of a ship is separate.
 - Sleeping heals a player. When everyone who is online lies in bed at night, it is morning for everyone (`js/day.js`). A game in the background does not count. Each of them stores the number of that night (`my.nt`), so people who come later see the morning too.
 - At night lamps and windows shine, and more henchmen come out. All henchmen pay double at night.
 - Running on land: hold Shift on a computer, or tap the Run button on a phone. Players never get tired. Jumping: space bar, or the Jump button (`hop` in `js/player.js`; others get `j`). You can jump onto anything low enough and stand on it: small mushrooms, stones, tables, beds (`js/tops.js`; others get `e`, how high you stand above the ground).
 - The guide (goals, glowing ball and light beams) can be turned off with the × on a goal, or under Family. New players have it on.
 - Inside a building the camera walks with you and the room fills the whole screen: walls, ceiling and a door around you (`js/island/shells.js`). Training yards are outdoors, with grass, plants and the sky around them.
+- Weapons: every realm has ten, five for close up and five for far away (`js/island/arms.js`). Everyone has two free ones, one of each kind. The other eight are welded in the workshop, for 150, 400, 1,000 and 2,500 credits plus resources (`COST`, `NEED`). Only players of that realm can use them. Owned ones are in `my.arms`, the two in use are `my.wn` (close up) and `my.wf` (far away). Others get `wp` (the weapon in your hands) and `wu` (goes up with every use).
+- Weapons are only in your hands in the workshop, in the training yard (`js/armory.js`), near critters on your own island, and in Arena games made for them. In the Arena every weapon is equally strong and equally fast, so it stays fair.
+- Bows, slingshots, staffs, horns and the like are used with both hands. Guns, launchers and thrown weapons with one.
 - Fog lies on the water under the Sky islands, which float.
 
 ## Decided, not built yet
-- Weapons: every realm gets ten, five for close up and five for far away. Everyone begins with two free ones, one of each kind. The other eight cost credits plus resources. A weapon can only be used by players of its own realm. Ethan looks at them in the studio first. Then they go into the game: players buy or weld them in the workshop, and use them in the training yard and in the mini games of the Arena.
-- The plan, in this order: 1) weapons for every realm; 2) critters for every realm, designed in the studio; 3) food to eat and fishing; 4) training, and a purpose for every building.
-- Food changes from something you build with into something you eat to heal. Later it comes from critters (different in every realm, fight them and eat them) and from fishing. The farm island stays for now.
-- Buildings no longer cost food then. They cost the special goods of the realms instead, so players trade.
-- Every building has a purpose, as the market sells costumes and ships. The workshop is where weapons are bought and crafted. The training yard has real ways to train inside. Leave open floor for this in the rooms.
-- One special good that only each realm makes, and trading. Big upgrades should need goods from other realms.
+- The plan, one step per pull request. Ethan tries each step before the next one starts: 1) critters and eating (done, see "The world now"); 2) special goods and trading, face to face and at a trading post that also works while others are offline; 3) fishing; 4) pets, from the egg to riding; 5) the skills and drills of the training yard, which never count in the Arena; 6) the new Leviathan, only when Ethan says so. Until then the Leviathan stays as it is.
+- His decisions for every step are in `tools/studio/pets/README.md`. The pets, eggs, critters and fish are designed there in 3D already. Do not design new ones. Make them lighter with a script like `pack_critters.py`.
+- Not ready to build: cooking, daily quests, treasure maps and shipwrecks.
+- Every building has a purpose, as the market sells costumes and ships. The training yard still needs real ways to train. Leave open floor for this in the rooms.
+- Big upgrades should need goods from other realms once players can trade.
+- The names of the ten special goods are approved. Their 3D shapes are in the studio (`tools/studio/goods.py`), waiting for Ethan, and go into the game with trading.
 - When a mini game starts, the great fangs (the bones around the outside of the Arena) make a dome. Once it is closed, the dome turns into clear hexagons, and then changes into the environment of that mini game, while the tiles of the floor flip over and become its ground. Ethan's idea; build it together with the mini games.
 - Agreed duels between players, and more mini games at the Arena. Mini games against foes (`npc`) get their own 50 henchmen, five for each realm. Those are other ones than the four henchmen in the world (pirates, anglerfish, sirens, crabs).
 
@@ -75,6 +82,8 @@
 | `js/island/shells.js` | Walls, ceiling and door around a room, and what surrounds a training yard |
 | `js/island/ship.js` | Ships: loading, prices, strengths, and what damage and repairs cost |
 | `js/island/people.js` | Player characters: loading, looks, costumes and prices |
+| `js/island/arms.js` | Weapons: loading, prices, how they are held and used, shots and sparks |
+| `js/armory.js` | The racks and welding in the workshop, and practice in the training yard |
 | `js/island/arena.js` | The Arena, the stage and its shapes (`SHAPES`), and the whirlpool |
 | `js/island/beasts.js` | Shapes of the Leviathan and its henchmen |
 | `js/henchmen/` | The 50 mini game henchmen: how to use them is at the top of `henchmen.js`. Per realm one file with shapes and one with moves, lines and game patterns. Only `henchmen.js` is in `index.html`; a realm loads when a game asks for it. Review them at `tools/studio/mini-henchmen.html` |
@@ -87,13 +96,15 @@
 | `js/player.js` | Walking, sailing, crates and targets |
 | `js/lift.js` | The ride through the whirlpool up to the Arena, and the leap off it |
 | `js/path.js` | Finds the way on foot around hills and houses |
-| `js/foes.js` | What the Leviathan and henchmen do |
+| `js/critters.js` | Critters: shapes, where they live, how they fight (the table `K`) and what they give |
+| `js/food.js` | Food, health on foot and eating |
+| `js/foes.js` | What the Leviathan and henchmen do, and being hurt |
 | `js/finds.js` | The treasure chests |
 | `js/quest.js` | The goals that teach the game, and the guide light |
 | `js/ui.js` | Buttons and panels |
 | `js/owner.js` | The Reset button, only on Ethan's devices, for testing |
 | `js/minigames/` | The mini games. `games.js` is the list and the panel to choose one, `foe-games.js` has the games against henchmen |
-| `assets/`, `tools/` | Packed models and the scripts that pack them. `assets/beans` is made by `tools/studio/pack.py` `assets/ships` by `tools/studio/pack_ships.py` and `assets/homes` by `tools/studio/pack_homes.py`; never edit them by hand |
+| `assets/`, `tools/` | Packed models and the scripts that pack them. `assets/beans` is made by `tools/studio/pack.py` `assets/ships` by `tools/studio/pack_ships.py` `assets/homes` by `tools/studio/pack_homes.py`, `assets/critters` by `tools/studio/pets/pack_critters.py` and `assets/weapons` by `tools/studio/pack_weapons.py`; never edit them by hand |
 | `tools/studio/` | How the characters, ships, buildings, plants and rooms are sculpted, and the studio page where Ethan reviews designs |
 | `js/net.js` | The only file that talks to Firebase |
 | `js/main.js` | Start screen and joining |
@@ -107,7 +118,7 @@
 - `rest` says if you sit or lie (`settle`, `getUp`). Others get `ps` (1 sits, 2 lies) and `py` (how high).
 - A color brighter than 1 in `Kit` (`['#ffcf6a', 1.7]`) is a lamp or fire and shines at night.
 - Shadows are drawn only when needed. Call `shade()` after changing something that stands still. Moving things use `flat()` and `blob()`.
-- Every mini game puts itself on the list with `Games.add({ id, n, kind, d, stage, open })`; see `js/minigames/games.js`. With one game the stage opens it right away, with more there is a list to search. They can use `panel`, `item`, `say`, `others`, `my`, `save` and `toast`, as `js/minigames/hex-rush.js` does.
+- Every mini game puts itself on the list with `Games.add({ id, n, kind, d, stage, open })`; see `js/minigames/games.js`. With one game the stage opens it right away, with more there is a list to search. A game that is played on the stage itself is found with `Games.live()`. They can use `panel`, `item`, `say`, `others`, `my`, `save` and `toast`, as `js/minigames/hex-rush.js` does.
 
 ## How to work
 1. Never push straight to `main`. Make a branch and open a pull request. Keep each one to one feature.

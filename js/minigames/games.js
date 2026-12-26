@@ -19,5 +19,5 @@ const Games = (() => {
       find.oninput = () => { text = find.value; fill(); }; fill(); p.append(rows);
     });
   }
-  return { add, open, list, KINDS, choosing: false, button: () => list.length == 1 ? 'Play ' + list[0].n : 'Choose a mini game' };
+  return { add, open, list, KINDS, choosing: false, /* the game that is being played on the stage right now */ live: () => FoeGames.on ? FoeGames : Beacon.on ? Beacon : null, button: () => list.length == 1 ? 'Play ' + list[0].n : 'Choose a mini game' };
 })();
