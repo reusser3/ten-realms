@@ -1,9 +1,10 @@
 # Mini game list
 
-The working list of mini games for the Arena: 50 against foes, 25 player vs player, 25 alone, and spare ideas at the bottom.
+The working list of mini games for the Arena: 50 against foes, 26 player vs player, 25 alone, and spare ideas at the bottom.
 
 - **The spreadsheet "Ten Realms mini games" is the main list.** This file is a copy of it, so change the spreadsheet first.
 - N01 to N50 are playable on a test page (branch `fifty-mini-games`, `tools/studio/versus.html`). The numbers in "How you win" are for Normal.
+- P02 to P26 and S04, S06, S09, S11, S14, S15, S16, S19, S20 and S24 use the weapons and are playable on another test page (branch `weapon-mini-games`, `tools/studio/clash.html`). The ideas that had those numbers before are at the bottom, B26 to B59.
 - Everything marked Idea is a suggestion that the family has not approved yet. Henchman names are working names.
 - "Inspired by" is only a note about the kind of play. Names, characters, art and music in the game must be our own.
 - Every game follows the rules in `AGENTS.md`: no luck, and the same challenge for everyone. Shuffles, waves and attacks come from a shared seed and are shown before they hit.
@@ -121,45 +122,46 @@ The working list of mini games for the Arena: 50 against foes, 25 player vs play
 | No. | Game | How to play | How you win | Inspired by | Stage | Size | Status |
 |---|---|---|---|---|---|---|---|
 | P01 | Hex Rush | Gems pop up on a honeycomb for 30 seconds. Tap them fast and leave the mines alone. Everyone gets the same board. | Highest score | Whac-A-Mole | Honeycomb | S | In the game |
-| P02 | The Drowning Games | Champions of every realm start around a golden shell full of gear. Run for it or hide. The water rises and the ground shrinks until one is left. | Be the last one on dry ground | The Hunger Games and battle royale games | Islands | L | Idea |
-| P03 | Hungry Leviathans | Everyone works the jaws of a small Leviathan at the edge of a bowl. Snap up as many glowing fish as you can. A golden fish counts for 5. | Eat the most fish | Hungry Hungry Hippos | Pit | S | Idea |
-| P04 | Bumper Shells | Everyone rides on a big round shell on a slippery hill. Bump the others off and do not roll off yourself. | Last one on the hill | Bumper Balls in Mario Party | Hill | S | Idea |
-| P05 | Paint the Realms | Every step paints a tile in the color of your realm. Close a ring to fill in everything inside it. | Most tiles after 60 seconds | Splatoon and Paper.io | Honeycomb | M | Idea |
-| P06 | Cursed Skull | One player holds a ticking skull. Touch someone to pass it on. Everyone can see the fuse, so nobody is surprised. | Do not be holding it 3 times | Hot potato | Temple floor | S | Idea |
-| P07 | Crown Keeper | There is one crown. You score for every second you wear it, but it makes you slower. Bump the wearer to take it. | First to 30 seconds with the crown | Keep-away | Crown | S | Idea |
-| P08 | Treasure Tide | Waves wash treasure onto the stage. Carry it to your chest. Big pieces are slow to carry and can be knocked loose. | Richest chest | Coin grabbing games in Mario Party | Islands | M | Idea |
-| P09 | Realm Run | An obstacle race through ten short parts, one for each realm: bouncing caps, rolling boulders, swinging axes and more. | First over the line | Fall Guys and Wipeout | New: race course | L | Idea |
-| P10 | Musical Thrones | Walk around while the drums play. When the torches go out, get to a throne. There is always one too few. | Sit on the last throne | Musical chairs | Crown | S | Idea |
+| P02 | Last Blade | Close up weapons. Eight players. The outer tiles turn red and sink, so the stage keeps getting smaller. Five hits and you are out. | Be the last one standing | Last one standing battles | Temple floor, shrinks | S | Testing |
+| P03 | Off the Edge | Close up weapons. A sky island with nothing around it. Strikes do not hurt, they push. Every hit you take makes the next one push harder. Fall three times and you are out. Halfway: The middle of the island falls away. | Be the last one on the island | Platform fighters | Hill | S | Testing |
+| P04 | Island Snipers | Far away weapons. Everyone stands on an island of their own, with deep water in between. Shots push. Knock the others into the water and stay dry yourself. Halfway: The big rock in the middle sinks. Now everyone can see everyone. | Most players knocked off | Snowball fights | Islands | S | Testing |
+| P05 | Crown Strike | Close up weapons. There is one crown. You score every second you wear it, but it is heavy and makes you slow. Strike the one who wears it and the crown is yours. | First to 25 seconds with the crown | Keep-away | Temple floor | S | Testing |
+| P06 | Coin Burst | Both weapons. Everyone starts with 10 coins. Whoever is hit drops three of them on the floor, free for all. A strike up close knocks out five. Halfway: A chest falls in the middle. Break it open! | Most coins when time is up | Coin grabbing games | Pillars | S | Testing |
+| P07 | Bounty Hunters | Both weapons. One hit sends a player away for three seconds. Every player you catch without being caught yourself raises the price on your own head. | Most points when time is up | Wanted posters | Pillars | S | Testing |
+| P08 | Color Shot | Far away weapons. Your shots paint every tile they fly over. Hit a player and the floor around them turns your color too. Halfway: Shots paint a wider line. | Most tiles in your color | Painting games | Pillars | S | Testing |
+| P09 | Hot Shell | Close up weapons. A shell with a burning fuse rolls after the nearest player. Strike it to send it at somebody else. It costs a heart when it rolls into you, or when you are close as it bursts. Halfway: Now there are three shells. | Be the last one standing | Hot potato | Temple floor | S | Testing |
+| P10 | One Shot Each | Far away weapons. Everyone has one shot. When it lands, it stays on the floor and anyone may pick it up. No shot in your hand? Then dodge. | Be the last one standing | Dodgeball with one ball | Pillars | S | Testing |
+| P11 | Night Hunt | Both weapons. It is pitch dark. You only see players who are close. But everyone who strikes or shoots lights up for a moment. Halfway: Lightning! From now on it lights up the stage every few seconds. | Most players caught when time is up | Hide-and-seek in the dark | Pillars | S | Testing |
 
 ### 1 on 1 duel (`duel`)
 
 | No. | Game | How to play | How you win | Inspired by | Stage | Size | Status |
 |---|---|---|---|---|---|---|---|
-| P11 | Rune Row | Take turns dropping rune stones into the honeycomb. Block the other one while you build your own row. | First to get 4 in a row | Connect Four | Honeycomb | S | Idea |
-| P12 | Broadside | Hide your fleet, then take turns firing. A miss tells you how close it was, so clever thinking beats guessing. | Find the whole fleet first | Battleship | On screen | M | Idea |
-| P13 | Ring of Ten | Push the other one out of the ring. A long push is strong, but it leaves you open to a sidestep. | Best of 5 rounds | Sumo | Temple floor | S | Idea |
-| P14 | Mirror Moves | Copy the other player's dance moves, then add one of your own. The dance keeps getting longer. | The first mistake loses | Simon and dance battles | Temple floor | S | Idea |
-| P15 | Snail Joust | Ride at each other on giant snails. Aim your lance and pick the right moment to raise your shield. | Best of 3 passes | Jousting | New: two lanes | M | Idea |
+| P12 | High Noon | Far away weapons. Stand still and wait for the sun. When it lights up, shoot first. Lanterns are only there to trick you: shoot too early and the round goes to the other one. | First to win 3 rounds | Western duels | Temple floor | S | Testing |
+| P13 | Blade and Block | Close up weapons. Strike with one button and block with the other. A blocked strike throws the attacker off balance: that is your chance. You cannot block for long. | First to win 2 rounds of 5 hearts | Fencing | Pit | S | Testing |
+| P14 | The Narrow Bridge | Close up weapons. A bridge over nothing, three steps wide. Every strike pushes. Tiles at the sides break away while you fight. | Send the other one down 3 times | Log rolling duels | Bridges | S | Testing |
+| P15 | Pearl Volley | Far away weapons. A giant pearl lies between you. Every shot that hits it pushes it. Shoot it through the gate behind the other player. Halfway: The pearl gets lighter and faster. | First to 5 goals, or most goals after 90 seconds | Air hockey | New: two halves | S | Testing |
+| P16 | Bouncing Shots | Far away weapons. Every shot bounces off the pillars and walls three times. Aim around the corner. After the first bounce your own shot can hit you too. Halfway: Shots bounce five times. | Take all 5 hearts, or have more left after 75 seconds | Billiards | Pillars | S | Testing |
+| P17 | Target Storm | Both weapons. Each side has its own targets. Strike the straw dummies up close and shoot the boards that float. Three right in a row send a falling rock to the other side. Halfway: Two in a row are enough. | Most points after 60 seconds | Puzzle duels | New: two halves | S | Testing |
 
 ### Teams (`team`)
 
 | No. | Game | How to play | How you win | Inspired by | Stage | Size | Status |
 |---|---|---|---|---|---|---|---|
-| P16 | Steal the Idol | Each team guards an idol. Grab theirs and bring it home. Get tagged in their half and you go back to the start. | First to 3 idols | Capture the flag | Bridges | L | Idea |
-| P17 | The Great Tug | Two teams pull a sea chain over a pit. Everyone who pulls on the beat adds power. | Pull the other team into the pit | Tug of war | New: two lanes | S | Idea |
-| P18 | Whirl Ball | Push a giant pearl into the other team's goal. There is a whirlpool in the middle that bends every shot. | Most goals in 2 minutes | Football and Rocket League | Pit | M | Idea |
-| P19 | Ten Realm Relay | Pass the torch from one player to the next. Each part is a different skill: jump, row, climb or throw. | First torch home | Relay races | New: race course | L | Idea |
-| P20 | Build and Blast | Build a wall for 60 seconds, then fire cannons at the wall of the other team. Good builders survive. | Last wall standing | Rampart | New: two halves | L | Idea |
+| P18 | Break the Idol | Both weapons. Three against three. Each team guards a stone idol. A strike breaks off twice as much as a shot. Whoever is hit is gone for three seconds. Halfway: The idols get cracks. Every hit counts double. | Break their idol, or keep yours in better shape | Tower defense battles | Pillars | S | Testing |
+| P19 | Three Beacons | Both weapons. Four against four. Stand next to a beacon to light it in the color of your team. Every lit beacon earns a point per second. One hit sends you away. Halfway: The middle beacon counts double. | First team to 90 points, or most when time is up | King of the hill | Pillars | S | Testing |
+| P20 | Across the Lava | Far away weapons. Four against four with a river of lava in between. Two hits and you are out. But every third hit of your team brings a friend back. Halfway: The river gets wider. | Get all of them out, or have more left after 90 seconds | Dodgeball | New: two halves | S | Testing |
+| P21 | Push the Cart | Close up weapons. Three against three around a heavy cart. It rolls toward the other side when more of your team stand next to it. Strikes knock players away from the cart. Halfway: The cart rolls faster. | Push the cart to their end, or further than they do | Payload games | Temple floor | S | Testing |
+| P22 | Frozen Blades | Close up weapons. Four against four. Three strikes freeze an enemy solid. Strike a frozen friend to break the ice and set them free. Halfway: The floor turns to ice. You slide. | Freeze all of them, or have fewer frozen at the end | Freeze tag | Pillars | S | Testing |
 
 ### One against everyone (needs a new kind, or use `all`)
 
 | No. | Game | How to play | How you win | Inspired by | Stage | Size | Status |
 |---|---|---|---|---|---|---|---|
-| P21 | Be the Leviathan | One player is the Leviathan and smashes tiles with its head and tail. The others dodge and light four beacons together. | Beacons lit, or everyone knocked off | One vs. three games in Mario Party | Temple floor | L | Idea |
-| P22 | Barrel or Bean | The others hide as barrels, pots and plants. The seeker gets a few taps to find them. Hiders must hop now and then. | Stay hidden for 90 seconds, or find them all | Prop hunt and hide-and-seek | Pillars | M | Idea |
-| P23 | Lighthouse Keeper | One player turns the light. Everyone else sneaks from rock to rock to the boat. Caught in the light, you go back. | Half the players reach the boat, or none do | Red light, green light | Islands | M | Idea |
-| P24 | Boulder Boss | One player stands on top of the hill and rolls boulders down. The others climb up to take the horn. | Take the horn within 60 seconds | One vs. three games in Mario Party | Hill | M | Idea |
-| P25 | Trap Master | The others run a course while one player sets off traps. Every trap works once and needs time to load. | Someone reaches the end, or no one does | Deathrun | New: race course | L | Idea |
+| P23 | Giant Hunt | Both weapons. One player is a giant with a close up weapon and a stomp that shakes the floor. The five hunters may only shoot. A hunter has four hearts. | The giant wins by getting all hunters out. The hunters win by taking all the giant’s strength, or by lasting 75 seconds | Boss fights | Pillars | S | Testing |
+| P24 | Tower Archer | Both weapons. One player shoots from a tower in the middle. The others run from rock to rock with close up weapons and break the six crystals at its foot. A crystal needs a moment between two strikes. Halfway: The rocks start to move. | Break all six crystals within 75 seconds, or keep one whole | Castle sieges | Crown | S | Testing |
+| P25 | Night Blade | Both weapons. One player is invisible and strikes from the shadows. Watch for the footprints. The guards see the Night Blade only up close, after a strike, or after a hit. Halfway: The footprints start to glow. | The Night Blade must get all four guards out in 75 seconds. The guards must land 14 hits, or last | Hide-and-seek | Pillars | S | Testing |
+| P26 | Turncoat | Both weapons. One hunter with a close up weapon. Whoever the hunter strikes changes sides and hunts too. The runners shoot to push hunters back. Halfway: All hunters get faster. | The hunter must catch all seven in 60 seconds. A runner wins by staying free | Infection tag | Pillars | S | Testing |
 
 ## Alone (`solo`)
 
@@ -170,27 +172,27 @@ The working list of mini games for the Arena: 50 against foes, 25 player vs play
 | S01 | Pagoda Stack | Floors slide in from the side. Tap to drop each one. What hangs over the edge breaks off. | Highest tower | Stacker games | On screen | S | Idea |
 | S02 | Rune Match | Turn over two tiles at a time and find the pairs. The pictures are beans, ships and beasts. | Fewest turns | Memory | On screen | S | Idea |
 | S03 | Little Leviathan | Steer a baby Leviathan that grows with every fish. Do not bite your own tail. | Longest Leviathan | Snake | On screen | S | Idea |
-| S04 | Crystal Cascade | Swap crystals to line up three or more. You have 25 moves and the same crystals fall for everyone. | Highest score | Bejeweled | On screen | M | Idea |
+| S04 | Crystal Gallery | Far away weapons. Crystals slide past in three rows. Shoot them. Gold ones are worth three. Leave the red lanterns alone. Five in a row without a miss and every hit counts more. Halfway: Everything slides faster. | Highest score in 45 seconds | Shooting galleries at a fair | New: three rows | S | Testing |
 | S05 | Crate Keeper | Push the crates onto the marks in the ship's hold. You can only push, never pull. | Fewest pushes in each hold | Sokoban | On screen | S | Idea |
-| S06 | Bullseye Bay | Shoot arrows at targets on rocking ships. The wind is shown before every shot. | Highest score with 10 arrows | Archery | On screen | M | Idea |
+| S06 | Long Shot | Far away weapons. Ten shots. Hold the button to put more power in the shot and let go at the right moment. The flag shows the wind, and later the target moves. | Highest score with 10 shots | Archery and golf | Hill | S | Testing |
 | S07 | Realm Links | Mini golf with one hole for each realm: around the pagoda, over the lava, through the shark. | Fewest strokes over 10 holes | Mini golf | On screen | L | Idea |
 | S08 | Deep Dive | Swim down for pearls and get back up before your air runs out. The best ones are the deepest. | Most pearls brought up | Diving games | On screen | M | Idea |
-| S09 | Temple Tumble | Stone shapes fall into the well. Turn them and fill whole rows. Everyone gets the same order of shapes. | Highest score | Tetris | On screen | M | Idea |
+| S09 | Straw Storm | Close up weapons. Straw warriors come running from all sides. One swing can hit several. Iron ones need two strikes. Ones with a torch burst after you hit them, so step away. Halfway: They come from everywhere. | Most warriors down in 60 seconds, with 3 hearts | Wave survival games | Temple floor | S | Testing |
 | S10 | The Big Catch | Cast, wait for the bite and reel in. Let the line go when the fish pulls or it snaps. | Heaviest catch in 90 seconds | Fishing games | On screen | M | Idea |
-| S11 | Slingshot Siege | Pull back and fire at a henchman hideout. Knock it over with as few shots as you can. | Fewest shots | Angry Birds | On screen | L | Idea |
+| S11 | Around the Corner | Far away weapons. The bell stands behind a wall, so a straight shot never works. Let the shot bounce. The dots show the way up to the first bounce, the rest is up to you. | 8 bells with 12 shots. Shots you have left count too | Trick shots | Pillars | S | Testing |
 | S12 | Marble Maze | Tilt the whole Arena to roll a pearl past the holes to the end. | Fastest time | Labyrinth | Temple floor | M | Idea |
 | S13 | Potion Sort | Pour colored potions from bottle to bottle until each holds one color. | Fewest pours | Water sort puzzles | On screen | S | Idea |
-| S14 | Drop the Treasure | Treasure swings on ropes. Cut them in the right order so that it lands in your ship. | 3 stars in each level | Cut the Rope | On screen | M | Idea |
-| S15 | Wave Rider | Surf in front of the Leviathan. Jump wrecks, duck under arches and switch lanes. | Longest ride | Subway Surfers | On screen | M | Idea |
-| S16 | Broken Mosaic | Slide the pieces of an old mosaic until the picture is whole. | Fewest slides | The 15 puzzle | On screen | S | Idea |
+| S14 | Perfect Strike | Close up weapons. A ring closes in on the crystal. Strike at the moment it lies on top of the gold ring. Later the ring stops, turns back and tries to trick you. | Highest score with 16 crystals | Timing games | Temple floor | S | Testing |
+| S15 | Blade Run | Close up weapons. Run without stopping. Cut through the wooden gates, go around the rocks and pick up the crystals. It keeps getting faster. Halfway: The road gets narrower. | Most points in 60 seconds, with 3 hearts | Endless runners | New: long road | S | Testing |
+| S16 | Send It Back | Close up weapons. Four stone heads spit fire at you. Strike a fireball at the right moment and it flies back. Three hits break a head, but soon an angrier one takes its place. Halfway: Two heads spit at the same time. | Highest score in 60 seconds, with 3 hearts | Tennis | Pit | S | Testing |
 | S17 | Scrambled Scroll | The letters of a word from the ten realms got mixed up. Put them back. Longer words give more points. | Most words in 90 seconds | Word games | On screen | S | Idea |
 | S18 | Lantern Lights | Tap a lantern and it changes, and so do the ones next to it. Light them all. | Fewest taps | Lights Out | On screen | S | Idea |
-| S19 | Wall Breaker | Bounce a cannonball off your shield to knock down a fort, one brick at a time. | Clear the wall with the most balls left | Breakout | On screen | S | Idea |
-| S20 | Fleet Merge | Slide the board to join two of the same ship into a better one, from raft to flagship. | Best ship and highest score | 2048 | On screen | S | Idea |
+| S19 | Echo Bells | Both weapons. Six bells play a tune. Play it back: strike the three bells close to you and shoot the three across the water. The tune gets longer every time. | Longest tune, with 3 mistakes | Simon | Islands | S | Testing |
+| S20 | Chain Pop | Far away weapons. Balloons in four colors. Pop one and every balloon of that color that touches it pops too. The bigger the chain, the more it is worth. You have ten shots. | Highest score with 10 shots | Bubble popping games | New: sky | S | Testing |
 | S21 | Feast for the Realm | Guests ask for dishes only once. Remember all the orders and serve them before the food gets cold. | Most happy guests | Diner Dash | On screen | M | Idea |
 | S22 | Spot the Henchman | A crowd of beans, and one is a henchman in disguise. Find what does not fit. The crowd gets bigger. | Most found in 60 seconds | Where's Wally? and spot the difference | On screen | S | Idea |
 | S23 | Full Harbor | The harbor is jammed. Slide ships back and forth until yours can sail out. | Fewest moves | Rush Hour | On screen | S | Idea |
-| S24 | Crab Gallery | Crabs, gulls and bottles cross the stage in rows. Hit them in a row without missing to build a combo. | Highest score | Shooting galleries at a fair | On screen | S | Idea |
+| S24 | Weapon Course | Both weapons. Two laps around the lava. Only the target that glows counts. Strike straw dummies, shoot the boards over the lava, and do not fall in. | Fastest time over 16 targets | Time trials | New: ring course | S | Testing |
 | S25 | Whirlpool Lap | Sail one lap around the whirlpool past the buoys. Race the ghost of your own best time. | Fastest lap | Time trials in Mario Kart | New: ring course | M | Idea |
 
 ## Who the henchmen are
@@ -277,3 +279,37 @@ The working list of mini games for the Arena: 50 against foes, 25 player vs play
 | B23 | Juggling Bean | Individual | Keep fruit, then torches, then anchors in the air. | Juggling |
 | B24 | Map Maker | Individual | Fly over an island for 10 seconds, then put the pieces of its map back in place. | Jigsaw puzzles |
 | B25 | Beast Tamer | Individual | Sort marching creatures into the right pens by opening and closing gates. | Sorting games |
+| B26 | The Drowning Games | Player vs player | Champions of every realm start around a golden shell full of gear. Run for it or hide. The water rises and the ground shrinks until one is left. | The Hunger Games and battle royale games |
+| B27 | Hungry Leviathans | Player vs player | Everyone works the jaws of a small Leviathan at the edge of a bowl. Snap up as many glowing fish as you can. A golden fish counts for 5. | Hungry Hungry Hippos |
+| B28 | Bumper Shells | Player vs player | Everyone rides on a big round shell on a slippery hill. Bump the others off and do not roll off yourself. | Bumper Balls in Mario Party |
+| B29 | Paint the Realms | Player vs player | Every step paints a tile in the color of your realm. Close a ring to fill in everything inside it. | Splatoon and Paper.io |
+| B30 | Cursed Skull | Player vs player | One player holds a ticking skull. Touch someone to pass it on. Everyone can see the fuse, so nobody is surprised. | Hot potato |
+| B31 | Crown Keeper | Player vs player | There is one crown. You score for every second you wear it, but it makes you slower. Bump the wearer to take it. | Keep-away |
+| B32 | Treasure Tide | Player vs player | Waves wash treasure onto the stage. Carry it to your chest. Big pieces are slow to carry and can be knocked loose. | Coin grabbing games in Mario Party |
+| B33 | Realm Run | Player vs player | An obstacle race through ten short parts, one for each realm: bouncing caps, rolling boulders, swinging axes and more. | Fall Guys and Wipeout |
+| B34 | Musical Thrones | Player vs player | Walk around while the drums play. When the torches go out, get to a throne. There is always one too few. | Musical chairs |
+| B35 | Rune Row | Player vs player | Take turns dropping rune stones into the honeycomb. Block the other one while you build your own row. | Connect Four |
+| B36 | Broadside | Player vs player | Hide your fleet, then take turns firing. A miss tells you how close it was, so clever thinking beats guessing. | Battleship |
+| B37 | Ring of Ten | Player vs player | Push the other one out of the ring. A long push is strong, but it leaves you open to a sidestep. | Sumo |
+| B38 | Mirror Moves | Player vs player | Copy the other player's dance moves, then add one of your own. The dance keeps getting longer. | Simon and dance battles |
+| B39 | Snail Joust | Player vs player | Ride at each other on giant snails. Aim your lance and pick the right moment to raise your shield. | Jousting |
+| B40 | Steal the Idol | Player vs player | Each team guards an idol. Grab theirs and bring it home. Get tagged in their half and you go back to the start. | Capture the flag |
+| B41 | The Great Tug | Player vs player | Two teams pull a sea chain over a pit. Everyone who pulls on the beat adds power. | Tug of war |
+| B42 | Whirl Ball | Player vs player | Push a giant pearl into the other team's goal. There is a whirlpool in the middle that bends every shot. | Football and Rocket League |
+| B43 | Ten Realm Relay | Player vs player | Pass the torch from one player to the next. Each part is a different skill: jump, row, climb or throw. | Relay races |
+| B44 | Build and Blast | Player vs player | Build a wall for 60 seconds, then fire cannons at the wall of the other team. Good builders survive. | Rampart |
+| B45 | Be the Leviathan | Player vs player | One player is the Leviathan and smashes tiles with its head and tail. The others dodge and light four beacons together. | One vs. three games in Mario Party |
+| B46 | Barrel or Bean | Player vs player | The others hide as barrels, pots and plants. The seeker gets a few taps to find them. Hiders must hop now and then. | Prop hunt and hide-and-seek |
+| B47 | Lighthouse Keeper | Player vs player | One player turns the light. Everyone else sneaks from rock to rock to the boat. Caught in the light, you go back. | Red light, green light |
+| B48 | Boulder Boss | Player vs player | One player stands on top of the hill and rolls boulders down. The others climb up to take the horn. | One vs. three games in Mario Party |
+| B49 | Trap Master | Player vs player | The others run a course while one player sets off traps. Every trap works once and needs time to load. | Deathrun |
+| B50 | Crystal Cascade | Individual | Swap crystals to line up three or more. You have 25 moves and the same crystals fall for everyone. | Bejeweled |
+| B51 | Bullseye Bay | Individual | Shoot arrows at targets on rocking ships. The wind is shown before every shot. | Archery |
+| B52 | Temple Tumble | Individual | Stone shapes fall into the well. Turn them and fill whole rows. Everyone gets the same order of shapes. | Tetris |
+| B53 | Slingshot Siege | Individual | Pull back and fire at a henchman hideout. Knock it over with as few shots as you can. | Angry Birds |
+| B54 | Drop the Treasure | Individual | Treasure swings on ropes. Cut them in the right order so that it lands in your ship. | Cut the Rope |
+| B55 | Wave Rider | Individual | Surf in front of the Leviathan. Jump wrecks, duck under arches and switch lanes. | Subway Surfers |
+| B56 | Broken Mosaic | Individual | Slide the pieces of an old mosaic until the picture is whole. | The 15 puzzle |
+| B57 | Wall Breaker | Individual | Bounce a cannonball off your shield to knock down a fort, one brick at a time. | Breakout |
+| B58 | Fleet Merge | Individual | Slide the board to join two of the same ship into a better one, from raft to flagship. | 2048 |
+| B59 | Crab Gallery | Individual | Crabs, gulls and bottles cross the stage in rows. Hit them in a row without missing to build a combo. | Shooting galleries at a fair |
