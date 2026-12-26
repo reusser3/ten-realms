@@ -97,6 +97,7 @@
 | `js/ui.js` | Buttons and panels |
 | `js/owner.js` | The Reset button, only on Ethan's devices, for testing |
 | `js/minigames/` | The mini games. `games.js` is the list and the panel to choose one, `foe-games.js` has the games against henchmen |
+| `js/minigames/clash/` | 35 weapon games (25 player vs player, 10 alone): the rules in `engine.js`, the games by kind, and drawing in `stage.js`. Only on a test page for now: `python3 tools/studio/clash_page.py <folder>`. Let computer players try them with `node tools/studio/clash_test.js P02` |
 | `assets/`, `tools/` | Packed models and the scripts that pack them. `assets/beans` is made by `tools/studio/pack.py` `assets/ships` by `tools/studio/pack_ships.py` `assets/homes` by `tools/studio/pack_homes.py` and `assets/weapons` by `tools/studio/pack_weapons.py`; never edit them by hand |
 | `tools/studio/` | How the characters, ships, buildings, plants and rooms are sculpted, and the studio page where Ethan reviews designs |
 | `js/net.js` | The only file that talks to Firebase |
