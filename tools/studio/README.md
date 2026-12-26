@@ -9,7 +9,7 @@ Where Ethan checks how things look before they go into the game.
 - `weapons.py`: the pieces weapons are made of, and how they are held. `weapons_*.py`: the ten weapons of a realm, five close up and five far away. `vieww.py`: a picture of all ten (needs the picture page of the other viewers).
 - `goods.py`: the ten special goods as small piles, with what the studio says about them. Writes `beans/goods.json`. Run it after `weapons.py` is in the same folder.
 - `trade.py`: three ideas for the trading island. Writes `beans/trade.json`.
-- The start page in the studio uses pictures of the ten realms from the real game (`start/<realm>.jpg`, in `tools/studio/start`).
+- The start page in the studio uses pictures of the ten realms from the real game (`start/<realm>.jpg`, in `assets/start`).
 - `plants.py`: trees, rocks and leaves. `plants_*.py`: what grows on the island of a realm. Run it after `build_*.py` of the same realm, because it adds a picture of the plants to that file.
 - `rooms.py`: the pieces the insides are made of. `rooms_*.py`: the five rooms of a realm, at three levels. `rooms_kit.py`: where everything stands along the walls. A new realm only gives its own walls, throne, statue and so on. `shrink.py`: makes the design files smaller before they go to the studio page, which may hold 256 MB. `rooms_shape.py`: the shape of a room, which must be the shape of the building outside (`SHAPE` in `rooms_*.py`). Every room in the json has a `plan`: the outline of its floor, and where the throne, bed, closet and stands are.
 - `pack_homes.py`: packs the buildings, plants and rooms into `assets/homes` for the game, and works out where you can walk in every room. Run it after changing one of them.

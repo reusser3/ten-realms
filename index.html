@@ -8,13 +8,15 @@
 </head><body>
 <canvas id="c" aria-label="The Ten Realms map"></canvas>
 
-<div id="title" class="big">Ten Realms</div>
 <section id="start" class="sheet">
-<div id="codebox" hidden><h2 style="font-size:24px">Family code</h2><div class="row" style="margin:10px 0 16px"><input id="code" placeholder="Ask Ethan for the code" aria-label="Family code" autocapitalize="off" autocomplete="off"><button id="join" class="go">Join</button></div></div>
-<h2 style="font-size:24px">Pick your realm</h2>
+<div id="spic"><img id="simg" alt="" draggable="false"><h1 class="big">Ten Realms</h1><button id="sprev" aria-label="Previous realm">‹</button><button id="snext" aria-label="Next realm">›</button></div>
+<div id="sform">
+<div id="codebox" hidden><b>Family code</b><div class="row"><input id="code" placeholder="Ask Ethan for the code" aria-label="Family code" autocapitalize="off" autocomplete="off"><button id="join" class="go">Join</button></div></div>
+<div id="shead"><h2></h2><span></span></div><p id="sabout"></p>
 <div id="realms"></div>
-<div class="row"><input id="nm" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off"><button id="enter" class="go" disabled>Enter</button></div>
-<p id="status">Connecting to the shared world…</p>
+<div class="row"><input id="nm" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off"><button id="enter" class="go" disabled>Play</button></div>
+<p id="status" role="status">Connecting to the shared world…</p>
+</div>
 </section>
 
 <div id="shade"></div><div id="labels"></div><div id="fps"></div><div id="dread"></div><div id="hearts" hidden></div><div id="boss" hidden><b></b><div><i></i></div></div><div id="splat"></div><button id="beat" hidden>Eat</button><button id="bjump" hidden>Jump</button><button id="brun" aria-pressed="false" hidden>Run</button><div id="sleep"></div><div id="stick" hidden><i></i></div><div id="goal" role="status" hidden><span></span><button aria-label="Turn off the guide">×</button></div><div id="call" role="status" hidden><b></b><button class="go">Join</button><button aria-label="Not now">×</button></div><div id="load"><div class="big">Ten Realms</div><p>Setting up the table…</p></div>

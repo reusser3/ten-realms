@@ -3,7 +3,7 @@
 const SEA=208, WHIRL=17, LANDS=[], tiles=[];
 /* BIG is how much bigger buildings stand than they were sculpted. */
 const BIG=1.25;
-/* Where buildings go on a home island: x, z, size. Plot 0 is the hill, only for the great hall. Doors point south (+z). */
+/* Where buildings go on a home island: x, z, size. Plot 0 is the hill, only for the Realm House. Doors point south (+z). */
 const HILL={x:0,z:-4,r:2.6},PLOTS=[[0,-4.1,1.75],[-3.4,5.2,.85],[4.2,5,.85],[-4.4,1.6,.85],[5,1.4,.85],[-7.4,4.2,.85],[8,4,.85],[-2.4,8.1,.85],[3.8,8.1,.85],[8.6,-.6,.85],[-8.4,-.2,.85],[7.2,-5.4,.85]].map(([x,z,r])=>({x,z,r}));
 /* The hall opens the other plots, a few with every level. */
 const PLOT_NEEDS=[0,1,1,1,2,2,2,2,3,3,3,3];

@@ -1,6 +1,6 @@
-/* Critters: three kinds on every home island, more at night. They belong to each player alone, like henchmen. You meet the ones of the island you are on: at home, or as a visitor.
+/* Critters: three kinds on every home island, more at night. They belong to each player alone, like henchmen. You see the ones of the island you are on. Only the player of that realm can fight them; for a guest they are peaceful.
    They are peaceful until you come close or hit them. Every attack shows a red shape on the ground first: step out of it, or be in the air when it goes off.
-   A beaten critter gives its food (js/food.js) and comes back later. At home it also gives some of the special good of the realm.
+   A beaten critter gives its food (js/food.js) and some of the special good of the realm, and comes back later.
    The shapes come from tools/studio/pets and are packed in assets/critters by pack_critters.py. */
 const Critters = (() => {
   const DIR = 'assets/critters/', S = Math.sin, PI = Math.PI, files = {}, HP = [9, 16, 26], GOOD = [1, 2, 3], SIZE = [.4, .44, .52], BACK = 300, LEASH = 5.5, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -151,7 +151,7 @@ const Critters = (() => {
   function hide(c) { c.g.visible = c.sh.visible = false; }
   function beaten(c) { clearZones(c); c.st = 'down'; c.t = .95; c.y = 0; c.sink = c.shake = c.lift = 0; c.big = c.sq = 1; c.spinA = 0; if (c.of) { const o = c.of; o.minis = o.minis.filter(m => m !== c); if (o.minis.length) return; o.back = BACK; prize(o, c); } else prize(c, c); }
   function prize(c, at) {
-    const n = own === me ? GOOD[c.d.lv] : 0; gonefor(c); Food.get(c.id); my.res[2] += n; if (c.loot) { my.credits += c.loot; c.loot = 0; } my.beat = num(my.beat) + 1; if (!(my.met & 16384)) my.met |= 16384; save(); const y = ground(at.x, at.z); Armory.pop(V(at.x, y + .42, at.z), '+1 ' + c.d.food, 'gold'); if (n) setTimeout(() => Armory.pop(V(at.x, y + .34, at.z), '+' + n + ' ' + RES[2].toLowerCase(), 'gold'), 450);
+    const n = GOOD[c.d.lv]; gonefor(c); Food.get(c.id); my.res[2] += n; if (c.loot) { my.credits += c.loot; c.loot = 0; } my.beat = num(my.beat) + 1; if (!(my.met & 16384)) my.met |= 16384; save(); const y = ground(at.x, at.z); Armory.pop(V(at.x, y + .42, at.z), '+1 ' + c.d.food, 'gold'); setTimeout(() => Armory.pop(V(at.x, y + .34, at.z), '+' + n + ' ' + RES[2].toLowerCase(), 'gold'), 450);
   }
   function brain(c, dt, D, play) {
     const q = c.k; c.t -= dt; c.go = Math.max(0, c.go - dt * 4); c.flash = Math.max(0, c.flash - dt * 5); if (c.shT > 0) c.shT -= dt;
@@ -181,7 +181,7 @@ const Critters = (() => {
   }
   function frame(dt, t) {
     slowT = Math.max(0, slowT - dt); if (fogT > 0) { fogT -= dt; $('splat').style.opacity = Math.min(1, fogT); if (fogT <= 0) $('splat').className = $('splat').textContent = ''; }
-    if (!my || view == 'start' || !data) return; const q = pos.x < 500 && !far ? nearLand(pos.x, pos.z) : null, home = q?.l.kind == 'home' && q.d < 16 && own === q.l.i; if (q?.l.kind == 'home' && q.d < 16 && own !== q.l.i) settleIn(q.l.i); const play = view == 'play' && !aboard && home && !rest && !Lift.on; foe = null; let fd = 3.2; tick++;
+    if (!my || view == 'start' || !data) return; const q = pos.x < 500 && !far ? nearLand(pos.x, pos.z) : null, home = q?.l.kind == 'home' && q.d < 16 && own === q.l.i; if (q?.l.kind == 'home' && q.d < 16 && own !== q.l.i) settleIn(q.l.i); const play = view == 'play' && !aboard && home && own === me && !rest && !Lift.on; /* as a guest you only look */ foe = null; let fd = 3.2; tick++;
     for (const c of list) {
       if (c.dead) continue; if (c.back && !(c.st == 'down')) { if ((c.back -= dt) <= 0) { c.back = 0; c.minis = null; calmDown(c); c.x = c.hx; c.z = c.hz; } hide(c); continue; }
       const D = Math.hypot(c.x - pos.x, c.z - pos.z), on = home && (!c.night || Day.dark || c.st != 'idle'); if (!on || D > 20) { if (c.st != 'idle' && c.st != 'down') calmDown(c); if (c.st == 'down') { c.st = 'idle'; c.back = c.back || BACK; } hide(c); continue; }
