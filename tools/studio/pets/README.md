@@ -126,7 +126,7 @@ Voices: he wants them cuter and quicker. The third set has eight small character
 These change how the game works today, so update `AGENTS.md` when they go in.
 - **Voice**: he picked **Pip** (`../audio/voices/voice-pip.json`, and `speak()` in `page/more.js`). The others are not needed.
 - **Weapons anywhere**: players can take out a weapon whenever they want, and hit other players with it. This replaces "weapons are only in your hands in the workshop, the training yard, near critters and in Arena games" and "player battles are agreed duels". Open, ask Ethan first: how much it hurts, where players are safe, and what the loser loses.
-- **Critters on every island**: whoever visits a home island sees the critters of that realm, for example lava crabs at Volcano forge. Only players of that realm can hurt them. Today critters only show on a player's own island (`js/critters.js`).
+- **Critters of other realms**: since pull request 33 (Dec 26, 16:21) visitors see the critters of the realm they visit, but they can also fight them for food. Ethan wants visitors to see them only: a player can hurt just the critters of their own realm (`js/critters.js`).
 - **Food**: it does not heal right away. It has to be cooked at Ian's shops first. Today food heals when eaten (`js/food.js`), so this changes when the shops are ready.
 
 ## Adventures: samples waiting for Ethan's picks (do not build yet)
