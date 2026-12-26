@@ -39,7 +39,7 @@ const Colosseum = (() => {
       const dark = K.col(black), pale = K.col(bone), mix = new T.Color();
       for (let i = 0; i < 10; i++) { const a = PI / 2 + .5 + i * (TAU - 1) / 9, c = Math.cos(a), s = Math.sin(a), cloth = Realms.STYLE[i].cloth;
         taper(t => { const r = 11.9 + 1.5 * Math.sin(t * 2.4) - 4.4 * t * t; return [c * r, Y - 1.4 + 10.6 * t, s * r]; }, t => .62 * Math.pow(1 - t, .75) + .02, t => mix.copy(dark).lerp(pale, K.ease(.45, .85, t)), 22, 9, [-s, 0, c]);
-        K.group(c * 10.45, Y + 2.1, s * 10.45, { r: -a - PI / 2 }, () => { C(.05, .06, 3, gold, 0, .1, 0, 8); B(1.1, .08, .08, gold, 0, 2.9, .08); B(1, 2.2, .04, cloth[0], 0, .7, .1); B(.62, 1.4, .05, cloth[1], 0, 1.15, .11); S(.2, gold, 0, 1.9, .13, 1, 1, .3); K.add(new T.ConeGeometry(.5, .5, 3), cloth[0], 0, .52, .1, o => { o.rotation.x = PI; o.scale.z = .08; }); }); }
+        K.group(c * 9.65, Y + 2.2, s * 9.65, { r: -a - PI / 2 }, () => { C(.05, .06, 3, gold, 0, .1, 0, 8); B(1.1, .08, .08, gold, 0, 2.9, .08); B(1, 2.2, .04, cloth[0], 0, .7, .1); B(.62, 1.4, .05, cloth[1], 0, 1.15, .11); S(.2, gold, 0, 1.9, .13, 1, 1, .3); K.add(new T.ConeGeometry(.5, .5, 3), cloth[0], 0, .52, .1, o => { o.rotation.x = PI; o.scale.z = .08; }); }); }
       // The body: black scales above, pale plates below, fins on its back and lights along its side
       const back = K.col('#141824'), back2 = K.col('#232b3a'), belly = K.col('#7b7a6c');
       taper(bodyAt, bodyR, (t, u, i) => u < -.55 ? (i % 3 ? belly : back2) : i % 4 < 2 ? back : back2, 190, 12);
