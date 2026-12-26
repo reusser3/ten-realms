@@ -1,0 +1,28 @@
+/* Jungle henchmen: hunters. You never see them first. */
+Henchmen.add('jungle', [
+  { id: 'drumgorilla', n: 'Drum Gorilla', no: 'N18', game: 'The Beating Path', tag: 'When the drums stop, he is close', who: 'Explorers follow the drums because they think it is a village. It is one gorilla, alone in the dark, calling them in.',
+    how: 'He beats the floor and the safe tiles light up for 3 seconds. Then it goes dark. Cross by heart. One wrong step and he drums again.',
+    kind: 'brute', d: 2.18, hit: [.715], w: .3, head: 'head', r: .3, own: ['Jump slam', 'Heart of the drum'], far: 3,
+    sig: ['Ground breaker', 2.2, [.4, .55, .7], (b, u, k, t) => { [.4, .55, .7].forEach((a, i) => { const up = k.pulse(u, a - .13, a - .05, a - .04, a); b.pivot.rotation.x += .2 * k.pulse(u, a - .02, a + .01, a + .03, a + .11) - .22 * up; b.pivot.position.y += .3 * up; k.shake(b, t, (1.4 + i * .5) * k.pulse(u, a, a + .01, a + .05, a + .1)); }); }],
+    lines: { enter: ['You followed the drums. They all do.', 'My jungle. My beat.'], threat: ['Hear that? It is your last song.', 'I can do this all night.'], hurt: ['Harder. I want to feel it.'], win: ['The drums go on without you.'], lose: ['The beat... stops.'] } },
+  { id: 'darthopper', n: 'Dart Hopper', no: 'N20', game: 'Tongue Twister', tag: 'You will not see the dart', who: 'He sits so still that birds land on him. Birds should know better.',
+    how: 'A fly lands. Tap it before his tongue does. Do not tap the wasps. He gets faster each round and never misses twice.',
+    kind: 'beast', d: 1.49, hit: [.599], w: .28, head: 'head', own: ['Dart volley', 'One breath, one dart'], far: 3, enter: 'drop', fall: 'right', pace: .85,
+    sig: ['Ambush leap', 1.6, [.58], (b, u, k, t) => { const c = k.pulse(u, .02, .2, .28, .34), j = k.pulse(u, .3, .44, .45, .58); b.pivot.position.y += 1.9 * j; b.pivot.position.z += 2.3 * k.pulse(u, .32, .58, .68, .98); b.pivot.rotation.x += .14 * c - .45 * j; k.shake(b, t, 1.5 * k.pulse(u, .57, .59, .64, .74)); }],
+    lines: { enter: ['I have been here for an hour. Watching.', 'Do not look for me. Look for the exit.'], threat: ['Blink. I dare you.', 'That tickle on your neck was a warning.'], hurt: ['Lucky. It will not happen again.'], win: ['Too slow.'], lose: ['I... blinked.'] } },
+  { id: 'vineviper', n: 'Vine Viper', no: 'N17', game: 'Vine Swing', tag: 'That was not a vine', who: 'She hangs between the ropes and waits for a hand to grab the wrong one. She is never in a hurry. Everything in the jungle ends up in her coils.',
+    how: 'She crawls after you through the trees. Swing from vine to vine and let go at the right moment. Some of the vines are hers: look for the eyes.',
+    kind: 'creep', d: 3.46, hit: [.545], w: .22, head: 'hood', jaw: 'jaw', open: .4, own: ['Constrict', 'The long embrace'], far: 2.6, enter: 'rise', fall: 'sink',
+    sig: ['Viper strike', 1.5, [.46, .72], (b, u, k) => { for (const a of [.46, .72]) { const w = k.pulse(u, a - .22, a - .1, a - .08, a), s = k.pulse(u, a - .07, a, a + .02, a + .14); b.pivot.rotation.x += .55 * s - .3 * w; b.pivot.position.z += .9 * s; k.jaw(b, .5 * w + s); } }],
+    lines: { enter: ['Ssso warm. Ssso close.', 'You held my tail. How brave.'], threat: ['Do not ssstruggle.', 'I can wait. You cannot.'], hurt: ['You will pay for that ssscale.'], win: ['Sssleep now.'], lose: ['Loossse... ssslipping...'] } },
+  { id: 'mangomacaw', n: 'Mango Macaw', no: 'N16', game: 'Mango Storm', tag: 'He repeats your last words', who: 'He learned to talk from people lost in the jungle. All he knows how to say is what they said at the end.',
+    how: 'He drops fruit from high above. Catch the ripe ones and leave the spiky ones. When he climbs out of sight, the next one is aimed at you.',
+    kind: 'fly', d: 2.09, hit: [.739], w: .25, head: 'head', wings: ['wing-1', 'wing1'], own: ['Mango drop', 'Death from the canopy'], far: 3.3,
+    sig: ['Talon rake', 1.8, [.5], (b, u, k) => { const s = k.pulse(u, .3, .5, .54, .92); b.pivot.position.z += 2.6 * s; b.pivot.position.y += .9 * k.pulse(u, .02, .22, .28, .46) - .3 * s; b.pivot.rotation.x -= .7 * k.pulse(u, .38, .5, .56, .72); for (const l of ['talon-1', 'talon1']) b.j[l].rotation.x -= .9 * k.pulse(u, .34, .46, .56, .72); }],
+    lines: { enter: ['Is somebody there? Is somebody there?', 'We should go back. We should go back.'], threat: ['What was that noise? What was that noise?', 'Do not leave me here. Do not leave me here.'], hurt: ['Ow. Ow. Your turn. Your turn.'], win: ['Nobody will find us. Nobody will find us.'], lose: ['Going home... going home...'] } },
+  { id: 'canopycat', n: 'Canopy Cat', no: 'N19', game: 'River Crossing', tag: 'Two green eyes and then nothing', who: 'She has followed you since you entered the jungle. She could have ended it an hour ago. She likes the walk.',
+    how: 'Hop across the river on logs and turtles while she hunts along both banks. She crouches before she leaps: be on the next log by then.',
+    kind: 'beast', d: 1.72, hit: [.586], w: .33, head: 'skull', jaw: 'jaw', open: .4, r: .36, own: ['Overhead slash', 'Night pounce'], far: 2.6, pace: .85,
+    sig: ['Hunter\'s rush', 1.8, [.52], (b, u, k) => { const c = k.pulse(u, .02, .22, .3, .36), go = k.pulse(u, .32, .52, .6, .95); b.pivot.position.z += -.35 * c + 3 * go; b.pivot.position.y += .55 * k.pulse(u, .34, .44, .45, .54); k.head(b, .3 * c); k.jaw(b, k.pulse(u, .4, .5, .58, .7)); }],
+    lines: { enter: ['I have been behind you all day.', 'You are loud. You are slow. You are mine.'], threat: ['Go ahead. Run.', 'I only play with my food once.'], hurt: ['Now I am done playing.'], win: ['That was short.'], lose: ['The jungle... has other eyes.'] } }
+]);

@@ -1,7 +1,7 @@
 /* The five Mushroom forest henchmen of the mini games: shapes and basic movement, from Ian's henchmen gallery (concepts/henchmen).
-   Y is up, they face +z, feet at zero. Their funny moves, lines and game patterns are in mushroom.js.
+   Y is up, they face +z, feet at zero. Their moves, lines and game patterns are in mushroom.js.
    make(index, true) leaves out the practice target. */
-const MushroomModels = (T => {
+Henchmen.models.mushroom = (T => {
 const realms=["Mushroom Island"],roster=[
 ["Snapbud","Plants both feet, stretches out and bites twice."],
 ["Truffle Tunneler","Digs with alternating claws and erupts beneath its target."],
@@ -17,7 +17,9 @@ function make(id,wingman=false){
   if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:c===ink?.32:.71,metalness:c===gold?.23:0}))
   const m=new T.Mesh(g,mats.get(c));m.castShadow=m.receiveShadow=true;m.position.set(x,y,z);m.scale.set(a,b,d);m.rotation.z=r;root.add(m);return m
  }
- const ball=(c,x,y,z,a,b=a,d=a,r=0)=>mesh(sphere,c,x,y,z,a,b,d,r)
+ // Small details get lighter shapes, so phones have less to draw.
+ const bead=new T.SphereGeometry(1,10,7),knob=new T.SphereGeometry(1,16,11)
+ const ball=(c,x,y,z,a,b=a,d=a,r=0)=>mesh(Math.max(a,b,d)<.085?bead.clone():Math.min(a,b,d)<.085&&Math.max(a,b,d)<.3?knob.clone():sphere,c,x,y,z,a,b,d,r)
  const cyl=(c,x,y,z,a,b,h)=>mesh(new T.CylinderGeometry(a,b,h,32),c,x,y,z)
  const ring=(c,x,y,z,a,b,flat=false)=>{let m=mesh(new T.TorusGeometry(a,b,8,32),c,x,y,z);if(flat)m.rotation.x=pi/2;return m}
  const spike=(c,x,y,z,a,h,r=0)=>mesh(new T.ConeGeometry(a,h,12),c,x,y,z,1,1,1,r)
@@ -38,7 +40,7 @@ function make(id,wingman=false){
  // Rounded profiles for silhouettes that taper and flare.
  function lathe(c,x,y,z,points,depth=1){
   const curve=new T.SplineCurve(points.map(([a,b])=>new T.Vector2(a,b)))
-  return mesh(new T.LatheGeometry(curve.getPoints(points.length*4),48),c,x,y,z,1,1,depth)
+  return mesh(new T.LatheGeometry(curve.getPoints(points.length*3),30),c,x,y,z,1,1,depth)
  }
  function petal(c,x,y,z,w,h,d,r=0){
   let g=sphere.clone(),p=g.attributes.position
@@ -75,7 +77,7 @@ function make(id,wingman=false){
  const moss=0x619638, plum=0x502752, raspberry=0xcf2852, mint=0x79f3d8, honey=0xffce56
  function eye(x,y,z,k,s){
   joint('eye'+s,x,y,z,()=>{
-   ball(ink,x,y,z,.101*k,.144*k,.091*k)
+   ball(ink,x,y,z,.101*k,.144*k,.091*k).userData.glow=1
    ball(white,x-.031*k,y+.047*k,z+.077*k,.025*k)
   },(m,t)=>m.scale.y=1-.95*pulse(t%4.2,3.71,3.79,3.82,3.92))
   ball(0x512820,x,y+.163*k,z+.027*k,.178*k,.049*k,.06*k,s*.36)
@@ -104,6 +106,22 @@ function make(id,wingman=false){
     obj.scale.setScalar((style===2?.112:.076)*(1-u*u))
    }])
   })
+ }
+ // The lower half of a petal: it runs from the blade, around the back of the head, down to the stem.
+ function root12(c,a,b){
+  const line=new T.CatmullRomCurve3([[.8,-.11],[.8,-.3],[.735,-.56],[.55,-.85],[.3,-1.01],[.07,-1.03]].map(([r,z])=>new T.Vector3(a*r,1.545+b*r*.94,z)))
+  const n=22,m=10,v=[],ix=[],side=new T.Vector3(b,-a,0).normalize()
+  for(let i=0;i<=n;i++){
+   const u=i/n,at=line.getPointAt(u),out=line.getTangentAt(u).cross(side).normalize(),w=.225-.155*u,h=.05+.012*u
+   for(let j=0;j<=m;j++){const k=j*2*pi/m,q=at.clone().addScaledVector(side,w*Math.cos(k)).addScaledVector(out,h*Math.sin(k));v.push(q.x,q.y,q.z)}
+  }
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const k=i*(m+1)+j;ix.push(k,k+m+1,k+1,k+1,k+m+1,k+m+2)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals()
+  // Normals must point outward whichever way round the petal sits.
+  const N=g.attributes.normal,o=new T.Vector3(),q=new T.Vector3();let sum=0
+  for(let i=0;i<=n;i++){line.getPointAt(i/n,o);q.fromBufferAttribute(g.attributes.position,i*(m+1)).sub(o);sum+=q.x*N.getX(i*(m+1))+q.y*N.getY(i*(m+1))+q.z*N.getZ(i*(m+1))}
+  if(sum<0){for(let i=0;i<ix.length;i+=3)[ix[i],ix[i+1]]=[ix[i+1],ix[i]];g.setIndex(ix);g.computeVertexNormals()}
+  mesh(g,c,0,0,0)
  }
  if(id===0){
   for(let s of sides){
@@ -144,6 +162,7 @@ function make(id,wingman=false){
     g.computeVertexNormals()
     mesh(g,i%2?0xff8528:0xffc339,x,y,dep,1,1,1,-r)
     ball(i%2?0xea5f21:0xf59822,x+.142*a,y+.142*b,dep+.051,.189,.269,.151,-r)
+    root12(i%2?0xff8528:0xffc339,a,b)
    },(m,t,p)=>{
     const bend=.045*sin(2.4*t+i*.62)+.214*gape(p)-.086*chomp(p)
     m.quaternion.setFromAxisAngle(new T.Vector3(-b,a,0),bend)
@@ -215,7 +234,7 @@ function make(id,wingman=false){
    })
    circle(6,(a,b)=>ball(mint,.472*a,3.035,.472*b,.097,.061,.087))
    petal(mint,0,3.199,0,.116,.184,.116)
-  },(m,t,p)=>{let k=.047*sin(t*3)+.13*pulse(p,.04,.196,.232,.41);m.scale.set(1+k,1-k,1+k)})
+  },(m,t,p)=>{let k=.047*sin(t*3)+.13*pulse(p,.04,.196,.232,.41);m.position.y+=.35*k})
  }
  if(id===3){
   const fur=0xb84a1d, light=0xe77b34, cocoa=0x602b1c
@@ -424,6 +443,8 @@ function make(id,wingman=false){
  }
 
  const actor=new T.Group(),body=new T.Group()
+ // Nobody is ever squashed or stretched: whatever a movement asks for, the body keeps its size.
+ const still={get x(){return 1},get y(){return 1},get z(){return 1},set x(v){},set y(v){},set z(v){},set(){return this},multiplyScalar(){return this}}
  actor.add(body)
  const ground=bounds.min.y
  for(const m of [...root.children])body.add(m)
@@ -500,6 +521,16 @@ function make(id,wingman=false){
  }
  if(id===2){
   const arcs=[],spots=[]
+  // A diamond with soft edges and a raised middle, like the leaves of Snapbud.
+  const blade=new T.SphereGeometry(1,20,16)
+  {
+   const p=blade.attributes.position
+   for(let i=0;i<p.count;i++){
+    const y=p.getY(i),r=Math.hypot(p.getX(i),p.getZ(i))||1,w=Math.pow(1-Math.abs(y),.86),c=p.getX(i)/r,s=p.getZ(i)/r
+    p.setXYZ(i,.27*w*Math.sign(c)*Math.pow(Math.abs(c),1.25),.43*y,.09*w*s)
+   }
+   blade.computeVertexNormals()
+  }
   // All suction cups are drawn in two calls.
   const lips=new T.InstancedMesh(new T.TorusGeometry(.045,.016,7,12),material(mint),62)
   const holes=new T.InstancedMesh(new T.SphereGeometry(1,10,8).scale(.037,.037,.013),material(0x216489),62)
@@ -510,30 +541,34 @@ function make(id,wingman=false){
   }
   for(let j=0;j<7;j++){
    let a=sin((j+.5)*2*pi/7),b=cos((j+.5)*2*pi/7),side=Math.sign(a),grab=j===0||j===6
-   const line=rope(grab?0x996aea:0x7762ce,grab?.106:.078)
+   const thick=grab?.215:.185,line=rope(grab?0x996aea:0x7762ce,thick)
    const cups=Array.from({length:grab?10:6},()=>{
     const spot=new T.Object3D();spots.push(spot);return spot
    })
-   const tip=dot(actor,mint,0,0,0,.08)
+   const tip=piece(blade,0x5b2fa8);tip.name='tip'
    moves.push((t,p)=>{
     const base=body.position.y+1.596-ground,sw=.159*sin(t*2.45+j*1.41)
     const extent=grab?pulse(p,.114,.354,.74,.924):0
     const center=target.position,wrap=ease(p,.29,.41)
-    const pts=[V(.256*a,base,.226*b),V(.472*a,base-.489,.512*b),V(a*(.761+sw),base-1.042,.694*b+sw),V(a*(.734+sw),base-1.516+.135*sin(t*2+j),.872*b+sw),V(a*(.888+sw),base-1.605+.169*sin(t*2+j),.915*b+sw)]
+    const pts=[V(.256*a,base,.226*b),V(.472*a,base-.489,.512*b),V(a*(.761+sw),base-1.042,.694*b+sw),V(a*(.84+sw),base-1.4+.06*sin(t*2+j),.95*b+sw*.5),V(a*(1.17+sw),base-1.38+.09*sin(t*2+j),1.27*b+sw*.5)]
     if(grab){
      const dz=center.z,dy=center.y+.572
      pts[1].lerp(V(side*.52,base-.291,dz*.316),extent)
-     pts[2].lerp(V(side*.48,dy+.158,dz-.346),extent)
+     pts[2].lerp(V(side*.52,dy+.25,dz-.4),extent)
      pts[3].lerp(V(side*(.591-.254*wrap),dy,dz+.089),extent)
      pts[4].lerp(V(side*(.576-.508*wrap),dy+.079*side,dz+.311),extent)
     }
-    const curve=line(pts,.466)
-    tip.position.copy(pts[4])
+    const curve=line(pts,.5)
+    // The leaf-shaped point carries on in the direction of the tentacle.
+    const way=curve.getTangentAt(1)
+    tip.position.copy(pts[4]).addScaledVector(way,.2)
+    const flat=way.clone().cross(up).normalize()
+    tip.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(flat,way,flat.clone().cross(way)))
     cups.forEach((m,h)=>{
      let u=.189+.762*h/(cups.length-1),v=curve.getPointAt(u),axis=curve.getTangentAt(u)
      let dir=V(-a*.38,0,1).cross(axis).cross(axis).negate().normalize()
-     m.position.copy(v.addScaledVector(dir,(grab?.103:.077)*(1-.466*u)))
-     m.quaternion.setFromUnitVectors(V(0,0,1),dir);m.scale.setScalar(1-.433*u)
+     m.position.copy(v.addScaledVector(dir,thick*.96*(1-.5*u)))
+     m.quaternion.setFromUnitVectors(V(0,0,1),dir);m.scale.setScalar(1.75*(1-.45*u))
     })
    })
   }
@@ -561,7 +596,7 @@ function make(id,wingman=false){
   target.visible=!wingman&&actor.strength>.001
   target.scale.setScalar(actor.strength)
   target.position.set(0,id===4?-.5:0,[3.02,2.09,3.38,3.17,2.48][id])
-  if(!target.visible)target.position.z=0
+  if(actor.strength<=.001)target.position.z=0
   const pull=ease(p,.377,.716)-ease(p,.762,.979)
   if(id===2){
    target.position.z-=2.285*pull
@@ -601,7 +636,7 @@ function make(id,wingman=false){
     m.rotation.y=-s*.295
    }
   }
-  body.scale.set(1+squash*.43,1-squash+.012*sin(t*2.66),1+squash*.38)
+  still.set(1+squash*.43,1-squash+.012*sin(t*2.66),1+squash*.38)
   for(const fn of moves)fn(t,p)
  }
  actor.pose(0)

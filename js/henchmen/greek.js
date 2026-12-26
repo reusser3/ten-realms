@@ -1,0 +1,28 @@
+/* Greek and Roman henchmen: champions of the arena who have never lost and never spare anyone. How this works is at the top of henchmen.js. */
+Henchmen.add('greek', [
+  { id: 'bronzebull', n: 'Bronze Bull', no: 'N10', game: 'Three Gates', tag: 'The end of every maze', who: 'He was cast to guard a maze, and nobody he hunted ever found the way out. He does not chase. He waits at the only door.',
+    how: 'The Bull is locked behind one of the gates. The gates shuffle faster every round. Follow the right one and never stand in front of it when it opens.',
+    kind: 'beast', d: 2.07, hit: [.522], w: .28, head: 'bull head', tail: 'tail', own: ['Horn charge', 'Maze breaker'], far: 3.6,
+    sig: ['Hoof quake', 2.1, [.5], (b, u, k, t) => { const up = k.pulse(u, .1, .34, .42, .5); b.pivot.rotation.x -= .62 * up; b.pivot.position.y += .5 * up; k.head(b, .35 * up + .4 * k.pulse(u, .48, .52, .66, .85)); k.shake(b, t, 2 * k.pulse(u, .49, .51, .58, .72)); }],
+    lines: { enter: ['The gate is shut behind you.', 'I hear your heart. It is fast.'], threat: ['Run. It makes this better.', 'Every path leads to me.'], hurt: ['Bronze does not feel.'], win: ['Another one lost in the maze.'], lose: ['The maze... is still there.'] } },
+  { id: 'marblemunch', n: 'Marble Munch', no: 'N06', game: 'Discus Dodge', tag: 'He held up a temple. Then he let go', who: 'For a thousand years he carried the roof of a temple. The day he grew tired of it, he stepped aside and listened to it fall.',
+    how: 'He tears paving stones out of the floor and hurls them. They bounce off the walls. Dodge them, or catch one at the right moment and throw it back.',
+    kind: 'brute', d: 2.11, hit: [.645], w: .33, arms: ['palm-1', 'palm1'], own: ['Stone throw', 'Falling temple'], far: 3, r: 0,
+    sig: ['Pillar slam', 2.2, [.52], (b, u, k, t) => { const f = k.pulse(u, .4, .52, .66, .9); b.pivot.rotation.x += 1.12 * f - .22 * k.pulse(u, .06, .3, .36, .46); b.pivot.position.y += .25 * f; k.shake(b, t, 2 * k.pulse(u, .51, .53, .6, .7)); }],
+    lines: { enter: ['I carried a temple. I can carry you out.', 'Stand still. Stone does.'], threat: ['The roof always comes down.', 'You will crack before I do.'], hurt: ['A chip. Nothing more.'], win: ['Now you hold the roof.'], lose: ['Let it... fall.'] } },
+  { id: 'stormharpy', n: 'Storm Harpy', no: 'N09', game: 'Olive Raid', tag: 'She takes what she wants from above', who: 'She circles above a battle and waits until both sides are tired. Then the lightning starts, and it does not choose sides.',
+    how: 'She and her flock dive at your baskets in rows. Knock them back with your sling before they land. Three bolts always strike one after another.',
+    kind: 'fly', d: 2.61, hit: [.296, .486, .676], w: .17, wings: ['fan-1', 'fan1'], own: ['Triple bolt', 'Black storm'], far: 3,
+    sig: ['Screech dive', 1.9, [.55], (b, u, k) => { const up = k.pulse(u, 0, .25, .3, .52), dn = k.pulse(u, .34, .55, .58, .95); b.pivot.position.y += 1.5 * up - .35 * dn; b.pivot.position.z += 2.7 * dn; b.pivot.rotation.x += .95 * k.pulse(u, .32, .48, .52, .66) - .4 * up; k.wings(b, .9 * k.pulse(u, .32, .42, .5, .62)); }],
+    lines: { enter: ['The sky belongs to me.', 'I smelled fear. I followed it down.'], threat: ['Look up. Too late.', 'One bolt to warn you. Two to finish.'], hurt: ['You dare touch these wings?'], win: ['Nothing left to take.'], lose: ['The storm... will remember you.'] } },
+  { id: 'shieldback', n: 'Shieldback', no: 'N08', game: 'Boulder Hill', tag: 'Ten thousand arrows. Not one scratch', who: 'An old legion marched behind his shell and won every war. The legion is gone. He is still marching.',
+    how: 'Climb the hill while he tucks in and rolls down at you again and again. Jump him or press into the gaps in the wall, then ring the bell at the top.',
+    kind: 'beast', d: 1.86, hit: [.497], w: .2, head: 'helmet', own: ['Shield spin', 'Siege roll'], far: 3.4, enter: 'drop',
+    sig: ['Wall of iron', 2.3, [.62], (b, u, k, t) => { const q = k.pulse(u, .04, .2, .5, .62); b.pivot.position.z -= .5 * q; k.head(b, .5 * q); k.shake(b, t, q); const s = k.pulse(u, .54, .62, .7, .95); b.pivot.position.z += 1.5 * s; b.pivot.rotation.x += .22 * s; }],
+    lines: { enter: ['The line does not break.', 'I have buried better armies.'], threat: ['Hit me. Tire yourself out.', 'I only move forward.'], hurt: ['Again. I felt nothing.'], win: ['The march goes on.'], lose: ['Hold... the line...'] } },
+  { id: 'emberhydra', n: 'Ember Hydra', no: 'N07', game: 'Mirror, Mirror', tag: 'Three heads. One hunger', who: 'One head watches you, one head watches the exit, and one head never closes its eyes. They have never argued. They always want the same thing.',
+    how: 'Three heads fire slow beams, one after another. The crest that lights up fires next. Turn your shield to send each beam into the locks of the door.',
+    kind: 'beast', d: 2.93, hit: [.296, .498, .7], w: .2, head: ['neck-1', 'neck0', 'neck1'], own: ['Triple fire', 'Sea of fire'], far: 3, enter: 'rise', fall: 'front', flat: .5,
+    sig: ['Hydra lash', 2, [.36, .5, .64], (b, u, k) => { [-1, 0, 1].forEach((n, i) => { const a = .36 + i * .14, o = b.j['neck' + n]; o.rotation.x += -.45 * k.pulse(u, a - .24, a - .08, a - .06, a) + .95 * k.pulse(u, a - .06, a, a + .03, a + .2); }); b.pivot.position.z += .5 * k.pulse(u, .1, .34, .66, .95); }],
+    lines: { enter: ['We see you. We see you. We see you.', 'Choose a head to fear first.'], threat: ['Cut one down. Two are waiting.', 'We are never full.'], hurt: ['One of us felt that. Two of us are angry.'], win: ['We will share.'], lose: ['We grow back...'] } }
+]);
