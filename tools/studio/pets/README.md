@@ -115,6 +115,14 @@ Decided by Ethan:
 - **Rank up**: the pillar of light. Every rank opens something, every fifth rank at least two things. The list is `ROAD` in `page/more.js`; a star marks what still has to be made. Waiting for his OK on the list.
 - **Rules**: one number (rank); the same thing over and over gives less XP; a player loses XP when their ship sinks or they run out of health.
 
-My suggestions, not decided: 10% of the XP that the rank needs for a sunk ship and 5% for running out of health, no loss for a lost duel or mini game, and whether a player can drop a rank.
+Also decided: when a player has no XP left, they keep their rank. The monument looks and the list of what each rank opens are approved.
 
-Voices: the first ones were too robotic. `../audio/voices.py` makes new ones from a real human voice model saying invented words (Piper, LibriTTS, CC BY 4.0: credit it in `assets/CREDITS.md` if they go in the game). Not checked by ear. Waiting for his picks.
+My numbers, shown to him: 10% of the XP that the rank needs for a sunk ship and 5% for running out of health, no loss for a lost duel or mini game.
+
+Voices: he wants them cuter and quicker. The third set has eight small characters (Button, Bubble, Mochi, Pip, Peep, Giggle, Squeak, Gruff) and a parrot, in `../audio/voices/`. `../audio/voices.py` makes them (Piper with the LibriTTS voice, CC BY 4.0: credit it in `assets/CREDITS.md` if they go in the game). Waiting for his picks.
+
+## Build the ideas page from a fresh copy
+1. In `tools/studio`: run `bean.py` and all `realm_*.py` (they write `beans/`).
+2. In `tools/studio/pets`: `python3 make.py zoo1,zoo2,zoo3,zoo4,zoo5,zoo7,zoo8,zoo9` and `python3 riders.py`.
+3. In `tools/studio/audio`: `python3 pack_page.py`.
+4. Serve `tools/studio/pets/page/` from a web server.
