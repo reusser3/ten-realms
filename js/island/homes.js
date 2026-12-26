@@ -33,7 +33,7 @@ const Homes = (() => {
     const inside = (x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [e, f] = P[j]; if (b > z != f > z && x < (e - a) * (z - b) / (f - b) + a) c = !c; } return c; };
     const free = (x, z) => { for (let i = 0; i < 8; i++) { const a = i * .785, u = x + Math.cos(a) * .07, w = z + Math.sin(a) * .07; if (!inside(u, w) || taken(u, w)) return false; } return !taken(x, z); };
     const two = (a, ...more) => a && [a[0] * 2, a[1] * 2, ...more];
-    return { g, front, free, throne: q.throne && { x: 0, z: q.throne[1] * 2, y: (.036 * l + .14) * 2 }, bed: q.bed && { x: q.bed[0] * 2, z: q.bed[1] * 2, a: q.bed[2] }, closet: q.closet && { x: q.closet[0] * 2, z: q.closet[1] * 2, a: q.closet[2] },
+    return { g, front, free, inside, yard: t == 'yard', outline: P, gable: q.gable || 0, throne: q.throne && { x: 0, z: q.throne[1] * 2, y: (.036 * l + .14) * 2 }, bed: q.bed && { x: q.bed[0] * 2, z: q.bed[1] * 2, a: q.bed[2] }, closet: q.closet && { x: q.closet[0] * 2, z: q.closet[1] * 2, a: q.closet[2] },
       stands: t == 'market' ? [...q.stands.map(s => two(s, 0)), ...[0, 1, 2, 3].map(k => [(k - 1.5) * .84, -.95, 1])].map(([x, z, ship]) => ship ? [x, .455, z, 1] : [x, .166, z]) : [], stop() { dead = true; } };
   }
   /* Everything that grows on a home island, plus the lamps along its roads. Drawn in groups of the same kind. */

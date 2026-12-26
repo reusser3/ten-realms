@@ -36,9 +36,12 @@
 - In the great hall of every realm a player can sit on the throne, sleep in the bed and change at the closet.
 - Sleeping heals a player. When everyone who is online lies in bed at night, it is morning for everyone (`js/day.js`). A game in the background does not count. Each of them stores the number of that night (`my.nt`), so people who come later see the morning too.
 - At night lamps and windows shine, and more henchmen come out. All henchmen pay double at night.
-- Running on land: hold Shift on a computer, or tap the Run button on a phone. Players never get tired.
+- Running on land: hold Shift on a computer, or tap the Run button on a phone. Players never get tired. Jumping: space bar, or the Jump button (`hop` in `js/player.js`; others get `j`).
+- Inside a building the camera walks with you and the room fills the whole screen: walls, ceiling and a door around you (`js/island/shells.js`). Training yards are outdoors, with grass, plants and the sky around them.
+- Fog lies on the water under the Sky islands, which float.
 
 ## Decided, not built yet
+- Weapons: every realm gets ten, five for close up and five for far away. Ethan looks at them in the studio first. Then they go into the game: players buy or weld them in the workshop, and use them in the training yard and in the mini games of the Arena.
 - The plan, in this order: 1) weapons for every realm; 2) critters for every realm, designed in the studio; 3) food to eat and fishing; 4) training, and a purpose for every building.
 - Food changes from something you build with into something you eat to heal. Later it comes from critters (different in every realm, fight them and eat them) and from fishing. The farm island stays for now.
 - Buildings no longer cost food then. They cost the special goods of the realms instead, so players trade.
@@ -63,6 +66,7 @@
 | `js/island/kit.js` | Shapes, free models, materials, and joining pieces so phones stay fast |
 | `js/island/realms.js` | Colors and names of each realm |
 | `js/island/homes.js` | Buildings, plants and rooms: loading, the sharp and light versions, and where you can walk in a room |
+| `js/island/shells.js` | Walls, ceiling and door around a room, and what surrounds a training yard |
 | `js/island/ship.js` | Ships: loading, prices, strengths, and what damage and repairs cost |
 | `js/island/people.js` | Player characters: loading, looks, costumes and prices |
 | `js/island/arena.js` | The Arena and the whirlpool |
