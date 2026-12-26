@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mushroom forest henchmen</title>
+<meta name="claude:search" content="A 3D character studio for the five Mushroom forest henchmen of the Ten Realms game. Pick a henchman, press a button to see a funny move with its spoken line, or play the pattern the henchman follows in its mini game at three levels. A peach sky over a grassy stage, with dark green below. A character viewer or animation gallery.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#17382c;--deep:#0f281f;--ink:#fdf5dc;--soft:#c3d8b8;--sun:#ffc339;--cap:#e7443d;--dark:#2a1710}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(26px,4vw,38px);font-weight:800}h2{font-size:clamp(30px,5vw,46px);font-weight:800}h3{font-size:20px;font-weight:800;color:var(--sun);margin-bottom:8px}p{margin:0;max-width:66ch}
+.band{padding:clamp(20px,3.5vw,44px) max(16px,calc((100% - 1160px)/2))}
+button{border:0;border-radius:14px;min-height:46px;padding:9px 15px 7px;font-size:16px;font-weight:600;color:var(--ink);background:#28543f;cursor:pointer}button:hover{background:#33694f}button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}button[aria-pressed=true]{background:var(--sun);color:var(--dark)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding-top:18px!important;padding-bottom:14px!important}
+#pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+#pick button{padding:0 2px 6px;font-size:clamp(12.5px,2.1vw,16px);display:grid;justify-items:center;align-content:start;line-height:1.05}#pick img{width:min(100%,104px);aspect-ratio:1;display:block}
+</style>
+<header class="band"><h1>Mushroom forest henchmen</h1><nav id="pick" aria-label="Henchmen"></nav></header>
+<style>
+#stage{position:relative;background:linear-gradient(#ff9d63,#ffd59a 62%,#ffe6b8)}
+#stage canvas{display:block;width:100%;height:clamp(330px,56vh,560px);touch-action:pan-y;cursor:grab}
+#say{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100% - 28px));background:#fffaf0;color:var(--dark);font-weight:800;font-size:clamp(16px,2.4vw,20px);line-height:1.25;padding:11px 18px;border-radius:20px;text-align:center;box-shadow:0 5px 0 #0002}#say:empty,#cue:empty{display:none}
+#say::after{content:"";position:absolute;left:50%;bottom:-11px;border:12px solid transparent;border-top-color:#fffaf0;border-bottom:0;transform:translateX(-50%)}
+#cue{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--cap);color:#fff;font:800 clamp(20px,4vw,30px)/1 "Baloo 2",system-ui;padding:12px 22px 8px;border-radius:16px;white-space:nowrap}#cue.safe{background:#2f8f4e}
+#bar{height:14px;background:var(--deep);position:relative}#bar i{position:absolute;top:0;bottom:0;min-width:2px;border-right:1px solid var(--deep)}#bar b{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:#fff;border-radius:2px}
+</style>
+<div id="stage"><canvas aria-label="3D henchman, drag to turn"></canvas><div id="say" aria-live="polite"></div><div id="cue"></div></div><div id="bar" aria-hidden="true"></div>
+<style>
+#ctl{background:var(--deep);padding-top:18px;padding-bottom:20px;display:grid;gap:18px}.row{display:flex;flex-wrap:wrap;gap:8px}#go{background:var(--cap);color:#fff}
+#who{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px clamp(24px,5vw,64px)}#tag{color:var(--sun);font-weight:800;font-size:19px;margin:4px 0 14px}#who p+p{margin-top:10px}
+#lv{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}#lv li{display:grid;grid-template-columns:74px 1fr;gap:10px}#lv b{color:var(--sun)}
+#lines{background:var(--sun);color:var(--dark)}#lines h3{color:var(--dark)}#lines>h2{margin-bottom:18px}#ln{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 36px}#ln p{padding:7px 0;border-top:2px solid #2a171026;font-weight:700}
+@media(max-width:640px){#who{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="ctl" class="band"><div><h3>Moves</h3><div class="row" id="acts"></div></div>
+<div><h3>Watch the mini game pattern</h3><div class="row"><button id="lv0">Easy</button><button id="lv1">Normal</button><button id="lv2">Hard</button><button id="go">Play 45 seconds</button></div></div></section>
+<section id="who" class="band"><div><h2 id="nm"></h2><p id="tag"></p><p id="bio"></p><p id="qk"></p></div><div><h3 id="gm"></h3><p id="how"></p><ul id="lv"></ul></div></section>
+<section id="lines" class="band"><h2>What they say</h2><div id="ln"></div></section>
+<script src="../../vendor/three.min.js"></script>
+<script src="../../js/henchmen/henchmen.js"></script>
+<script src="../../js/henchmen/mushroom-models.js"></script>
+<script src="../../js/henchmen/mushroom.js"></script>
+<script>{
+const T = THREE, $ = i => document.getElementById(i), cast = Henchmen.list('Mushroom forest'), cv = document.querySelector('canvas'), TAU = Math.PI * 2, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NAMES = { idle: 'Stand', enter: 'Enter', stomp: 'Stomp', double: 'Double stomp', taunt: 'Taunt', snap: 'Snap', hurt: 'Get hit', oops: 'Oops!', win: 'Win', lose: 'Lose', pop: 'Pop up', fake: 'Fake', wrong: 'Wrong way', bonk: 'Get bonked', puff: 'Puff', hiccup: 'Hiccup', sleep: 'Sleep', mumble: 'Mumble', stir: 'Wake up', spot: 'Catch you', sow: 'Plant', sowall: 'Triple dive' };
+const COLOR = { stomp: '#ff7d3a', double: '#e7443d', puff: '#a98bff', hiccup: '#79f3d8', pop: '#ff7d3a', wrong: '#ffc339', fake: '#6d8a70', sleep: '#3f7f5c', mumble: '#8fcf8a', stir: '#ffc339', wake: '#e7443d', sow: '#ff7d3a', sowall: '#e7443d', taunt: '#8fcf8a', oops: '#8fcf8a' };
+const CUE = { stomp: ['Jump!'], double: ['Jump, jump!'], taunt: ['Bowing: safe', 1], puff: ['Stand in the gap'], hiccup: ['Dodge the hiccup!'], pop: ['Bonk him!', 1], wrong: ['Backwards! Double points', 1], fake: ['Fake! Wait'], sleep: ['Sneak...', 1], mumble: ['Only mumbling, keep going', 1], stir: ['Bubble popped!'], wake: ['FREEZE!'], sow: ['Stomp the brambles'], sowall: ['Three at once!'], oops: ['Crash! All clear', 1] };
+const R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true }); R.outputEncoding = T.sRGBEncoding; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.setPixelRatio(Math.min(2, devicePixelRatio));
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, .1, 90), C = c => new T.Color(c).convertSRGBToLinear(); scene.add(new T.HemisphereLight(0xfffaff, 0xffd7b6, .62));
+const sun = new T.DirectionalLight(0xfff1dc, .92); sun.position.set(-5, 9, 6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 }); sun.shadow.normalBias = .03; scene.add(sun); const rim = new T.DirectionalLight(0xffebc8, .35); rim.position.set(4, 4, -5); scene.add(rim);
+const add = (g, c, x, y, z) => { const m = new T.Mesh(g, new T.MeshStandardMaterial({ color: C(c), roughness: .9 })); m.position.set(x, y, z); m.receiveShadow = m.castShadow = true; scene.add(m); return m; };
+const lawn = add(new T.CircleGeometry(26, 64).rotateX(-Math.PI / 2), '#8fc04f', 0, -.02, 0); lawn.castShadow = false; add(new T.CircleGeometry(4.4, 64).rotateX(-Math.PI / 2), '#a5cf63', 0, -.01, 0).castShadow = false;
+for (const [x, z, k, c] of [[-6.5, -5, 1.5, '#e7443d'], [-4.6, -7, .9, '#ff9a3d'], [6.8, -5.5, 1.8, '#b0567f'], [4.9, -7.5, 1, '#e7443d'], [-10, -9, 2.6, '#ff9a3d'], [10.5, -10, 2.8, '#e7443d'], [3.4, -14, 2, '#b0567f']]) { add(new T.CylinderGeometry(.32 * k, .42 * k, 1.7 * k, 18), '#f4e6c8', x, .85 * k, z); add(new T.SphereGeometry(1.15 * k, 28, 12, 0, TAU, 0, Math.PI / 2), c, x, 1.55 * k, z).scale.y = .8; for (let i = 0; i < 5; i++) { const a = i * 1.25 + x; add(new T.SphereGeometry(.17 * k, 12, 8), '#fff6e2', x + Math.cos(a) * .72 * k, 2.2 * k, z + Math.sin(a) * .72 * k).scale.y = .6; } }
+const hole = add(new T.CircleGeometry(1.32, 40).rotateX(-Math.PI / 2), '#4a2c1c', 0, .005, 0), lip = add(new T.TorusGeometry(1.36, .13, 10, 40).rotateX(Math.PI / 2), '#7a4a2c', 0, .02, 0);
+let h, id, turn = 0, drag = null, level = 1, run = null, sayT = 0, waves = [], last = 0, seed = 7;
+const talk = kind => { const s = h.say(kind); $('say').textContent = s; sayT = s ? 3.6 : 0; }, cue = a => { const c = CUE[a] || ['']; $('cue').textContent = c[0]; $('cue').className = c[1] ? 'safe' : ''; };
+/* A ring on the floor. Puffbell's rings have a gap in them. */
+function wave(o) { const gap = o.wide && id == 'puffbell' ? o.wide * TAU / 12 : 0, start = o.gap ? o.gap * TAU / 12 : 0, one = o.lane != null; const g = new T.RingGeometry(.9, 1, 60, 1, one ? o.lane * TAU / 12 : start + gap, one ? TAU / 12 : TAU - gap).rotateX(-Math.PI / 2), m = new T.Mesh(g, new T.MeshBasicMaterial({ color: C(id == 'puffbell' ? '#8a5cff' : '#fff3c4'), transparent: true, opacity: .9, side: T.DoubleSide, depthWrite: false })); m.position.y = .03; scene.add(m); waves.push({ m, r: .5, v: o.speed || 4 }); }
+function glow(o) { const g = new T.CircleGeometry(4.4, 24, o.lane != null ? o.lane * TAU / 12 : o.gap * TAU / 12, (o.wide || 1) * TAU / 12).rotateX(-Math.PI / 2), m = new T.Mesh(g, new T.MeshBasicMaterial({ color: C(o.lane != null ? '#e7443d' : '#eaffb0'), transparent: true, opacity: .5, depthWrite: false })); m.position.y = .015; scene.add(m); waves.push({ m, life: o.lane != null ? .5 : 1.15 }); }
+const clear = () => { for (const w of waves) { scene.remove(w.m); w.m.geometry.dispose(); } waves = []; };
+const land = o => ({ hit: () => { if (id == 'snapbud') wave(o); else if (id == 'puffbell') wave(o); } });
+const TALK = { enter: 'enter', taunt: 'taunt', hurt: 'hurt', bonk: 'hurt', oops: 'oops', wrong: 'oops', win: 'win', lose: 'lose', sleep: 'sleep', mumble: 'sleep', spot: 'spot' };
+function act(a) { stop(); const o = { speed: 4, gap: 7, wide: 3 }; if (a == 'hiccup') { delete o.gap; delete o.wide; o.lane = 9; } h.play(a, { ...(['stomp', 'double', 'puff', 'hiccup'].includes(a) ? land(o) : {}), who: 0 }); if (TALK[a]) talk(TALK[a]); else $('say').textContent = ''; mark(a); }
+const mark = a => { for (const b of $('acts').children) b.setAttribute('aria-pressed', b.dataset.a == a); };
+function stop() { run = null; clear(); $('cue').textContent = ''; $('go').textContent = 'Play 45 seconds'; $('bar').querySelector('b')?.remove(); }
+function bar() { const p = Henchmen.plan(id, level, seed); $('bar').innerHTML = p.map(m => `<i style="left:${m.t / 45 * 100}%;width:${(m.d || h.cast.acts[m.act].d) / 45 * 100}%;background:${COLOR[m.act]}"></i>`).join(''); for (let i = 0; i < 3; i++) $('lv' + i).setAttribute('aria-pressed', i == level); return p; }
+function start() { if (run) { stop(); h.play('idle'); mark('idle'); return; } stop(); $('say').textContent = ''; run = { p: bar(), t: 0, i: 0 }; $('bar').append(document.createElement('b')); $('go').textContent = 'Stop'; h.play(id == 'tunneler' ? 'hidden' : 'idle'); $('stage').scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); }
+function step(dt) { run.t += dt; $('bar').querySelector('b').style.left = Math.min(100, run.t / 45 * 100) + '%';
+  while (run && run.i < run.p.length && run.p[run.i].t <= run.t) { const m = run.p[run.i++]; h.play(m.act, { ...(m.d ? { d: m.d } : {}), ...(m.speed || m.lane != null ? land(m) : {}), who: m.who, end: id == 'tunneler' ? () => h.play('hidden') : null }); if (id == 'puffbell') glow(m); cue(m.act); mark(m.act); if (['taunt', 'oops', 'wrong', 'mumble'].includes(m.act)) talk(TALK[m.act]); }
+  if (run.t >= 45) { stop(); h.play('win'); talk('win'); mark('win'); } }
+function choose(i) { stop(); h && h.free(); id = i; h = Henchmen.make(i); scene.add(h.g); turn = i == 'nutmeg' ? -.25 : 0; hole.visible = lip.visible = i == 'tunneler'; const c = h.cast; for (const b of $('pick').children) b.setAttribute('aria-pressed', b.dataset.a == i);
+  $('nm').textContent = c.n; $('tag').textContent = c.tag; $('bio').textContent = c.who; $('qk').textContent = c.quirk; $('gm').textContent = 'Mini game: ' + c.game; $('how').textContent = c.how; $('lv').innerHTML = c.levels.map((l, j) => `<li><b>${Henchmen.LEVELS[j]}</b><span>${l}</span></li>`).join('');
+  $('acts').innerHTML = Object.keys(c.acts).filter(a => NAMES[a]).map(a => `<button data-a="${a}">${NAMES[a]}</button>`).join('');
+  const K = { enter: 'Saying hello', taunt: 'Teasing', sleep: 'Asleep', spot: 'Catching you', hurt: 'Getting hit', oops: 'Messing up', win: 'Winning', lose: 'Losing' }; $('ln').innerHTML = Object.keys(c.lines).map(k => `<div><h3>${K[k]}</h3>${c.lines[k].map(l => `<p>${l}</p>`).join('')}</div>`).join('');
+  bar(); act('enter'); }
+function view(w, hh) { cam.aspect = w / hh; const wide = id == 'berrybat' ? 6.2 : 4.6, tall = 5.1, f = Math.tan(cam.fov * Math.PI / 360), d = Math.max(tall / 2 / f, wide / 2 / f / cam.aspect); cam.position.set(0, 1.7 + d * .3, d * .96); cam.lookAt(0, 1.72, 0); cam.updateProjectionMatrix(); }
+/* Small pictures for the buttons */
+R.setPixelRatio(1); R.setSize(208, 208, false); const mist = scene.children.filter(o => o.isMesh); mist.forEach(o => o.visible = false); $('pick').innerHTML = cast.map(c => `<button data-a="${c.id}"><img alt="">${c.n}</button>`).join('');
+cast.forEach((c, i) => { const m = Henchmen.make(c.id); scene.add(m.g); m.g.rotation.y = -.25; const w = c.id == 'berrybat' ? 23 : c.id == 'tunneler' ? 9.5 : c.id == 'snapbud' ? 13 : 12; cam.aspect = 1; cam.fov = 20; cam.position.set(0, c.id == 'berrybat' ? 3.6 : 2.7, c.id == 'berrybat' ? 15 : w * .92); cam.lookAt(0, c.id == 'berrybat' ? 1.9 : c.id == 'tunneler' ? 1.15 : c.id == 'snapbud' ? 1.65 : 1.5, 0); cam.updateProjectionMatrix(); R.render(scene, cam); $('pick').children[i].firstChild.src = cv.toDataURL(); m.free(); });
+mist.forEach(o => o.visible = true); cam.fov = 28; R.setPixelRatio(Math.min(2, devicePixelRatio));
+$('pick').onclick = e => { const b = e.target.closest('button'); b && choose(b.dataset.a); }; $('acts').onclick = e => { const b = e.target.closest('button'); b && act(b.dataset.a); }; for (let i = 0; i < 3; i++) $('lv' + i).onclick = () => { const on = !!run; stop(); level = i; bar(); on && start(); }; $('go').onclick = start;
+cv.onpointerdown = e => { drag = [e.clientX, turn]; cv.setPointerCapture(e.pointerId); }; cv.onpointermove = e => { if (drag) turn = drag[1] + (e.clientX - drag[0]) * .011; }; cv.onlostpointercapture = () => drag = null;
+function draw(dt) { if (run) step(dt); h.tick(dt); h.g.rotation.y = turn; if (sayT > 0 && (sayT -= dt) <= 0) $('say').textContent = '';
+  waves = waves.filter(w => { if (w.v) { w.r += w.v * dt; w.m.scale.set(w.r, 1, w.r); w.m.material.opacity = Math.min(.9, (5.4 - w.r) * .8); } else w.life -= dt; const on = w.v ? w.r < 5.3 : w.life > 0; if (!on) { scene.remove(w.m); w.m.geometry.dispose(); } return on; });
+  const w = cv.clientWidth, hh = cv.clientHeight, p = R.getPixelRatio(); if (cv.width != Math.floor(w * p) || cv.height != Math.floor(hh * p)) R.setSize(w, hh, false); view(w, hh); R.render(scene, cam); }
+choose('snapbud'); window.studio = { choose, act, draw, start, stop, get h() { return h; } };
+if (!location.hash.includes('frames')) requestAnimationFrame(function loop(t) { const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; draw(dt); requestAnimationFrame(loop); });
+}</script></body></html>

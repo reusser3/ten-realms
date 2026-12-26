@@ -26,6 +26,7 @@
 - Home islands are invite only.
 - The Leviathan passes by on a ring between the islands and dives under ships. Every 20 minutes it surfaces to fight for 5 minutes. Hits from everyone add up (`lv`). It gives 4 scales and 60 credits.
 - Henchmen belong to each player alone: drowned pirates, anglerfish hunters, siren wraiths (at sea) and crab brutes (on islands). They appear at 2, 3, 4 and 5 building levels, and give a scale. Attacks always show a red circle first.
+- Every realm also gets five mini game henchmen (50 in all). Each one stars in one Player vs NPC game, and does the same moves for every player. They are not the four henchmen of the open world. Every realm's five have their own feel: the Mushroom forest is fun and goofy, the Volcano forge will be tough and menacing. The Mushroom forest is done: Snapbud, Truffle Tunneler, Puffbell, Nutmeg and the Berry Bats.
 - Every realm has five ships: a free starter and four for 300, 800, 2,000 and 5,000 credits, sold on the counter of the market. Ships are bought, not upgraded. Each has its own toughness, speed, cargo and weapons (1 to 10). A better ship is how a player gets stronger at sea. Sky ships float above the water and Undersea ships are submarines.
 - A saved ship is its id (`my.ship`). Owned ships are in `my.ships`, and damage is kept per ship in `my.dmg`. Others get the id (`sh`) and the hull (`hp`). Players switch ships at their own dock with the Ship button.
 - Damage to a ship stays until it is repaired at the own dock, for timber and credits. A ship that runs out of health sends its player home with half of the cargo lost and the ship patched up halfway.
@@ -67,6 +68,7 @@
 | `js/island/people.js` | Player characters: loading, looks, costumes and prices |
 | `js/island/arena.js` | The Arena and the whirlpool |
 | `js/island/beasts.js` | Shapes of the Leviathan and its henchmen |
+| `js/henchmen/` | The mini game henchmen: how to use them is at the top of `henchmen.js`. Per realm one file with shapes and one with moves, lines and game patterns. Review them at `tools/studio/mini-henchmen.html` |
 | `js/island/setting.js` | What surrounds the world: the wooden table or open ocean, and clouds on the map |
 | `js/state.js` | Player data and saving |
 | `js/world.js` | 3D scene, islands, sea, labels, and what is drawn sharp or light (`detail`) |
