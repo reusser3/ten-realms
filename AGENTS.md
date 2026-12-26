@@ -34,6 +34,7 @@
 - Crates and target rafts are separate for every player.
 
 ## Decided, not built yet
+- All buildings get new sculpted shapes, made like the characters and ships (`build.py` and `build_*.py` in `tools/studio`). Ethan looks at them in the studio first. They go into the game when all ten realms are done.
 - One special good that only each realm makes, and trading. Big upgrades should need goods from other realms.
 - Agreed duels between players, and more mini games at the Arena.
 
