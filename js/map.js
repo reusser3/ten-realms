@@ -19,7 +19,7 @@ const homeOf=r=>LANDS[1+r],arena=LANDS[0];
 const toWorld=(l,x,z)=>[l.x+x*l.S,l.z+z*l.S];
 /* Shore distance from the middle in direction a, in island units. rim() is 0 in the middle and about 1 at the shore. */
 const edge=(l,a)=>l.R0*(.88+.26*Kit.fbm(Math.cos(a)*1.5+l.k*9+4,Math.sin(a)*1.5+l.k*5+4));
-const SKY=8,VOLCANO=7,CONE={x:-2.95,z:-2.75,r:1.95},ARENA_Y=7,/* the round stage in the Arena, and where you arrive */STAGE_R=4.2,GATE_Z=10.6;
+const SKY=8,VOLCANO=7,CONE={x:-2.95,z:-2.75,r:1.95},ARENA_Y=7,/* the round stage in the Arena */STAGE_R=4.2;
 /* How far the stage floor is raised or lowered at a spot. js/island/arena.js sets it, because the stage changes shape. */
 let stageLift=()=>0;
 /* Height in island units */

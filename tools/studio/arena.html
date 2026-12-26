@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ten Realms arena studio</title>
-<meta name="claude:search" content="A 3D studio for the Arena of the family game Ten Realms: the dark temple of the Leviathan above a whirlpool. You turn and zoom the temple, jump to its parts, change the stage into nine shapes, walk through it at player height with ten players on the stage, and mark each part as good or needing a change, with notes.">
+<meta name="claude:search" content="A 3D studio for the Arena of the family game Ten Realms: the dark temple of the Leviathan above a whirlpool. You turn and zoom the temple, jump to its parts, ride the whirlpool up through the opening stage, walk around at player height with ten players on the stage, and mark each part as good or needing a change, with notes.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
 /* One tool: the real arena from the game files in 3D, with the parts and notes under it (beside it on a wide screen). */
@@ -27,11 +27,10 @@ textarea{width:100%;min-height:84px;font-size:16px;border:0;border-radius:12px;p
 @media(min-width:900px){body{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100vh;overflow:hidden}#stage{height:100vh}#side{height:100vh;overflow:auto}}
 </style>
 <main id="stage"><canvas id="c" aria-label="The Arena in 3D. Drag to turn, scroll or pinch to zoom."></canvas><h1 id="name">The Arena</h1>
-<div id="tools"><button id="bwalk" aria-pressed="false">Walk inside</button><button id="bten" aria-pressed="true">10 players</button><button id="bspin" aria-pressed="false">Turn slowly</button></div>
+<div id="tools"><button id="bride">Ride up</button><button id="bwalk" aria-pressed="false">Walk inside</button><button id="bten" aria-pressed="true">10 players</button><button id="bspin" aria-pressed="false">Turn slowly</button></div>
 <div id="stick" hidden><i></i></div><div id="tip"></div><div id="wait" role="status"><span id="wtext">Building the temple…</span><div><i id="wbar"></i></div></div></main>
 <section id="side">
 <div><h2>Parts of the temple</h2><div class="set" id="parts"></div></div>
-<div><h2>Shapes of the stage</h2><div class="set" id="shapes"></div></div>
 <div id="note"><h2 id="nname"></h2><p id="nabout"></p><div class="row"><button id="good">Good</button><button id="change">Needs a change</button></div><label>What would you change?<textarea id="text" maxlength="3000"></textarea></label><p class="dim" id="save" role="status">Loading your notes…</p></div>
 <label><b>Anything else for the Arena</b><textarea id="ideas" maxlength="3000" style="background:var(--soft)"></textarea></label>
 </section>
@@ -45,27 +44,28 @@ textarea{width:100%;min-height:84px;font-size:16px;border:0;border-radius:12px;p
 <script src="js/map.js"></script>
 <script src="js/island/people.js"></script>
 <script src="js/island/realms.js"></script>
+<script src="js/island/ship.js"></script>
 <script src="js/island/setting.js"></script>
 <script src="js/island/arena.js"></script>
 <script src="js/world.js"></script>
+<script src="js/lift.js"></script>
 <script>
 /* What the arena code expects from the rest of the game */
-const pos={x:0,z:30},players={},me=-1,my={wins:0},far=false,view='play';
+const pos={x:0,z:30},players={},me=-1,my={wins:0},far=false,view='play',eye={yaw:0};
 const toast=()=>{},flat=g=>{g.traverse(o=>o.castShadow=false);return g};
 let shadeTex=null;function blob(w,h){shadeTex=shadeTex||Kit.canvas((x,n)=>{const g=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);g.addColorStop(0,'#000a');g.addColorStop(.6,'#0006');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,n,n)},64,64);const m=new T.Mesh(new T.PlaneGeometry(w,h).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:shadeTex,transparent:true,depthWrite:false}));m.renderOrder=2;scene.add(m);return m}
 {
 /* A part: name, what it is, and where the camera looks from: target, turn, tilt, distance */
 const PARTS={
- whole:['Whole temple','The dark temple of the Leviathan, on a floating rock over a whirlpool. Four chains hold it to the sea.',[0,8.3,0],-.48,.32,36],
- ship:['From your ship','About what you see when you sail up to it.',[0,6.5,0],0,.02,34],
- gate:['Gate','You arrive here. Two clawed pillars, a black road, and the back of the Leviathan as the arch.',[0,9.4,10.5],.22,.06,11.5],
+ whole:['Whole temple','The dark temple of the Leviathan, on a floating rock over a whirlpool.',[0,8.3,0],-.48,.32,36],
+ ship:['From your ship','About what you see when you sail up to it. From here you leap into the whirlpool.',[0,6.5,0],0,.02,34],
+ gate:['Gate','A lookout over the sea. Two clawed pillars, a black road, and the back of the Leviathan as the arch.',[0,9.4,10.5],.22,.06,11.5],
  head:['Leviathan head','It looks down at the stage from the north side.',[0,10.6,-8.4],.42,-.04,8.5],
- floor:['Stage and floor','The round stage for every mini game, with a ring of glowing letters around it.',[0,7.2,0],0,.72,14],
+ floor:['Stage and floor','The round stage for every mini game. The tiles in the middle fly apart when someone rides up or down.',[0,7.2,0],0,.72,14],
  crowd:['Crowd and banners','Three steps of people, fire bowls, and a banner and a great fang for every realm.',[6.6,9,-5.2],-.9,.06,10.5],
  body:['Leviathan body','It lies on the wall all the way around, from the head to the tip of the tail.',[10.5,10.4,-2],1.0,.42,11],
- under:['Underside','Hanging rock, crystals, chains and the whirlpool.',[0,3.2,0],1.45,-.02,29]};
-const ABOUT={temple:'The normal floor, with a glowing sign.',comb:'Hex Rush uses this one.',mound:'Low steps that you can walk up.',pit:'Sinks toward a glowing middle.',islands:'Seven islands over deep water.',bridges:'Six narrow bridges over deep water.',pillars:'Columns of different heights.',maze:'Walls with gaps between them.',crown:'A fenced ring with a red middle.'};
-const items={};for(const k in PARTS)items['part-'+k]={n:PARTS[k][0],d:PARTS[k][1],v:PARTS[k]};for(const k in Colosseum.SHAPES)items['shape-'+k]={n:Colosseum.SHAPES[k].n,d:ABOUT[k]||'',s:k};
+ under:['Underside','Hanging rock and crystals, the shaft you ride up through, and the whirlpool.',[0,3.2,0],1.45,-.02,29]};
+const items={};for(const k in PARTS)items['part-'+k]={n:PARTS[k][0],d:PARTS[k][1],v:PARTS[k]};items.ride={n:'Whirlpool ride',d:'Leap off your ship, spiral into the middle, rise through the rock and land on the stage. Tap Ride up to try it.',v:[0,0,[0,1,6],.3,.3,27]};
 let at='part-whole',walk=false,ten=true,spin=false,ready=false;
 const orbit={yaw:-.48,tilt:.32,d:36,t:new T.Vector3(0,8.3,0)},goal={yaw:-.48,tilt:.32,d:36,t:new T.Vector3(0,8.3,0)},me3={x:0,z:10.4,a:Math.PI,yaw:0,pitch:.2,y:null,zoom:1,cam:1.55},keys={},stick={x:0,y:0,id:null};
 const coarse=matchMedia('(pointer:coarse)').matches;
@@ -75,14 +75,17 @@ let db=null,data={},busy={},timers={},loaded=false;const status=s=>$('save').tex
 async function send(id){if(busy[id])return busy[id]=2;busy[id]=1;try{do{busy[id]=1;status('Saving…');await db.doc('arena/'+id).set(JSON.parse(JSON.stringify(data[id])))}while(busy[id]==2);status('Saved')}catch(e){status('Not saved. Check the connection, then change it again.')}busy[id]=0}
 function put(id,o){data[id]={...data[id],...o,t:Date.now()};marks();if(!db)return status('Notes cannot be saved in this view. Tell Claude in the chat instead.');clearTimeout(timers[id]);timers[id]=setTimeout(()=>send(id),500)}
 function marks(){for(const b of document.querySelectorAll('.set button')){b.setAttribute('aria-pressed',b.dataset.id==at);b.className=data[b.dataset.id]?.v||''}for(const v of['good','change'])$(v).setAttribute('aria-pressed',data[at]?.v==v)}
-function panel(){const o=items[at];$('nname').textContent=o.n;$('nabout').textContent=o.d;$('text').value=data[at]?.note||'';$('text').disabled=$('good').disabled=$('change').disabled=$('ideas').disabled=!loaded;$('name').textContent=walk?'Walking inside':o.n;$('bwalk').setAttribute('aria-pressed',walk);$('bwalk').textContent=walk?'Stop walking':'Walk inside';$('bspin').hidden=walk;$('bten').setAttribute('aria-pressed',ten);$('bspin').setAttribute('aria-pressed',spin);
- $('tip').textContent=walk?coarse?'Left thumb walks, right thumb looks around':'W A S D to walk, drag to look around':coarse?'Drag to turn, pinch to zoom, two fingers to move':'Drag to turn, scroll to zoom, right drag to move';marks()}
+function panel(){const o=items[at];$('nname').textContent=o.n;$('nabout').textContent=o.d;$('text').value=data[at]?.note||'';$('text').disabled=$('good').disabled=$('change').disabled=$('ideas').disabled=!loaded;$('bride').textContent=Lift.on?'Skip':walk?'Ride down':'Ride up';$('bwalk').hidden=Lift.on;$('name').textContent=Lift.on?'Whirlpool ride':walk?'Walking inside':o.n;$('bwalk').setAttribute('aria-pressed',walk);$('bwalk').textContent=walk?'Stop walking':'Walk inside';$('bspin').hidden=walk||Lift.on;$('bten').setAttribute('aria-pressed',ten);$('bspin').setAttribute('aria-pressed',spin);
+ $('tip').hidden=Lift.on;$('tip').textContent=walk?coarse?'Left thumb walks, right thumb looks around':'W A S D to walk, drag to look around':coarse?'Drag to turn, pinch to zoom, two fingers to move':'Drag to turn, scroll to zoom, right drag to move';marks()}
 function look(v){const w=()=>innerWidth/innerHeight<.8||$('stage').clientWidth/$('stage').clientHeight<1.05?1.3:1;goal.t.set(...v[2]);goal.yaw=orbit.yaw+Math.atan2(Math.sin(v[3]-orbit.yaw),Math.cos(v[3]-orbit.yaw));goal.tilt=v[4];goal.d=v[5]*w();if(calm){orbit.t.copy(goal.t);Object.assign(orbit,{yaw:goal.yaw,tilt:goal.tilt,d:goal.d})}}
-function pick(id){at=id;document.querySelector(`[data-id="${id}"]`).scrollIntoView({block:'nearest',inline:'center',behavior:calm?'auto':'smooth'});const o=items[id];if(o.s){Colosseum.stage(o.s);if(!walk)look([0,0,[0,7.1,0],0,.78,13])}else if(walk)setWalk(false);if(o.v)look(o.v);panel()}
+function pick(id){if(Lift.on)return;at=id;document.querySelector(`[data-id="${id}"]`).scrollIntoView({block:'nearest',inline:'center',behavior:calm?'auto':'smooth'});const o=items[id];if(walk)setWalk(false);look(o.v);panel()}
+/* The ride, with the same code as in the game. The ship waits at the edge of the whirlpool. */
+const SHIP={x:5.5,z:20.5,a:.5},onShip=()=>{const h=ship.userData.size.helm;ship.updateMatrixWorld();const v=ship.localToWorld(new T.Vector3(...h));return{x:v.x,y:v.y,z:v.z}};
+function rideNow(){if(Lift.on)return Lift.skip();const b=Math.atan2(SHIP.z,SHIP.x);if(walk){eye.yaw=me3.yaw;Lift.start(false,{x:me3.x,y:ground(me3.x,me3.z),z:me3.z,a:me3.a},b,onShip,()=>{setWalk(false);at='part-ship';look(PARTS.ship)});}else{Lift.start(true,{...onShip(),a:0},b,onShip,()=>{setWalk(true);Object.assign(me3,{x:0,z:0,a:Math.PI,yaw:0,pitch:.3});panel()})}stick.x=stick.y=0;panel()}
 function setWalk(v){walk=v;stick.x=stick.y=0;stick.id=null;$('stick').hidden=true;if(v){Object.assign(me3,{x:0,z:10.4,a:Math.PI,yaw:0,pitch:.2,y:null})}panel()}
-for(const id in items){const b=el('button');b.dataset.id=id;b.append(el('i'),items[id].n);b.onclick=()=>pick(id);$(items[id].s?'shapes':'parts').append(b)}
+for(const id in items){const b=el('button');b.dataset.id=id;b.append(el('i'),items[id].n);b.onclick=()=>pick(id);$('parts').append(b)}
 $('good').onclick=()=>put(at,{v:data[at]?.v=='good'?null:'good'});$('change').onclick=()=>{put(at,{v:data[at]?.v=='change'?null:'change'});if(data[at].v)$('text').focus({preventScroll:true})};$('text').oninput=()=>put(at,{note:$('text').value,...($('text').value.trim()&&!data[at]?.v?{v:'change'}:{})});$('ideas').oninput=()=>put('ideas',{note:$('ideas').value});
-$('bwalk').onclick=()=>setWalk(!walk);$('bten').onclick=()=>{ten=!ten;panel()};$('bspin').onclick=()=>{spin=!spin;panel()};
+$('bride').onclick=rideNow;$('bwalk').onclick=()=>setWalk(!walk);$('bten').onclick=()=>{ten=!ten;panel()};$('bspin').onclick=()=>{spin=!spin;panel()};
 
 /* Touch, mouse and keys */
 const cv=$('c'),ptr={};let gap=0,mid=null;
@@ -98,11 +101,11 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(Math.max(-60,Ma
 addEventListener('keydown',e=>{if(/TEXTAREA|INPUT/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(walk&&/^arrow/.test(k))e.preventDefault();keys[k]=1});addEventListener('keyup',e=>delete keys[e.key.toLowerCase()]);addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
 
 /* The scene: same light, sea and sky as in the game */
-const crew=[];let hero=null;
+const crew=[];let hero=null,ship=null;
 function person(r,look,fine){const g=Folk.person(r,Folk.pack({...Folk.fresh(),...look}),fine);g.scale.setScalar(.5);scene.add(g);const s=blob(.44,.44);s.scale.setScalar(.5);return{g,s}}
 function build(){R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.93;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
  scene=new T.Scene();scene.fog=new T.Fog(Kit.col(DAY.back),60,150);cam=new T.PerspectiveCamera(46,1,.05,2600);sun=new T.DirectionalLight(Kit.col('#ffe2b8'),DAY.light);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.near=5;sun.shadow.bias=-.0006;sun.shadow.radius=3;scene.add(sun,sun.target,new T.HemisphereLight(Kit.col('#c4ad98'),Kit.col('#6b4a30'),.9));
- buildArena(arena);buildSea();Setting.build();for(let i=0;i<10;i++)crew.push(person(i,{sk:Folk.SKINS[i%6],hc:Folk.HAIRC[i%9],h:i%9,f:i%7},false));hero=person(0,{},true);const ro=new ResizeObserver(fit);ro.observe($('stage'));fit()}
+ buildArena(arena);buildSea();Setting.build();for(let i=0;i<10;i++)crew.push(person(i,{sk:Folk.SKINS[i%6],hc:Folk.HAIRC[i%9],h:i%9,f:i%7},false));hero=person(0,{},true);ship=flat(Ships.make(0,'starter',true));ship.scale.setScalar(2.3);ship.position.set(SHIP.x,.05,SHIP.z);ship.rotation.y=SHIP.a;scene.add(ship);const ro=new ResizeObserver(fit);ro.observe($('stage'));fit()}
 let sharp=Math.min(2,devicePixelRatio||1);function fit(){const s=$('stage');R.setPixelRatio(sharp);R.setSize(s.clientWidth,s.clientHeight,false);cam.aspect=s.clientWidth/s.clientHeight;cam.updateProjectionMatrix()}
 function swing(g,on,t,i){const w=on?Math.sin(t*13)*.75:0,u=g.userData;u.L[0].rotation.x=w;u.L[1].rotation.x=-w;u.A[0].rotation.x=-w*.7;u.A[1].rotation.x=on?w*.7:i!=null&&!calm&&Math.sin(t*.7+i*1.9)>.75?-2.6+Math.sin(t*12)*.25:0}
 function step(dt){let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+stick.x,z=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+stick.y;const n=Math.hypot(x,z),p=me3;if(n<.08)return false;const c=Math.cos(p.yaw),s=Math.sin(p.yaw),dx=(x*c+z*s)/n,dz=(z*c-x*s)/n,v=.78*Math.min(1,Math.max(.35,n))*dt,ox=p.x,oz=p.z,g0=ground(ox,oz),ok=(a,b)=>{const h=ground(a,b);return h>.03&&Math.abs(h-g0)<.02+3.2*Math.hypot(a-ox,b-oz)};
@@ -111,17 +114,18 @@ function step(dt){let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:
 let last=0,sum=0,count=0;
 function draw(ms){requestAnimationFrame(draw);const t=ms/1000,real=t-last,dt=Math.min(.1,real||0),k=Math.min(1,dt*6);last=t;Kit.time.value=calm?0:t;
  crew.forEach((q,i)=>{const a=i/10*TAU+.3,x=Math.cos(a)*2.75,z=Math.sin(a)*2.75,y=ground(x,z);q.g.visible=q.s.visible=ten;q.g.position.set(x,y,z);q.g.rotation.y=Math.atan2(-x,-z);q.s.position.set(x,y+.012,z);swing(q.g,false,t,i)});
- hero.g.visible=hero.s.visible=walk;
- if(walk){const p=me3,went=step(dt),gy=ground(p.x,p.z);p.y=p.y==null||Math.abs(gy-p.y)>.8?gy:p.y+(gy-p.y)*Math.min(1,dt*16);hero.g.position.set(p.x,p.y+(went?Math.abs(Math.sin(t*11))*.0175:0),p.z);hero.g.rotation.y=p.a;hero.s.position.set(p.x,p.y+.012,p.z);swing(hero.g,went,t);
+ ship.position.y=.05+(calm?0:Math.sin(t*1.5)*.03);const up=Lift.on;if(up){Lift.frame(dt)}const g=Lift.now;hero.g.visible=walk||!!g;hero.s.visible=walk&&!g;hero.g.rotation.x=0;
+ if(g){swing(hero.g,false,t);Lift.pose(hero.g);const P=cam.position.toArray(),A=[g.x,g.y,g.z];Lift.view(P,A,dt);cam.position.set(...P);cam.lookAt(...A);cam.fov=52;shadows(0,0,g.y>4?7:24);pos.x=g.x;pos.z=g.z}
+ else if(walk){const p=me3,went=step(dt),gy=ground(p.x,p.z);p.y=p.y==null||Math.abs(gy-p.y)>.8?gy:p.y+(gy-p.y)*Math.min(1,dt*16);hero.g.position.set(p.x,p.y+(went?Math.abs(Math.sin(t*11))*.0175:0),p.z);hero.g.rotation.y=p.a;hero.s.position.set(p.x,p.y+.012,p.z);swing(hero.g,went,t);
   /* The same camera as in the game */
   const c=Math.cos(p.pitch),D=[Math.sin(p.yaw)*c,Math.sin(p.pitch),Math.cos(p.yaw)*c],A=[p.x,p.y+.27,p.z];let d=1.55*p.zoom*(cam.aspect<.8?1.12:1);for(let u=.2;u<=1;u+=.1){const x=A[0]+D[0]*d*u,y=A[1]+D[1]*d*u,z=A[2]+D[2]*d*u;if(y<ground(x,z)+.06||arena.solid.some(s=>Math.hypot(s[0]-x,s[1]-z)<s[2]*.95&&y<ground(s[0],s[1])+s[2]*2.2)){d*=Math.max(.24,u-.1);break}}p.cam+=(d-p.cam)*Math.min(1,dt*(d<p.cam?14:5));
   cam.position.set(A[0]+D[0]*p.cam,A[1]+D[1]*p.cam,A[2]+D[2]*p.cam);cam.position.y=Math.max(cam.position.y,ground(cam.position.x,cam.position.z)+.1);cam.lookAt(...A);cam.fov=52;shadows(p.x,p.z,7);pos.x=p.x;pos.z=p.z}
  else{if(spin)goal.yaw+=dt*.18;orbit.t.lerp(goal.t,k);for(const q of['yaw','tilt','d'])orbit[q]+=(goal[q]-orbit[q])*k;const c=Math.cos(orbit.tilt),P=orbit.t;cam.position.set(P.x+Math.sin(orbit.yaw)*c*orbit.d,Math.max(.7,P.y+Math.sin(orbit.tilt)*orbit.d),P.z+Math.cos(orbit.yaw)*c*orbit.d);cam.lookAt(P);cam.fov=46;shadows(0,0,24);pos.x=cam.position.x;pos.z=cam.position.z}
- cam.updateProjectionMatrix();cam.updateMatrixWorld();Colosseum.frame(t,dt);Setting.frame(0,t,false);R.render(scene,cam);
+ cam.updateProjectionMatrix();cam.updateMatrixWorld();Colosseum.frame(t,dt,g&&Math.hypot(g.x,g.z)<1.2?[{y:g.y,open:g.open}]:[]);Setting.frame(0,t,false);R.render(scene,cam);
  if(real<.5){sum+=real;if(++count,sum>2){if(count/sum<32&&sharp>1){sharp=Math.max(1,sharp-.25);fit()}sum=count=0}}}
 
 const start=s=>{if(s&&items[s.at]){at=s.at;walk=!!s.walk;ten=s.ten!==false}panel();
- (async()=>{try{$('wbar').style.width='25%';await Promise.all([Kit.load(),Folk.load()]);$('wbar').style.width='70%';await new Promise(r=>setTimeout(r,40));build();ready=true;const o=items[at];if(o.s)Colosseum.stage(o.s);look(o.v||[0,0,[0,7.1,0],0,.78,13]);orbit.t.copy(goal.t);Object.assign(orbit,{yaw:goal.yaw,tilt:goal.tilt,d:goal.d});$('wait').remove();requestAnimationFrame(draw)}catch(e){console.error(e);$('wtext').textContent='The temple could not be built. Reload the page, or try another browser.'}})();
+ (async()=>{try{$('wbar').style.width='25%';await Promise.all([Kit.load(),Folk.load(),Ships.load()]);$('wbar').style.width='70%';await new Promise(r=>setTimeout(r,40));build();ready=true;look(items[at].v);orbit.t.copy(goal.t);Object.assign(orbit,{yaw:goal.yaw,tilt:goal.tilt,d:goal.d});$('wait').remove();requestAnimationFrame(draw)}catch(e){console.error(e);$('wtext').textContent='The temple could not be built. Reload the page, or try another browser.'}})();
  (async()=>{const slow=setTimeout(()=>loaded||status('Still connecting to your notes…'),8000);try{db=window.claude?.use?await window.claude.use('db'):null;if(db){const q=await db.collection('arena').limit(100).get();for(const d of q.docs)data[d.id]=JSON.parse(JSON.stringify(d.data()))}status(db?'Your notes save by themselves.':'Notes cannot be saved in this view. Tell Claude in the chat instead.')}catch(e){db=null;status('Your notes did not load. Reload the page.')}clearTimeout(slow);loaded=true;$('ideas').value=data.ideas?.note||'';panel()})()};
 window.claude?.hot?.snapshot?.(()=>({at,walk,ten}));window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }

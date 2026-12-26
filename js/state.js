@@ -34,7 +34,7 @@ async function save(){if(!my||paused)return;my.sp=[+boat.x.toFixed(1),+boat.z.to
  while(dirty){dirty=false;try{if(await db.doc('realms/r'+me).set(JSON.parse(JSON.stringify(my)))===false)return comeBack()}catch(e){await new Promise(r=>setTimeout(r,1500));try{await db.doc('realms/r'+me).set(JSON.parse(JSON.stringify(my)))}catch(e2){dirty=false;goGuest()}}}saving=false}
 const say=p=>{if(room)room.presence(p).catch(()=>{})};
 /* Save where you stand: soon after you stop, every few seconds while you walk, and when the page is hidden or closed. */
-const moved=()=>my&&(!my.at||Math.hypot(my.at[0]-pos.x,my.at[1]-pos.z)>.4);
+const moved=()=>my&&view!='ride'&&(!my.at||Math.hypot(my.at[0]-pos.x,my.at[1]-pos.z)>.4);
 function autosave(){if(!moved()||paused)return;const d=Date.now()-savedAt;if(d>(pos.moving?6000:1500))save()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&moved())save()});addEventListener('pagehide',()=>{if(moved())save()});
 /* After a long sleep this page may be out of date, so load the newest save before playing on. */

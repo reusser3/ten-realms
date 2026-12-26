@@ -3,7 +3,7 @@
 const Quest = (() => {
   const touch = matchMedia('(pointer:coarse)').matches, plot = i => { const l = homeOf(me); return toWorld(l, PLOTS[i].x, PLOTS[i].z + PLOTS[i].r * .6); }, dock = () => { const l = homeOf(me); return toWorld(l, DOCK.x, 6.2); }, wild = i => { const l = LANDS.find(l => l.kind == 'wild' && l.i == i); return l; };
   /* On the way to a place over the sea. On foot, first back to the ship. */
-  const viaShip = p => aboard ? p : on() == homeOf(me) ? dock() : on() == arena ? [0, GATE_Z - .8] : [boat.x, boat.z];
+  const viaShip = p => aboard ? p : on() == homeOf(me) ? dock() : on() == arena ? [0, 0] : [boat.x, boat.z];
   const hall = () => Realms.HALL[me], on = () => pos.x > 500 ? null : nearLand(pos.x, pos.z).l, have = i => my.res[i] + my.hold[i], tree = i => { const l = wild(i), t = tiles.filter(t => t.land == l && t.rest < Date.now()).sort((a, b) => Math.hypot(a.x - pos.x, a.z - pos.z) - Math.hypot(b.x - pos.x, b.z - pos.z))[0]; return on() == l && !aboard && t ? [t.x, t.z] : viaShip(berth(l)); };
   const homeward = () => viaShip(berth(homeOf(me))), seen = { walk: 0, look: 0 };
   /* Where to get what is still missing for a price */
@@ -21,8 +21,8 @@ const Quest = (() => {
     { t: () => aboard ? 'Sail home. Your timber is unloaded at your dock.' : 'Go back to your ship and take the timber home.', at: homeward, ok: () => my.res[0] >= 6 },
     { t: () => 'Follow the light up the hill and build your ' + hall().toLowerCase() + '.', at: () => on() == homeOf(me) && !aboard ? plot(0) : homeward(), ok: () => !!my.plots[0] },
     { t: () => 'It is yours. Go inside and look around.', at: () => plot(0), ok: () => pos.x > 500 },
-    { t: () => pos.x > 500 ? 'Nice place. Go outside when you are ready.' : 'See the pale beam over the sea? That is the Arena, the temple of the Leviathan. Sail there.', at: () => pos.x > 500 ? null : arenaGo(), ok: () => !aboard && on() == arena },
-    { t: () => 'Walk through the gate to the great stage and win some credits.', at: arenaGo, ok: () => my.games > 0 },
+    { t: () => pos.x > 500 ? 'Nice place. Go outside when you are ready.' : 'See the pale beam over the sea? That is the Arena, the temple of the Leviathan. Sail there and leap into the whirlpool.', at: () => pos.x > 500 ? null : arenaGo(), ok: () => !aboard && on() == arena && !Lift.on },
+    { t: () => 'This is the great stage. Play a mini game and win some credits.', at: arenaGo, ok: () => my.games > 0 },
     { t: () => { const f = fetch0(BUILD.work.c[0], 'a workshop'); return f ? f[0] : 'New building spots opened at home. Build a workshop.'; }, at: () => { const f = fetch0(BUILD.work.c[0], ''); return f ? f[1] : on() == homeOf(me) && !aboard ? plot(4) : homeward(); }, ok: () => levels(my) > 1 },
     { t: () => 'Tap Ship to see how strong your ship is. You can sail better ones later.', at: () => null, ok: () => !!(my.met & 64) },
     { t: () => pos.x > 500 && plotOf(pos.x) == 0 ? 'Walk to the closet in the corner and open it.' : 'Your ' + hall().toLowerCase() + ' has a closet for your costumes. Go in and take a look.', at: () => pos.x > 500 ? null : on() == homeOf(me) && !aboard ? plot(0) : homeward(), ok: () => !!(my.met & 16) },

@@ -14,8 +14,8 @@
 - Seasons change only how the world looks.
 
 ## The world now
-- A big sea with the Arena in the middle: the dark temple of the Leviathan, on a floating rock over a whirlpool. Its stone body lies around the walls, with the head over the north side and an arch over the gate. It is the main event and must stand out.
-- The Arena has one great stage for all mini games. Its floor is made of tiles that rise and sink, so it takes another shape for every game. There will be more than 100 mini games.
+- A big sea with the Arena in the middle: the dark temple of the Leviathan, on a floating rock over a whirlpool. Its stone body lies around the walls, with the head over the north side and an arch over the gate. Nothing holds it up. Players leap off their ship into the whirlpool, which pulls them to its middle and lifts them through the rock; the tiles of the stage fly apart, close again, and they float down. Leaving goes the other way around. It is the main event and must stand out.
+- The Arena has one great stage for all mini games. Its floor is made of tiles that rise and sink, so it takes another shape for every game. While no game is in use it is always the temple floor. There will be more than 100 mini games.
 - Three rings around it: five gathering islands, ten home islands, five far gathering islands. Every island is walked in 3rd person; a home island takes about 30 seconds to cross.
 - Timber, Quarry and Farm island are open from the start. Storms cover the others until you have enough building levels (`NEEDS` and `FAR_NEEDS` in `js/map.js`). Building spots open with the level of the great hall (`PLOT_NEEDS`), and a building cannot be a higher level than the hall.
 - The ten realms: Mushroom forest, Greek and Roman, Chinese temple, Jungle, Desert, Viking, Pirate cove, Volcano forge, Sky islands, Undersea. Each has its own buildings, plants, rooms, ship and costumes.
@@ -64,6 +64,7 @@
 | `js/world.js` | 3D scene, sea, seasons, labels |
 | `js/view.js` | Camera, touch and keys, grass around your feet |
 | `js/player.js` | Walking, sailing, crates and targets |
+| `js/lift.js` | The ride through the whirlpool, up to the Arena and down again |
 | `js/path.js` | Finds the way on foot around hills and houses |
 | `js/foes.js` | What the Leviathan and henchmen do |
 | `js/quest.js` | The goals that teach the game, and the guide light |
@@ -81,6 +82,7 @@
 - Build shapes inside `Kit.make(() => { ... })`. It joins them into one or two pieces. Avoid adding many separate meshes to the scene.
 - On the whole map (`far`), `mapK` goes to 1 and `scene.scale.y` makes everything taller. Divide by `scene.scale.y` when turning a world height back into a scene height.
 - `Colosseum.stage(name)` changes the stage, and closing a panel puts it back. A shape can also be a function in the file of a mini game. `ground()` follows the tiles. Each device shows its own stage, so a shape must not use `Math.random()`.
+- During the ride `view` is `'ride'` and nothing is saved. Others see a rider through `ry` (how high they are).
 - Shadows are drawn only when needed. Call `shade()` after changing something that stands still. Moving things use `flat()` and `blob()`.
 - Every mini game puts itself on the list with `Games.add({ id, n, kind, d, stage, open })`; see `js/minigames/games.js`. With one game the stage opens it right away, with more there is a list to search. They can use `panel`, `item`, `say`, `others`, `my`, `save` and `toast`, as `js/minigames/hex-rush.js` does.
 

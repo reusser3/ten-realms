@@ -1,10 +1,11 @@
 /* The Arena: the dark temple of the Leviathan, on a floating rock above a whirlpool. Its stone body lies around the walls,
-   with the head over the north side and an arch over the gate in the south, where you arrive. The floor is at ARENA_Y.
+   with the head over the north side and an arch over the gate in the south. The floor is at ARENA_Y.
+   You arrive from below, through a shaft in the rock under the stage. js/lift.js has the ride itself.
    In the middle is the great stage. Its floor is made of tiles that rise and sink, so one stage can fit every mini game. See SHAPES. */
 const Colosseum = (() => {
   const K = Kit, T = THREE, PI = Math.PI, B = K.box, C = K.cyl, S = K.ball, tube = K.tube, Y = ARENA_Y;
   const black = '#171b30', stone = '#262d4a', stone2 = '#343d60', stone3 = '#465178', bone = '#e2d8bd', fin = '#6a1838', gold = '#c9973a', rune = ['#0cc4f0', 1.5], ember = ['#ff4a1c', 2];
-  let beam, whirl, shards, eyes = [], flames = [], glow = 0;
+  let beam, whirl, spout, eyes = [], flames = [], glow = 0;
   const gate = a => Math.abs(Math.atan2(Math.sin(a - PI / 2), Math.cos(a - PI / 2))), GAP = .29;
 
   /* A tapering body along a path. path(t) gives a point, rad(t) how thick it is, tone(t, up) the color. `ref` is a direction the path never follows. */
@@ -26,7 +27,6 @@ const Colosseum = (() => {
       K.lathe([[STAGE_R + 1.05, Y - .03], [STAGE_R + .77, Y - .005], [STAGE_R, Y + .345]], stone2, 0, 0, 0, 72);
       { const e = new T.Shape(), h = new T.Path(), r = (7 * 1.5 + .5) * HEX / Math.cos(PI / 6); e.absarc(0, 0, STAGE_R, 0, TAU, false); for (let i = 0; i <= 6; i++) h[i ? 'lineTo' : 'moveTo'](Math.cos(i * PI / 3) * r, Math.sin(i * PI / 3) * r); e.holes.push(h); K.add(new T.ExtrudeGeometry(e, { depth: 1.85, bevelEnabled: false, curveSegments: 36 }), stone2, 0, Y + .345, 0, o => o.rotation.x = PI / 2); }
       for (const [r, w, c] of [[STAGE_R - .04, .035, gold], [STAGE_R + .8, .05, rune], [7.25, .04, rune]]) K.add(new T.TorusGeometry(r, w, 5, 90), c, 0, r < STAGE_R ? Y + .345 : Y + .01, 0, o => { o.rotation.x = PI / 2; o.scale.z = .5; });
-      C(STAGE_R - .1, STAGE_R - .1, .05, ['#0b5f7a', 1.4], 0, Y - 1.46, 0, 40);
       // The floor around it: slabs in rings, with old letters that still glow
       const r0 = rng(77), tones = [stone, '#2b3354', '#212742', '#30395c']; for (const [r, n, d] of [[5.5, 34, .72], [6.72, 44, .78]]) for (let i = 0; i < n; i++) { const a = (i + r0() * .1) / n * TAU; B(TAU * r / n - .05, .05, d, tones[r0() * 4 | 0], Math.cos(a) * r, Y - .035, Math.sin(a) * r, -a + PI / 2); }
       for (let i = 0; i < 36; i++) { const a = (i + .5) / 36 * TAU; if (gate(a) > .2) mark(Math.cos(a) * 6.1, Y + .005, Math.sin(a) * 6.1, -a + PI / 2, i * 7 + 3); }
@@ -52,17 +52,17 @@ const Colosseum = (() => {
         for (const z of [8.1, 9.5]) { C(.08, .13, .7, stone3, s * 1.6, Y, z, 8); S(.12, rune, s * 1.6, Y + .8, z); } }
       // Fire bowls held by claws, around the floor
       for (let i = 0; i < 8; i++) { const [x, z] = bowl(i); K.group(x, Y, z, {}, () => { C(.16, .26, .22, stone3, 0, 0, 0, 8); C(.07, .1, .5, stone2, 0, .2, 0, 7); C(.3, .14, .2, stone3, 0, .66, 0, 10); for (let j = 0; j < 5; j++) { const a = j * TAU / 5; spike(.05, .36, bone, Math.cos(a) * .3, .92, Math.sin(a) * .3, o => o.rotation.set(-Math.sin(a) * .3, 0, Math.cos(a) * .3)); } }); }
-      // Below: hanging teeth of rock, crystals, and chains to rocks in the sea
-      const r1 = rng(5); for (let i = 0; i < 34; i++) { const a = r1() * TAU, d = 1.5 + r1() * 9, h = 1.2 + r1() * 2.6, y = Y - 5.2 + d * .34; spike(.3 + r1() * .4, h, i % 4 ? '#262a35' : ['#1fb4d8', 1.3], Math.cos(a) * d, y - h * .4, Math.sin(a) * d, o => o.rotation.x = PI); }
-      for (let i = 0; i < 4; i++) { const a = PI / 4 + i * PI / 2, x = Math.cos(a), z = Math.sin(a); K.rock(x * 19.4, -.6, z * 19.4, 1.8, '#3a3f4d'); for (let j = 0; j < 19; j++) { const u = j / 18, d = 11.8 + u * 7.4; K.add(new T.TorusGeometry(.32, .1, 6, 12), j % 2 ? '#4a4d57' : '#33363f', x * d, Y - .9 - u * (Y - 1.5) - Math.sin(u * PI) * .9, z * d, o => o.rotation.set(j % 2 ? PI / 2 : 0, -a, .6)); } }
+      // Below: hanging teeth of rock and crystals, and the shaft up to the stage with glowing rings
+      const r1 = rng(5); for (let i = 0; i < 34; i++) { const a = r1() * TAU, d = 4.6 + r1() * 5.9, h = 1.2 + r1() * 2.6, y = Y - 5.2 + d * .34; spike(.3 + r1() * .4, h, i % 4 ? '#262a35' : ['#1fb4d8', 1.3], Math.cos(a) * d, y - h * .4, Math.sin(a) * d, o => o.rotation.x = PI); }
+      K.lathe([[STAGE_R - .1, Y - 1.45], [3.8, Y - 3.4], [3.45, .9], [4.3, 1.5]], stone, 0, 0, 0, 48); for (let i = 0; i < 4; i++) K.add(new T.TorusGeometry(3.93 - i * .1, .05, 6, 60), rune, 0, Y - 2.1 - i * 1.15, 0, o => o.rotation.x = PI / 2); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; B(.09, 4.6, .06, i % 3 ? stone3 : rune, Math.cos(a) * 3.66, 1.3, Math.sin(a) * 3.66, -a + PI / 2); }
     });
     scene.add(g);
     for (const [x, y, z, r] of EYES) for (const s of [-1, 1]) { const e = new T.Mesh(new T.SphereGeometry(r, 14, 10), new T.MeshBasicMaterial({ color: 0xffd23a, fog: false })); e.position.set(s * x, y, z).applyAxisAngle(new T.Vector3(1, 0, 0), HEAD.tilt).multiplyScalar(HEAD.s).add(new T.Vector3(0, HEAD.y, HEAD.z)); e.scale.setScalar(HEAD.s); scene.add(e); eyes.push(e); }
     for (let i = 0; i < 8; i++) { const [x, z] = bowl(i), f = new T.Mesh(new T.ConeGeometry(.2, .8, 7), new T.MeshBasicMaterial({ color: 0x5ff0ff })); f.position.set(x, Y + 1.2, z); scene.add(f); flames.push(f); }
     const add = (geo, code, c) => { const m = new T.Mesh(geo, K.wear(new T.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false }), code)); m.renderOrder = 4; scene.add(m); return m; };
     beam = add(new T.CylinderGeometry(3.6, 2.2, 95, 40, 1, true), 'diffuseColor.a*=.42*pow(1.-clamp((vL.y+47.5)/95.,0.,1.),1.3)*(.75+.25*sin(vL.y*.35-tM*2.5));', 0x59e8ff); beam.position.set(0, Y + 47.9, 0);
-    // Broken stones with glowing edges, slowly circling above the stands
-    shards = new T.Group(); shards.add(K.make(() => { const r = rng(31); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, d = 13.6 + r() * 1.6, y = r() * 2.4, h = .7 + r() * 1.1; K.group(Math.cos(a) * d, y, Math.sin(a) * d, { r: r() * 6 }, () => { K.add(new T.OctahedronGeometry(.34), i % 3 ? black : stone2, 0, 0, 0, o => o.scale.y = h * 2); B(.05, h * .9, .5, rune, 0, -h * .45, 0); }); } })); flat(shards); shards.position.y = Y + 5.5; scene.add(shards);
+    // The column of water that lifts people up, only seen while someone rides it
+    spout = add(new T.CylinderGeometry(1.0, .6, 1, 28, 1, true), 'float w1=texture2D(tN,vec2(atan(vL.z,vL.x)*.4775+vW.y*.09-tM*.5,vW.y*.12-tM*.55)).g;diffuseColor.a*=(.1+.5*smoothstep(.45,.75,w1))*smoothstep(-.5,-.3,vL.y)*(1.-smoothstep(.2,.5,vL.y));', 0x7de8ff); spout.visible = false;
     // Whirlpool: a funnel in the sea
     { const A = 90, N = 26, v = [0, -5.2, 0], ix = []; for (let i = 1; i <= N; i++) for (let j = 0; j < A; j++) { const a = j / A * TAU, r = (WHIRL + .15) * i / N; v.push(Math.cos(a) * r, -5.2 * Math.pow(1 - i / N, 1.7), Math.sin(a) * r); } const id = (i, j) => i ? 1 + (i - 1) * A + j % A : 0; for (let j = 0; j < A; j++) ix.push(0, id(1, j + 1), id(1, j)); for (let i = 1; i < N; i++) for (let j = 0; j < A; j++) ix.push(id(i, j), id(i, j + 1), id(i + 1, j), id(i, j + 1), id(i + 1, j + 1), id(i + 1, j)); const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(v, 3)); q.setIndex(ix); q.computeVertexNormals();
       whirl = new T.Mesh(q, K.wear(new T.MeshStandardMaterial({ roughness: .3, side: T.DoubleSide }), `float r1=length(vL.xz),a1=atan(vL.z,vL.x);float s1=fract(a1*.4775+log(r1+.4)*1.25+tM*.32);float n1=texture2D(tN,vec2(a1*.4775+log(r1+.4)*.8+tM*.1,r1*.09-tM*.05)).g;float f1=smoothstep(.62,.95,s1)*smoothstep(.35,.6,n1);diffuseColor.rgb=mix(vec3(.002,.02,.05),vec3(.006,.1,.17),clamp(r1/${WHIRL}.,0.,1.))*(.7+.6*n1);diffuseColor.rgb+=f1*vec3(.22,.6,.68)*smoothstep(.5,3.,r1);diffuseColor.rgb+=vec3(0.,.5,.65)*(1.-smoothstep(0.,4.5,r1));`)); scene.add(whirl); }
@@ -109,7 +109,7 @@ const Colosseum = (() => {
     pillars: { n: 'Pillars', f: p => p.q > 1 && p.i % 2 == 0 && p.j % 2 == 0 ? [.45 + p.r * .9, p.r < .3 ? rune : stone3] : [0, dim2] },
     maze: { n: 'Maze', f: p => p.q > 1 && p.q % 2 == 0 && Math.abs(wave(p.a - p.q * 2.2)) > .34 && Math.abs(wave(p.a - p.q * 2.2 - 2.4)) > .3 ? [.5, '#5b4a78'] : [0, dim2] },
     crown: { n: 'Crown', f: p => p.q == 7 ? [(Math.round((p.a + PI) / TAU * 42) % 3 ? .25 : .9), Math.round((p.a + PI) / TAU * 42) % 3 ? '#7a5a20' : ['#ffb52e', 1.1]] : [0, p.q < 3 ? '#7a2438' : dim] } };
-  const tilesOf = []; const find = {}; let inst, now = 'temple', run = 9;
+  const tilesOf = []; const find = {}; let inst, now = 'temple', run = 9, lid = 0, wasOpen = false;
   function tiles3d(l) {
     const w = HEX * Math.sqrt(3), r = rng(4242); for (let i = -7; i <= 7; i++) for (let j = -7; j <= 7; j++) { const q = Math.max(Math.abs(i), Math.abs(j), Math.abs(i + j)); if (q > 7) continue; const x = w * (i + j / 2), z = HEX * 1.5 * j, d = Math.hypot(x, z), t = { i, j, q, x, z, d, a: Math.atan2(z, x), r: r(), h: 0, h0: 0, h1: 0, c: new T.Color(), c0: new T.Color(), c1: new T.Color() }; if (d > STAGE_R - .3) continue; find[i + ',' + j] = t; tilesOf.push(t); }
     const v = [], c = [], put = (a, b, k) => { const s = PI / 3, o = PI / 6, P = (i, q) => [Math.cos(i * s + o) * HEX * q[0], q[1], Math.sin(i * s + o) * HEX * q[0]]; for (let i = 0; i < 6; i++) { const A = P(i, a), B1 = P(i + 1, a), C1 = P(i, b), D = P(i + 1, b); v.push(...A, ...C1, ...B1, ...B1, ...C1, ...D); for (let n = 0; n < 18; n++) c.push(k); } };
@@ -121,17 +121,21 @@ const Colosseum = (() => {
     stageLift = (x, z) => { const j = z / (HEX * 1.5), i = x / w - j / 2, k = -i - j; let a = Math.round(i), b = Math.round(j); const n = Math.round(k), da = Math.abs(a - i), db = Math.abs(b - j), dn = Math.abs(n - k); if (da > db && da > dn) a = -b - n; else if (db > dn) b = -a - n; return find[a + ',' + b]?.h || 0; };
   }
   function aim(s) { const f = typeof s == 'function' ? s : (SHAPES[s] || SHAPES.temple).f; for (const t of tilesOf) { const [h, c] = f(t); t.h0 = t.h; t.h1 = Math.max(-1.3, Math.min(1.6, h)); t.c0.copy(t.c); t.c1.copy(Array.isArray(c) ? K.col(c[0]).multiplyScalar(c[1]) : K.col(c)); } }
-  const M = new T.Matrix4();
-  function draw() { tilesOf.forEach((t, i) => { inst.setMatrixAt(i, M.makeTranslation(t.x, Y + .35 + t.h, t.z)); inst.setColorAt(i, t.c); }); inst.instanceMatrix.needsUpdate = inst.instanceColor.needsUpdate = true; }
+  /* While someone rides up or down, the tiles in the middle fly up, turn over and hang in a ring. lid goes from 0 (closed) to 1 (open). */
+  const M = new T.Matrix4(), Pv = new T.Vector3(), Qv = new T.Quaternion(), Sv = new T.Vector3(1, 1, 1), Ax = new T.Vector3(), HOLE = 4;
+  function draw() { tilesOf.forEach((t, i) => { const y = Y + .35 + t.h; if (lid > 0 && t.q <= HOLE) { const late = (HOLE - t.q) * .07 + t.r * .12, u = Math.min(1, Math.max(0, (lid - late) / (1 - .4))), e = u * u * (3 - 2 * u), a = t.q ? t.a : t.r * 6, d = t.d + e * (3.3 - t.d * .62 + t.r * 1.1); Pv.set(Math.cos(a) * d, y + e * (.75 + t.r * 1.5) + Math.sin(e * PI) * .35, Math.sin(a) * d); Qv.setFromAxisAngle(Ax.set(Math.sin(a), 0, -Math.cos(a)), calm ? 0 : -e * (1.1 + t.r * 5)); Sv.y = 1 - .93 * Math.min(1, e * 2.5); inst.setMatrixAt(i, M.compose(Pv, Qv, Sv)); } else inst.setMatrixAt(i, M.makeTranslation(t.x, y, t.z)); inst.setColorAt(i, t.c); }); inst.instanceMatrix.needsUpdate = inst.instanceColor.needsUpdate = true; }
   /* Change the stage. It starts in the middle and rolls outward. Each device does this for itself. */
   function stage(s) { if (s === now) return; now = s; aim(s); run = calm ? 9 : 0; if (calm) settle(); else glow = 1; }
   function settle() { for (const t of tilesOf) { t.h = t.h1; t.c.copy(t.c1); } draw(); arena.grid = null; shade(); }
-  function next() { const k = Object.keys(SHAPES), s = k[(k.indexOf(now) + 1) % k.length]; stage(s); toast(SHAPES[s].n); }
 
-  function frame(t, dt) {
+  /* riders: everyone who is on the way up or down now, as { y, open } */
+  function frame(t, dt, riders = []) {
+    const open = now == 'temple' && riders.some(q => q.open), top = Math.max(-9, ...riders.map(q => q.y)); if (open != lid > 0 || open && lid < 1 || !open && lid > 0) { lid = Math.min(1, Math.max(0, lid + (open ? dt / 1.25 : -dt / 1.05))); if (open && !wasOpen) glow = 1; wasOpen = open; draw(); if (lid == 0 || lid == 1) shade(); }
+    spout.visible = top > -5; if (spout.visible) { const h = Math.max(.3, Math.min(top, Y + 1.6) + 5.4); spout.scale.y = h; spout.position.y = -5.2 + h / 2; }
+
     const by = my && pos.x < 500 && !far ? Math.hypot(pos.x, pos.z) : 1e3; beam.material.opacity = Math.max(.07, Math.min(1, (by - 16) / 34)); glow = Math.max(0, glow - dt * .6);
-    const k = .8 + .2 * Math.sin(t * 2.1) + glow; eyes.forEach(e => e.material.color.setRGB(k, .62 * k, .12 * k)); flames.forEach((f, i) => { f.scale.set(1 + glow * .4, .85 + .3 * Math.sin(t * 9 + i * 2) + glow, 1 + glow * .4); f.rotation.y = t * 2 + i; }); if (!calm) { shards.rotation.y = t * .05; shards.position.y = Y + 5.5 + Math.sin(t * .6) * .25; }
+    const k = .8 + .2 * Math.sin(t * 2.1) + glow; eyes.forEach(e => e.material.color.setRGB(k, .62 * k, .12 * k)); flames.forEach((f, i) => { f.scale.set(1 + glow * .4, .85 + .3 * Math.sin(t * 9 + i * 2) + glow, 1 + glow * .4); f.rotation.y = t * 2 + i; });
     if (run < 2) { run += dt; if (run >= 2) return settle(); for (const q of tilesOf) { const u = Math.min(1, Math.max(0, (run - q.d * .24) / .85)), e = u * u * (3 - 2 * u); q.h = q.h0 + (q.h1 - q.h0) * e + (u > 0 && u < 1 ? Math.sin(u * PI) * .05 : 0); q.c.copy(q.c0).lerp(q.c1, e); } draw(); }
   }
-  return { build, frame, stage, next, SHAPES, get now() { return now; }, top: () => { let b = null; for (const i in players) { const p = i == me ? my : players[i]; if (num(p?.wins) > num(b?.wins)) b = p; } return b; } };
+  return { build, frame, stage, SHAPES, get lid() { return lid; }, get now() { return now; }, top: () => { let b = null; for (const i in players) { const p = i == me ? my : players[i]; if (num(p?.wins) > num(b?.wins)) b = p; } return b; } };
 })();
