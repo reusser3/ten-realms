@@ -89,3 +89,8 @@ button:disabled{opacity:.5;cursor:default}
 #mgquit{position:absolute;right:0;top:0;pointer-events:auto;background:#083e52d9;color:#fff;font-size:14px;padding:6px 12px}
 #mgsay{background:#fffaf0;color:#2a1a10;font-weight:800;font-size:14px;border-radius:12px;padding:5px 12px;max-width:80vw;text-align:center}
 .foe #hud,.foe #call{display:none}.foe #bjump{width:96px;height:96px;font-size:20px;right:18px;bottom:calc(90px + env(safe-area-inset-bottom));background:var(--go);touch-action:none}
+
+#arms{display:flex;gap:6px;pointer-events:auto;max-width:100%}#acts #arms button{min-height:48px;font-size:14px;padding:4px 12px;background:#083e52e6;color:#fff;line-height:1.15;box-shadow:none}#arms small{display:block;font-size:12px;opacity:.85;font-weight:700}#acts #arms button[aria-pressed=true]{background:var(--gold);color:#3a2a05}
+#panel h3{font-size:15px;color:#3d616e;margin:10px 0 2px}
+.foe.two #brun{display:block;width:82px;height:82px;right:18px;bottom:calc(200px + env(safe-area-inset-bottom));font-size:18px;background:#0f6f9a;color:#fff;border-color:#fff8;touch-action:none}
+.yard #brun{bottom:calc(214px + env(safe-area-inset-bottom))}.yard #bjump{bottom:calc(290px + env(safe-area-inset-bottom))}
