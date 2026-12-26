@@ -1,7 +1,7 @@
 /* What is around the world. Close up there is always sky and ocean. The whole map can sit on a wooden table or in open ocean, and each device remembers which. */
 const Setting = (() => {
   const K = Kit, T = THREE, PI = Math.PI, table = new T.Group(), ocean = new T.Group(), clouds = new T.Group();
-  const B0 = 48, F = SEA / B0; let dome, shown = '', mode = ls.get('tr-setting') == 'ocean' ? 'ocean' : 'table'; const skies = {};
+  const B0 = 48, F = SEA / B0; let dome, shown = '', mode = ls.get('tr-setting') == 'ocean' ? 'ocean' : 'table'; const skies = {}, fog = new T.Color();
   // Wooden planks, drawn once
   const planks = () => K.canvas((x, w, h) => { const r = rng(5); for (let i = 0; i < 9; i++) { const y = i * h / 9, b = 30 + r() * 16; x.fillStyle = `rgb(${b * 2.1 | 0},${b * 1.12 | 0},${b * .62 | 0})`; x.fillRect(0, y, w, h / 9); for (let j = 0; j < 26; j++) { x.strokeStyle = r() < .5 ? '#1a0c0530' : '#d99a5a14'; x.lineWidth = 1 + r() * 2.5; const q = y + r() * h / 9, a = r() * 8; x.beginPath(); x.moveTo(0, q); x.bezierCurveTo(w * .3, q + a, w * .6, q - a, w, q); x.stroke(); } x.fillStyle = '#0d0502b0'; x.fillRect(0, y, w, 3); x.fillRect((.2 + r() * .6) * w, y, 3, h / 9); } }, 1024, 1024);
   const room = () => K.canvas((x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#120906'); g.addColorStop(.42, '#4a2814'); g.addColorStop(.52, '#6b3a1c'); g.addColorStop(.6, '#24120a'); g.addColorStop(1, '#0c0503'); x.fillStyle = g; x.fillRect(0, 0, w, h); const r = rng(9); for (let i = 0; i < 46; i++) { const q = 6 + r() * 20, a = r() * w, b = h * (.33 + r() * .17), f = x.createRadialGradient(a, b, 0, a, b, q); f.addColorStop(0, '#ffc46a55'); f.addColorStop(.8, '#ff9d3a30'); f.addColorStop(1, '#ff9d3a00'); x.fillStyle = f; x.fillRect(a - q, b - q, q * 2, q * 2); } }, 1024, 512);
@@ -22,20 +22,20 @@ const Setting = (() => {
     for (const [x, z, w, o] of [[-58, -42, 17, .5], [62, -34, 19, .5], [-64, 26, 13, .5], [60, 34, 0, 0]]) if (w) { const m = blob(w, w); scene.remove(m); m.position.set(x + 1, -2.93, z - 1); table.add(m); }
     const glow = new T.Mesh(new T.CircleGeometry(26, 40).rotateX(-PI / 2), K.wear(new T.MeshBasicMaterial({ color: K.col('#ff9a3c'), transparent: true, depthWrite: false, blending: T.AdditiveBlending }), 'diffuseColor.a=.34*pow(1.-clamp(length(vL.xz)/26.,0.,1.),2.);')); glow.position.set(-58, -2.9, -42); table.add(glow);
     // Open ocean around the same sea
-    const far = new T.Mesh(new T.RingGeometry(SEA - .3, 1500, 120, 14).rotateX(-PI / 2), sea.material); const n = far.geometry.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.set(DEEP, i * 3); far.geometry.setAttribute('color', new T.BufferAttribute(c, 3)); far.position.y = -.01; ocean.add(far);
-    const rocks = K.make(() => { const r = rng(12); for (let i = 0; i < 90; i++) { const a = i / 90 * TAU + r() * .04, d = SEA + 2 + r() * 5; K.rock(Math.cos(a) * d, -.4, Math.sin(a) * d, 1 + r() * 2.2, i % 3 ? '#77807f' : '#6a6f6a'); } }); rocks.traverse(o => o.castShadow = false); ocean.add(rocks);
+    const far = new T.Mesh(new T.RingGeometry(SEA - .3, 2600, 120, 14).rotateX(-PI / 2), sea.material); const n = far.geometry.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.set(DEEP, i * 3); far.geometry.setAttribute('color', new T.BufferAttribute(c, 3)); far.position.y = -.01; ocean.add(far);
+    const rocks = K.make(() => { const r = rng(12); for (let i = 0; i < 150; i++) { const a = i / 150 * TAU + r() * .04, d = SEA + 2 + r() * 5; K.rock(Math.cos(a) * d, -.4, Math.sin(a) * d, 1 + r() * 2.2, i % 3 ? '#77807f' : '#6a6f6a'); } }); rocks.traverse(o => o.castShadow = false); ocean.add(rocks);
     // Clouds, only seen on the map
     { const r = rng(21); for (let i = 0; i < 9; i++) { const g = K.make(() => K.put('cloud_big', 0, 0, { s: 1.5 + r() * 1.1, r: r() * 6 })); g.traverse(o => { o.castShadow = o.receiveShadow = false; }); g.userData = { a: i / 9 * TAU + r() * .4, d: (41 + r() * 8) * F, y: (6 + r() * 3) * F, f: F }; clouds.add(g); } }
-    dome = new T.Mesh(new T.SphereGeometry(2200, 40, 24), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, toneMapped: false, depthWrite: false })); dome.renderOrder = -5; dome.frustumCulled = false; table.scale.setScalar(F); scene.add(table, ocean, clouds, dome);
+    dome = new T.Mesh(new T.SphereGeometry(3400, 40, 24), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, toneMapped: false, depthWrite: false })); dome.renderOrder = -5; dome.frustumCulled = false; table.scale.setScalar(F); scene.add(table, ocean, clouds, dome);
   }
   function show(w) { // table, ocean, or room (inside a building)
     if (w == shown) return; shown = w; const o = w == 'ocean', r = w == 'room'; table.visible = w == 'table'; ocean.visible = o; dome.visible = !r;
-    if (!r) { skies[w] = skies[w] || (o ? sky() : room()); dome.material.map = skies[w]; dome.material.needsUpdate = true; } const c = K.col(o ? '#b4d8e0' : '#1b0f08'); scene.background = c; scene.fog.color.copy(c);
+    if (!r) { skies[w] = skies[w] || (o ? sky() : room()); dome.material.map = skies[w]; dome.material.needsUpdate = true; } const c = K.col(o ? '#b4d8e0' : '#1b0f08'); scene.background = c.clone(); fog.copy(c);
   }
   function frame(k, t, indoors) {
     show(indoors ? 'room' : k > .5 ? mode : 'ocean'); dome.position.copy(cam.position); dome.scale.y = 1 / scene.scale.y; dome.position.y /= scene.scale.y; clouds.visible = k > .02;
     clouds.children.forEach(g => { const u = g.userData, a = u.a + (calm ? 0 : t * .006); g.position.set(Math.cos(a) * u.d, u.y / scene.scale.y, Math.sin(a) * u.d); const c = Math.hypot(cam.position.x, cam.position.z) || 1, away = (g.position.x * cam.position.x + g.position.z * cam.position.z) / c / u.d, s = Math.max(.001, k * F * (1 - K.ease(-.15, .3, away))); g.scale.set(s, s / scene.scale.y, s); /* none in front of the camera */ });
-    const o = shown == 'ocean'; scene.fog.near = o ? 40 + 300 * k : 4000; scene.fog.far = o ? 260 + 1200 * k : 9000;
+    const o = shown == 'ocean'; scene.fog.near = o ? 50 + 500 * k : 4000; scene.fog.far = o ? 290 + 2000 * k : 9000;
   }
-  return { build, frame, get mode() { return mode; }, set(m) { mode = m; ls.set('tr-setting', m); } };
+  return { build, frame, fog, get shown() { return shown; }, get dome() { return dome; }, get mode() { return mode; }, set(m) { mode = m; ls.set('tr-setting', m); } };
 })();

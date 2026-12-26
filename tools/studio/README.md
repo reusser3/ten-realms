@@ -4,6 +4,10 @@ Where Ethan checks how things look before they go into the game.
 - `bean.py`: the body every player has, with hair, faces, and weights so arms and legs can move. Every piece has a color slot, so any color can change.
 - `wear.py`: pieces that several realms use, such as belts, hoods, turbans and swords.
 - `realm_*.py`: the five characters of a realm. Each realm gets a file like this, and a line in `REALMS` in `realms.html`.
+- `build.py`: the pieces buildings are made of. `build_*.py`: the five buildings of a realm, at three levels.
+- `plants.py`: trees, rocks and leaves. `plants_*.py`: what grows on the island of a realm. Run it after `build_*.py` of the same realm, because it adds a picture of the plants to that file.
+- `rooms.py`: the pieces the insides are made of. `rooms_*.py`: the five rooms of a realm, at three levels. `rooms_kit.py`: where everything stands along the walls. A new realm only gives its own walls, throne, statue and so on. `shrink.py`: makes the design files smaller before they go to the studio page, which may hold 256 MB. `rooms_shape.py`: the shape of a room, which must be the shape of the building outside (`SHAPE` in `rooms_*.py`). Every room in the json has a `plan`: the outline of its floor, and where the throne, bed, closet and stands are.
+- `pack_homes.py`: packs the buildings, plants and rooms into `assets/homes` for the game, and works out where you can walk in every room. Run it after changing one of them.
 - `pack_ships.py`: packs the ships into `assets/ships` for the game. Run it after changing a ship.
 - `ship.py`: the pieces ships are made of. `ships_*.py`: the five ships of a realm.
 - `sculpt.py`, `chunky.py`: the shapes these are built from. Needs `numpy`, `scikit-image` and `fast-simplification`. Run `python3 bean.py`, then the realm file.
@@ -19,8 +23,14 @@ Where Ethan checks how things look before they go into the game.
 | Area | Status |
 |---|---|
 | Characters of all ten realms | Approved and in the game |
-| Ships of Pirate cove, Mushroom forest, Greek and Roman, Chinese temple, Jungle, Desert, Viking | Approved |
-| Ships of Volcano forge, Sky islands, Undersea | Ready for Ethan to look at |
+| Ships of all ten realms | Approved, in the game |
+| Buildings of Mushroom forest | Approved by Ethan |
+| Plants and rooms of Mushroom forest | Approved by Ethan |
+| Buildings and plants of Greek and Roman, Chinese temple, Jungle | Approved by Ethan |
+| Buildings and plants of Desert, Viking, Pirate cove | Approved by Ethan |
+| Buildings and plants of Volcano forge, Sky islands, Undersea | Approved by Ethan |
+| Rooms of all ten realms, each in the shape of its building | Approved |
+| Buildings, plants and rooms | In the game |
 
 Prices: 100, 250, 600 and 1,500 credits. A costume can only be worn by players of its own realm.
 Every outfit is kept under 42,000 triangles (`LIMIT` in `bean.py`), so phones can handle ten players.
