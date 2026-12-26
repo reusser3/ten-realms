@@ -26,6 +26,16 @@ const Sound = (() => {
   function loop0(b, out, len) { const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; s.loop = true; if (len && b.duration - len > .002) { /* some browsers leave the padding of the mp3 in: .025 s in front */ s.loopStart = Math.min(.0251, b.duration - len); s.loopEnd = s.loopStart + len; } v.gain.value = 0; v.gain.setTargetAtTime(1, ac.currentTime, .8); s.connect(v); v.connect(out); s.start(); return { s, v, stop() { v.gain.setTargetAtTime(0, ac.currentTime, .5); s.stop(ac.currentTime + 3); } }; }
   async function music(t) { tune = t; song?.stop(); song = null; if (!t || !set.m) return; const b = await get('m-' + t); if (!b || tune != t || song || !set.m) return; song = loop0(b, mGain, LEN[t]); }
 
+  /* Made-up talk: real human voices saying invented words (the voice is called Pip). The same message always sounds the same. Gives how long it takes. */
+  let pip = null, talkId = 0, live = []; const words = {};
+  async function speak(text, g = 1) {
+    if (!ac || !set.s || document.hidden) return 0; const id = ++talkId; for (const s of live) try { s.stop(); } catch (e) {} live = []; pip = pip || fetch(DIR + 'voice-pip.json').then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => pip = null); const d = await pip; if (!d || id != talkId) return 0;
+    let h = 7; for (const c of text) h = (h * 31 + c.charCodeAt(0)) >>> 0; const nx = n => { h = (h * 1103515245 + 12345) >>> 0; return (h >>> 8) % n; }, one = k => [k, nx(d[k].length)]; let left = Math.min(26, (text.toLowerCase().match(/[aeiouy]+|\d/g) || [1]).length); const end = /\?\s*$/.test(text) ? 'ask' : /!\s*$/.test(text) ? 'wow' : '', Q = [];
+    while (left > 14) { Q.push(one('long')); left -= 10; } if (left > 9) { Q.push(end == 'ask' ? one('mid') : one('long')); left -= 9; } else if (left > 5) { Q.push(one('mid')); left -= 5; } if (end == 'ask') Q.push(['ask', left <= 2 ? 0 : left <= 5 ? 1 : 2]); else if (end == 'wow') Q.push(one('wow')); else if (left > 0 || !Q.length) Q.push(one(left < 3 ? 'short' : 'mid'));
+    const B = await Promise.all(Q.map(([k, i]) => words[k + i] = words[k + i] || new Promise((ok, no) => { const s = atob(d[k][i][1]), u = new Uint8Array(s.length); for (let j = 0; j < s.length; j++) u[j] = s.charCodeAt(j); ac.decodeAudioData(u.buffer, ok, no); }))).catch(() => []); if (id != talkId || !B.length || ac.state != 'running') return 0;
+    const v = ac.createGain(); v.gain.value = g * 1.15; v.connect(fGain); let t = ac.currentTime + .03; const t0 = t; for (const b of B) { const s = ac.createBufferSource(); s.buffer = b; s.connect(v); s.start(t); live.push(s); t += Math.max(.1, b.duration - .04); } return t - t0;
+  }
+
   /* ---------- Where you are ---------- */
   function want() {
     if (!my) return pick >= 0 ? TUNE[pick] : 'sail'; if (BigGames.on || Games.live() || Lift.on || !$('rush').hidden) return 'arena'; if (pos.x > 500) return TUNE[baseOf(pos.x)] || 'sail';
@@ -44,5 +54,5 @@ const Sound = (() => {
     const wet = set.s && my && !BigGames.on && pos.x < 500 && (aboard || nearLand(pos.x, pos.z).d > -2.5) ? 1 : 0; if (wet && !waves) { waves = 1; get('s-waves').then(b => { waves = b ? loop0(b, fGain) : null; }); } else if (waves?.v) waves.v.gain.setTargetAtTime(wet * (aboard ? .5 : .28), ac.currentTime, .8);
   }
   function choose(k, v) { set[k] = v; try { localStorage.setItem('ten-sound', JSON.stringify(set)); } catch (e) {} wake(); if (ac) { mGain.gain.value = MUS[set.m]; fGain.gain.value = FX[set.s]; } if (k == 'm') tune = ''; }
-  return { play, weapon, frame, choose, STEPS, set, get tune() { return tune; }, get ready() { return !!ac; }, get song() { return !!song; } };
+  return { play, speak, weapon, frame, choose, STEPS, set, get tune() { return tune; }, get ready() { return !!ac; }, get song() { return !!song; } };
 })();
