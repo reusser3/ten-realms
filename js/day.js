@@ -27,7 +27,7 @@ const Day = (() => {
     glow.intensity = my && !inB && !onMap ? (aboard ? .7 : 1.5) * e : 0; glow.distance = aboard ? 20 : pos.x > 500 ? 10 : 5; if (my) glow.position.set(pos.x, (aboard ? 2.6 : ground(pos.x, pos.z) + (pos.x > 500 ? 1.5 : .75)), pos.z); Homes.night.value = inB ? .35 : e; Kit.night.value = inB ? .35 : e;
   }
   function frame(dt, t) {
-    if (!stars) build(); const d = isDark(); if (d != dark) { dark = d; if (my && view != 'start') { if (d) { if (told != hour()) { told = hour(); toast('Night is falling. More henchmen come out now, and they pay better. ' + (others().length ? 'If everyone goes to bed, it is morning right away.' : 'Sleep in the bed in your ' + Realms.HALL[me].toLowerCase() + ' to make it morning.')); } } else if (asleep > 0 || rest?.k == 'bed') wake(); else toast('The sun comes up.'); } acts(); }
+    if (!stars) build(); const d = isDark(); if (d != dark) { dark = d; if (my && view != 'start') { if (d) { if (told != hour()) { told = hour(); toast('Night is falling. More henchmen come out now, and they pay better. ' + (others().length ? 'If everyone goes to bed, it is morning right away.' : 'Sleep in the bed in your ' + Realms.HALL[me] + ' to make it morning.')); } } else if (asleep > 0 || rest?.k == 'bed') wake(); else toast('The sun comes up.'); } acts(); }
     k += ((dark ? 1 : 0) - k) * (view == 'start' && !my ? 1 : Math.min(1, dt * (veil > 0 ? 9 : .12))); if (Math.abs((dark ? 1 : 0) - k) < .004) k = dark ? 1 : 0;
     paint(pos.x > 500 && !far && view != 'start' && !roomNow?.yard, far || view == 'start'); veil -= dt; $('sleep').classList.toggle('on', veil > 0);
     if (rest?.k != 'bed') { asleep = 0; healed = false; return; }
