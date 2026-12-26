@@ -53,3 +53,31 @@ def crate2(b,c,s,goods=None,r=0):   # an open box, filled with round goods
         for i in range(7):a=i*2.4;q=s*.50*np.sqrt(i/7);b.ball(c+V(C(a)*q,s*(.92+.10*(i%2)),S(a)*q*.8),(s*.27,)*3,goods[i%len(goods)],m=9)
 def disc(b,slot,r,h=.02,e=.0,g=.0100,n=11):   # flat ground with an uneven edge
     b.add(lambda p:np.maximum((np.hypot(p[...,0],p[...,2])-r-.018*S(np.arctan2(p[...,2],p[...,0])*n)-.012*S(np.arctan2(p[...,2],p[...,0])*5+1))*.9,abs(p[...,1]+.012*(np.hypot(p[...,0],p[...,2])/r)**2-.006)-h),(-r-.05,-h-.03,-r-.05),(r+.05,h+.02,r+.05),slot,g,None,.95)
+def ribs(b,slot,A,B2,W,n,r=.012,k=5):   # rows of light half-round roof tiles: from A down to B2, repeated n times along W
+    A,B2,W=V(*A),V(*B2),V(*W);d=(B2-A)/np.linalg.norm(B2-A);w=W/np.linalg.norm(W);u=np.cross(d,w);u=u if u[1]>0 else -u;P,N,I=[],[],[]
+    for i in range(n):
+        o=W*(i+.5)/n;m=len(P)
+        for q in(A,B2):
+            for a in np.linspace(0,np.pi,k):e=w*np.cos(a)+u*np.sin(a);P.append(q+o+e*r);N.append(e)
+        for j in range(k-1):I+=[[m+j,m+j+1,m+k+j],[m+j+1,m+k+j+1,m+k+j]]
+        c=len(P);P+=[B2+o+(w*np.cos(a)+u*np.sin(a))*r for a in np.linspace(0,np.pi,k)];N+=[d]*k;I+=[[c,c+j,c+j+1] for j in range(1,k-1)]
+    P,N,I=np.array(P),np.array(N),np.array(I);f=np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]);t=(f*N[I[:,0]]).sum(1)<0;I[t]=I[t][:,::-1];b.put(P,N,I,slot)
+def slab(b,slot,lo,hi):   # a plain box with sharp edges, only 12 triangles
+    lo,hi=V(*lo),V(*hi);P,M,I=[],[],[]
+    for ax in range(3):
+        for s in(-1,1):
+            u,w=[k for k in range(3) if k!=ax];n=V(0,0,0);n[ax]=s;k=len(P)
+            for a,c in((0,0),(1,0),(1,1),(0,1)):q=V(0,0,0);q[ax]=(lo,hi)[s>0][ax];q[u]=(lo,hi)[a][u];q[w]=(lo,hi)[c][w];P.append(q);M.append(n)
+            t=[[k,k+1,k+2],[k,k+2,k+3]];f=np.cross(P[k+1]-P[k],P[k+2]-P[k])@n;I+=t if f>0 else [[a,d,c] for a,c,d in t]
+    b.put(np.array(P),np.array(M),np.array(I),slot)
+def cyl(b,slot,a,c,r,k=9,r2=None):   # a plain round pole from a to c, about 40 triangles
+    a,c=V(*a),V(*c);r2=r if r2 is None else r2;d=(c-a)/np.linalg.norm(c-a);u=np.cross(d,V(0,0,1) if abs(d[2])<.9 else V(1,0,0));u/=np.linalg.norm(u);w=np.cross(d,u);A=np.linspace(0,2*np.pi,k+1);E=[u*np.cos(t)+w*np.sin(t) for t in A];P=[a+e*r for e in E]+[c+e*r2 for e in E]+[c]+[c+e*r2 for e in E];N=E+E+[d]*(k+2);m=2*(k+1);I=[]
+    for j in range(k):I+=[[j,j+1,j+k+1],[j+1,j+k+2,j+k+1],[m,m+1+j,m+2+j]]
+    P,N,I=np.array(P),np.array(N),np.array(I);f=np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]);t=(f*N[I[:,0]]).sum(1)<0;I[t]=I[t][:,::-1];b.put(P,N,I,slot)
+def bar(b,slot,c,r):c,r=V(*c),V(*r);slab(b,slot,c-r,c+r)
+def panel(b,slot,A,B2,W,th=.016):   # a flat board from A down to B2, as wide as W, with exact edges
+    A,B2,W=V(*A),V(*B2),V(*W);d=B2-A;u=np.cross(d,W);u/=np.linalg.norm(u);u=u if u[1]>0 else -u;o=A+d/2+W/2;ax=[d/2,W/2,u*th/2];P,N,I=[],[],[]
+    for i in range(3):
+        for s in(-1,1):
+            j,k=(i+1)%3,(i+2)%3;m=len(P);n=ax[i]*s;P+=[o+n+ax[j]*a+ax[k]*c for a,c in((-1,-1),(1,-1),(1,1),(-1,1))];N+=[n/np.linalg.norm(n)]*4;t=[[m,m+1,m+2],[m,m+2,m+3]];f=np.cross(P[m+1]-P[m],P[m+2]-P[m]);I+=t if f@n>0 else [q[::-1] for q in t]
+    b.put(np.array(P),np.array(N),np.array(I),slot)

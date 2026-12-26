@@ -5,6 +5,8 @@ Where Ethan checks how things look before they go into the game.
 - `wear.py`: pieces that several realms use, such as belts, hoods, turbans and swords.
 - `realm_*.py`: the five characters of a realm. Each realm gets a file like this, and a line in `REALMS` in `realms.html`.
 - `build.py`: the pieces buildings are made of. `build_*.py`: the five buildings of a realm, at three levels.
+- `plants.py`: trees, rocks and leaves. `plants_*.py`: what grows on the island of a realm. Run it after `build_*.py` of the same realm, because it adds a picture of the plants to that file.
+- `rooms.py`: the pieces the insides are made of. `rooms_*.py`: the five rooms of a realm, at three levels.
 - `pack_ships.py`: packs the ships into `assets/ships` for the game. Run it after changing a ship.
 - `ship.py`: the pieces ships are made of. `ships_*.py`: the five ships of a realm.
 - `sculpt.py`, `chunky.py`: the shapes these are built from. Needs `numpy`, `scikit-image` and `fast-simplification`. Run `python3 bean.py`, then the realm file.
@@ -21,8 +23,11 @@ Where Ethan checks how things look before they go into the game.
 |---|---|
 | Characters of all ten realms | Approved and in the game |
 | Ships of all ten realms | Approved, in the game |
-| Buildings of Mushroom forest | Ready for Ethan to look at |
-| Buildings of the other nine realms | Not started |
+| Buildings of Mushroom forest | Approved by Ethan |
+| Plants and rooms of Mushroom forest | Ready for Ethan to look at |
+| Buildings and plants of Greek and Roman, Chinese temple, Jungle | Ready for Ethan to look at |
+| Buildings and plants of the other six realms | Not started |
+| Rooms of the other nine realms | Not started |
 
 Prices: 100, 250, 600 and 1,500 credits. A costume can only be worn by players of its own realm.
 Every outfit is kept under 42,000 triangles (`LIMIT` in `bean.py`), so phones can handle ten players.
