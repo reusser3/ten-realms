@@ -1,6 +1,6 @@
 /* The world map: islands, ground height, docks, building plots, roads and places to gather. No drawing happens here.
    Every island is described in its own small units. l.S is how much bigger it stands in the world. toWorld() converts. */
-const SEA=208, WHIRL=14, LANDS=[], tiles=[];
+const SEA=208, WHIRL=17, LANDS=[], tiles=[];
 /* BIG is how much bigger buildings stand than they were sculpted. */
 const BIG=1.25;
 /* Where buildings go on a home island: x, z, size. Plot 0 is the hill, only for the great hall. Doors point south (+z). */
@@ -17,7 +17,7 @@ const WILD=['Timber island','Quarry island','Farm island','Crystal island','Iron
 const NEEDS=[0,0,0,6,3],FAR_NEEDS=[9,11,13,15,18];
 {const land=(kind,i,rad,a,R,S,more)=>{const l={id:LANDS.length,kind,i,x:Math.cos(a)*rad,z:Math.sin(a)*rad,R0:R,S,R:R*S,k:LANDS.length*3+2,need:0,solid:[],built:[],...more};LANDS.push(l);return l};
  const spots=(l,ring)=>{for(let j=0;j<8;j++){const a=.5+j*TAU/8,d=j%2?4.15:2.35,t={id:tiles.length,kind:'wild',i:l.i,ring,land:l,x:l.x+Math.cos(a)*d*l.S,z:l.z+Math.sin(a)*d*l.S,rest:0};tiles.push(t);l.solid.push([t.x,t.z,.36*l.S])}};
- land('arena',0,0,0,10,1);
+ land('arena',0,0,0,13,1);
  REALMS.forEach((_,i)=>land('home',i,122,i*TAU/10-TAU/4,13.4,1.6));
  for(let j=0;j<5;j++)spots(land('wild',j,57,TAU/20+j*TAU/5-TAU/4,6.4,1.9,{need:NEEDS[j]}),1);
  for(let j=0;j<5;j++)spots(land('wild',(j+2)%5,182,TAU*.15+j*TAU/5-TAU/4,6,1.9,{need:FAR_NEEDS[j]}),4)}
@@ -26,11 +26,13 @@ const toWorld=(l,x,z)=>[l.x+x*l.S,l.z+z*l.S];
 /* Shore distance from the middle in direction a, in island units. At the dock it is always the same. */
 const shoreAt=(l,a)=>{const s=l.R0*(.88+.26*Kit.fbm(Math.cos(a)*1.5+l.k*9+4,Math.sin(a)*1.5+l.k*5+4));if(l.kind!='home')return s;const k=1-Kit.ease(.12,.34,Math.abs(a-TAU/4));return s+(l.R0-s)*k};
 function edge(l,a){const N=720,E=l.edge=l.edge||Float32Array.from({length:N+1},(_,i)=>shoreAt(l,i/N*TAU-Math.PI)),u=((a+Math.PI)/TAU%1+1)%1*N,i=Math.floor(u);return E[i]+(E[Math.min(N,i+1)]-E[i])*(u-i)}
-const SKY=8,VOLCANO=7,CONE={x:-7.1,z:-7.1,r:4.1,top:5.2},ARENA_Y=7;
+const SKY=8,VOLCANO=7,CONE={x:-7.1,z:-7.1,r:4.1,top:5.2},ARENA_Y=7,/* the floor of the Arena, all of it stage */STAGE_R=7.5;
+/* How far the stage floor is raised or lowered at a spot. js/island/arena.js sets it, because the stage changes shape. */
+let stageLift=()=>0;
 /* Low hills in the open parts of an island, never under buildings or roads */
 function rolling(l,x,z,s){const e=Kit.ease,n=e(.5,.74,Kit.fbm(x*.27+l.k*3.1,z*.27+l.k));if(!n||s>-2)return 0;let m=1-e(-4,-2,s);if(l.kind=='home'){for(const p of PLOTS)m*=e(p.r+.5,p.r+1.9,Math.hypot(x-p.x,z-p.z));m*=e(3.2,4.4,Math.hypot(x-HILL.x,z-HILL.z));if(m>.001)m*=e(.5,1.7,roadAt(x,z))}else m*=e(.9,1.8,Math.hypot(x,z));return n*m*(l.kind=='home'?.85:.6)}
 /* The exact height in island units */
-function shapeOf(l,x,z){const d=Math.hypot(x,z),e=Kit.ease;if(l.kind=='arena'){const r=d/edge(l,Math.atan2(z,x));return r<.97?ARENA_Y+.35*(1-e(1.7,2.5,d)):-1.2}
+function shapeOf(l,x,z){const d=Math.hypot(x,z),e=Kit.ease;if(l.kind=='arena'){const r=d/edge(l,Math.atan2(z,x));return r<.97?ARENA_Y+(d<STAGE_R?stageLift(x,z):0):-1.2}
  const s=d-edge(l,Math.atan2(z,x));if(s>1.1)return-1.2;const sky=l.kind=='home'&&l.i==SKY;if(sky&&s>-.35)return-1.2;
  let y=(sky?1.9:-1.2+1.32*(1-e(-.6,1,s))+.38*(1-e(-1.9,-1.2,s)))+rolling(l,x,z,s);if(l.kind!='home')return y;
  const h=Math.hypot(x-HILL.x,z-HILL.z);if(h<7){const hill=1-e(HILL.r,HILL.r+.75,h),ramp=(1-Math.min(1,Math.max(0,(h-2.3)/2.5)))*(1-e(.55,.95,Math.abs(x)));y+=.85*Math.max(hill,z>HILL.z?ramp:0)}
