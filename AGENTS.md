@@ -9,7 +9,7 @@
 - Playing alone must always be able to earn credits, but less than playing together.
 - Open world: go anywhere, except into another player's base without an invite.
 - The world never ends. Track wins, rank and best scores.
-- Player battles are agreed duels only. The loser gives up some resources.
+- Player battles are agreed duels, where the loser gives up some resources. The one exception is knocking into ships at sea.
 - The main enemy is the Leviathan, a huge black deep sea horror. Everyone fights it together now and then; solo players can fight its henchmen.
 - Seasons change only how the world looks.
 
@@ -21,20 +21,19 @@
 - Characters are beans, sculpted in `tools/studio`. Every realm has five: a free starter and four costumes for 100, 250, 600 and 1,500 credits. A costume can only be worn by players of its own realm. More costumes will come later.
 - Players pick skin, hair, face and clothing colors at the start. The market of a realm shows its costumes on stands and sells them. The closet in the great hall holds the costumes a player owns, and is where they change.
 - A look is `my.look`: `{sk, hc, h, f, o, c}` (skin, hair color, hair, face, costume, changed colors). Owned costumes are in `my.own`. Others get the look as one line of text (`lk`). `Folk.read` checks it. Only add hair and faces at the end of their lists.
-- Everyone starts with a level 1 ship and an empty island. Plot 0 on the hill is only for the great hall. Buildings have levels 1 to 3 and can be entered.
+- Everyone starts with the free ship and an empty island. Plot 0 on the hill is only for the great hall. Buildings have levels 1 to 3 and can be entered.
 - Gathering costs credits and fills the ship's hold. Resources count only after unloading at home.
 - Home islands are invite only.
 - The Leviathan passes by on a ring between the islands and dives under ships. Every 20 minutes it surfaces to fight for 5 minutes. Hits from everyone add up (`lv`). It gives 4 scales and 60 credits.
 - Henchmen belong to each player alone: drowned pirates, anglerfish hunters, siren wraiths (at sea) and crab brutes (on islands). They appear at 2, 3, 4 and 5 building levels, and give a scale. Attacks always show a red circle first.
-- Ship parts go from level 1 to 10: hull (how many hits it takes), sails (speed), cargo (hold size), weapons (range and damage), figurehead (looks only). From level 5 they also cost scales.
+- Every realm has five ships: a free starter and four for 300, 800, 2,000 and 5,000 credits, sold on the counter of the market. Ships are bought, not upgraded. Each has its own toughness, speed, cargo and weapons (1 to 10). A better ship is how a player gets stronger at sea. Sky ships float above the water and Undersea ships are submarines.
+- A saved ship is its id (`my.ship`). Owned ships are in `my.ships`, and damage is kept per ship in `my.dmg`. Others get the id (`sh`) and the hull (`hp`). Players switch ships at their own dock with the Ship button.
+- Damage to a ship stays until it is repaired at the own dock, for timber and credits. A ship that runs out of health sends its player home with half of the cargo lost and the ship patched up halfway.
+- Ships can knock into each other (`bump` in `js/player.js`). Only when both players are on board, and never close to a home island (`haven`). A tougher ship takes less damage and deals more. The one who rams says so (`ram`), and the one who is hit checks it (`Foes.rammed`).
 - Money is called credits. A player's level is called rank.
 - Crates and target rafts are separate for every player.
 
 ## Decided, not built yet
-- Ships are bought, not upgraded part by part. Every realm has five: a free starter, then 300, 800, 2,000 and 5,000 credits. They are sold at the market, next to the costumes. The designs are in `tools/studio` (`ships_*.py`).
-- Each ship has its own toughness, speed, cargo and weapons (1 to 10). A better ship is how a player gets stronger at sea.
-- Ships can knock into other players' ships. That does damage, and a damaged ship has to be repaired. A tougher ship takes less damage and deals more. It works everywhere except close to home islands, so nobody is hit at their own dock.
-- Repairing a ship costs timber and credits. A ship that runs out of health sends its player home with half of the cargo lost.
 - One special good that only each realm makes, and trading. Big upgrades should need goods from other realms.
 - Agreed duels between players, and more mini games at the Arena.
 
@@ -55,7 +54,7 @@
 | `js/island/kit.js` | Shapes, free models, materials, and joining pieces so phones stay fast |
 | `js/island/realms.js` | Each realm's ground, plants and buildings |
 | `js/island/rooms.js` | The inside of buildings |
-| `js/island/ship.js` | Ships: parts, levels and each realm's look |
+| `js/island/ship.js` | Ships: loading, prices, strengths, and what damage and repairs cost |
 | `js/island/people.js` | Player characters: loading, looks, costumes and prices |
 | `js/island/arena.js` | The Arena and the whirlpool |
 | `js/island/beasts.js` | Shapes of the Leviathan and its henchmen |
@@ -70,8 +69,8 @@
 | `js/ui.js` | Buttons and panels |
 | `js/owner.js` | The Reset button, only on Ethan's devices, for testing |
 | `js/minigames/` | One file per mini game |
-| `assets/`, `tools/` | Packed models and the scripts that pack them. `assets/beans` is made by `tools/studio/pack.py`; never edit it by hand |
-| `tools/studio/` | How the characters are sculpted, and the studio page where Ethan reviews designs |
+| `assets/`, `tools/` | Packed models and the scripts that pack them. `assets/beans` is made by `tools/studio/pack.py` and `assets/ships` by `tools/studio/pack_ships.py`; never edit them by hand |
+| `tools/studio/` | How the characters and ships are sculpted, and the studio page where Ethan reviews designs |
 | `js/net.js` | The only file that talks to Firebase |
 | `js/main.js` | Start screen and joining |
 

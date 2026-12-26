@@ -87,10 +87,10 @@ def crew(L):   # light characters standing on deck, joined into one mesh with th
             n+=len(v)
     v,m,s0,I=[np.concatenate(P[i]) for i in range(4)];e2=lambda a:base64.b64encode(a.tobytes()).decode();assert n<65536
     return dict(slots=slots,p=e2((v/1.6*32767).astype(np.int16)),m=e2((m*127).astype(np.int8)),s=e2(s0.astype(np.uint8)),w=e2(np.zeros(n,np.uint8)),b=e2(np.zeros(n,np.uint8)),i=e2(I.astype(np.uint16)),t=len(I)),col
-def publish_ships(L,name):   # L: id, name, about, (toughness, speed, cargo, weapons) out of 10, size, make, colors, crew
+def publish_ships(L,name):   # helm is where the captain stands (x, y, z, size). L: id, name, about, (toughness, speed, cargo, weapons) out of 10, size, make, colors, crew
     T=['Starter','Common','Rare','Epic','Legendary'];o=[]
     for k,(i,n,about,stats,size,f,C0,cr) in enumerate(L):
-        d=f().save();cm,cc=crew(cr);o.append(dict(id=i,name=n,about=about,tier=T[k],cost=k,ship=1,stats=stats,size=size,colors={a:v for a,v in C0.items() if a in d['slots']},mesh=d,crew=cm,crewc=cc));print(name,i,d['t'],[s for s in d['slots'] if s not in C0],flush=True)
+        d=f().save();cm,cc=crew(cr);o.append(dict(id=i,name=n,about=about,tier=T[k],cost=k,ship=1,stats=stats,size=size,colors={a:v for a,v in C0.items() if a in d['slots']},mesh=d,crew=cm,crewc=cc,helm=[float(v) for v in(*cr[0][6:9],cr[0][10])]));print(name,i,d['t'],[s for s in d['slots'] if s not in C0],flush=True)
     json.dump(o,open(f'beans/ship-{name}.json','w'));print(os.path.getsize(f'beans/ship-{name}.json')//1024,'KB')
 # ---------- pieces that several realms use
 def mcap(b,c,R,h,slot,spots=None,under='Gills',n=9,seed=1,spot=.17,lean=(0,1,0)):   # a mushroom cap with its middle at c

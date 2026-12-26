@@ -4,6 +4,7 @@ Where Ethan checks how things look before they go into the game.
 - `bean.py`: the body every player has, with hair, faces, and weights so arms and legs can move. Every piece has a color slot, so any color can change.
 - `wear.py`: pieces that several realms use, such as belts, hoods, turbans and swords.
 - `realm_*.py`: the five characters of a realm. Each realm gets a file like this, and a line in `REALMS` in `realms.html`.
+- `pack_ships.py`: packs the ships into `assets/ships` for the game. Run it after changing a ship.
 - `ship.py`: the pieces ships are made of. `ships_*.py`: the five ships of a realm.
 - `sculpt.py`, `chunky.py`: the shapes these are built from. Needs `numpy`, `scikit-image` and `fast-simplification`. Run `python3 bean.py`, then the realm file.
 - `pack.py`: packs all characters into `assets/beans` for the game. After changing a character: run `bean.py`, the realm file, then `python3 pack.py`.

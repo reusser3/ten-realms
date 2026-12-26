@@ -30,11 +30,12 @@ function localHeight(l,x,z){const d=Math.hypot(x,z);if(d>l.R0*1.3)return-1.2;con
 const landHeight=(l,x,z)=>localHeight(l,(x-l.x)/l.S,(z-l.z)/l.S)*l.S;
 function height(x,z){let b=-1.2;for(const l of LANDS)if(Math.abs(x-l.x)<l.R*1.3&&Math.abs(z-l.z)<l.R*1.3)b=Math.max(b,landHeight(l,x,z));return b}
 const nearLand=(x,z)=>{let b=null,d=1e9;for(const l of LANDS){const q=Math.hypot(x-l.x,z-l.z)-l.R;if(q<d){d=q;b=l}}return{l:b,d}};
-const dockY=l=>(l.i==SKY?1.78:.34);
+const dockY=l=>(l.i==SKY?1.9:.34);
 const onDock=(l,x,z)=>{if(!l||l.kind!='home')return false;const a=(x-l.x)/l.S,b=(z-l.z)/l.S;return Math.abs(a-DOCK.x)<DOCK.w&&b>3.8&&b<DOCK.z1+.05};
 /* Rooms inside buildings sit far away from the map: one row per realm, one room per plot. */
 const baseOf=x=>x>500?Math.max(0,Math.min(9,Math.floor((x-BX+20)/400))):-1;
 const plotOf=x=>Math.max(0,Math.min(7,Math.round((x-BX-baseOf(x)*400)/40)));
 const roomX=(r,i)=>BX+r*400+i*40, ROOM={w:3,d:2.3};
 function ground(x,z){if(x>500)return 0;const l=nearLand(x,z).l,h=height(x,z);if(!onDock(l,x,z))return h;/* a short slope joins the dock to the beach */const k=Math.min(1,((z-l.z)/l.S-3.8)/.6);return Math.max(h,h+(dockY(l)*l.S-h)*k)}
-const shipHome=r=>{const l=homeOf(r);return{x:l.x+2.35*l.S,z:l.z+6.5*l.S,a:-.35}};
+/* A wide ship lies a bit farther from the dock */
+const shipHome=r=>{const l=homeOf(r),w=Ships.size(r,(r===me?my:players[r])?.ship)[3]*SHS;return{x:l.x+2.35*l.S+Math.max(0,Math.min(1.6,w-1.7)),z:l.z+6.5*l.S,a:-.35}};
