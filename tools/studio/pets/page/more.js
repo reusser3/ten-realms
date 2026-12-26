@@ -111,5 +111,5 @@ const More = (() => {
     else if (d.xp) gain(+d.xp); else if (d.bd) { S.badge = d.bd; build(); } else if (d.sh) { S.show = d.sh; save(); celebrate(); setTimeout(bar, 2600); } else if (b.id == 'mnext') { S.badge && (S.badge = ''); gain(need(S.rank) - S.xp); } else if (b.id == 'mstop') stop(); else if (b.id == 'mcopy') { const t = list(); navigator.clipboard.writeText(t).then(() => b.textContent = 'Copied').catch(() => { $('mout').hidden = false; $('mout').value = t; $('mout').select(); }); } });
   $('extra').addEventListener('change', e => { if (e.target.id == 'mpitch') { S.pitch = +e.target.value; save(); talk('Hello, how are you today?'); } if (e.target.id == 'mrealm') { S.realm = e.target.value; save(); if (tab != 'talking') draw(); build(); } }); $('extra').addEventListener('submit', e => { e.preventDefault(); const s = $('mtext').value.trim().slice(0, 80); if (!s) return; if (S.chat == 'near') talk(s); else { CHAT.push(['You', s]); talks(); $('mtext').value = ''; note('Sent to everyone.'); sfx('message', 'a', .7); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop(); });
-  return { open, close, S, kept };
+  return { open, close, S, kept, get, model, person, sfx };
 })();
