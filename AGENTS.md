@@ -38,7 +38,7 @@
 - A saved ship is its id (`my.ship`). Owned ships are in `my.ships`, and damage is kept per ship in `my.dmg`. Others get the id (`sh`) and the hull (`hp`). Players switch ships at their own dock with the Ship button.
 - Damage to a ship stays until it is repaired at the own dock, for timber and credits. A ship that runs out of health sends its player home with half of the cargo lost and the ship patched up halfway.
 - Ships can knock into each other (`bump` in `js/player.js`). Only when both players are on board, and never close to a home island (`haven`). A tougher ship takes less damage and deals more. The one who rams says so (`ram`), and the one who is hit checks it (`Foes.rammed`).
-- Money is called credits. A player's level is called rank.
+- Money is called credits. A player's level is called rank. XP raises it: from rank r to the next takes 100 + 40r XP (`js/ranks.js`). The same thing over and over gives less. A sunk ship costs 10% of the XP the rank needs, running out of health 5%; nobody ever drops a rank. Every rank opens something (`ROAD`, approved by Ethan). Costumes, ships, weapons and emotes need a rank; bought things still cost credits. What is not made yet shows as coming soon and gives 10 credits times the rank until then: when you make one, take its star away.
 - Crates, target rafts and treasure chests are separate for every player. Every island hides one chest (`js/finds.js`): 5 credits, and 8 minutes later there is another one in a new place.
 - Buildings, plants and rooms are sculpted in `tools/studio`, with 3 levels for now. Every room has the shape of its building: a round hut is round inside, a longhouse is long under a pointed roof. Never the same box everywhere.
 - In the Realm House of their own realm a player can sit on the throne, sleep in the bed and change at the closet. Visitors can only look.
@@ -112,6 +112,7 @@
 | `js/visit.js` | Asking to land, letting in, inviting over and sending home |
 | `js/chat.js` | Talking close by (a bubble with a voice) and the community chat |
 | `js/emotes.js` | Emotes: bending arms, faces, and the wheel to choose one |
+| `js/ranks.js` | XP, ranks, what each rank opens, and the pillar of light |
 | `js/sound.js` | Music and sounds. `Sound.play('tap')` plays one; most start by themselves when credits, food, health or buildings change |
 | `js/owner.js` | The Reset button, only on Ethan's devices, for testing |
 | `js/minigames/` | The mini games. `games.js` is the list and the panel to choose one, `foe-games.js` has the games against henchmen |
