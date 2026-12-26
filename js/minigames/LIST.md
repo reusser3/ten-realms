@@ -17,11 +17,11 @@ The working list of mini games for the Arena: 50 against foes, 25 player vs play
 
 | No. | Game | Henchman | How to play | How you win | Inspired by | Stage | Size | Status |
 |---|---|---|---|---|---|---|---|---|
-| N01 | Puffball Panic | Puffball Sal | Sal sits in the middle and puffs out rings of spores. Lanes glow before each puff. Weave through the gaps. | Stay clean longest | Bullet dodging games | Honeycomb | S | Idea |
-| N02 | Cap Stomp | Stomping Boletus | Every stomp sends a wave rolling across the tiles. Jump over it. The waves get faster and start to cross. | Last the full 45 seconds | Jump rope games in Mario Party | Temple floor | S | Idea |
-| N03 | Whack-a-Truffle | Truffle Snatcher | The mole pops up out of holes with your truffles. Bonk him before he ducks. Never bonk the baby mushrooms. | Win back more truffles than he keeps | Whac-A-Mole | Honeycomb | S | Idea |
-| N04 | Creeping Threads | Mother Mycel | Her threads grow from tile to tile. Stomp the growing tips and cut her off before she covers the floor. | Hold more than half the floor at the bell | Territory games | Honeycomb | M | Idea |
-| N05 | Don't Wake Morel | Dozy Morel | Sneak acorns out from under his nose. Freeze when his snoring stops. If he sees you move, you drop them all. | Carry out 10 acorns | Red light, green light | Hill | S | Idea |
+| N01 | Puffbell Panic | Puffbell | Puffbell swells up and lets go of a ring of spores with a gap in it. The gap glows first. Watch out for hiccups. | Stay clean longest | Bullet dodging games | Honeycomb | S | Idea |
+| N02 | Root Stomp | Snapbud | Every stomp sends a wave rolling across the tiles. Jump over it. The waves get faster and start to come in pairs. | Last the full 45 seconds | Jump rope games in Mario Party | Temple floor | S | Idea |
+| N03 | Whack-a-Truffle | Truffle Tunneler | The mole pops up out of holes with your truffles. Bonk him before he ducks. Backwards counts double. Never bonk the baby mushrooms. | Win back more truffles than he keeps | Whac-A-Mole | Honeycomb | S | Idea |
+| N04 | Creeping Brambles | Berry Bats | The bats dive and plant seeds, and brambles grow from tile to tile. Stomp the growing tips before they cover the floor. | Hold more than half the floor at the bell | Territory games | Honeycomb | M | Idea |
+| N05 | Don't Wake Nutmeg | Nutmeg | Sneak acorns off his pile. Freeze when his sleep bubble pops. If he sees you move, you drop them all. | Carry out 10 acorns | Red light, green light | Hill | S | Idea |
 
 ### Greek and Roman
 
@@ -196,11 +196,11 @@ The working list of mini games for the Arena: 50 against foes, 25 player vs play
 
 | Realm | Henchman | Who they are | Game |
 |---|---|---|---|
-| Mushroom forest | Puffball Sal | A giggling puffball that swells up when he is excited | N01 |
-| Mushroom forest | Stomping Boletus | A huge, slow mushroom with heavy boots | N02 |
-| Mushroom forest | Truffle Snatcher | A greedy mole with a sack of stolen truffles | N03 |
-| Mushroom forest | Mother Mycel | Queen of the glowing threads under the forest | N04 |
-| Mushroom forest | Dozy Morel | A sleeping giant who hates noise | N05 |
+| Mushroom forest | Puffbell | A very polite floating mushroom who says sorry before every attack | N01 |
+| Mushroom forest | Snapbud | A flower who thinks the fight is a show and keeps taking bows | N02 |
+| Mushroom forest | Truffle Tunneler | A mole explorer who is always lost and often comes up backwards | N03 |
+| Mushroom forest | Berry Bats | Three brothers who all think they are the boss and crash into each other | N04 |
+| Mushroom forest | Nutmeg | A sleepy squirrel who guards ten thousand acorns and knows each by name | N05 |
 | Greek and Roman | Discus Dax | A show-off champion with endless discuses | N06 |
 | Greek and Roman | The Basilisk | A stone-eyed snake that guards the temple | N07 |
 | Greek and Roman | Clod the Cyclops | A cheerful one-eyed giant with bad aim | N08 |
