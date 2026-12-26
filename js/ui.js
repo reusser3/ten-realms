@@ -15,7 +15,14 @@ const landName=l=>l.kind=='arena'?'The Arena':l.kind=='wild'?WILD[l.i]:l.i===me?
 function unload(){const n=held();if(!n)return;my.hold.forEach((q,i)=>my.res[i]+=q);my.hold=my.hold.map(()=>0);save();toast('Unloaded '+n+' resources at home.')}
 function ashore(l){aboard=false;boat.v=0;boat.turn=0;jump(l.x,l.z);pos.a=Math.atan2(l.l.x-l.x,l.l.z-l.z);eyeBehind();if(l.l.kind=='home'&&l.l.i===me)unload();save();acts()}
 function board(){aboard=true;target.on=false;boat.v=0;eyeBehind();tell();save();acts()}
-const boatNear=()=>{const l=nearLand(pos.x,pos.z).l;return l.kind=='arena'?pos.z>6.4:Math.hypot(pos.x-boat.x,pos.z-boat.z)<(l.kind=='home'?3.8:4.8)+boatSize()*.4};
+/* The ride through the whirlpool. Where you are is only saved before and after it. */
+const onShip=()=>{const h=helm(ships['s'+me]);return{x:h.x,y:h.y,z:h.z}};
+function riding(on){view=on?'ride':'play';target.on=false;$('side').hidden=$('goal').hidden=on;$('acts').hidden=false;$('hint').hidden=true;$('act2').hidden=true;$('act1').hidden=!on;$('act1').disabled=false;$('act1').textContent='Skip';a1=on?Lift.skip:null;a2=null}
+/* While you are up there your ship waits below the gate. Everyone has their own spot, pointing out to sea. */
+function moor(){const a=Math.PI/2+(me-4.5)*.15;Object.assign(boat,{x:Math.cos(a)*(WHIRL+4.6),z:Math.sin(a)*(WHIRL+4.6),a:-a,v:0,turn:0,kx:0,kz:0})}
+function rideUp(){if(Lift.on||!aboard||view!='play')return;boat.v=0;boat.turn=0;save();const p=onShip();aboard=false;pos.x=p.x;pos.z=p.z;riding(true);Lift.start(true,{...p,a:pos.a},Math.atan2(boat.z,boat.x),onShip,()=>{if(view!='ride')return;riding(false);moor();jump(0,0);pos.a=Math.PI;say({ry:null});eyeBehind();save();acts()})}
+function leapOff(){if(Lift.on||aboard||view!='play')return;moor();save();riding(true);Lift.start(false,{x:pos.x,y:ground(pos.x,pos.z),z:pos.z,a:pos.a},Math.atan2(boat.z,boat.x),onShip,()=>{if(view!='ride')return;riding(false);say({ry:null});board();eye.yaw=Math.atan2(boat.x,boat.z)})}
+const boatNear=()=>{const l=nearLand(pos.x,pos.z).l;return l.kind=='arena'?true:Math.hypot(pos.x-boat.x,pos.z-boat.z)<(l.kind=='home'?3.8:4.8)+boatSize()*.4};
 function mapActs(){$('hint').textContent='Drag to turn, '+(matchMedia('(pointer:coarse)').matches?'pinch':'scroll')+' to zoom'+(aboard?', tap to sail there':'');$('hint').hidden=false;$('act1').hidden=true;$('act2').hidden=false;$('act2').textContent=Setting.mode=='table'?'Try open ocean':'Back on the table';a1=null;a2=()=>{Setting.set(Setting.mode=='table'?'ocean':'table');acts()};$('bmap').hidden=false;$('bmap').textContent='Back'}
 const thumbs=matchMedia('(pointer:coarse)').matches;
 function acts(){$('brun').hidden=$('bjump').hidden=!thumbs||far||aboard||!!rest||view!='play';if(far)return mapActs();let h='',t1='',t2='';a1=a2=null;let dis=false;const b=baseOf(pos.x);

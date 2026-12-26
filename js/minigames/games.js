@@ -1,0 +1,23 @@
+/* The list of mini games, and the panel to choose one at the stage of the Arena. Made for a long list: you can search it and pick a kind.
+   Every mini game has its own file in this folder and puts itself on the list:
+     Games.add({ id: 'hexrush', n: 'Hex Rush', kind: 'all', d: 'One short line about it.', stage: 'comb', open: () => lobby() });
+   `kind` is one of KINDS. `stage` is the shape the stage takes: a name from SHAPES in js/island/arena.js, or a function of its own. */
+const Games = (() => {
+  const KINDS = { all: 'Everyone', npc: 'Against foes', team: 'Teams', duel: 'Duels', solo: 'Alone' }, list = [];
+  let kind = '', text = '';
+  function add(g) { if (!KINDS[g.kind] || list.some(q => q.id == g.id)) throw Error('Mini game: ' + g.id); list.push(g); }
+  const start = g => { Games.choosing = true; Colosseum.stage(g.stage || 'temple'); g.open(); };
+  /* With one game there is nothing to choose */
+  function open() { if (list.length == 1) return start(list[0]); text = ''; choose(); }
+  function choose() {
+    Games.choosing = true;
+    panel('Choose a mini game', p => {
+      const box = el('div', '', 'row'), find = el('input'), kinds = Object.keys(KINDS).filter(k => list.some(g => g.kind == k)), rows = el('div');
+      find.placeholder = 'Search ' + list.length + ' mini games'; find.setAttribute('aria-label', 'Search mini games'); find.autocomplete = 'off'; find.value = text; box.append(find); p.append(box);
+      if (kinds.length > 1) chips(p, 'Kind', ['All', ...kinds.map(k => KINDS[k])], i => (kinds[i - 1] || '') == kind, i => { kind = kinds[i - 1] || ''; choose(); });
+      const fill = () => { const w = text.trim().toLowerCase(), hit = list.filter(g => (!kind || g.kind == kind) && (g.n + ' ' + g.d).toLowerCase().includes(w)).sort((a, b) => a.n.localeCompare(b.n)); rows.textContent = ''; for (const g of hit) item(rows, g.n, KINDS[g.kind] + '. ' + g.d, 'Play', () => start(g), false, 1); if (!hit.length) rows.append(el('p', 'No mini game matches that.')); };
+      find.oninput = () => { text = find.value; fill(); }; fill(); p.append(rows);
+    });
+  }
+  return { add, open, list, KINDS, choosing: false, button: () => list.length == 1 ? 'Play ' + list[0].n : 'Choose a mini game' };
+})();

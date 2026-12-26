@@ -1,7 +1,8 @@
 /* Mini game: Hex Rush. Copy its shape for new mini games. */
 let inLobby=false,lobbyKey='',match=null,seen=new Set();const LEN=30000;
 const waiting=()=>others().filter(p=>p.presence.lobby);
-function lobby(){inLobby=true;say({lobby:true});const w=waiting(),f=Math.max(0,...Object.entries(players).filter(([i])=>i!=me).map(([,p])=>num(p?.best)));const bonus=lvl('yard')*3;lobbyKey=w.map(p=>p.peer).join();
+Games.add({id:'hexrush',n:'Hex Rush',kind:'all',d:'Tap the gems, leave the mines. Same board for everyone, 30 seconds.',stage:'comb',open:()=>lobby()});
+function lobby(){inLobby=true;Colosseum.stage('comb');say({lobby:true});const w=waiting(),f=Math.max(0,...Object.entries(players).filter(([i])=>i!=me).map(([,p])=>num(p?.best)));const bonus=lvl('yard')*3;lobbyKey=w.map(p=>p.peer).join();
  panel('Hex Rush',p=>{item(p,'Same board, 30 seconds','Everyone gets the exact same gems in the same order, so it is all skill. Faster taps score more. Mines cost 10.');
  item(p,w.length?'Here now: '+w.map(x=>nameOf(x.presence.r)).join(', '):'Waiting for others to come to the Arena',`Winner gets ${30+bonus} credits, everyone else gets ${15+bonus}.`,'Play together',()=>begin({id:Math.random().toString(36).slice(2,10),seed:Math.random()*1e9|0,p:[myPeer,...waiting().map(x=>x.peer)]},true),!w.length||!myPeer,1);
  item(p,'Play alone',`${8+bonus} credits, plus 8 if you beat your best (${my.best}), plus 8 if you beat the family's best (${f}).`,'Play alone',()=>begin({id:'solo'+Date.now(),seed:Math.random()*1e9|0,p:[]},false))})}

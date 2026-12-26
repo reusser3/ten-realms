@@ -50,7 +50,8 @@
 - Buildings no longer cost food then. They cost the special goods of the realms instead, so players trade.
 - Every building has a purpose, as the market sells costumes and ships. The workshop is where weapons are bought and crafted. The training yard has real ways to train inside. Leave open floor for this in the rooms.
 - One special good that only each realm makes, and trading. Big upgrades should need goods from other realms.
-- Agreed duels between players, and more mini games at the Arena.
+- When a mini game starts, the great fangs (the bones around the outside of the Arena) make a dome. Once it is closed, the dome turns into clear hexagons, and then changes into the environment of that mini game, while the tiles of the floor flip over and become its ground. Ethan's idea; build it together with the mini games.
+- Agreed duels between players, and more mini games at the Arena. Mini games against foes (`npc`) get their own 50 henchmen, five for each realm. Those are other ones than the four henchmen in the world (pirates, anglerfish, sirens, crabs).
 
 ## Saving
 - While the game is still being tested, player progress does not have to be carried over when something changes. Ethan decides when that ends.
@@ -72,7 +73,7 @@
 | `js/island/shells.js` | Walls, ceiling and door around a room, and what surrounds a training yard |
 | `js/island/ship.js` | Ships: loading, prices, strengths, and what damage and repairs cost |
 | `js/island/people.js` | Player characters: loading, looks, costumes and prices |
-| `js/island/arena.js` | The Arena and the whirlpool |
+| `js/island/arena.js` | The Arena, the stage and its shapes (`SHAPES`), and the whirlpool |
 | `js/island/beasts.js` | Shapes of the Leviathan and its henchmen |
 | `js/island/setting.js` | What surrounds the world: the wooden table or open ocean, and clouds on the map |
 | `js/state.js` | Player data and saving |
@@ -81,6 +82,7 @@
 | `js/view.js` | Camera, touch and keys, grass around your feet |
 | `js/tops.js` | What you can stand on, measured from the shapes themselves |
 | `js/player.js` | Walking, sailing, crates and targets |
+| `js/lift.js` | The ride through the whirlpool up to the Arena, and the leap off it |
 | `js/path.js` | Finds the way on foot around hills and houses |
 | `js/foes.js` | What the Leviathan and henchmen do |
 | `js/finds.js` | The treasure chests |
@@ -102,7 +104,7 @@
 - `rest` says if you sit or lie (`settle`, `getUp`). Others get `ps` (1 sits, 2 lies) and `py` (how high).
 - A color brighter than 1 in `Kit` (`['#ffcf6a', 1.7]`) is a lamp or fire and shines at night.
 - Shadows are drawn only when needed. Call `shade()` after changing something that stands still. Moving things use `flat()` and `blob()`.
-- Mini games open from the Arena with `lobby()`. They can use `panel`, `item`, `say`, `others`, `my`, `save` and `toast`, as `js/minigames/hex-rush.js` does.
+- Every mini game puts itself on the list with `Games.add({ id, n, kind, d, stage, open })`; see `js/minigames/games.js`. With one game the stage opens it right away, with more there is a list to search. They can use `panel`, `item`, `say`, `others`, `my`, `save` and `toast`, as `js/minigames/hex-rush.js` does.
 
 ## How to work
 1. Never push straight to `main`. Make a branch and open a pull request. Keep each one to one feature.
