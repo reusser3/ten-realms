@@ -37,8 +37,9 @@
 - All buildings get new sculpted shapes, made like the characters and ships (`build*.py`, `plants*.py` and `rooms*.py` in `tools/studio`). Each realm also gets its own plants and rocks, and rooms in the same style. There are 3 building levels for now, more will come later. Ethan looks at them in the studio first. They go into the game when all ten realms are done.
 - The plan, in this order: 1) sculpt the outsides of all ten realms, then the rooms; 2) put them into the game, make every island 2.5 times bigger at the same time, and add running; 3) weapons for every realm; 4) critters for every realm, designed in the studio; 5) training, and a purpose for every building.
 - Bigger islands: 2.5 times as wide, still well apart from each other. The extra space is for more building spots, places to explore and critters that roam around.
-- Running on land: hold Shift on a computer, and a button on phones.
+- Running on land: hold Shift on a computer, and a button on phones. Players never get tired.
 - Food changes from something you build with into something you eat to heal. Later it comes from critters (different in every realm, fight them and eat them) and from fishing. The farm island stays for now.
+- Buildings no longer cost food then. They cost the special goods of the realms instead, so players trade.
 - Every building has a purpose, as the market sells costumes and ships. The workshop is where weapons are bought and crafted. The training yard has real ways to train inside. Leave open floor for this in the rooms.
 - One special good that only each realm makes, and trading. Big upgrades should need goods from other realms.
 - Agreed duels between players, and more mini games at the Arena.

@@ -36,17 +36,26 @@ def planks(b,e,w=.15,slot='Floor'):   # wooden floor boards, or tiles
     for i in range(n):
         x=-RX+(i+.5)*2*RX/n;m=RZ*max(0,1-(abs(x)/(RX+.05))**e)**(1/e)-.005;cuts=sorted({-m,RZ,*[q for q in(-.75+.37*((i*5)%4),.25+.31*((i*3)%3)) if -m<q<RZ]})
         for k,(a,c) in enumerate(zip(cuts[:-1],cuts[1:])):slab(b,(slot,slot+'2')[(i*3+k*2)%5<2],(x-RX/n+.0035,-.06,a+.003),(x+RX/n-.0035,0,c-.003))
-def room(b,h=.80,e=9,wave=None,wall='Wall',floor='Floor',edge='Trim',boards=.15,base='Trim'):   # floor and three walls
+def room(b,h=.80,e=9,wave=None,wall='Wall',floor='Floor',edge='Trim',boards=.15,base='Trim',floorf=None):   # floor and three walls
     dip=lambda z:1-.62*np.clip((z-.05)/1.05,0,1)**1.4   # the side walls get lower toward the front
     H=lambda p:(h+(wave(np.arctan2(p[...,2],p[...,0])) if wave else 0))*dip(p[...,2]);lo,hi=V(-RX-.14,-.10,-RZ-.14),V(RX+.14,h+.16,RZ+.10)
     b.add(lambda p:np.maximum(np.maximum(abs(sup(p,RX+.045,RZ+.045,e))-.040,np.maximum(p[...,1]-H(p),-.06-p[...,1])),p[...,2]-RZ*.985),lo,hi,wall,.0200,None,.10)
-    planks(b,e,boards,floor)
+    floorf(b,e) if floorf else planks(b,e,boards,floor)
     A=np.linspace(np.pi*.5+.02,np.pi*2.5-.02,160);P=[]
     for a in A:
         r=1/((abs(C(a))/(RX+.045))**e+(abs(S(a))/(RZ+.045))**e)**(1/e);q=V(C(a)*r,0,S(a)*r)
         if q[2]<RZ*.97:P.append(q)
     Q=P;top=[q+V(0,H(q),0) for q in Q]
     T2=(top[::2]+[top[-1]])[:len(top)//2+1];[rod(b,edge,T2[i:i+7],.062,.0105,None,.4) for i in range(0,len(T2)-1,6)];B3=[q*V(.975,1,.968)+V(0,.022,0) for q in (Q[::2]+[Q[-1]])[:len(Q)//2+1]];[rod(b,base,B3[i:i+7],.026,.0084) for i in range(0,len(B3)-1,6)];return top
+def tiles(nx=12,nz=9,c=('Floor','Floor2'),gap=.004):   # a checkered stone floor
+    def f(b,e):
+        slab(b,'Gap',(-RX,-.075,-RZ*.98),(RX,-.012,RZ))
+        for i in range(nx):
+            x0,x1=-RX+2*RX*i/nx,-RX+2*RX*(i+1)/nx;m=RZ*max(0,1-(max(abs(x0),abs(x1))/(RX+.05))**e)**(1/e)-.005
+            for j in range(nz):
+                z0,z1=max(-m,-RZ+2*RZ*j/nz),-RZ+2*RZ*(j+1)/nz
+                if z1-z0>.02:slab(b,c[(i+j)%2],(x0+gap,-.06,z0+gap),(x1-gap,0,z1-gap))
+    return f
 def beams(b,h=.78,slot='Wood',xs=(-1.12,-.38,.38,1.12)):   # wooden posts along the back wall and the sides
     for x in xs:block(b,(x,h/2,-RZ+.012),(.034,h/2,.030),slot,8)
     for s in(-1,1):block(b,(s*(RX-.012),h/2,-.45),(.030,h/2,.034),slot,8);block(b,(s*(RX-.012),h*.42,.35),(.030,h*.42,.034),slot,8)
