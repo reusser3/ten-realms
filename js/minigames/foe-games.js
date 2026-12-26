@@ -2,6 +2,7 @@
    Everyone plays at the same moment. Each device runs the same henchman with the same plan (Henchmen.plan and the seed of the match),
    timed with the shared clock, so the challenge is the same for everyone and nobody races for the same thing. Only places and scores are shared.
    The one who starts sends `match` = {g: game, id, seed, l: level, at: when it begins, p: players}. Others answer with `m` (match), `s` (score) and `d` (done).
+   S scales the henchman's waves to the stage, B the henchman.
    To add a game: a new entry in GAMES, and what it does in `begins`, `touch` and `score`. */
 const FoeGames = (() => {
   const LEN = 45, INTRO = 5, BEAN = 1.2, FLOOR = ARENA_Y, PI = Math.PI, LANE = TAU / 12, HEX = .42, W = HEX * Math.sqrt(3), OUT = 6.3;
@@ -11,20 +12,20 @@ const FoeGames = (() => {
   const burrow = p => HOLES.some(h => Math.hypot(p.x - h.x, p.z - h.z) < .8) ? [-1.15, '#24140c'] : [0, p.r < .16 ? '#7da33f' : p.r < .55 ? '#5d4326' : '#4c371f'];
   const secs = s => (s / 10).toFixed(1) + ' s';
   const GAMES = {
-    puffbell: { n: 'Puffbell Panic', stage: 'comb', S: .8, v: 3.7, tip: 'Rings of spores come out of Puffbell. Run to the green gap in each ring. Stay clean longest.', d: 'Puffbell lets go of rings of spores. Run to the green gap, and stay clean longest.', show: s => 'clean ' + secs(s), won: s => s >= 320, goal: 'Stay clean for 32 of the 45 seconds to beat her.' },
-    snapbud: { n: 'Root Stomp', stage: 'temple', S: .8, v: 3, jump: 1, tip: 'Every stomp sends a wave across the floor. Jump over it! Three hits and you are out.', d: 'Snapbud stomps, and a wave crosses the floor. Jump over it. Three hits and you are out.', show: s => s >= 1000 ? '●'.repeat(Math.min(3, Math.floor(s / 1000))) + ' ' + secs(s % 1000) : 'out, ' + secs(s), won: s => s >= 1450, goal: 'Last the full 45 seconds to beat him.' },
-    tunneler: { n: 'Whack-a-Truffle', stage: burrow, S: .58, v: 4.1, bonk: 1, tip: 'Run to the shaking hole and bonk the mole before he ducks. Backwards counts double. Leave the baby mushrooms alone!', d: 'Bonk the mole before he ducks to win your truffles back. Leave the baby mushrooms alone.', show: s => s + (s == 1 ? ' truffle' : ' truffles'), won: (s, k) => s > k, goal: 'Win back more truffles than he keeps to beat him.' } };
-  const CUE = { stomp: 'Jump!', double: 'Jump, jump!', taunt: 'He bows. You are safe', stun: 'He is stuck. Catch your breath', puff: 'Run to the green gap!', hiccup: 'Hiccup! Step aside', pop: 'Bonk him!', surge: 'He is all the way out!', wrong: 'Backwards! Counts double', fake: 'Only a rumble. Wait' };
+    puffbell: { n: 'Puffbell Panic', stage: 'comb', S: .8, B: .74, v: 3.7, tip: 'Rings of spores come out of Puffbell. Run to the green gap in each ring. Stay clean longest.', d: 'Puffbell lets go of rings of spores. Run to the green gap, and stay clean longest.', show: s => 'clean ' + secs(s), won: s => s >= 320, goal: 'Stay clean for 32 of the 45 seconds to beat her.' },
+    snapbud: { n: 'Root Stomp', stage: 'temple', S: .8, B: .74, v: 3, jump: 1, tip: 'Every stomp sends a wave across the floor. Jump over it! Three hits and you are out.', d: 'Snapbud stomps, and a wave crosses the floor. Jump over it. Three hits and you are out.', show: s => s >= 1000 ? '●'.repeat(Math.min(3, Math.floor(s / 1000))) + ' ' + secs(s % 1000) : 'out, ' + secs(s), won: s => s >= 1450, goal: 'Last the full 45 seconds to beat him.' },
+    tunneler: { n: 'Whack-a-Truffle', stage: burrow, S: .58, B: .42, v: 4.1, bonk: 1, tip: 'Run to the shaking hole and bonk the mole before he ducks. When he comes all the way out he counts double. Leave the baby mushrooms alone!', d: 'Bonk the mole before he ducks to win your truffles back. Leave the baby mushrooms alone.', show: s => s + (s == 1 ? ' truffle' : ' truffles'), won: (s, k) => s > k, goal: 'Win back more truffles than he keeps to beat him.' } };
+  const CUE = { stomp: 'Jump!', double: 'Jump, jump!', stun: 'Staggered. Catch your breath', puff: 'Run to the green gap!', lash: 'Leave the red lane!', pop: 'Bonk him!', surge: 'All the way out! Counts double', fake: 'Only a rumble. Wait' };
   const PAY = [4, 8, 14], NAMES = ['Easy', 'Normal', 'Hard'];
-  let g = null, h = null, level = 1, ready = null, plan = [], at = 0, events = [], kept = 0, T0 = 0, cue = 0, built = null, now = null;
+  let g = null, h = null, level = 1, plan = [], at = 0, events = [], kept = 0, T0 = 0, cue = 0, built = null, now = null;
   const me0 = { x: 0, z: 0, a: 0, r: 3, y: 0, f: 0, jump: -1, stun: 0, dirty: 0, clean: 0, hearts: 3, out: 0, score: 0, swing: -1, hits: 0 }, p = { ...me0 };
-  const load = () => ready = ready || Henchmen.load('mushroom').catch(e => { ready = null; throw e; });
+  const load = id => Henchmen.load('mushroom', id);
   const best = (id, l) => num(my.mg?.[id]?.[l]);
 
   /* ---------- Choosing and waiting ---------- */
   for (const id in GAMES) Games.add({ id, n: GAMES[id].n, kind: 'npc', d: GAMES[id].d, stage: GAMES[id].stage, open: () => lobbyFor(id) });
   function lobbyFor(id) {
-    const G = GAMES[id]; inLobby = id; load().catch(() => toast('This game did not load. Check the connection and try again.')); Colosseum.stage(G.stage); say({ lobby: id }); const w = waiting(), bonus = lvl('yard') * 3; lobbyKey = w.map(p => p.peer).join(); const b = best(id, level);
+    const G = GAMES[id]; inLobby = id; load(id).catch(() => toast('This game did not load. Check the connection and try again.')); Colosseum.stage(G.stage); say({ lobby: id }); const w = waiting(), bonus = lvl('yard') * 3; lobbyKey = w.map(p => p.peer).join(); const b = best(id, level);
     panel(G.n, q => {
       q.append(el('p', G.tip)); chips(q, 'How hard', NAMES, i => i == level, i => { level = i; lobbyFor(id); }); q.append(el('p', G.goal + (b ? ' Your best: ' + G.show(b) + '.' : '')));
       item(q, w.length ? 'Here now: ' + w.map(x => nameOf(x.presence.r)).join(', ') : 'Waiting for others to come to the Arena', 'Everyone faces the same attacks. The best one gets ' + (30 + bonus) + ' credits, the others ' + (15 + bonus) + '. Everyone who beats the henchman gets ' + PAY[level] + ' more.', 'Play together', () => launch(id, waiting().map(x => x.peer)), !w.length || !myPeer, 1);
@@ -40,7 +41,7 @@ const FoeGames = (() => {
     const s = { lobby: null, m: m.id, s: 0, d: false }; if (host) s.match = m; say(s); Colosseum.stage(G.stage); if (!built) build();
     const order = [...(m.p.length ? m.p : [myPeer])].sort(), k = Math.max(0, order.indexOf(myPeer)), a = -PI / 2 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .42; Object.assign(p, me0); if (m.g == 'tunneler') { const b = -PI / 2 + (k * PI / 3) % TAU; set(Math.cos(b) * (2.1 + .25 * (k > 5)), -Math.sin(b) * 2.1); } else set(Math.cos(a) * 3.1, -Math.sin(a) * 3.1); p.f = Math.atan2(-p.x, -p.z);
     T0 = (Net.now() - g.at) / 1000; plan = []; at = 0; events = []; kept = 0; now = null; babies.forEach(b => { b.from = b.to = -9; b.hit = 0; }); truffles.forEach(q => q.t = 9); cam0.on = false; told0 = ''; setCue(G.tip, 'plain', INTRO + 1); hudNow(true);
-    const mine0 = g; load().then(() => { if (g !== mine0) return; plan = Henchmen.plan(g.g, g.l, num(g.seed, 1) | 0); h = Henchmen.make(g.g); h.g.scale.setScalar(G.S); flat(h.g); scene.add(h.g); h.g.visible = false; h.g.position.set(0, FLOOR + (G.bonk ? 0 : .03), 0); }).catch(() => { if (g === mine0) { stop(); toast('This game did not load. Check the connection and try again.'); } });
+    const mine0 = g; load(g.g).then(() => { if (g !== mine0) return; plan = Henchmen.plan(g.g, g.l, num(g.seed, 1) | 0); h = Henchmen.make(g.g); h.g.scale.setScalar(G.B); flat(h.g); scene.add(h.g); h.g.visible = false; h.g.position.set(0, FLOOR + (G.bonk ? 0 : .03), 0); }).catch(() => { if (g === mine0) { stop(); toast('This game did not load. Check the connection and try again.'); } });
   }
   function set(x, z) { p.x = x; p.z = z; p.r = Math.hypot(x, z); p.a = Math.atan2(-z, x); }
   function setCue(t, c, d) { const e = $('mgcue'); e.textContent = t; e.className = c || ''; e.hidden = !t; cue = d || 1.5; }
@@ -50,10 +51,10 @@ const FoeGames = (() => {
   function begins(m) {
     const S = g.G.S, wave = () => events.push(g.g == 'puffbell' ? { k: m.lane != null ? 'hic' : 'ring', t: T0, r: .45 * S, v: (m.speed || 3.4) * S, gap: m.gap, wide: m.wide, lane: m.lane } : { k: 'wave', t: T0, r: .5 * S, v: m.speed * S });
     if (g.g == 'tunneler') {
-      const q = HOLES[m.hole], hide = () => { h.play('hidden'); h.g.visible = false; }; m.done = false; m.up = m.t + m.d * (m.act == 'pop' ? .2 : m.act == 'wrong' ? .12 : .3); m.down = m.t + m.d * (m.act == 'wrong' ? .9 : .84);
+      const q = HOLES[m.hole], hide = () => { h.play('hidden'); h.g.visible = false; }; m.done = false; m.up = m.t + m.d * (m.act == 'pop' ? .2 : m.act == 'surge' ? .13 : .3); m.down = m.t + m.d * .84;
       h.g.position.set(q.x, FLOOR, q.z); h.g.visible = true; h.play(m.act, { d: m.d, end: () => { if (!m.done && m.worth) kept += m.worth; hide(); } }); now = m; for (const b of m.baby || []) Object.assign(babies[b], { from: m.t + .1, to: m.t + m.d, hit: 0 });
-    } else { h.play(m.act, { hit: wave }); const tm = h.time(m.act); if (m.act == 'puff') events.push({ k: 'gap', t: T0, to: T0 + tm.hits[0] + 3.2 / ((m.speed || 3.4) * S), gap: m.gap, wide: m.wide }); if (m.act == 'hiccup') events.push({ k: 'lane', t: T0, to: T0 + 1.1, lane: m.lane }); }
-    if (CUE[m.act]) setCue(CUE[m.act], /taunt|stun|fake/.test(m.act) ? 'safe' : '', m.d || 1.4); if (m.act == 'taunt') line('taunt'); if (m.act == 'wrong') line('oops');
+    } else { h.play(m.act, { hit: wave }); const tm = h.time(m.act); if (m.act == 'puff') events.push({ k: 'gap', t: T0, to: T0 + tm.hits[0] + 3.2 / ((m.speed || 3.4) * S), gap: m.gap, wide: m.wide }); if (m.act == 'lash') events.push({ k: 'lane', t: T0, to: T0 + 1.1, lane: m.lane }); }
+    if (CUE[m.act]) setCue(CUE[m.act], /stun|fake/.test(m.act) ? 'safe' : '', m.d || 1.4); if (m.act == 'threat') line('threat');
   }
   function hurt() { if (p.stun > 0 || p.out) return; p.stun = .7; p.hits++; if (g.g == 'puffbell') p.dirty = 2.5; else if (--p.hearts <= 0) { p.out = Math.max(.1, T0); setCue('You are out. Watch the others', 'plain', 3); } $('dread').classList.remove('hit'); void $('dread').offsetWidth; $('dread').classList.add('hit'); }
   /* Waves and rings move outward and touch whoever they pass */

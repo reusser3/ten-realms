@@ -23,6 +23,13 @@ Where Ethan checks how things look before they go into the game.
 - The market shows the costumes on stands and sells them for credits. The closet in the great hall holds the costumes a player owns, to try on and wear.
 - Our own designs only.
 
+## Mini game henchmen
+The 50 henchmen are sculpted in `tools/studio/henchmen`: `monster.py` is the sculpting tool, `rigs.py` has skeletons with a first layer of muscle, `kit.py` has shared parts such as spikes and jaws, and there is one file per realm with its five henchmen.
+- `python3 build.py` makes all of them, `python3 build.py kilnguard` or `python3 build.py volcano` only those. It needs numpy and numba, and writes `assets/henchmen`.
+- Every henchman is one closed skin over a skeleton. Muscles melt into each other, and scales, fur, bark or cracks are carved in. Teeth, claws, horns and eyes are set into it.
+- Every face is made by hand. Do not copy one from another henchman.
+- Review them at `mini-henchmen.html`, next to a player for scale.
+
 ## Where we are
 | Area | Status |
 |---|---|
