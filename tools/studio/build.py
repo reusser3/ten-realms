@@ -81,3 +81,17 @@ def panel(b,slot,A,B2,W,th=.016):   # a flat board from A down to B2, as wide as
         for s in(-1,1):
             j,k=(i+1)%3,(i+2)%3;m=len(P);n=ax[i]*s;P+=[o+n+ax[j]*a+ax[k]*c for a,c in((-1,-1),(1,-1),(1,1),(-1,1))];N+=[n/np.linalg.norm(n)]*4;t=[[m,m+1,m+2],[m,m+2,m+3]];f=np.cross(P[m+1]-P[m],P[m+2]-P[m]);I+=t if f@n>0 else [q[::-1] for q in t]
     b.put(np.array(P),np.array(N),np.array(I),slot)
+def spun(b,f,a=-np.pi/2):   # adds what f(bag) makes, turned by a around the middle. -90 degrees turns +x to +z
+    q=Bag();f(q);n=len(b.L);join(b,q);c,s=C(a),S(a);T=lambda v:np.stack([v[:,0]*c+v[:,2]*s,v[:,1],-v[:,0]*s+v[:,2]*c],-1)
+    for i in range(n,len(b.L)):v,m,I,sl,w,bo=b.L[i];b.L[i]=(T(v),T(m),I,sl,w,bo)
+def lights(b,A,B2,cs,dip=.07,n=4,s=1):   # little lights on a rope between two points
+    A,B2=V(*A),V(*B2);Q=[A*(1-t)+B2*t-V(0,dip*4*t*(1-t),0) for t in np.linspace(0,1,9)];[cyl(b,'Rope',a,c,.0045,5) for a,c in zip(Q[:-1],Q[1:])];[b.ball(A*(1-t)+B2*t-V(0,dip*4*t*(1-t)+.020*s,0),(.018*s,.022*s,.018*s),cs[i%len(cs)],m=9) for i,t in enumerate((np.arange(n)+.5)/n)]
+def rack(b,c,n=4,kind='spear',ax=(1,0,0),w='Wood'):   # a wooden rack with spears, axes or swords that leans back a little
+    c=V(*c);x=V(*ax);z=np.cross(x,V(0,1,0));W=.055*n/2+.02;[cyl(b,w,c+x*q*W-V(0,.02,0),c+x*q*W+V(0,.23,0),.012) for q in(-1,1)];[cyl(b,w,c-x*(W+.02)+V(0,y,0),c+x*(W+.02)+V(0,y,0),.009,7) for y in(.09,.19)]
+    for i in range(n):
+        o=c+x*(i-(n-1)/2)*.055+z*.022
+        if kind=='sword':sword(b,o+V(0,.02,0),o+V(0,.25,0)-z*.01,.9)
+        else:
+            t=o+V(0,.31,0)-z*.012;cyl(b,w,o,t,.0068,6)
+            if kind=='axe':b.add(lambda p:np.maximum(np.maximum(np.linalg.norm((p-t)[...,:]@np.stack([x,V(0,1,0)],1)-V(.022,-.025),axis=-1)-.034,-(np.linalg.norm((p-t)@np.stack([x,V(0,1,0)],1)-V(.026,.030),axis=-1)-.030)),abs((p-t)@z)-.007),t-.07,t+.07,'Iron',.0054,None,.35)
+            else:fin(b,'Iron',t-V(0,.01,0),t+V(0,.065,0),.016,.007,tuple(z),.6,g=.0050)

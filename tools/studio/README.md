@@ -24,9 +24,10 @@ Where Ethan checks how things look before they go into the game.
 | Characters of all ten realms | Approved and in the game |
 | Ships of all ten realms | Approved, in the game |
 | Buildings of Mushroom forest | Approved by Ethan |
-| Plants and rooms of Mushroom forest | Ready for Ethan to look at |
-| Buildings and plants of Greek and Roman, Chinese temple, Jungle | Ready for Ethan to look at |
-| Buildings and plants of the other six realms | Not started |
+| Plants and rooms of Mushroom forest | Approved by Ethan |
+| Buildings and plants of Greek and Roman, Chinese temple, Jungle | Approved by Ethan |
+| Buildings and plants of Desert, Viking, Pirate cove | Ready for Ethan to look at |
+| Buildings and plants of Volcano forge, Sky islands, Undersea | Not started |
 | Rooms of the other nine realms | Not started |
 
 Prices: 100, 250, 600 and 1,500 credits. A costume can only be worn by players of its own realm.

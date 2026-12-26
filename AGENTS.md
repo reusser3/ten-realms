@@ -35,6 +35,8 @@
 
 ## Decided, not built yet
 - All buildings get new sculpted shapes, made like the characters and ships (`build*.py`, `plants*.py` and `rooms*.py` in `tools/studio`). Each realm also gets its own plants and rocks, and rooms in the same style. There are 3 building levels for now, more will come later. Ethan looks at them in the studio first. They go into the game when all ten realms are done.
+- The plan, in this order: 1) sculpt the outsides of all ten realms, then the rooms; 2) put them into the game and make every island bigger at the same time; 3) weapons for every realm; 4) training, and a purpose for every building.
+- Every building has a purpose, as the market sells costumes and ships. The workshop is where weapons are bought and crafted. The training yard has real ways to train inside. Leave open floor for this in the rooms.
 - One special good that only each realm makes, and trading. Big upgrades should need goods from other realms.
 - Agreed duels between players, and more mini games at the Arena.
 
