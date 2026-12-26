@@ -95,3 +95,34 @@ def rack(b,c,n=4,kind='spear',ax=(1,0,0),w='Wood'):   # a wooden rack with spear
             t=o+V(0,.31,0)-z*.012;cyl(b,w,o,t,.0068,6)
             if kind=='axe':b.add(lambda p:np.maximum(np.maximum(np.linalg.norm((p-t)[...,:]@np.stack([x,V(0,1,0)],1)-V(.022,-.025),axis=-1)-.034,-(np.linalg.norm((p-t)@np.stack([x,V(0,1,0)],1)-V(.026,.030),axis=-1)-.030)),abs((p-t)@z)-.007),t-.07,t+.07,'Iron',.0054,None,.35)
             else:fin(b,'Iron',t-V(0,.01,0),t+V(0,.065,0),.016,.007,tuple(z),.6,g=.0050)
+def lathe(b,slots,c,prof,n=24,per=1):   # an exact round shape from (height, radius) points. More than one color gives stripes from top to bottom
+    c=V(*c);p=[V(r,h) for h,r in prof];m=len(p);A=np.linspace(0,2*np.pi,n+1)
+    for si,sl in enumerate(slots):
+        P,N,I=[],[],[]
+        for i in range(n):
+            if (i//per)%len(slots)!=si:continue
+            for j in range(m-1):
+                q0,q1=p[j],p[j+1];d=q1-q0
+                if np.linalg.norm(d)<1e-6:continue
+                def nm(k):
+                    t=p[min(k+1,m-1)]-p[max(k-1,0)]
+                    a,e=p[min(k+1,m-1)]-p[k],p[k]-p[max(k-1,0)];la,le=np.linalg.norm(a),np.linalg.norm(e)
+                    if 0<k<m-1 and la>1e-6 and le>1e-6 and (a@e)/(la*le)<.75:t=d   # a sharp edge stays sharp
+                    u=V(t[1],-t[0]);return u/(np.linalg.norm(u)+1e-9)
+                k=len(P);n0,n1=nm(j),nm(j+1)
+                for a in(A[i],A[i+1]):
+                    for q,u in((q0,n0),(q1,n1)):P.append(c+V(C(a)*q[0],q[1],S(a)*q[0]));N.append(V(C(a)*u[0],u[1],S(a)*u[0]))
+                for t in((k,k+1,k+2),(k+1,k+3,k+2)):
+                    f=np.cross(P[t[1]]-P[t[0]],P[t[2]]-P[t[0]])
+                    if np.linalg.norm(f)<1e-10:continue
+                    I.append(t if f@(N[t[0]]+N[t[1]]+N[t[2]])>0 else t[::-1])
+        b.put(np.array(P),np.array(N),np.array(I),sl)
+def hoop(b,slot,c,r,h,t=.014,n=30):c=V(*c);lathe(b,(slot,),c,[(0,r-t),(0,r),(h,r),(h,r-t)],n)   # a flat ring
+def plat(b,slot,c,r,h,n=34,e=.012):lathe(b,(slot,),c,[(-.02,r),(h-e,r),(h-e*.3,r-e*.3),(h,r-e),(h,0)],n)   # a round flat stone
+def surf(b,slot,P,out,wrap=False):   # a smooth skin over a grid of points; out(p) says which way is outside
+    P=np.asarray(P,float);n,m=P.shape[:2];du=np.gradient(P,axis=0);dv=np.gradient(P,axis=1)
+    if wrap:dv[:,0]=dv[:,-1]=(P[:,1]-P[:,-2])/2
+    N=np.cross(du,dv);N/=np.linalg.norm(N,axis=-1,keepdims=True)+1e-12;p=P.reshape(-1,3);q=N.reshape(-1,3);o=out(p);bad=np.linalg.norm(q,axis=1)<.5;q[bad]=o[bad];s=(q*o).sum(1)<0;q[s]*=-1;I=[]
+    for i in range(n-1):
+        for j in range(m-1):a=i*m+j;I+=[[a,a+1,a+m],[a+1,a+m+1,a+m]]
+    I=np.array(I);f=np.cross(p[I[:,1]]-p[I[:,0]],p[I[:,2]]-p[I[:,0]]);I=I[np.linalg.norm(f,axis=1)>1e-10];f=np.cross(p[I[:,1]]-p[I[:,0]],p[I[:,2]]-p[I[:,0]]);t=(f*q[I].sum(1)).sum(1)<0;I[t]=I[t][:,::-1];b.put(p,q,I,slot)
