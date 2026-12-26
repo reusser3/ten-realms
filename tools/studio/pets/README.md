@@ -2,6 +2,18 @@
 
 From the ideas chat. Nothing here is in the game yet. "Open" means that Ethan has not decided.
 
+## What to build, in this order
+The models are done. Do not design new ones: run `make.py`, make them light enough for phones, and pack them like the ships and weapons. One pull request per step, and Ethan tries each one before the next starts.
+
+1. **Critters and eating.** Three per realm on the home island, more at night. Beating one gives its food. Food becomes an item that players eat to heal, and buildings cost special goods in place of food.
+2. **Special goods and trading.** Needed as soon as buildings cost them: face to face, and at a trading post that also works while others are offline.
+3. **Fishing.** Copy the rules of the game in `page/index.html`. Three rods, and the fish wall in the great hall.
+4. **Pets.** The egg, hatching, taming, the pet house, growing up, riding, colors, food and the trick.
+5. **Training yard.** The seven skills, drills and dummies. Basic targets are in the game already. Skills must not count in the Arena, where all weapons are equal.
+6. **The new Leviathan.** Last, after Ethan has seen its three lives in 3D. Not before he says so.
+
+Not ready to build: cooking, daily quests, treasure maps and shipwrecks. Ethan still has to brainstorm those.
+
 ## Pets
 One wild animal per realm. A player tames only the pet of their own realm.
 
@@ -40,7 +52,11 @@ One wild animal per realm. A player tames only the pet of their own realm.
 - Sky moths and crunchy beetles are also the favorite foods of the manta and the scorpion.
 
 ## Fishing
-- 30 ideas, an easy, a medium and a tough fish per realm, are in `zoo7.py`. Waiting for Ethan.
+- 30 ideas, an easy, a medium and a tough fish per realm, are in `zoo7.py`. Ethan asked for no changes, and says the game is as hard as it should be.
+- Where: at the player's own dock, and the tough ones out at sea from the ship. Fish of another realm are caught by visiting that realm.
+- Three rods. Better ones reach tougher fish.
+- A caught fish can be eaten, fed to the pet or sold.
+- A fish wall in the great hall shows every kind a player has caught.
 - Nothing is random, because the game has no luck. Fish show as shadows, so players choose which one to go for. The number of nibbles before the bite depends only on the size of the fish.
 - A playable version is in `page/index.html` (search for "The fishing game"): cast near a shadow, wait, tap when the float goes under, then hold and let go to keep the fish inside the green zone.
 - Cooking comes after fishing. Ethan has not looked at it yet.
