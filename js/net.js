@@ -22,12 +22,15 @@ const Net = (() => {
   const unpack = v => { if (typeof v === 'string' && v.startsWith('~j')) try { return JSON.parse(v.slice(2)); } catch (e) { return null; } return v; };
   const map = (o, f) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, f(v)]));
 
+  /* The same clock for everyone. A device can be seconds or minutes off, so the shared world works with the time of the server. */
+  let offset = 0, trip = 1e9;
+
   let base;
   function world() {
     if (!base) {
       const db = firebase.initializeApp(CONFIG).database();
       if (CONFIG.emulator) db.useEmulator(...CONFIG.emulator);
-      base = db.ref('worlds/' + code);
+      base = db.ref('worlds/' + code); db.ref('.info/serverTimeOffset').on('value', s => { if (trip > 1e8) offset = Number(s.val()) || 0; });
     }
     return base;
   }
@@ -44,6 +47,9 @@ const Net = (() => {
       mine.onDisconnect().remove();
       mine.set({ on: true, ...map(me, pack) }).catch(() => {}); wait = {};
     });
+    /* Ask the server for its time a few times. The quickest answer is the most exact. */
+    const sync = async () => { for (let i = 0; i < 5; i++) { await new Promise(r => setTimeout(r, 1500)); if (!online) continue; try { const a = Date.now(); await mine.child('ts').set(firebase.database.ServerValue.TIMESTAMP); const b = Date.now(), v = Number((await mine.child('ts').get()).val()); if (v && b - a < trip) { trip = b - a; offset = v - (a + b) / 2; } } catch (e) {} } };
+    sync();
     live.on('child_added', s => { if (s.key === id) return; all[s.key] = map(s.val(), unpack); tell([peer(s.key)]); });
     live.on('child_changed', s => { if (s.key === id) return; all[s.key] = map(s.val(), unpack); tell(); });
     live.on('child_removed', s => { if (s.key === id) return; delete all[s.key]; tell(); });
@@ -79,6 +85,6 @@ const Net = (() => {
     })
   });
 
-  return { ready, why, configured, code: () => code, ownerKey: () => { try { return localStorage.getItem('tr-owner') || owner; } catch (e) { return owner; } }, setCode: c => { code = clean(c); try { localStorage.setItem(KEY, code); } catch (e) {} },
+  return { now: () => Date.now() + offset, ready, why, configured, code: () => code, ownerKey: () => { try { return localStorage.getItem('tr-owner') || owner; } catch (e) { return owner; } }, setCode: c => { code = clean(c); try { localStorage.setItem(KEY, code); } catch (e) {} },
     use: async what => ready() ? what === 'room' ? makeRoom() : makeDb() : null };
 })();

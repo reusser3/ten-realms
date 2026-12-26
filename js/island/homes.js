@@ -33,7 +33,7 @@ const Homes = (() => {
     const inside = (x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [e, f] = P[j]; if (b > z != f > z && x < (e - a) * (z - b) / (f - b) + a) c = !c; } return c; };
     const free = (x, z) => { for (let i = 0; i < 8; i++) { const a = i * .785, u = x + Math.cos(a) * .07, w = z + Math.sin(a) * .07; if (!inside(u, w) || taken(u, w)) return false; } return !taken(x, z); };
     const two = (a, ...more) => a && [a[0] * 2, a[1] * 2, ...more];
-    return { g, front, free, throne: q.throne && { x: 0, z: q.throne[1] * 2, y: (.036 * l + .14) * 2 }, bed: q.bed && { x: q.bed[0] * 2, z: q.bed[1] * 2, a: q.bed[2] }, closet: q.closet && { x: q.closet[0] * 2, z: q.closet[1] * 2, a: q.closet[2] },
+    return { g, front, free, taken, inside, yard: t == 'yard', outline: P, gable: q.gable || 0, throne: q.throne && { x: 0, z: q.throne[1] * 2, y: (.036 * l + .14) * 2 }, bed: q.bed && { x: q.bed[0] * 2, z: q.bed[1] * 2, a: q.bed[2] }, closet: q.closet && { x: q.closet[0] * 2, z: q.closet[1] * 2, a: q.closet[2] },
       stands: t == 'market' ? [...q.stands.map(s => two(s, 0)), ...[0, 1, 2, 3].map(k => [(k - 1.5) * .84, -.95, 1])].map(([x, z, ship]) => ship ? [x, .455, z, 1] : [x, .166, z]) : [], stop() { dead = true; } };
   }
   /* Everything that grows on a home island, plus the lamps along its roads. Drawn in groups of the same kind. */
@@ -48,7 +48,7 @@ const Homes = (() => {
       if (mode == 'walk') sharp(); if (mode == how && (mode != 'walk' || Math.hypot(x - lx, z - lz) < 1.5) && lx < 1e8) return; how = mode; lx = x; lz = z;
       for (const q of kinds) { let a = 0, b = 0; const n = mode == 'map' ? Math.ceil(q.at.length * (q.p.size > 1.8 ? 1 : .4)) : q.at.length, far2 = q.p.size > 1.8 ? 13 : 6.5; for (let i = 0; i < n; i++) { const o = q.at[i]; if (mode == 'walk' && q.hi && a < 28 && Math.hypot(o.x - x, o.z - z) < far2) put(q.hi, a++, o); else if (q.low) put(q.low, b++, o); } for (const [m, c] of [[q.hi, a], [q.low, b]]) if (m) { m.count = c; m.visible = c > 0; m.instanceMatrix.needsUpdate = true; } }
     }
-    return { g, update };
+    return { g, update, kinds };
   }
   /* A small thing that is the same in every realm */
   function thing(n) { const g = new T.Group(), q = data.shared[n]; want(-1, n, n, q.b, q.s, q.colors, q.size).then(s => g.add(mesh(s))).catch(() => {}); return flat(g); }

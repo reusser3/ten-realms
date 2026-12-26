@@ -54,7 +54,7 @@ if __name__=='__main__':
         for f in json.load(open(f'{SRC}/room-{r}.json')):
             L=[]
             for l,d in enumerate(f['meshes']):M=read(d);L.append(dict(s=d['slots'],b=one(f"{r}-in-{f['id']}{l+1}",gentle(M,ROOM)),g=floor_map(M)))
-            q=f['plan'];Q[f['id']]=dict(colors=f['colors'],m=L,o=[c for p in q['outline'] for c in p],cut=q['cut'],**{k:q[k] for k in('throne','bed','closet','stands') if k in q})
+            q=f['plan'];sh=importlib.import_module('rooms_'+r).SHAPE[f['id']];Q[f['id']]=dict(gable=sh.get('gable',0),colors=f['colors'],m=L,o=[c for p in q['outline'] for c in p],cut=q['cut'],**{k:q[k] for k in('throne','bed','closet','stands') if k in q})
         R.append(dict(key=r,build=B,plants=P,rooms=Q));print(r,[(k,[(m['b'][2],m['l'][2],m['h']) for m in v['m']]) for k,v in B.items()],[(p['id'],p['b'][2],p['l'][2]) for p in P],[(k,[m['b'][2] for m in v['m']]) for k,v in Q.items()],flush=True)
     d=chest();shared=dict(chest=dict(s=d['slots'],size=1.5,colors=dict(Wood='#8a5a34',Gold='#f2c04a',Teal='#4fd0c0'),b=one('chest',thin(read(d),2000))))
     json.dump(dict(realms=R,shared=shared,v=H.hexdigest()[:8]),open(os.path.join(OUT,'index.json'),'w'),separators=(',',':'));print(sum(os.path.getsize(os.path.join(OUT,f)) for f in os.listdir(OUT))//1024,'KB, index',os.path.getsize(os.path.join(OUT,'index.json'))//1024,'KB',[(f,os.path.getsize(os.path.join(OUT,f))//1024) for f in sorted(os.listdir(OUT)) if f.startswith('sky')])

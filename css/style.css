@@ -62,7 +62,8 @@ button:disabled{opacity:.5;cursor:default}
 #panel .stats{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;font-size:14px;padding:4px 0 10px}#panel .stats .bar{margin:0}#panel .item.wide{grid-template-columns:1fr;border:0;padding-bottom:4px}
 #labels .dim{background:#0e2a35a0;font-size:12px;font-weight:600}#labels .gold{background:var(--gold);color:#3a2a05}
 #labels .arena{background:linear-gradient(#ffd45e,#f0a020);color:#3a2205;font-size:17px;padding:4px 14px;border-radius:10px;box-shadow:0 0 18px #ffb52e90}
-#goal{position:fixed;z-index:3;left:12px;top:calc(84px + env(safe-area-inset-top));max-width:min(64vw,420px);background:#fff6d8;color:#3a2a05;border-left:5px solid var(--gold);border-radius:4px 10px 10px 4px;padding:8px 14px;font-weight:800;font-size:15px;line-height:1.35;box-shadow:0 2px 8px #0005;pointer-events:none}
+#goal{position:fixed;z-index:3;left:12px;top:calc(84px + env(safe-area-inset-top));max-width:min(64vw,420px);background:#fff6d8;color:#3a2a05;border-left:5px solid var(--gold);border-radius:4px 10px 10px 4px;padding:8px 0 8px 14px;font-weight:800;font-size:15px;line-height:1.35;box-shadow:0 2px 8px #0005;pointer-events:none;display:flex;align-items:center}#goal button{pointer-events:auto;flex:none;width:44px;margin:-6px 0;padding:0;background:none;font-size:20px;color:#7a6320}
+#call{position:fixed;z-index:3;left:12px;top:92px;max-width:min(66vw,420px);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;background:#0b1b26e6;color:#fff;border-left:5px solid var(--go);border-radius:4px 10px 10px 4px;padding:6px 4px 6px 12px;font-size:15px}#call button{padding:6px 14px}#call button:last-child{background:none;color:#fff;font-size:20px;width:44px;padding:0}
 #goal.new{animation:goal .7s}@keyframes goal{0%{transform:scale(.9);background:#ffe07a}50%{transform:scale(1.05)}}
 #side .off{display:none}
 #stick{position:fixed;z-index:4;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:#0003;border:3px solid #fff8;pointer-events:none}#stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fffc}
@@ -81,3 +82,10 @@ button:disabled{opacity:.5;cursor:default}
 @media(max-width:700px){#hearts{bottom:calc(158px + env(safe-area-inset-bottom))}}
 #brun{position:fixed;z-index:4;right:14px;bottom:calc(150px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;padding:0;background:#083e52d9;color:#fff;font-size:16px;border:3px solid #fff8}#brun[aria-pressed=true]{background:var(--gold);color:#3a2a05;border-color:#fff}
 #sleep{position:fixed;inset:0;z-index:4;background:#050914;opacity:0;pointer-events:none;transition:opacity .7s}#sleep.on{opacity:1}
+#bjump{position:fixed;z-index:4;right:14px;bottom:calc(226px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;padding:0;background:#083e52d9;color:#fff;font-size:16px;border:3px solid #fff8;touch-action:none}#bjump:active{background:var(--gold);color:#3a2a05}
+
+#mg{position:fixed;z-index:4;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}#mgtop{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:0 74px}#mgtop span{background:#fff;color:#12303b;border-radius:10px;padding:5px 11px;font-weight:800;font-size:15px}#mgtop .me{background:var(--gold)}
+#mgcue{background:var(--go);color:#fff;font-weight:800;font-size:21px;border-radius:12px;padding:8px 16px;text-align:center;max-width:min(88vw,480px)}#mgcue.safe{background:#2f8a5a}#mgcue.plain{background:#083e52e6;font-size:16px}
+#mgquit{position:absolute;right:0;top:0;pointer-events:auto;background:#083e52d9;color:#fff;font-size:14px;padding:6px 12px}
+#mgsay{background:#fffaf0;color:#2a1a10;font-weight:800;font-size:14px;border-radius:12px;padding:5px 12px;max-width:80vw;text-align:center}
+.foe #hud,.foe #call{display:none}.foe #bjump{width:96px;height:96px;font-size:20px;right:18px;bottom:calc(90px + env(safe-area-inset-bottom));background:var(--go);touch-action:none}

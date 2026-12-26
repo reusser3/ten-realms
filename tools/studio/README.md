@@ -1,10 +1,12 @@
 # Studio
 Where Ethan checks how things look before they go into the game.
 - `realms.html`: the page he uses now, one realm at a time. Published as `index.html`, with the models in `beans/`.
+- `arena.html`: the Arena in 3D, with its parts, the whirlpool ride, walking at player height, and notes. `python3 arena_page.py <folder>` puts it together with the real game files. Publish it again after changing the Arena.
 - `bean.py`: the body every player has, with hair, faces, and weights so arms and legs can move. Every piece has a color slot, so any color can change.
 - `wear.py`: pieces that several realms use, such as belts, hoods, turbans and swords.
 - `realm_*.py`: the five characters of a realm. Each realm gets a file like this, and a line in `REALMS` in `realms.html`.
 - `build.py`: the pieces buildings are made of. `build_*.py`: the five buildings of a realm, at three levels.
+- `weapons.py`: the pieces weapons are made of, and how they are held. `weapons_*.py`: the ten weapons of a realm, five close up and five far away. `vieww.py`: a picture of all ten (needs the picture page of the other viewers).
 - `plants.py`: trees, rocks and leaves. `plants_*.py`: what grows on the island of a realm. Run it after `build_*.py` of the same realm, because it adds a picture of the plants to that file.
 - `rooms.py`: the pieces the insides are made of. `rooms_*.py`: the five rooms of a realm, at three levels. `rooms_kit.py`: where everything stands along the walls. A new realm only gives its own walls, throne, statue and so on. `shrink.py`: makes the design files smaller before they go to the studio page, which may hold 256 MB. `rooms_shape.py`: the shape of a room, which must be the shape of the building outside (`SHAPE` in `rooms_*.py`). Every room in the json has a `plan`: the outline of its floor, and where the throne, bed, closet and stands are.
 - `pack_homes.py`: packs the buildings, plants and rooms into `assets/homes` for the game, and works out where you can walk in every room. Run it after changing one of them.
@@ -12,6 +14,8 @@ Where Ethan checks how things look before they go into the game.
 - `ship.py`: the pieces ships are made of. `ships_*.py`: the five ships of a realm.
 - `sculpt.py`, `chunky.py`: the shapes these are built from. Needs `numpy`, `scikit-image` and `fast-simplification`. Run `python3 bean.py`, then the realm file.
 - `pack.py`: packs all characters into `assets/beans` for the game. After changing a character: run `bean.py`, the realm file, then `python3 pack.py`.
+
+`henchmen.html` shows the four henchmen of the world in 3D, with notes. `python3 henchmen_page.py <folder>` puts it together with the real game files. Publish it again after changing them.
 
 ## Decided by Ethan
 - Everyone is a bean. Players choose skin, hair, face and all colors at the start.
@@ -22,6 +26,7 @@ Where Ethan checks how things look before they go into the game.
 ## Where we are
 | Area | Status |
 |---|---|
+| Henchmen of the world (pirates, anglerfish, siren, crab), new look | Ready for Ethan to look at |
 | Characters of all ten realms | Approved and in the game |
 | Ships of all ten realms | Approved, in the game |
 | Buildings of Mushroom forest | Approved by Ethan |
@@ -31,6 +36,8 @@ Where Ethan checks how things look before they go into the game.
 | Buildings and plants of Volcano forge, Sky islands, Undersea | Approved by Ethan |
 | Rooms of all ten realms, each in the shape of its building | Approved |
 | Buildings, plants and rooms | In the game |
+| Weapons of Mushroom forest, Greek and Roman, Chinese temple, Jungle, Desert, Viking | Approved by Ethan. Not in the game yet |
+| Weapons of Pirate cove, Volcano forge, Sky islands, Undersea | In the studio, waiting for Ethan |
 
 Prices: 100, 250, 600 and 1,500 credits. A costume can only be worn by players of its own realm.
 Every outfit is kept under 42,000 triangles (`LIMIT` in `bean.py`), so phones can handle ten players.

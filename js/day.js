@@ -4,7 +4,7 @@
    so people who come in later see the morning too. */
 const Day = (() => {
   const HOUR = 3600, LIGHT = 3000; let k = 0, clock = null, dark = false, told = -1, asleep = 0, stars, moon, veil = 0, healed = false, tick = 0;
-  const now = () => (clock ?? Date.now()) / 1000, hour = () => Math.floor(now() / HOUR);
+  const now = () => (clock ?? Net.now()) / 1000, hour = () => Math.floor(now() / HOUR);
   const over = n => my?.nt === n || Object.values(players).some(p => num(p?.nt) === n) || others().some(p => p.presence.nt === n);
   const isDark = () => now() % HOUR >= LIGHT && !over(hour());
   /* Who still has to go to bed. Someone with the game in the background does not count. */
@@ -19,16 +19,17 @@ const Day = (() => {
   let glow;
   /* Colors of the light. `inB` is inside a building, where lamps are always on. */
   function paint(inB, onMap) {
-    const e = inB ? 0 : k * (onMap ? .6 : 1), dusk = Math.sin(Math.PI * e) * .8, ocean = Setting.shown == 'ocean';
-    sun.color.copy(col('#ffe2b8')).lerp(col('#ff9a58'), dusk * .7).lerp(col('#9db8ff'), e * e); sun.intensity = 3 - 2.05 * e; sky0.color.copy(col('#c4ad98')).lerp(col('#7f98d8'), e); sky0.groundColor.copy(col('#6b4a30')).lerp(col('#2a3358'), e); sky0.intensity = .9 - .1 * e;
+    const e = inB ? 0 : k * (onMap ? .6 : 1), dusk = Math.sin(Math.PI * e) * .8, ocean = Setting.shown == 'ocean' || Setting.shown == 'garden';
+    sun.color.copy(col('#ffe2b8')).lerp(col('#ff9a58'), dusk * .7).lerp(col('#9db8ff'), e * e); sun.intensity = 3 - 2.05 * e; sky0.color.copy(col('#c4ad98')).lerp(col('#7f98d8'), e); sky0.groundColor.copy(col('#6b4a30')).lerp(col('#2a3358'), e); sky0.intensity = inB ? 1.35 : .9 - .1 * e;
     const f = Setting.fog; scene.fog.color.copy(f); Setting.dome.material.color.setRGB(1, 1, 1); if (ocean) { scene.fog.color.lerp(col('#f0a070'), dusk * .55).lerp(col('#1a2c52'), e * e); Setting.dome.material.color.lerp(col('#ffb38a'), dusk * .6).lerp(col('#27406e'), e * e); } scene.background.copy(scene.fog.color);
+    if (mistMat) mistMat.color.setRGB(1, 1, 1).lerp(col('#4a5c8c'), e * e);
     stars.visible = moon.visible = ocean && e > .25; stars.material.opacity = moon.material.opacity = Math.max(0, (e - .25) / .75); stars.position.copy(cam.position); moon.position.set(cam.position.x + 1500, cam.position.y + 1050, cam.position.z - 2300);
-    glow.intensity = my && !inB && !onMap ? (aboard ? .7 : 1.5) * e : 0; glow.distance = aboard ? 20 : 5; if (my) glow.position.set(pos.x, (aboard ? 2.6 : ground(pos.x, pos.z) + .75), pos.z); Homes.night.value = inB ? .35 : e; Kit.night.value = inB ? .35 : e;
+    glow.intensity = my && !inB && !onMap ? (aboard ? .7 : 1.5) * e : 0; glow.distance = aboard ? 20 : pos.x > 500 ? 10 : 5; if (my) glow.position.set(pos.x, (aboard ? 2.6 : ground(pos.x, pos.z) + (pos.x > 500 ? 1.5 : .75)), pos.z); Homes.night.value = inB ? .35 : e; Kit.night.value = inB ? .35 : e;
   }
   function frame(dt, t) {
     if (!stars) build(); const d = isDark(); if (d != dark) { dark = d; if (my && view != 'start') { if (d) { if (told != hour()) { told = hour(); toast('Night is falling. More henchmen come out now, and they pay better. ' + (others().length ? 'If everyone goes to bed, it is morning right away.' : 'Sleep in the bed in your ' + Realms.HALL[me].toLowerCase() + ' to make it morning.')); } } else if (asleep > 0 || rest?.k == 'bed') wake(); else toast('The sun comes up.'); } acts(); }
     k += ((dark ? 1 : 0) - k) * (view == 'start' && !my ? 1 : Math.min(1, dt * (veil > 0 ? 9 : .12))); if (Math.abs((dark ? 1 : 0) - k) < .004) k = dark ? 1 : 0;
-    paint(pos.x > 500 && !far && view != 'start', far || view == 'start'); veil -= dt; $('sleep').classList.toggle('on', veil > 0);
+    paint(pos.x > 500 && !far && view != 'start' && !roomNow?.yard, far || view == 'start'); veil -= dt; $('sleep').classList.toggle('on', veil > 0);
     if (rest?.k != 'bed') { asleep = 0; healed = false; return; }
     asleep += dt; if (!healed && asleep > 2) { healed = true; Foes.heal(); if (!dark) toast('That was a good rest. You are healthy again.'); }
     if ((tick -= dt) > 0) return; tick = .5; if (dark && asleep > 2.5 && !awake().length) { my.nt = hour(); say({ nt: my.nt }); save(); veil = 1.8; } else acts();
@@ -45,6 +46,6 @@ function settle(k) {
   const q = roomNow; if (!q) return; const back = [pos.x, pos.z];
   if (k == 'sit') { rest = { k, back, x: q.x, z: q.throne.z, y: q.throne.y, a: 0 }; if (!(my.met & 1024)) { my.met |= 1024; save(); } }
   else { const b = q.bed; rest = { k, back, x: q.x + b.x + Math.sin(b.a) * .22, z: b.z + Math.cos(b.a) * .22, y: .33, a: b.a }; if (Day.dark) say({ bed: Day.hour() }); }
-  target.on = false; pos.x = rest.x; pos.z = rest.z; pos.a = rest.a; pos.moving = false; say({ ps: k == 'sit' ? 1 : 2, py: +rest.y.toFixed(2) }); tell(); acts();
+  target.on = false; pos.x = rest.x; pos.z = rest.z; pos.a = rest.a; pos.moving = false; /* look at yourself from the front */eye.yaw = rest.a + .25; eye.pitch = k == 'sit' ? .2 : .75; eye.touched = last; say({ ps: k == 'sit' ? 1 : 2, py: +rest.y.toFixed(2) }); tell(); acts();
 }
-function getUp() { if (!rest) return; const [x, z] = rest.back; rest = null; pos.x = x; pos.z = z; say({ ps: null, py: null, bed: null }); tell(); save(); acts(); }
+function getUp() { if (!rest) return; const [x, z] = rest.back; rest = null; pos.x = x; pos.z = z; eyeBehind(); say({ ps: null, py: null, bed: null }); tell(); save(); acts(); }
