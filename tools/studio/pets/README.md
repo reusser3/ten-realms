@@ -125,13 +125,35 @@ Voices: he wants them cuter and quicker. The third set has eight small character
 ## New rules from Ethan, Dec 26 2026 (for the chat that builds the game)
 These change how the game works today, so update `AGENTS.md` when they go in.
 - **Voice**: he picked **Pip** (`../audio/voices/voice-pip.json`, and `speak()` in `page/more.js`). The others are not needed.
-- **Weapons anywhere**: players can take out a weapon whenever they want, and hit other players with it. This replaces "weapons are only in your hands in the workshop, the training yard, near critters and in Arena games" and "player battles are agreed duels". Open, ask Ethan first: how much it hurts, where players are safe, and what the loser loses.
+- **Weapons anywhere**: players can take out a weapon whenever they want, and hit other players with it. This replaces "weapons are only in your hands in the workshop, the training yard, near critters and in Arena games" and "player battles are agreed duels". Decided: a hit takes hearts, and at zero the player wakes up at home. Players are safe on their own island, inside buildings and during mini games. The loser loses a few credits, but no XP (dying any other way still costs XP). How many credits is open.
 - **Critters of other realms**: since pull request 33 (Dec 26, 16:21) visitors see the critters of the realm they visit, but they can also fight them for food. Ethan wants visitors to see them only: a player can hurt just the critters of their own realm (`js/critters.js`).
 - **Food**: it does not heal right away. It has to be cooked at Ian's shops first. Today food heals when eaten (`js/food.js`), so this changes when the shops are ready.
 
-## Adventures: samples waiting for Ethan's picks (do not build yet)
-Tab **Adventures** on the ideas page (`page/quests.js`, models in `zoo10.py`): daily quests, a treasure hunt with three kinds of maps, and a shipwreck dive with air, a bag and jellyfish. All three can be played. Nothing depends on luck.
-They add to what exists: Ian's daily orders at his shops, the small treasure chests (5 credits) and the henchmen stay as they are. All credits and XP are first suggestions.
+## Adventures: picked by Ethan, Dec 26 2026
+Playable samples: tab **Adventures** on the ideas page (`page/quests.js`, models in `zoo10.py`). It still shows ideas that he did not pick, so follow this list. Nothing depends on luck. They add to what exists: Ian's daily orders at his shops, the small treasure chests (5 credits) and the henchmen stay. All credits and XP are first suggestions.
+
+**Daily quests**
+- They come from a **quest board** at the player's dock (`q_board`).
+- Three a day: one easy (10 credits, 20 XP), one medium (20, 40), one big (40, 80). New ones every real day.
+- A silver chest for all three: 50 credits and a treasure map.
+- A player can swap one a day. Skipping a day costs nothing, and there is no streak.
+- He likes all 20 quests on the page (`EASY`, `MID` and `BIG` in `quests.js`). The ones marked "after ..." wait for that part of the game.
+- Not picked: letter gull, bottle on the beach, the same three quests for everyone, the weekly family quest.
+
+**Treasure maps**
+- Normal maps are **riddle maps**: only a riddle, no picture. Reward: 100 credits, 120 XP and furniture that is not sold (gold chest, `c3`).
+- **Kraken map**: torn into 4 pieces, four players hold one each. Together they find a Kraken chest for everyone (`c4`): 200 credits each and a Kraken statue.
+- Players always know how to get a map: finish all three daily quests, beat a tough critter for the first time that day, or bring one up from a wreck.
+- Treasure is on the gathering islands, not on home islands. The riddles have to name things that really stand there, so write them when Ian's new gathering islands are final.
+- Hot and cold hints that can be turned off. Dig as often as you like. A better spade is sold at Ian's port.
+- Not picked: picture map, clue map, "only you see your spot".
+
+**Shipwrecks**
+- All three: merchant ship (easy, 60 credits for everything), dragon ship (medium, 90), ghost ship (tough, 150 and Leviathan scales). Models `w_merchant`, `w_dragon`, `w_ghost`.
+- A new wreck every day, in the same place for everyone. Bubbles and gulls show where. Everyone finds their own loot.
+- A full bag makes you slow. Out of air: you float up and lose what is in your bag, but no XP.
+- Better diving gear at Ian's port: goggles, a bigger bag, more air.
+- Not picked: a big chest that needs two divers, more air for Undersea players.
 
 ## Build the ideas page from a fresh copy
 1. In `tools/studio`: run `bean.py` and all `realm_*.py` (they write `beans/`).
