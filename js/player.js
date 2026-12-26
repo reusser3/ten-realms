@@ -77,7 +77,7 @@ const helm=(f)=>{const s=f.g.userData.size;f.g.updateMatrixWorld();const v=f.g.l
 /* People stand on a ship at the size it was sculpted for */
 const crewSize=f=>f.g.userData.size.crew*SHS/.6;
 const wake=[];let wakeAt=0,wakeN=0;
-function loop(ms){requestAnimationFrame(loop);const t=ms/1000;if(my&&last&&t-last>60&&!offline&&!paused)comeBack();const real=t-last,dt=Math.min(.1,real||0);last=t;if(!$('rush').hidden)return;frame++;detail(t);Kit.time.value=calm?0:t;
+function loop(ms){requestAnimationFrame(loop);const t=ms/1000;if(my&&last&&t-last>60&&!offline&&!paused)comeBack();const real=t-last,dt=Math.min(.1,real||0);last=t;if(!$('rush').hidden)return;frame++;if(BigGames.on){/* Ian's big mini games draw everything themselves */Kit.time.value=calm?0:t;BigGames.frame(dt,t);smooth(real);return}detail(t);Kit.time.value=calm?0:t;
  if(my){if(Lift.on)ride(dt);else if(Games.live())Games.live().frame(dt);else{aboard?sail(dt):walk(dt);air(dt)}autosave();openLands(false)}else if(frame==1)openLands(true);moveStorms(dt,t);
  for(const x of tiles)if(x.mesh.visible){const S=x.land.S,q=(x.rest>Date.now()?.22:1)*S;x.mesh.scale.y+=(q-x.mesh.scale.y)*Math.min(1,dt*7)}for(const f of fans)f.rotation.z=t*.8;Colosseum.frame(t,dt,riders());drift(t);
  for(const id in built){const b=built[id];if(b.g&&b.t<1){b.t+=dt*1.8;const u=Math.min(1,b.t);b.g.scale.setScalar(b.S*Math.max(.01,1+.25*Math.sin(u*Math.PI)*(1-u)-(1-u)**3));if(u>=1){b.g.scale.setScalar(b.S);shade()}}}

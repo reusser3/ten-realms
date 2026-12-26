@@ -103,14 +103,17 @@ const Arms = (() => {
   /* ---------- Shots ---------- */
   const shots = [], STRAIGHT = /javelin|zeus|harpoon|plane/; let glow = null; const ball = {}, Q1 = new T.Quaternion(), X1 = V(1, 0, 0);
   /* to: a place, or a function that gives it, so that a shot follows what moves. big: how large the one who shoots is. */
+  /* What leaves a weapon: the weapon itself when it is thrown, the arrow of a bow, or a ball of light. It points along +x. */
+  function bolt(r, w, big) {
+    const g = new T.Group(), h = w.hold; if (h == 'throw') { g.add(model(r, w)); g.scale.setScalar(w.size * SIZE * big); } else if (h == 'bow') { file(r, w, false).then(b => { const s = shape(r, w, false, b, 'loose'); if (s) g.add(piece(s)); }).catch(() => {}); g.scale.setScalar(w.size * SIZE * big * 1.15); } else { const c = w.shot || '#ffffff', m = ball[c] = ball[c] || new T.MeshBasicMaterial({ color: col(c) }), s = new T.Mesh(glow = glow || new T.SphereGeometry(1, 10, 8), m); s.scale.setScalar((h == 'aim' || h == 'sling' ? .035 : .055) * big); g.add(s); } return g;
+  }
   function fly(r, w, from, to, d, big, hit) {
-    const g = new T.Group(), h = w.hold; if (h == 'throw') { g.add(model(r, w)); g.scale.setScalar(w.size * SIZE * big); } else if (h == 'bow') { file(r, w, false).then(b => { const s = shape(r, w, false, b, 'loose'); if (s) g.add(piece(s)); }).catch(() => {}); g.scale.setScalar(w.size * SIZE * big * 1.15); } else { const c = w.shot || '#ffffff', m = ball[c] = ball[c] || new T.MeshBasicMaterial({ color: col(c) }), s = new T.Mesh(glow = glow || new T.SphereGeometry(1, 10, 8), m); s.scale.setScalar((h == 'aim' || h == 'sling' ? .035 : .055) * big); g.add(s); }
-    g.position.copy(from); scene.add(g); shots.push({ g, from: from.clone(), to, d, t: 0, h, w, hit, big, id: w.id });
+    const g = bolt(r, w, big), h = w.hold; g.position.copy(from); scene.add(g); shots.push({ g, from: from.clone(), to, d, t: 0, h, w, hit, big, id: w.id });
   }
   const drawn = V(0, 0, 0); function frame(dt, t) {
     tall.value = R.domElement.height;
     for (let i = shots.length - 1; i >= 0; i--) { const s = shots[i]; s.t += dt; const u = Math.min(1, s.t / s.d), to = typeof s.to == 'function' ? s.to() : s.to, arc = s.h == 'throw' ? .35 : s.h == 'bow' || s.h == 'sling' ? .16 : 0; drawn.copy(s.g.position); s.g.position.lerpVectors(s.from, to, u); s.g.position.y += Math.sin(u * PI) * arc * s.big; const d = s.g.position.clone().sub(drawn); if (d.lengthSq() > 1e-7) { if (s.h == 'throw' && !STRAIGHT.test(s.id)) s.g.rotation.set(0, Math.atan2(d.x, d.z) - PI / 2, -s.t * 22); else s.g.quaternion.copy(Q1.setFromUnitVectors(X1, d.normalize())); if (s.h != 'throw' && s.h != 'bow' && s.h != 'sling' && frame2++ % 2 == 0) burst(s.g.position.x, s.g.position.y, s.g.position.z, s.w.shot || '#ffffff', 1, .15, .16 * s.big); } if (u >= 1) { scene.remove(s.g); shots.splice(i, 1); burst(to.x, to.y, to.z, [s.w.shot || '#ffffff', '#ffffff'], 10, 1.5 * s.big, .1 * s.big); s.hit && s.hit(); } }
     if (bits) { let live = false; for (let i = 0; i < 160; i++) { const p = spark[i]; if (!p || p.t > p.d) { bits.off(i); continue; } live = true; p.t += dt; p.vy -= 3.2 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; bits.set(i, p.x, p.y, p.z, p.s * (1 - p.t / p.d * .6), Math.max(0, 1 - p.t / p.d), p.c); } bits.m.visible = live; if (live) bits.done(); }
   } let frame2 = 0;
-  return { load, COST, TIER, STATS, list, one, first, clean, id0, mine, need, now, model, hold, drop, pose, when, time, muzzle, fly, burst, frame, heat, heatUp };
+  return { load, COST, TIER, STATS, list, one, first, clean, id0, mine, need, now, model, hold, drop, pose, when, time, muzzle, bolt, fly, burst, frame, heat, heatUp };
 })();
