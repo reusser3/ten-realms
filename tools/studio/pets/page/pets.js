@@ -41,7 +41,7 @@ const Pets = (() => {
   function rider(R, realm, stand) {
     const f = R[realm], s = R.shared, G = new T.Group(), mk = (x, y) => { const b = new T.Bone(); b.position.set(x, y, 0); return b; }, b = [new T.Bone(), mk(-.19, .465), mk(.19, .465), mk(-.092, .25), mk(.092, .25)]; for (let i = 1; i < 5; i++) b[0].add(b[i]); G.add(b[0]); b[0].updateMatrixWorld(true); const sk = new T.Skeleton(b), C = { ...FACE, ...f.colors }, M = {};
     for (const d of [s.head, s.face, f.mesh, f.hat ? s.under : s.hair, f.hands ? s.hands : null]) if (d && f.hat < 2 || d && d != s.under) for (const { slot, g } of shape(d)) { const m = M[slot] = M[slot] || new T.MeshStandardMaterial({ roughness: .62, skinning: true, color: hex(C[slot] || '#888888') }), o = new T.SkinnedMesh(g, m); o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.bind(sk, new T.Matrix4()); G.add(o); }
-    if (stand) { b[1].rotation.z = -.05; b[2].rotation.z = .05; return G; }
+    G.userData.b = b; G.userData.M = M; if (stand) { b[1].rotation.z = -.05; b[2].rotation.z = .05; return G; }
     b[3].rotation.set(-.95, 0, -.72); b[4].rotation.set(-.95, 0, .72); b[1].rotation.set(-.85, 0, .12); b[2].rotation.set(-.85, 0, -.12); G.position.y = -.215; return G;
   }
   /* One trick for each pet. u goes from 0 to 1. Call it after pose(). Sparks, snow and bubbles are little balls whose place follows from u. */
@@ -60,6 +60,38 @@ const Pets = (() => {
     else if (id == 'manta') { G.rotation.z = TAU * 2 * ease(u); G.position.y = h * .7 * e; }
     else if (id == 'seahorse') { G.rotation.y = .7 * S(u * 9) * e; G.position.y += h * .06 * S(u * 25) * e; P.forEach((m, i) => { const k = u * 2.1 - i / 26, q = k > 0 && k < 1 && u < .98; put(i, (rnd(i) * .45 * k + .05 * S(k * 14 + i)) * h, h * (.80 + .75 * k), h * (.24 + .35 * k), q ? h * (.022 + .05 * k) * (.6 + Math.abs(rnd(i))) * (k > .9 ? (1 - k) * 10 : 1) : 0); }); }
   }
-  return { make, pose, rider, hex, fx, trick, mat };
+  /* Emotes: what a character does with arms, legs and body. t is in seconds and every emote loops. F is a group from balls(). */
+  function balls(a, b2, glow) { const g = new T.Group(); for (let i = 0; i < 26; i++) { const c = i % 2 ? b2 : a, m = new T.Mesh(ball, new T.MeshStandardMaterial({ color: hex(c), roughness: .5, emissive: hex(c), emissiveIntensity: glow || .12 })); m.visible = false; m.userData.keep = true; g.add(m); } return g; }
+  const EFX = { cry: ['#7fd0ff', '#c8ecff'], spores: ['#8fd86a', '#f8e08a'], fire: ['#ff6a1f', '#ffd23a', .7], bubbles: ['#d8f8ff', '#8fe0f0'], petals: ['#f58ab4', '#ffd84a'], cloud: ['#ffffff', '#dcecfa'], cheer: ['#ffc83d', '#4fd0b0', .3] };
+  function emote(G, n, t, F) {
+    const [B, L, R, l, r] = G.userData.b, P = F ? F.children : [], put = (i, x, y, z, q) => { if (P[i]) { P[i].visible = q > .002; P[i].position.set(x, y, z); P[i].scale.setScalar(Math.max(q, .001)); } }, st = (b, x, y, z) => b.rotation.set(x, y, z), rnd = i => Math.abs((S(i * 91.7) * 43758.5) % 1), C = Math.cos, u = (t / 2) % 1, w = t * TAU, k = (a, b) => { const q = Math.min(1, Math.max(0, (u - a) / (b - a))); return q * q * (3 - 2 * q); };
+    P.forEach(m => m.visible = false); B.position.set(0, 0, 0); B.scale.set(1, 1, 1); st(B, 0, 0, 0); st(L, 0, 0, -.06); st(R, 0, 0, .06); st(l, 0, 0, 0); st(r, 0, 0, 0); G.position.y = 0; const hop = (h, f = 1) => { const a = Math.abs(S(w * f / 2)); B.position.y = h * a; B.scale.y = 1 + .06 * (a - .5); };
+    const E = {
+      idle() { B.scale.y = 1 + .012 * S(t * 2.4); st(L, 0, 0, -.08 - .03 * S(t * 2.4)); st(R, 0, 0, .08 + .03 * S(t * 2.4)); },
+      wave() { st(R, 0, 0, 2.5 + .38 * S(w * 2)); B.rotation.z = .05 * S(w); },
+      cheer() { hop(.20, 2); st(L, 0, 0, -2.6 - .25 * S(w * 2)); st(R, 0, 0, 2.6 + .25 * S(w * 2)); P.forEach((m, i) => { const q = (u + i / 26) % 1, a = i * 2.4; put(i, S(a) * (.3 + q * .5), 1.0 + 1.1 * q - 1.5 * q * q, C(a) * (.3 + q * .5), .026 * (1 - q)); }); },
+      clap() { const a = .5 + .5 * S(w * 3); st(L, -1.35, 0, .15 + .45 * a); st(R, -1.35, 0, -.15 - .45 * a); B.rotation.x = .05; },
+      laugh() { B.rotation.x = -.16 + .05 * S(w * 4); B.scale.y = 1 + .035 * S(w * 4); st(L, -.7, 0, .45); st(R, -.7, 0, -.45); },
+      bow() { const a = k(.05, .35) * (1 - k(.65, .95)); B.rotation.x = .85 * a; B.position.z = -.10 * a; st(L, .5 * a, 0, -.1); st(R, -1.0 * a, 0, -.65 * a); },
+      point() { const a = .12 * S(w * 2) * (u < .5 ? 1 : 0); st(R, -1.45 + a, 0, .25); st(L, 0, 0, -.5); B.rotation.y = -.22; B.position.z = .03 * S(w * 2); },
+      dance() { hop(.07, 4); B.rotation.z = .16 * S(w); B.rotation.y = .35 * S(w * .5); st(L, -.6 * S(w), 0, -1.35 - .7 * S(w)); st(R, .6 * S(w), 0, 1.35 - .7 * S(w)); st(l, .5 * S(w * 2), 0, 0); st(r, -.5 * S(w * 2), 0, 0); },
+      spin() { const a = k(.15, .75); B.rotation.y = TAU * 2 * a; B.position.y = .22 * S(Math.PI * a); const q = S(Math.PI * a); st(L, 0, 0, -.1 - 1.4 * q); st(R, 0, 0, .1 + 1.4 * q); },
+      flex() { const a = u < .5 ? 1 : -1, q = S((u * 2 % 1) * Math.PI) ** .5; st(L, -.5 * q, 0, -1.2 - 1.1 * (a > 0 ? q : 0)); st(R, -.5 * q, 0, 1.2 + 1.1 * (a < 0 ? q : 0)); B.rotation.z = .12 * a * q; B.scale.set(1 + .04 * q, 1, 1 + .04 * q); },
+      cry() { B.rotation.x = .16 + .03 * S(w * 3); st(L, -1.9, 0, .55); st(R, -1.9, 0, -.55); P.forEach((m, i) => { const q = (u * 1.5 + i / 26) % 1, s = i % 2 ? 1 : -1; put(i, s * (.13 + .30 * q), .80 + .25 * q - 1.1 * q * q, .24 + .22 * q, .022 * (1 - q * .4)); }); },
+      faint() { const a = k(.15, .45) * (1 - k(.88, .99)); B.rotation.x = -1.5 * a; B.position.y = .18 * a; B.position.z = .25 * a; st(L, 0, 0, -1.6 * a); st(R, 0, 0, 1.6 * a); st(l, 0, 0, -.25 * a); st(r, 0, 0, .25 * a); },
+      sit() { B.position.y = -.17; st(l, -1.5, 0, -.25); st(r, -1.5, 0, .25); st(L, .5, 0, -.35); st(R, .5, 0, .35); B.rotation.x = -.08 + .02 * S(t * 2); },
+      spores() { hop(.12, 2); const a = S(w * .5); st(L, 0, 0, -1.5 - .5 * a); st(R, 0, 0, 1.5 - .5 * a); B.rotation.z = .10 * a; P.forEach((m, i) => { const q = (u + rnd(i)) % 1, a2 = i * 2.4 + q * 2; put(i, S(a2) * (.25 + .5 * q), .3 + 1.1 * q, C(a2) * (.25 + .5 * q), .030 * S(Math.PI * q)); }); },
+      hero() { const a = k(0, .2); st(L, 0, 0, -.95 * a); st(R, -.15, 0, 2.85 * a); B.rotation.y = -.3 * a; st(l, -.25 * a, 0, -.18 * a); st(r, .1 * a, 0, .12 * a); B.scale.y = 1 + .02 * S(w); },
+      petals() { const a = t * 1.6; B.rotation.y = a; st(L, 0, 0, -1.55 + .3 * S(w)); st(R, 0, 0, 1.55 + .3 * S(w)); P.forEach((m, i) => { const q = i / 26 * TAU * 2 + t * 3; put(i, S(q) * (.42 + .1 * S(i)), .2 + i / 26 * 1.0, C(q) * (.42 + .1 * S(i)), .024); }); },
+      beat() { const a = S(w * 3); hop(.05, 3); st(L, -1.2, 0, .20 + .32 * (a > 0 ? a : 0)); st(R, -1.2, 0, -.20 - .32 * (a < 0 ? -a : 0)); B.rotation.x = -.12; },
+      snake() { B.rotation.z = .20 * S(w); B.position.x = .10 * S(w); B.rotation.y = .3 * S(w * .5); st(L, 0, 0, -2.9 + .25 * S(w)); st(R, 0, 0, 2.9 + .25 * S(w)); },
+      stomp() { const a = u < .5 ? 1 : -1, q = S((u * 2 % 1) * Math.PI); st(a > 0 ? l : r, -1.0 * q, 0, 0); B.position.y = .05 * q; B.rotation.z = -.14 * a * q; st(L, -.4, 0, -2.2 - .3 * q); st(R, -.4, 0, 2.2 + .3 * q); },
+      jig() { hop(.13, 4); B.rotation.y = .5 * S(w * .5); st(L, 0, 0, -.95); st(R, 0, 0, u < .5 ? 2.7 : .95); const a = S(w * 2); st(l, a > 0 ? -.9 * a : 0, 0, a > 0 ? -.4 * a : 0); st(r, a < 0 ? .9 * a : 0, 0, a < 0 ? -.4 * a : 0); },
+      fire() { const a = k(.05, .35), q = 1 - k(.8, 1); B.scale.y = 1 - .12 * a * (1 - k(.35, .42)) * q; B.position.y = .26 * S(Math.PI * k(.38, .85)); st(L, 0, 0, -.2 - 2.2 * k(.35, .5) * q); st(R, 0, 0, .2 + 2.2 * k(.35, .5) * q); if (u > .38) { const v = (u - .38) / .62; P.forEach((m, i) => { const z = i / 26 * TAU; put(i, S(z) * (.25 + v), .08 + .5 * S(Math.PI * v) * rnd(i), C(z) * (.25 + v), .065 * (1 - v)); }); } },
+      cloud() { B.position.y = .32 + .07 * S(w * .5); st(l, -1.5, 0, -.55); st(r, -1.5, 0, .55); st(L, -.5, 0, -.45); st(R, -.5, 0, .45); P.forEach((m, i) => { const a = i * 2.4, q = Math.sqrt(i / 26) * .34; put(i, S(a) * q, B.position.y - .02 + .02 * S(t * 2 + i), C(a) * q, .10 - q * .10); }); },
+      bubbles() { B.position.y = .10 + .06 * S(w); B.rotation.x = .35; st(L, 0, 0, -1.5 - 1.1 * S(w)); st(R, 0, 0, 1.5 + 1.1 * S(w)); st(l, .4 * S(w * 2), 0, 0); st(r, -.4 * S(w * 2), 0, 0); P.forEach((m, i) => { const q = (u + rnd(i)) % 1; put(i, (rnd(i + 9) - .5) * .8 + .04 * S(q * 14), .5 + 1.0 * q, .25 + (rnd(i + 5) - .5) * .4, .034 * S(Math.PI * q) * (.5 + rnd(i))); }); } };
+    (E[n] || E.idle)();
+  }
+  return { make, pose, rider, hex, fx, trick, mat, balls, emote, EFX };
 })();
 if (typeof module != 'undefined') module.exports = Pets;

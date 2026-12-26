@@ -86,3 +86,15 @@ One wild animal per realm. A player tames only the pet of their own realm.
 - `make.py`: builds them as baby and full grown, and the ten picked ones also as teen (needs numpy, scikit-image, fast-simplification). `riders.py`: the characters that ride them.
 - `page/pets.js`: draws and moves a pet, and seats a rider. `page/index.html`: the page Ethan picks on. It holds a copy of `colors.json`, `care.json` and the critters' texts. The models are not saved here because they are large (about 40 MB). Build them with `make.py` and `riders.py`, then serve `page/` from a web server.
 - The full models have 17,000 to 60,000 triangles. Make them lighter before they go in the game.
+
+
+## Samples waiting for Ethan's picks (do not build yet)
+Tabs **Sounds, Talking, Monument, Levels** on the ideas page (`page/more.js`). He keeps what he likes and pastes his list. Until then every number and name here is only a suggestion.
+- **Sounds**: 14 tunes (one per realm, sea, Arena, night, Leviathan), calm and lively; 32 sound effects, two versions each. Made by `../audio/` (`music.py`, `sfx.py`; all original). The mp3 files are in `../audio/out/`. Nobody has checked them by ear yet.
+- **Talking**: 12 emotes for everyone, one special emote per realm (`Pets.emote` in `page/pets.js`), quick messages, made-up voices, three looks for messages, who sees a message, and the parrot repeating you.
+- **Monument**: statue of you, trophies, beacon, fire bowls, story stones, family flowers, one blessing a day. Models are in `zoo8.py`.
+- **Levels**: one number (rank) raised by XP, XP per activity, three speeds, six badges, three rank-up moments, what each rank opens, and rules such as "first one each day counts double". The hours assume about 450 XP an hour, which is a guess.
+- **Still open**: does food heal right away, get cooked at Ian's shops for a boost, or both?
+- **Later, he asked to remember**: special goods per realm, duel rules, prices and pacing, a real test with ten people on phones, trying Ian's 50 mini games, cooking, the Leviathan's three lives in 3D, daily quests, treasure maps and shipwrecks.
+
+To make the page's sound files: put each mp3 as base64 in `page/data/sfx.json` (`{key:{a,b}}`) and `page/data/music-<theme>.json` (`{a,b}`).
