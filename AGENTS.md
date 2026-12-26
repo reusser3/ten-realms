@@ -44,7 +44,7 @@
 - Fog lies on the water under the Sky islands, which float.
 
 ## Decided, not built yet
-- Weapons: every realm gets ten, five for close up and five for far away. Ethan looks at them in the studio first. Then they go into the game: players buy or weld them in the workshop, and use them in the training yard and in the mini games of the Arena.
+- Weapons: every realm gets ten, five for close up and five for far away. Everyone begins with two free ones, one of each kind. The other eight cost credits plus resources. A weapon can only be used by players of its own realm. Ethan looks at them in the studio first. Then they go into the game: players buy or weld them in the workshop, and use them in the training yard and in the mini games of the Arena.
 - The plan, in this order: 1) weapons for every realm; 2) critters for every realm, designed in the studio; 3) food to eat and fishing; 4) training, and a purpose for every building.
 - Food changes from something you build with into something you eat to heal. Later it comes from critters (different in every realm, fight them and eat them) and from fishing. The farm island stays for now.
 - Buildings no longer cost food then. They cost the special goods of the realms instead, so players trade.

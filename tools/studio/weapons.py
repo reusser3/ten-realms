@@ -17,7 +17,7 @@ class Flat2:   # an outline measured once on a fine grid, so that thick and thin
     def __call__(s,u,v):return s.mc(s.D,[(u-s.lo[0])/s.g,(v-s.lo[1])/s.g],order=1,mode='nearest')
 def steel(b,Q,slot='Steel',edge='Edge',th=.016,w=.026,z=0,g=.0056,keep=.34,groove=None):   # a blade cut to the outline Q: a thick middle and a bright sharp edge of width w
     F=Flat2(Q);lo,hi=V(*F.lo,z-th-.02)+V(.035,.035,0),V(*F.hi,z+th+.02)-V(.035,.035,0)
-    b.add(lambda p:np.maximum(F(p[...,0],p[...,1])*.9,abs(p[...,2]-z)-.0045-np.clip(-F(p[...,0],p[...,1])/w,0,1)*th*.72)*.9,lo,hi,edge,g,None,keep)
+    b.add(lambda p:np.maximum(F(p[...,0],p[...,1])*.9,abs(p[...,2]-z)-.0040-np.clip(-F(p[...,0],p[...,1])/w,0,1)*(th*.80-.0040))*.9,lo,hi,edge,g,None,keep)
     def mid(p):
         s=F(p[...,0],p[...,1])+w;d=both(s,abs(p[...,2]-z)-th,.007)
         return d if groove is None else np.maximum(d,-np.maximum(groove(p),th*.55-abs(p[...,2]-z)))
