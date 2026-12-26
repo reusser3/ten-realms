@@ -94,7 +94,17 @@ Tabs **Sounds, Talking, Monument, Levels** on the ideas page (`page/more.js`). H
 - **Talking**: 12 emotes for everyone, one special emote per realm (`Pets.emote` in `page/pets.js`), quick messages, made-up voices, three looks for messages, who sees a message, and the parrot repeating you.
 - **Monument**: statue of you, trophies, beacon, fire bowls, story stones, family flowers, one blessing a day. Models are in `zoo8.py`.
 - **Levels**: one number (rank) raised by XP, XP per activity, three speeds, six badges, three rank-up moments, what each rank opens, and rules such as "first one each day counts double". The hours assume about 450 XP an hour, which is a guess.
-- **Still open**: does food heal right away, get cooked at Ian's shops for a boost, or both?
 - **Later, he asked to remember**: special goods per realm, duel rules, prices and pacing, a real test with ten people on phones, trying Ian's 50 mini games, cooking, the Leviathan's three lives in 3D, daily quests, treasure maps and shipwrecks.
 
 To make the page's sound files: put each mp3 as base64 in `page/data/sfx.json` (`{key:{a,b}}`) and `page/data/music-<theme>.json` (`{a,b}`).
+
+## Picked by Ethan, Dec 26 2026
+- **Food**: food from critters can only be cooked at Ian's shops. Eating it raw does nothing.
+- **Rank speed**: Long. XP from rank r to r+1 is 100 + 40r, about 120 hours to rank 50.
+- **Chat and replies**: the Talking tab's messages are approved as shown.
+- **Emotes**: remade with bending arms and simple faces; waiting for his OK. In `page/pets.js`, `rider()` makes the bones, `reach()` keeps an arm outside the body and `emote()` holds the poses. `check-arms.js` measures it. Bigger hats or costumes need bigger numbers in `GIRTH`.
+- **Monument**: the tab was rewritten because the first version was not clear. Waiting for his picks.
+- **Music** (file ending): `-b` (Lively) for all ten realms and `sail`, `arena-b`, `levi-b`, and `night-b` (Harp).
+- **Sounds, first version (`-a`)**: upgrade, pick, mine, chop, swing, hurt, hatch, waves, horn, tap, credits, message.
+- **Sounds, second version (`-b`)**: build, bow, magic, poof, eat, happy, cast, bite, caught, ram, xp, level.
+- **Sounds not picked**: all five footsteps, night crickets, wind, Leviathan roar. Ask before using or remaking them.
