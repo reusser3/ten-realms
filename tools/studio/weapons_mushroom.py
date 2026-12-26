@@ -50,7 +50,7 @@ def pipe():
     along(b,w,(1,0,0));rod(b,'Rope',curve([(-.20,-.035),(-.10,-.13),(.08,-.14),(.20,-.04)],16),.008,.0054);tleaf(b,(.03,-.145,0),(.06,-.24,.02),.032);tleaf(b,(-.02,-.145,0),(-.06,-.23,.02),.032,'Leaf2');return b
 def vbow():
     b=Bag();P=bow(b,[(-.27,-.56),(-.20,-.50),(-.06,-.34),(.02,-.12),(.0,0),(.02,.12),(-.06,.34),(-.20,.50),(-.27,.56)],[.009,.018,.030,.034,.030,.018,.009],'Bark');V1=[P[i]+V(.030*C(i*1.5),0,.030*S(i*1.5)) for i in range(2,24)];rod(b,'Vine',[*smooth([list(q) for q in V1],70)],.0085,.0054)
-    [tleaf(b,P[i]+V(.02,0,.01),P[i]+V(.12,.055*(1 if i>12 else -1),.03),.036,('Leaf','Leaf2')[i%2]) for i in(4,6,8,18,20,22)];wrap(b,'Leather',-.075,.075,.036,6,.011,.004);[cap(b,P[i]+V(.035,0,.03),r,r,'Cap',(.8,.5,.5),4,seed=i) for i,r in((16,.042),(9,.034))];arrow(b,-.30,.34,.012,.036,feather='Leaf',head='Thorn');return b
+    [tleaf(b,P[i]+V(.02,0,.01),P[i]+V(.12,.055*(1 if i>12 else -1),.03),.036,('Leaf','Leaf2')[i%2]) for i in(4,6,8,18,20,22)];wrap(b,'Leather',-.075,.075,.036,6,.011,.004);[cap(b,P[i]+V(.035,0,.03),r,r,'Cap',(.8,.5,.5),4,seed=i) for i,r in((16,.042),(9,.034))];arrow(b,-.30,.34,.012,.036,feather='Leaf',head='Thorn',loose=True);return b
 def puffl():
     b=Bag()
     def f(q):
@@ -72,8 +72,8 @@ publish_weapons([
 ('acorn','Acorn Hammer','A giant acorn tied to a branch. Slow, but it hits very hard.',acorn,(9,3,4),'up',0.74,None,W0),
 ('thorn','Thorn Blade','A living blade that grew its own thorns.',thorn,(7,8,4),'up',0.76,None,W0),
 ('scythe','Moonshroom Scythe','Crystal that glows at night, with a very wide swing.',scythe,(9,6,8),'up',0.76,None,W0),
-('sling','Berry Slingshot','Shoots hard berries. Every mushroom player begins with it.',sling,(3,7,4),'front',0.72,'#5a3fb8',W0),
-('pipe','Spore Blowpipe','Blows a cloud of glowing spores.',pipe,(4,8,4),'aim',0.72,'#c8ff6a',W0),
-('vbow','Vine Bow','A living bow with thorn arrows.',vbow,(6,6,8),'aim',0.76,'#e9d9a8',W0),
+('sling','Berry Slingshot','Shoots hard berries. Every mushroom player begins with it.',sling,(3,7,4),'sling',0.72,'#5a3fb8',W0),
+('pipe','Spore Blowpipe','Blows a cloud of glowing spores.',pipe,(4,8,4),'mouth',0.72,'#c8ff6a',W0),
+('vbow','Vine Bow','A living bow with thorn arrows.',vbow,(6,6,8),'bow',0.76,'#e9d9a8',W0),
 ('puffl','Puffball Launcher','A hollow log that fires puffballs. They burst where they land.',puffl,(9,3,6),'aim',0.76,'#efe2f7',W0),
 ('glow','Glowcap Staff','Its lights fly to whoever you point at.',glow,(8,7,8),'staff',0.78,'#6ff5e0',W0)],'mushroom') if __name__=='__main__' else 0

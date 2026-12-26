@@ -36,8 +36,8 @@ Where Ethan checks how things look before they go into the game.
 | Buildings and plants of Volcano forge, Sky islands, Undersea | Approved by Ethan |
 | Rooms of all ten realms, each in the shape of its building | Approved |
 | Buildings, plants and rooms | In the game |
-| Weapons of Mushroom forest, Greek and Roman, Chinese temple | Approved by Ethan. Not in the game yet |
-| Weapons of Jungle, Desert, Viking | In the studio, waiting for Ethan |
+| Weapons of Mushroom forest, Greek and Roman, Chinese temple, Jungle, Desert, Viking | Approved by Ethan. Not in the game yet |
+| Weapons of Pirate cove, Volcano forge, Sky islands, Undersea | In the studio, waiting for Ethan |
 
 Prices: 100, 250, 600 and 1,500 credits. A costume can only be worn by players of its own realm.
 Every outfit is kept under 42,000 triangles (`LIMIT` in `bean.py`), so phones can handle ten players.

@@ -39,7 +39,8 @@ def into(b,q):
 def along(b,f,ax,t=(0,0,0),s=1,front=(0,0,1)):q=Bag();f(q);into(b,mul(q,ax,front,t,s))   # f draws upright, then it is laid along ax
 def bow(b,P,r,slot,string='String',sr=.0045,n=26,g=.0060):   # P: from the lower tip to the upper tip
     P=curve(P,n);rod(b,slot,P,r if hasattr(r,'__len__') and len(r)==n else list(np.interp(np.linspace(-1,1,n),np.linspace(-1,1,len(r)),r)),g,None,.36);cyl(b,string,P[0],P[-1],sr,6);return P
-def arrow(b,x0,x1,y=0,z=0,shaft='Wood',head='Edge',feather='Feather',r=.0085,s=1):
+def arrow(b,x0,x1,y=0,z=0,shaft='Wood',head='Edge',feather='Feather',r=.0085,s=1,loose=False):   # a loose arrow can fly off the bow: its colors start with ~
+    if loose:shaft,head,feather='~'+shaft,'~'+head,'~'+feather
     cyl(b,shaft,(x0,y,z),(x1,y,z),r,8);h=x1;H=[(h-.012,y-.030*s),(h+.085*s,y),(h-.012,y+.030*s),(h+.012*s,y)];plate2(b,H,head,.0075,z,.004,.0048)
     for a in(0,2.09,4.19):
         d=V(0,C(a),S(a));q=[V(x0+.010,y,z)+d*r*.5,V(x0-.012,y,z)+d*.032*s,V(x0+.052*s,y,z)+d*.030*s,V(x0+.090*s,y,z)+d*r*.5];n=np.cross(q[1]-q[0],q[2]-q[0]);n/=np.linalg.norm(n);b.put(np.array(q*2),np.array([n]*4+[-n]*4),np.array([[0,1,2],[0,2,3],[4,6,5],[4,7,6]]),feather)
@@ -60,6 +61,6 @@ def snake(b,P,r,sl='Snake',belly='SnakeB',head=(1,0,0),s=1):   # a snake through
 def publish_weapons(L,name):   # L: id, name, about, make, (power, speed, reach) out of 10, how it is held, size in the hand, color of the shot, colors. First five close up, then five far away
     o=[]
     for k,(i,n,about,f,stats,hold,size,shot,C0) in enumerate(L):
-        bean.LIMIT=9000+1500*(k%5);b=f();fat=V(*FAT.get(i,(1.25,1,1.25) if hold=='up' else (1,1,1)));b.L=[(v*fat,(n0/fat)/np.linalg.norm(n0/fat,axis=1,keepdims=True),*r) for v,n0,*r in b.L];P=np.concatenate([x[0] for x in b.L]);lo,hi=P.min(0),P.max(0);d=b.save();print(name,i,d['t'],'size',(hi-lo).round(2),[s for s in d['slots'] if s not in C0],flush=True)
-        o.append(dict(id=i,name=n,about=about,tier=TIERS[k%5],cost=k%5,weapon='far' if k>4 else 'near',stats=stats,hold=hold,size=size,shot=shot,mid=[round(float(q),3) for q in (lo+hi)/2],big=round(float(max(hi[0]-lo[0],(hi[1]-lo[1])*.92,.95)),3),colors={a:v for a,v in C0.items() if a in d['slots']},mesh=d))
+        bean.LIMIT=9000+1500*(k%5);b=f();fat=V(*FAT.get(i,(1.25,1,1.25) if hold=='up' else (1,1,1)));b.L=[(v*fat,(n0/fat)/np.linalg.norm(n0/fat,axis=1,keepdims=True),*r) for v,n0,*r in b.L];P=np.concatenate([x[0] for x in b.L]);lo,hi=P.min(0),P.max(0);d=b.save();print(name,i,d['t'],'size',(hi-lo).round(2),[s for s in d['slots'] if s.lstrip('~') not in C0],flush=True)
+        o.append(dict(id=i,name=n,about=about,tier=TIERS[k%5],cost=k%5,weapon='far' if k>4 else 'near',stats=stats,hold=hold,size=size,shot=shot,mid=[round(float(q),3) for q in (lo+hi)/2],big=round(float(max(hi[0]-lo[0],(hi[1]-lo[1])*.92,.95)),3),colors={**{a:v for a,v in C0.items() if a in d['slots']},**{s:C0[s[1:]] for s in d['slots'] if s[0]=='~'}},mesh=d))
     json.dump(o,open(f'beans/weapon-{name}.json','w'));print(os.path.getsize(f'beans/weapon-{name}.json')//1024,'KB')

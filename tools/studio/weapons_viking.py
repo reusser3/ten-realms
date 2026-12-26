@@ -43,7 +43,7 @@ def longbow():
     b=Bag();P=bow(b,[(-.26,-.62),(-.16,-.50),(-.04,-.26),(0,0),(-.04,.26),(-.16,.50),(-.26,.62)],[.012,.024,.034,.036,.034,.024,.012],'Wood');wrap(b,'Leather',-.09,.09,.040,7,.012);[wrap(b,'Rope',P[i][1]-.024,P[i][1]+.024,.034,3,.010,P[i][0]) for i in(7,18)]
     for i,s in((0,-1),(-1,1)):rod(b,'Gold',[P[i]+V(0,-s*.05,0),P[i],P[i]+V(.03,s*.035,0),P[i]+V(.07,s*.030,0)],[.024,.022,.016,.008],.0056)
     b.add(lambda p:np.minimum(cone(p,P[3],P[5],.036,.040),cone(p,P[20],P[22],.040,.036))+shag(p,55,.008),V(-.25,-.62,-.07),V(.05,.62,.07),'Fur',.0090,None,.24) if 0 else None
-    [rune(b,(P[i][0]+.0,P[i][1]),.026,.034,k) for k,i in enumerate((10,15))];arrow(b,-.27,.42,.012,.040,feather='Feather',head='Steel',shaft='Shaft',r=.0105,s=1.3);return b
+    [rune(b,(P[i][0]+.0,P[i][1]),.026,.034,k) for k,i in enumerate((10,15))];arrow(b,-.27,.42,.012,.040,feather='Feather',head='Steel',shaft='Shaft',r=.0105,s=1.3,loose=True);return b
 def horn():
     b=Bag();P=curve([(-.34,.30),(-.30,.14),(-.13,.03),(.10,.05),(.30,.17),(.44,.34)],26);R=np.linspace(.022,.120,26);rod(b,'Bone',P,list(R),.0076);d=P[-1]-P[-2];d/=np.linalg.norm(d)
     along(b,lambda q:(lathe(q,('Gold',),(0,0,0),[(-.05,.112),(-.05,.132),(.0,.142),(.075,.156),(.085,.150),(.085,.128),(.02,.110)],32),lathe(q,('Dark',),(0,0,0),[(.030,.115),(.030,0)],28)),d,P[-1]);along(b,lambda q:lathe(q,('Gold',),(0,0,0),[(-.04,.030),(.0,.034),(.05,.030),(.075,.040),(.085,.034),(.085,0)],18),P[0]-P[1],P[0]+V(0,-.01,0))
@@ -70,6 +70,6 @@ publish_weapons([
 ('frost','Frost Dragon Sword','An ice dragon that breathes a blade.',frost,(10,6,7),'up',.78,None,W0),
 ('taxe','Throwing Axe','A small axe that spins. Every Viking player begins with it.',taxe,(4,6,4),'throw',.84,'#7f8c9e',W0),
 ('harpoon','Harpoon','Comes back on its rope.',harpoon,(5,5,6),'throw',.74,'#8a5a34',W0),
-('longbow','Longbow','Taller than most Vikings. Shoots very far.',longbow,(6,5,9),'aim',.76,'#c79a5e',W0),
-('horn','War Horn','One blow and the sound knocks everyone over.',horn,(8,5,5),'aim',.74,'#7fd8ff',W0),
+('longbow','Longbow','Taller than most Vikings. Shoots very far.',longbow,(6,5,9),'bow',.76,'#c79a5e',W0),
+('horn','War Horn','One blow and the sound knocks everyone over.',horn,(8,5,5),'mouth',.74,'#7fd8ff',W0),
 ('aurora','Northern Light Staff','Bends the lights of the night sky into a beam.',aurora,(9,6,8),'staff',.74,'#7dffb0',W0)],'viking') if __name__=='__main__' else 0

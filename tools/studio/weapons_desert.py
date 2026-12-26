@@ -47,7 +47,7 @@ def firepot():
 def hornbow():
     b=Bag();P=bow(b,[(-.10,-.58),(-.22,-.52),(-.17,-.36),(.01,-.20),(-.02,0),(.01,.20),(-.17,.36),(-.22,.52),(-.10,.58)],[.009,.016,.028,.036,.030,.036,.028,.016,.009],'Bone',n=34);
     for i in(6,7,8,25,26,27):rod(b,'Gold',[P[i],P[i+1]],.036-.002*abs(i-16.5)*.5,.0058)
-    wrap(b,'Red',-.10,.10,.036,8,.011,-.012);[knob(b,P[i]+V(.0,0,.030),(.015,.015,.009),'Gem',9) for i in(10,23)];[tassel(b,P[i]-V(0,.01,0),.85,'Red') for i in(-1,)];arrow(b,-.215,.38,.012,.038,feather='Blue',head='Gold',shaft='Wood',s=1.15);return b
+    wrap(b,'Red',-.10,.10,.036,8,.011,-.012);[knob(b,P[i]+V(.0,0,.030),(.015,.015,.009),'Gem',9) for i in(10,23)];[tassel(b,P[i]-V(0,.01,0),.85,'Red') for i in(-1,)];arrow(b,-.215,.38,.012,.038,feather='Blue',head='Gold',shaft='Wood',s=1.15,loose=True);return b
 def lampm():
     b=Bag();c=V(.08,.12,0)
     b.add(lambda p:(lambda q:sm(.03,ell(q,(0,0,0),(.185,.088,.115)),cone(q,(.13,.0,0),(.33,.085,0),.052,.026)))(p-c),c-V(.22,.12,.14),c+V(.38,.13,.14),'Gold',.0072,None,.34);b.add(lambda p:cone(p,c+V(.31,.078,0),c+V(.365,.115,0),.020,.034),c+V(.26,.02,-.06),c+V(.42,.17,.06),'Gold',.0058,None,.36);lathe(b,('Gold',),c,[(-.155,0),(-.15,.075),(-.125,.080),(-.10,.040),(-.08,.05)],22);lathe(b,('Gold',),c,[(.070,.088),(.085,.088),(.105,.060),(.130,.025),(.145,.0)],22);knob(b,c+V(0,.160,0),.022,'Gem')
@@ -72,6 +72,6 @@ publish_weapons([
 ('jackal','Jackal Glaive','A blade at both ends and a jackal who keeps watch.',jackal,(9,6,8),'up',.68,None,w(Glow='#5affc8')),
 ('knives','Throwing Knives','Three knives in one throw. Every Desert player begins with them.',knives,(3,8,4),'throw',.72,'#dfe7ee',W0),
 ('firepot','Fire Pot','A clay pot with a burning wick. It bursts where it lands.',firepot,(7,4,4),'throw',.66,'#ff7a1f',W0),
-('hornbow','Horn Bow','A bow of polished horn, made for riders.',hornbow,(6,7,7),'aim',.76,'#e6ab2e',W0),
-('lampm','Magic Lamp','Rub it and the spirit inside throws balls of smoke.',lampm,(8,6,6),'aim',.74,'#7fb4ff',w(Glow='#e8f6ff')),
+('hornbow','Horn Bow','A bow of polished horn, made for riders.',hornbow,(6,7,7),'bow',.76,'#e6ab2e',W0),
+('lampm','Magic Lamp','Rub it and the spirit inside throws balls of smoke.',lampm,(8,6,6),'lamp',.74,'#7fb4ff',w(Glow='#e8f6ff')),
 ('sunstaff','Eye of the Sun','The eye opens, and then comes the heat of the desert.',sunstaff,(9,6,8),'staff',.74,'#ffc21a',W0)],'desert') if __name__=='__main__' else 0

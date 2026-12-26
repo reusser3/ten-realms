@@ -46,7 +46,7 @@ def moonbow():
     T=[V(-.36+.52*C(1.45),.985*.57,0),V(-.36+.52*C(1.45),-.985*.57,0)];cyl(b,'GlowB',T[0],T[1],.0055,8)
     for s in(-1,1):knob(b,(T[0][0],s*.565,0),.028,'GlowB',14);knob(b,(.050,s*.30,.028),(.020,.020,.010),'GlowB',12);knob(b,(.115,s*.20,.028),(.014,.014,.008),'GlowB',12);rod(b,'Gold',curve([(.155,s*.12,.0),(.215,s*.20,.0),(.185,s*.29,.0),(.145,s*.25,.0)],14),list(np.linspace(.016,.006,14)),.0056)
     wrap(b,'Blue',-.070,.070,.044,6,.012,.105);[round_(b,'Gold',y,[(0,.04),(0,.054),(.02,.054),(.02,.04)],x=.105) for y in(-.095,.075)]
-    arrow(b,-.30,.40,0,.040,'Shine','GlowB','GlowB',.009,1.1);m=Bag();m.L=[(v-V(.105,0,0),*r) for v,*r in b.L];m.F=b.F;return m
+    arrow(b,-.30,.40,0,.040,'Shine','GlowB','GlowB',.009,1.1,loose=True);m=Bag();m.L=[(v-V(.105,0,0),*r) for v,*r in b.L];m.F=b.F;return m
 def ballista():
     b=Bag();b.add(lambda p:sm(.02,boxy(p,(.10,.055,0),(.38,.035,.040),6),boxy(p,(-.31,.02,0),(.085,.062,.034),4)),(-.42,-.06,-.06),(.50,.11,.06),'Wood',.0062,None,.34);slab(b,'Bronze',(-.20,.088,-.014),(.48,.098,.014));b.add(lambda p:boxy(p,(.36,.055,0),(.030,.080,.150),6),(.31,-.05,-.17),(.41,.16,.17),'Bronze',.0062,None,.34)
     rod(b,'Wood',[V(0,-.13,0),V(.012,.03,0)],[.034,.036],.0058);wrap(b,'Leather',-.10,-.0,.038,4,.012);rod(b,'Bronze',curve([(.045,.02),(.105,-.02),(.10,-.075),(.04,-.09)],10),.008,.0052);rod(b,'Bronze',[V(.055,.02,0),V(.062,-.045,0)],.007,.0052)
@@ -71,6 +71,6 @@ publish_weapons([
 ('sunblade','Sunblade','A golden sword with a piece of the sun inside.',sunblade,(9,8,6),'up',.76,None,w(Glow='#ffb52e')),
 ('javelin','Javelin','A light spear to throw. Every Greek and Roman player begins with it.',javelin,(4,5,5),'throw',.72,'#c79a5e',W0),
 ('discus','Bronze Discus','Spins through the air and comes back.',discus,(5,6,5),'throw',.80,'#c8873a',W0),
-('moonbow','Moon Bow','A silver crescent that shoots moonlight.',moonbow,(6,6,8),'aim',.76,'#9fdcff',w(Shine='#dbe8fb')),
+('moonbow','Moon Bow','A silver crescent that shoots moonlight.',moonbow,(6,6,8),'bow',.76,'#9fdcff',w(Shine='#dbe8fb')),
 ('ballista','Hand Ballista','The big siege bow, made small enough to carry.',ballista,(9,3,8),'aim',.80,'#eef3f7',W0),
 ('zeus','Thunderbolt','Lightning you can throw. It is back in your hand right away.',zeus,(10,6,7),'throw',.84,'#ffd84a',w(Shine='#ffb000',Glow='#ffe34a'))],'greek') if __name__=='__main__' else 0
