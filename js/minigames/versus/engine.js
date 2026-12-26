@@ -15,9 +15,9 @@ const Versus = (() => {
   const PAL = {
     mushroom: { a: '#4d6b34', b: '#5b7d3c', c: '#c8372f', low: '#22160e', hot: '#a06bff' }, greek: { a: '#cbbf9f', b: '#b9aa86', c: '#c4613a', low: '#28587a', hot: '#ffc23a' },
     china: { a: '#8a5a3a', b: '#774a2f', c: '#c8412c', low: '#173a33', hot: '#ffb52e' }, jungle: { a: '#587834', b: '#48682b', c: '#e2a33a', low: '#0f5560', hot: '#c8f04a' },
-    desert: { a: '#dcac66', b: '#cc9a55', c: '#2f9c9a', low: '#7a4c22', hot: '#ffd34a' }, viking: { a: '#c3d3df', b: '#aabccb', c: '#b8392e', low: '#123f5e', hot: '#7fe0ff' },
+    desert: { a: '#dcac66', b: '#cc9a55', c: '#2f9c9a', low: '#7a4c22', hot: '#ffd34a' }, viking: { a: '#b4d2ee', b: '#96bbdd', c: '#b8392e', low: '#123f5e', hot: '#7fe0ff' },
     pirate: { a: '#8a6238', b: '#785230', c: '#e0b040', low: '#0c5570', hot: '#5fe0c0' }, volcano: { a: '#443a40', b: '#372f34', c: '#ff7a1f', low: ['#ff4a10', 1.5], hot: '#ff8a2a' },
-    sky: { a: '#e6ecf6', b: '#c9d9ea', c: '#4d97d8', low: '#6aa9e0', hot: '#ffe14a' }, sea: { a: '#4a938e', b: '#3a7981', c: '#f0a4b4', low: '#062f47', hot: '#7ff0ff' } };
+    sky: { a: '#c6defc', b: '#a4c6f0', c: '#4d97d8', low: '#6aa9e0', hot: '#ffe14a' }, sea: { a: '#4a938e', b: '#3a7981', c: '#f0a4b4', low: '#062f47', hot: '#7ff0ff' } };
   /* Extra danger a player can switch on before a game. Each one adds to the reward. */
   const CURSES = { heart: ['One heart', 'One hit and you are out'], ice: ['Slippery', 'You slide when you stop'], rush: ['Rush', 'Everything is a quarter faster'], fog: ['Darkness', 'You only see what is close'] };
   const LEVELS = ['Easy', 'Normal', 'Hard'], INTRO = 3;
@@ -85,7 +85,7 @@ const Versus = (() => {
     /* How dangerous a spot is, tt seconds from now */
     G.danger = (x, z, tt, p) => { let c = 0; for (const w of G.warns) { const left = w.life - w.t; if (!w.soft && left < tt + 1 && hyp(x - w.x, z - w.z) < w.r + .35) c += 6; } for (const s of G.shots) if ((s.at == 'p' || s.at == 'both') && !s.good) { const sx = s.x + s.vx * tt, sz = s.z + s.vz * tt, D = hyp(x - sx, z - sz); if (D < s.r + .75) c += 5 * (1 - D / (s.r + .8)) + 1; } for (const f of G.foes) if (!f.out && f.touch) { const D = hyp(x - f.x - (f.vx || 0) * tt, z - f.z - (f.vz || 0) * tt); if (D < f.touch + .6) c += 6 * (1 - D / (f.touch + .9)); } if (game.edge || game.holes) { const t = G.at(x, z); if (!t || t.h < -.4 || t.bad) c += 9; } if (hyp(x, z) > G.R) c += 2; return c + (game.danger ? game.danger(G, x, z, tt, p) : 0); };
     /* Walks toward a spot while staying out of danger */
-    G.steer = (p, gx, gz, o = {}) => { if (G.t < p.lag) return; p.lag = G.t + .07 + .05 * r(); const v = (game.speed || 3.3) * (p.slow ?? 1); let best = 1e9, bx = 0, bz = 0; for (let k = -1; k < 14; k++) { const a = k * TAU / 14, dx = k < 0 ? 0 : cos(a), dz = k < 0 ? 0 : sin(a); let c = 0; for (const tt of [.14, .32, .6]) { const x = p.x + dx * v * tt, z = p.z + dz * v * tt; c += G.danger(x, z, tt, p) * (tt < .2 ? 1.4 : 1); for (const w of G.walls) if (hyp(x - w.x, z - w.z) < w.r + .24) c += 3; } c += hyp(p.x + dx * v * .32 - gx, p.z + dz * v * .32 - gz) * (o.w ?? 1.1); if (dx * p.in.x + dz * p.in.z > .8) c -= .12; if (r() > p.skill + .06) c += r() * 3; if (c < best) { best = c; bx = dx; bz = dz; } } const d = hyp(gx - p.x, gz - p.z), k = d < .25 && best < 1 ? d * 3 : o.slow ?? 1; p.in.x = bx * k; p.in.z = bz * k; p.risk = best; };
+    G.steer = (p, gx, gz, o = {}) => { if (G.t < p.lag) { if (p.go2) { p.in.x = p.go2[0]; p.in.z = p.go2[1]; } return; } p.lag = G.t + .07 + .05 * r(); const v = (game.speed || 3.3) * (p.slow ?? 1); let best = 1e9, bx = 0, bz = 0; for (let k = -1; k < 14; k++) { const a = k * TAU / 14, dx = k < 0 ? 0 : cos(a), dz = k < 0 ? 0 : sin(a); let c = 0; for (const tt of [.14, .32, .6]) { const x = p.x + dx * v * tt, z = p.z + dz * v * tt; c += G.danger(x, z, tt, p) * (tt < .2 ? 1.4 : 1); if (tt < .4) for (const w of G.walls) if (hyp(x - w.x, z - w.z) < w.r + .2) c += tt < .2 ? 3 : 1; } c += hyp(p.x + dx * v * .32 - gx, p.z + dz * v * .32 - gz) * (o.w ?? 1.1); if (dx * p.in.x + dz * p.in.z > .8) c -= .12; if (r() > p.skill + .06) c += r() * 3; if (c < best) { best = c; bx = dx; bz = dz; } } const d = hyp(gx - p.x, gz - p.z), k = d < .25 && best < 1 ? d * 3 : o.slow ?? 1; p.in.x = bx * k; p.in.z = bz * k; p.go2 = [p.in.x, p.in.z]; p.risk = best; };
     G.go = (p, x, z, k = 1) => { const d = hyp(x - p.x, z - p.z); if (d < .08) { p.in.x = p.in.z = 0; return true; } const m = Math.min(1, d * 4) * k; p.in.x = (x - p.x) / d * m; p.in.z = (z - p.z) / d * m; return d < .25; };
     /* Presses a button for one moment */
     G.press = (p, b = 'a') => { if (!p.was[b]) p.in[b] = true; }; G.lucky = (p, k = 1) => r() < 1 - (1 - p.skill) * k;
@@ -113,7 +113,7 @@ const Versus = (() => {
     if (game.floor) for (const t of tiles) { const e = game.floor(t, G); t.h = e[0]; t.c = e[1]; t.h0 = t.h; t.c0 = t.c; } else for (const t of tiles) { t.c = t.r < .5 ? pal.a : pal.b; t.h0 = 0; t.c0 = t.c; }
     G.nf = nf; game.init(G);
     /* 1 star for winning, 2 with at most one hit, 3 without a hit. Games without hearts say it themselves. */
-    G.stars = () => !G.won ? 0 : G.human.out ? 1 : game.stars ? game.stars(G) : G.human.hits < 1 ? 3 : G.human.hits < 2 ? 2 : 1;
+    G.stars = () => !G.won ? 0 : G.human.out || np > 1 && !G.human.score && G.total() > 2 ? 1 : game.stars ? game.stars(G) : G.human.hits < 1 ? 3 : G.human.hits < 2 ? 2 : 1;
     return G;
   }
   const add = (realm, list) => list.forEach(g => { g.realm = realm; games.push(g); });
