@@ -26,9 +26,16 @@ One wild animal per realm. A player tames only the pet of their own realm.
 - Five colors each (`colors.json`, plus the first one). They are free, in a pets closet in the great hall.
 - Players name their pet.
 - Later, not now: the pet follows its player and helps a little in fights.
-- Finding it: it already lives on the player's island. Droppings and other clues give it away, before the player ever sees it. Ideas for three clues per pet are in `clues.json`, waiting for Ethan.
-- Favorite foods come from the player's own island, or from fishing and critters. Ideas are in `clues.json`, waiting for Ethan.
-- Open: what the taming tasks are.
+- Finding it: after a few buildings the player finds an egg on their island. They take care of it until it hatches, and then tame the baby. (This replaces the earlier idea of droppings and clues.) Ideas for the care are in `care.json`, waiting for Ethan.
+- Tricks: players teach their pet one trick that fits its realm. They are in `care.json`, and `trick()` in `page/pets.js` shows them. Waiting for Ethan.
+- It lives in a small pet house that the player builds. Visitors can see it and pet it.
+- Favorite foods come from the player's own island, or from fishing and critters. Ideas are in `care.json`, waiting for Ethan.
+- Taming tasks, over several days: feed it, then get closer without scaring it, then play with it.
+- Open: how long the egg takes to hatch, and what happens if nobody cares for it.
+
+## Critters
+- Small creatures of each realm that players fight and eat. Three ideas per realm (easy, medium, tough) are in `zoo5.py`, with how they fight and the food they turn into. Waiting for Ethan.
+- Sky moths and crunchy beetles are also the favorite foods of the manta and the scorpion.
 
 ## Leviathan
 - One of the main goals of the game. It must be hard and take a long time, so players can upgrade a lot first.
@@ -51,7 +58,7 @@ One wild animal per realm. A player tames only the pet of their own realm.
 - Dropped: the one hour session. Not now: hall of champions, mystery islands, goods made while offline.
 
 ## Files
-- `pet.py`: turns soft shapes into one colored mesh with bones. `kit.py`: shared bodies, eyes, ears, wings. `zoo1.py` to `zoo4.py`: the 30 pets.
+- `pet.py`: turns soft shapes into one colored mesh with bones. `kit.py`: shared bodies, eyes, ears, wings. `zoo1.py` to `zoo4.py`: the 30 pets. `zoo5.py`: the 30 critters. `zoo6.py`: the ten eggs.
 - `make.py`: builds them as baby and full grown, and the ten picked ones also as teen (needs numpy, scikit-image, fast-simplification). `riders.py`: the characters that ride them.
-- `page/pets.js`: draws and moves a pet, and seats a rider. `page/index.html`: the page Ethan picks on. It holds a copy of `colors.json` and `clues.json`. The models are not saved here because they are large (about 40 MB). Build them with `make.py` and `riders.py`, then serve `page/` from a web server.
+- `page/pets.js`: draws and moves a pet, and seats a rider. `page/index.html`: the page Ethan picks on. It holds a copy of `colors.json`, `care.json` and the critters' texts. The models are not saved here because they are large (about 40 MB). Build them with `make.py` and `riders.py`, then serve `page/` from a web server.
 - The full models have 17,000 to 60,000 triangles. Make them lighter before they go in the game.

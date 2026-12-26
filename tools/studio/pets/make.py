@@ -1,10 +1,12 @@
-"""python3 make.py zoo1,zoo2,zoo3,zoo4 [pet ...] -> page/data/<pet>.json, each with the full grown pet and the baby. All 30 take a few seconds."""
+"""python3 make.py zoo1,zoo2,zoo3,zoo4,zoo5 [name ...] -> page/data/<pet>.json, each with the full grown pet and the baby. All 30 take a few seconds."""
 import sys,json,importlib,os,time
 from multiprocessing import Pool
 from pet import Pet
 TEEN='snail griffin dragon toucan scorpion mammoth parrot rhino manta seahorse'.split()   # the pets that Ethan picked
 def one(a):
     mod,i,b=a;r,id,n,about,trick,f,gait,col=importlib.import_module(mod).PETS[i];t=time.time();p=Pet(b)
+    if b=='egg':
+        from zoo6 import EGGS,NEST;p=Pet(0);f=EGGS[id];col={**col,**dict(zip(('Nest','Nest2'),NEST[id].split()))}
     try:
         f(p)
         if b==.5 and p.scale==1:q=Pet(1);f(q);p.scale=(1+q.scale)/2
@@ -19,9 +21,9 @@ if __name__=='__main__':
     want=sys.argv[2:];J=[]
     for mod in sys.argv[1].split(','):
         for i,x in enumerate(importlib.import_module(mod).PETS):
-            if not want or x[1] in want:J+=[(mod,i,0),(mod,i,1)]+[(mod,i,.5)]*(x[1] in TEEN)
+            if not want or x[1] in want:J+=[(mod,i,0)] if mod=='zoo5' else [(mod,i,0),(mod,i,1)]+[(mod,i,.5),(mod,i,'egg')]*(x[1] in TEEN)
     with Pool(2) as P:R=P.map(one,J,1)
     for mod in sys.argv[1].split(','):
         for x in importlib.import_module(mod).PETS:
             g={b:d for r,id,b,d in R if id==x[1] and d}
-            if len(g)>1:json.dump(dict(**({'teen':g[.5]} if .5 in g else {}),realm=x[0],id=x[1],name=x[2],about=x[3],trick=x[4],gait=x[6],grown=g[0],baby=g[1]),open(f'page/data/{x[1]}.json','w'),separators=(',',':'))
+            if len(g)>(mod!='zoo5'):json.dump(dict(**({'teen':g[.5],'egg':g['egg']} if .5 in g else {}),realm=x[0],id=x[1],name=x[2],about=x[3],trick=x[4],gait=x[6],grown=g[0],**({'baby':g[1]} if 1 in g else {})),open(f'page/data/{x[1]}.json','w'),separators=(',',':'))
