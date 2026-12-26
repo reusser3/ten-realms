@@ -83,17 +83,17 @@ const Emote = (() => {
   let now = null; const time = v => (Net.now() - v) / 1000;
   /* Checks what another player sent. Nothing unknown gets through. */
   const read = q => { const e = q?.em; if (!Array.isArray(e) || !KNOWN.has(e[0]) || typeof e[1] != 'number') return null; const t = time(e[1]); return t > -1 && (e[0] == 'sit' ? t < 3600 : t < LAST) ? [e[0], Math.max(0, t)] : null; };
-  function play(id) { if (!my || !KNOWN.has(id) || rest || Lift.on || view == 'game' || !has(id)) return; now = [id, Net.now()]; say({ em: now }); target.on = false; }
+  function play(id, free) { if (!my || !KNOWN.has(id) || rest || Lift.on || view == 'game' || !free && !has(id)) return; now = [id, Net.now()]; say({ em: now }); target.on = false; }
   function stop() { if (!now) return; now = null; say({ em: null }); }
   function drawMe(g) { if (now && (pos.moving || hop.on || rest || Lift.on || view == 'game' || now[0] != 'sit' && time(now[1]) >= LAST)) stop(); now ? wear(g, now[0], time(now[1])) : g.userData.em && drop(g.userData); }
   function drawOther(g, q, still) { const e = still ? read(q) : null; e ? wear(g, e[0], e[1]) : g.userData.em && drop(g.userData); }
-  const has = id => mine().includes(id);
+  const has = id => mine().includes(id) && my.rk >= Ranks.forEmote(id);
 
   /* ---------- The wheel: hold the button, slide to an emote, let go. Or tap the button and then an emote. ---------- */
   const box = $('wheel'), btn = $('bemo'); let items = [], hot = -1, slid = false;
   function open() {
     if (!my || view != 'play' || far) return; box.textContent = ''; items = []; hot = -1; const L = mine(), R = Math.min(142, innerWidth / 2 - 48);
-    L.forEach((id, i) => { const own = i == L.length - 1, a = own ? 0 : -Math.PI / 2 + i / (L.length - 1) * TAU, r = own ? 0 : R, x = innerWidth / 2 + Math.cos(a) * r, y = innerHeight * .46 + Math.sin(a) * r * 1.15, b = el('button', name(id), own ? 'own' : ''); b.style.left = x + 'px'; b.style.top = y + 'px'; b.disabled = !has(id); b.onclick = () => { shut(); play(id); }; box.append(b); items.push({ id, x, y, b }); }); box.hidden = false;
+    L.forEach((id, i) => { const own = i == L.length - 1, a = own ? 0 : -Math.PI / 2 + i / (L.length - 1) * TAU, r = own ? 0 : R, x = innerWidth / 2 + Math.cos(a) * r, y = innerHeight * .46 + Math.sin(a) * r * 1.15, b = el('button', name(id), own ? 'own' : ''); if (!has(id)) b.append(el('small', 'Rank ' + Ranks.forEmote(id))); b.style.left = x + 'px'; b.style.top = y + 'px'; b.disabled = !has(id); b.onclick = () => { shut(); play(id); }; box.append(b); items.push({ id, x, y, b }); }); box.hidden = false;
   }
   const shut = () => { box.hidden = true; }, aim = e => { let d = 46; hot = -1; items.forEach((q, i) => { const v = Math.hypot(e.clientX - q.x, (e.clientY - q.y) * 1.3); if (v < d && !q.b.disabled) { d = v; hot = i; } }); items.forEach((q, i) => q.b.classList.toggle('hot', i == hot)); };
   btn.addEventListener('pointerdown', e => { e.preventDefault(); if (!box.hidden) return shut(); slid = false; open(); try { btn.setPointerCapture(e.pointerId); } catch (x) {} btn.dataset.x = e.clientX; btn.dataset.y = e.clientY; });
