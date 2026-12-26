@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mushroom mini games in the Arena</title>
+<meta name="claude:search" content="A 3D preview of three mini games of the family game Ten Realms, shown in the temple Arena: Puffbell Panic (spore rings with a gap), Root Stomp (jump the waves) and Whack-a-Truffle (bonk the mole). Computer players act out each 45 second game. You switch the camera between the whole Arena and behind the player, choose one player or four, and pick easy, normal or hard. A dark temple stage of hexagon tiles with buttons over it.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap">
+<style>
+/* The Arena fills the screen. Games on top, controls at the bottom, in the colors of the game's own buttons. */
+:root{--deep:#083e52;--go:#d93a22;--gold:#ffc83d;--ink:#fff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:#101a30;color:var(--ink);font:700 16px/1.35 Nunito,system-ui,sans-serif;overflow:hidden}
+button{font:800 15px/1.15 Nunito,system-ui,sans-serif;color:#fff;min-height:44px;border:0;border-radius:12px;padding:8px 13px;background:#083e52ee;cursor:pointer;touch-action:manipulation}
+button[aria-pressed=true]{background:var(--gold);color:#3a2205}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#stage{position:fixed;inset:0;overflow:hidden}#c{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#top{position:absolute;left:0;right:0;top:0;padding:10px;display:grid;gap:8px;justify-items:center;pointer-events:none}#top>*{pointer-events:auto}
+#games{display:flex;gap:6px;width:min(560px,100%)}#games button{flex:1;padding:8px 6px;font:400 clamp(14px,3.9vw,18px)/1.05 "Lilita One",Nunito,sans-serif}
+#hud{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;pointer-events:none}#hud span{background:#083e52d9;border-radius:9px;padding:4px 10px;font-size:14px;font-variant-numeric:tabular-nums}#hud .time{background:#fff;color:#12303b;font-weight:800}#hud .me{box-shadow:inset 0 0 0 2px var(--gold)}#hud .foe{background:#6b2140e6}
+#say{position:absolute;left:0;top:0;width:max-content;max-width:min(270px,70vw);background:#fffaf0;color:#2a1710;font-weight:800;padding:8px 13px;border-radius:16px;text-align:center;pointer-events:none}#say::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-top-color:#fffaf0;border-bottom:0}
+#low{position:absolute;left:0;right:0;bottom:0;padding:10px;display:grid;gap:10px;justify-items:center;pointer-events:none}#low>*{pointer-events:auto}
+#cue{font:400 clamp(18px,4.4vw,25px)/1.1 "Lilita One",Nunito,sans-serif;background:var(--go);border-radius:14px;padding:7px 16px;text-align:center;pointer-events:none;max-width:100%}#cue.safe{background:#23764a}#cue.plain{background:#083e52ee;font:800 16px/1.35 Nunito,system-ui,sans-serif;max-width:560px}
+#end{background:#fffaf0;color:#2a1710;border-radius:18px;padding:14px 18px;text-align:center;display:grid;gap:10px;max-width:440px}#end b{font:400 25px/1.1 "Lilita One",Nunito,sans-serif}#end div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#end p{margin:0}
+#bar{width:min(720px,100%);height:8px;border-radius:4px;background:#0009;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--gold)}
+#ctl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#lv{display:flex;gap:2px}#lv button{border-radius:4px}#lv button:first-child{border-radius:12px 4px 4px 12px}#lv button:last-child{border-radius:4px 12px 12px 4px}#play{background:var(--go);min-width:78px}
+@media(max-width:520px){#ctl button{padding:8px 10px;font-size:14px}}
+#wait{position:absolute;inset:0;display:grid;place-content:center;gap:10px;text-align:center;background:#101a30;font-size:17px;padding:20px}#wait div{width:min(260px,70vw);height:12px;border-radius:6px;background:#fff3;overflow:hidden}#wait i{display:block;height:100%;width:0;background:#35d6f0}
+</style></head><body>
+<main id="stage"><canvas id="c" aria-label="Mini games in the 3D Arena. Drag to turn, scroll or pinch to zoom."></canvas>
+<div id="say" hidden></div>
+<div id="top"><nav id="games" aria-label="Mini games"></nav><div id="hud"></div></div>
+<div id="low"><div id="cue" hidden></div><div id="end" role="status" hidden><b></b><p></p><div><button id="again">Watch again</button><button id="next" style="background:var(--go)">Next game</button></div></div>
+<div id="bar" aria-hidden="true"><i></i></div>
+<div id="ctl"><button id="play">Pause</button><button id="restart">Restart</button><button id="cam"></button><button id="many"></button><span id="lv"><button>Easy</button><button>Normal</button><button>Hard</button></span></div></div>
+<div id="wait" role="status"><span id="wtext">Building the Arena…</span><div><i id="wbar"></i></div></div></main>
+<script>
+/* The packed models travel as text files here (name.json holding name.bin), and the game code asks for .bin. */
+{const real=window.fetch.bind(window);window.fetch=(u,o)=>{const m=typeof u=='string'&&u.match(/^(assets\/[\w\/-]+)\.bin/);return m?real(m[1]+'.bin.json').then(async r=>{if(!r.ok)return r;const s=atob((await r.json()).b),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new Response(b.buffer)}):real(u,o)}}
+</script>
+<script src="vendor/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/island/kit.js"></script>
+<script src="js/map.js"></script>
+<script src="js/island/people.js"></script>
+<script src="js/island/realms.js"></script>
+<script src="js/island/setting.js"></script>
+<script src="js/island/arena.js"></script>
+<script src="js/world.js"></script>
+<script src="js/henchmen/henchmen.js"></script>
+<script src="js/henchmen/mushroom-models.js"></script>
+<script src="js/henchmen/mushroom.js"></script>
+<script>
+/* What the arena code expects from the rest of the game */
+const pos={x:0,z:3},players={},me=-1,my={wins:0},far=false,view='play';
+const toast=()=>{},flat=g=>{g.traverse(o=>o.castShadow=false);return g};
+let shadeTex=null;function blob(w,h){shadeTex=shadeTex||Kit.canvas((x,n)=>{const g=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);g.addColorStop(0,'#000a');g.addColorStop(.6,'#0006');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,n,n)},64,64);const m=new T.Mesh(new T.PlaneGeometry(w,h).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:shadeTex,transparent:true,depthWrite:false}));m.renderOrder=2;scene.add(m);return m}
+</script>
+<script src="mini-preview.js"></script>
+</body></html>
