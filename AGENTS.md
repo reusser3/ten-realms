@@ -75,6 +75,7 @@
 | `js/island/people.js` | Player characters: loading, looks, costumes and prices |
 | `js/island/arena.js` | The Arena, the stage and its shapes (`SHAPES`), and the whirlpool |
 | `js/island/beasts.js` | Shapes of the Leviathan and its henchmen |
+| `js/henchmen/` | The 50 mini game henchmen: how to use them is at the top of `henchmen.js`. Per realm one file with shapes and one with moves, lines and game patterns. Only `henchmen.js` is in `index.html`; a realm loads when a game asks for it. Review them at `tools/studio/mini-henchmen.html` |
 | `js/island/setting.js` | What surrounds the world: the wooden table or open ocean, and clouds on the map |
 | `js/state.js` | Player data and saving |
 | `js/world.js` | 3D scene, islands, sea, labels, and what is drawn sharp or light (`detail`) |

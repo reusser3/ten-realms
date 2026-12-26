@@ -1,0 +1,28 @@
+/* Chinese temple henchmen: ancient guardians, silent and patient. They were told to let nobody pass, and nobody told them to stop. */
+Henchmen.add('china', [
+  { id: 'jadelion', n: 'Jade Lion', no: 'N14', game: 'Jade Shove', tag: 'He has not blinked in nine hundred years', who: 'He sits at the temple gate and looks like stone. Thieves walk past him on the way in. None of them walk past him on the way out.',
+    how: 'Push him out of the ring before he pushes you. Shove when his paw lifts. Step aside when he lowers his head. The orb comes back for a second hit.',
+    kind: 'beast', d: 2.26, hit: [.368, .604], w: .2, tail: 'tail', own: ['Orb strike', 'Gate crusher'], far: 2.8, fall: 'left',
+    sig: ['Temple pounce', 1.9, [.56], (b, u, k, t) => { const c = k.pulse(u, .02, .2, .28, .36), j = k.pulse(u, .32, .45, .46, .56); b.pivot.position.z += -.4 * c + 2.1 * k.pulse(u, .34, .56, .66, .97); b.pivot.position.y += 1.25 * j; b.pivot.rotation.x += .1 * c - .4 * j + .16 * k.pulse(u, .52, .57, .64, .8); k.shake(b, t, k.pulse(u, .55, .57, .64, .76) * 2); }],
+    lines: { enter: ['The gate is closed.', 'You woke the stone.'], threat: ['Take one more step.', 'I counted the thieves. You make a hundred.'], hurt: ['Jade does not break.'], win: ['The temple keeps you.'], lose: ['The gate... is open.'] } },
+  { id: 'lanternimp', n: 'Lantern Imp', no: 'N12', game: 'Short Fuse', tag: 'When the light goes red, run', who: 'Travelers used to follow his light to safety. Then they noticed that nobody he guided ever arrived.',
+    how: 'Drop firecrackers to break pots and corner him. Blasts run in straight lines, so get out of the way. He rises above you and rains sparks when he feels trapped.',
+    kind: 'fly', d: 2.2, hit: [.534], w: .3, arms: ['glove-1', 'glove1'], own: ['Spark rain', 'Red dawn'], far: 3, fall: 'left',
+    sig: ['Burning spin', 2, [.42, .6], (b, u, k) => { const q = k.pulse(u, .12, .3, .68, .92); b.pivot.rotation.y += k.PI * 6 * k.ease(u, .18, .86); b.pivot.position.z += 1.9 * q; b.pivot.position.x += .7 * k.sin(u * 19) * q; k.arms(b, 0, 1.1 * q); }],
+    lines: { enter: ['Follow the light. Everyone does.', 'I burn all night. How long can you last?'], threat: ['It is getting dark. Good.', 'Three. Two. One.'], hurt: ['The flame only gets hotter.'], win: ['Lights out.'], lose: ['The dark... is colder than I thought.'] } },
+  { id: 'bamboobandit', n: 'Bamboo Bandit', no: 'N15', game: 'Silk Slice', tag: 'You hear the staff after it hits', who: 'He owns nothing but a staff and a list of names. He never hurries. When he crosses out a name, the next one is already packing.',
+    how: 'Silk rolls fly through the air. Slice them before he does, and leave the darts alone. When he plants his feet, his staff clears the whole row.',
+    kind: 'brute', d: 2.1, hit: [.483], w: .28, head: 'mask', own: ['Staff sweep', 'Last name on the list'], far: 2.6, enter: 'stalk',
+    sig: ['Silent step', 1.8, [.5], (b, u, k) => { const go = k.pulse(u, .3, .42, .56, .72); b.pivot.position.z += 2.3 * go; b.pivot.position.x -= .5 * k.sin(k.PI * go); b.pivot.rotation.y += k.PI * 2 * k.ease(u, .38, .54); b.pivot.rotation.x += .25 * k.pulse(u, .05, .2, .28, .4); }],
+    lines: { enter: ['Your name is on my list.', 'You did not hear me. Nobody does.'], threat: ['I only need one swing.', 'Go on. Move first.'], hurt: ['Good. You are awake now.'], win: ['Next name.'], lose: ['Write mine... on the list.'] } },
+  { id: 'belltoad', n: 'Bell Toad', no: 'N13', game: 'Battle Bells', tag: 'It tolls for you', who: 'The great bell fell into the swamp and the toad grew into it. Villages still count the strokes at night. Nobody wants to hear the last one.',
+    how: 'He rings a rhythm on four bells. Play it back in time. Each round adds a new part, and a wrong note sends a shock wave at you.',
+    kind: 'beast', d: 1.97, hit: [.637], w: .34, arms: ['hand-1', 'hand1'], own: ['Bell toll', 'Final stroke'], far: 2.9, enter: 'drop', fall: 'right', mix: { heavy: 2 },
+    sig: ['Swamp leap', 2.1, [.6], (b, u, k, t) => { const c = k.pulse(u, .02, .18, .26, .32), f = k.slam(u, .42, .6); b.pivot.position.y += 3.4 * k.ease(u, .28, .44) * (1 - f) - .06 * c; b.pivot.rotation.x += .12 * c + .14 * k.pulse(u, .59, .61, .68, .85); k.shake(b, t, 2.4 * k.pulse(u, .59, .61, .7, .85)); }],
+    lines: { enter: ['One.', 'The bell has started. It does not stop.'], threat: ['Two strokes left.', 'Listen. That one was yours.'], hurt: ['You only made it louder.'], win: ['Twelve.'], lose: ['Silence... at last.'] } },
+  { id: 'clouddragon', n: 'Cloud Dragon', no: 'N11', game: 'Lantern Maze', tag: 'He was here before the mountain', who: 'He sleeps on the clouds above the temple. When the lanterns below go out one by one, it is not the wind. He is coming down.',
+    how: 'Collect every lantern while he hunts you through the maze. A golden lantern drives him back for a few seconds. Keep out of straight corridors when he breathes in.',
+    kind: 'swim', d: 2.61, hit: [.627], w: .36, head: 'dragon', tail: 'tail', own: ['Spiral gust', 'Breath of the mountain'], far: 3, fall: 'left',
+    sig: ['Sky serpent', 2.4, [.55], (b, u, k) => { const q = k.pulse(u, .08, .26, .74, .96); b.pivot.position.y += .9 * k.sin(u * 11) * q; b.pivot.position.x += 1.2 * k.sin(u * 7) * q; b.pivot.position.z += 2 * k.pulse(u, .34, .55, .62, .92); b.pivot.rotation.z += .4 * k.cos(u * 7) * q; k.head(b, .4 * k.pulse(u, .42, .55, .62, .8)); }],
+    lines: { enter: ['Small lights. So easy to blow out.', 'I remember when there was no land here.'], threat: ['The maze has no roof. I like that.', 'One more lantern. One more shadow.'], hurt: ['A feather against a mountain.'], win: ['Now it is properly dark.'], lose: ['I will sleep... a hundred years.'] } }
+]);

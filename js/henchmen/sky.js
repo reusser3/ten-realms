@@ -1,0 +1,28 @@
+/* Sky islands henchmen: the anger of the weather. It is a long way down. */
+Henchmen.add('sky', [
+  { id: 'ribbonkite', n: 'Ribbon Kite', no: 'N42', game: 'Cloud Hop', tag: 'Someone was holding the other end', who: 'A child let go of the string, and it kept climbing. Up there it met the wind and the wind taught it to cut.',
+    how: 'Bounce up from cloud to cloud after it. Grey clouds break. Golden ones shoot you up. Its wing slices one cloud in half on every pass.',
+    kind: 'swim', d: 2.03, hit: [.54], wings: ['wing-1', 'wing1'], own: ['Wind shear', 'Cut the string'], far: 3, hover: 1, pace: .8,
+    sig: ['Razor loop', 1.9, [.5], (b, u, k) => { b.spin('x', -k.PI * 2 * k.ease(u, .2, .56), 2.3); b.pivot.position.z += 2.6 * k.pulse(u, .4, .56, .62, .95); b.pivot.rotation.z += .6 * k.pulse(u, .5, .58, .66, .86); }],
+    lines: { enter: ['Hold the string. Tighter.', 'The ground looks so soft from here.'], threat: ['That cloud was holding you up.', 'One cut left.'], hurt: ['Paper cuts. Both ways.'], win: ['Let go.'], lose: ['The string... I feel it...'] } },
+  { id: 'brassbuoy', n: 'Brass Buoy', no: 'N43', game: 'Blown Away', tag: 'It drifts over. Then it drops', who: 'It was built to warn ships about storms. Nobody listened. So it stopped warning and started bringing them.',
+    how: 'Arrows show where the next gust comes from. Get behind something or run against it. When its shadow covers you, leave: the bomb is already falling.',
+    kind: 'fly', d: 2.11, hit: [.54], own: ['Bomb drop', 'Last warning'], far: 3.2, enter: 'swoop', fall: 'left', hover: 1, pace: 1.1,
+    sig: ['Pendulum crash', 2.2, [.46, .7], (b, u, k) => { const q = k.pulse(u, .08, .24, .8, .97); b.pivot.rotation.z += .75 * k.sin((u - .1) * 13) * q; b.pivot.position.x += -1.5 * k.sin((u - .1) * 13) * q; b.pivot.position.z += 1.6 * q; b.pivot.position.y += .4 * Math.abs(k.sin((u - .1) * 13)) * q; }],
+    lines: { enter: ['Warning. Warning. Too late.', 'Storm approaching. It is me.'], threat: ['Wind rising. Hold on to something.', 'You are in my shadow.'], hurt: ['Damage noted. Returned soon.'], win: ['All clear. Nobody left.'], lose: ['Losing... height...'] } },
+  { id: 'nimbusram', n: 'Nimbus Ram', no: 'N41', game: 'Ram Rodeo', tag: 'The thunder is his hooves', who: 'When the sky rumbles without a cloud in sight, he is running along the edge of the islands. Things fall off when he passes. Bridges, mostly.',
+    how: 'He lowers his horns and charges. Step aside at the last second so that he hits a pillar. Four pillars and he is done. Miss once and you fly.',
+    kind: 'beast', d: 2.23, hit: [.54], head: 'head', own: ['Horn rush', 'Thunderhead'], far: 2.9, mix: { heavy: 2 },
+    sig: ['Thunder hooves', 2, [.36, .5, .64], (b, u, k, t) => { for (const a of [.36, .5, .64]) { const up = k.pulse(u, a - .13, a - .05, a - .04, a); b.pivot.position.y += .5 * up; b.pivot.rotation.x -= .32 * up; k.shake(b, t, 2 * k.pulse(u, a, a + .01, a + .04, a + .08)); } k.head(b, .4 * k.pulse(u, .1, .24, .74, .92)); b.pivot.position.z += .9 * k.pulse(u, .2, .6, .7, .95); }],
+    lines: { enter: ['Hear that? No clouds today.', 'The bridge is gone. I checked.'], threat: ['There is a very long drop behind you.', 'I do not stop. I land.'], hurt: ['The storm is just waking.'], win: ['Still falling?'], lose: ['The thunder... rolls away...'] } },
+  { id: 'squall', n: 'Squall', no: 'N45', game: 'Lightning Rods', tag: 'It points, and then there is a crater', who: 'A storm that got caught between two islands and never found its way out. It has been getting angrier for three hundred years.',
+    how: 'Turn tiles to build a path for the lightning to your tower before it finishes its own. It strikes the tile it points at: do not use that one.',
+    kind: 'brute', d: 2.17, hit: [.54], head: 'head', arms: ['arm-1', 'arm1'], own: ['Cloud strike', 'Eye of the storm'], far: 3.2, enter: 'swoop', fall: 'sink',
+    sig: ['Thunderclap', 1.8, [.5], (b, u, k, t) => { const o = k.pulse(u, .06, .3, .42, .5), c = k.pulse(u, .42, .5, .56, .82); k.arms(b, -1.3 * c, .9 * o - .5 * c, .5 * c); b.pivot.position.z += .8 * c; b.pivot.position.y += .4 * o; k.shake(b, t, 2.6 * k.pulse(u, .49, .51, .6, .74)); }],
+    lines: { enter: ['Three hundred years. You will do.', 'The air tastes of metal. Run.'], threat: ['Count. One. Two. Boom.', 'I point. You vanish.'], hurt: ['You cannot punch weather.'], win: ['A crater. Nice and round.'], lose: ['Sun...? No...'] } },
+  { id: 'tempestrook', n: 'Tempest Rook', no: 'N44', game: 'Feather Fall', tag: 'He owns everything between here and the ground', who: 'He waits above the highest island. Those who fall think the ground is the danger. Most of them never get that far.',
+    how: 'Dive through rings on your way down while he tries to close them. Tuck in to go faster. When the light goes out above you, turn.',
+    kind: 'fly', d: 2.34, hit: [.54], head: 'head', wings: ['wing-1', 'wing1'], own: ['Talon dive', 'Falling night'], far: 2.9, pace: .9,
+    sig: ['Black spiral', 2, [.54], (b, u, k) => { const g = k.pulse(u, .3, .54, .6, .95); b.pivot.position.y += 1.6 * k.pulse(u, .02, .26, .32, .54); b.pivot.position.z += 2.6 * g; b.spin('z', -k.PI * 4 * k.ease(u, .3, .62), 1.3); b.pivot.rotation.x += .6 * k.pulse(u, .34, .46, .52, .66); }],
+    lines: { enter: ['It is a long way down. I will come along.', 'You dived right past me. Mistake.'], threat: ['The ground cannot save you.', 'I closed my wings. Now count.'], hurt: ['A feather. I have more.'], win: ['You never reached the ground.'], lose: ['So this is... falling...'] } }
+]);

@@ -1,0 +1,28 @@
+/* Desert henchmen: an old curse that the sand has kept warm. */
+Henchmen.add('desert', [
+  { id: 'sunscarab', n: 'Sun Scarab', no: 'N23', game: 'Scarab Roll', tag: 'It carries the sun, and it can drop it', who: 'The old kings believed a scarab rolled the sun across the sky. They were right. They should have asked what it wanted in return.',
+    how: 'Roll a ball of sand to make it bigger, then ram the Scarab\'s. The bigger and faster ball wins the crash. Stay out of the beam when its wings open.',
+    kind: 'creep', d: 2.22, hit: [.476], w: .26, wings: ['wing-1', 'wing1'], own: ['Sun beam', 'High noon'], far: 3, enter: 'rise', fall: 'right',
+    sig: ['Swarm rush', 1.8, [.5], (b, u, k, t) => { const g = k.pulse(u, .28, .5, .58, .94); b.pivot.position.z += -.4 * k.pulse(u, .02, .16, .24, .34) + 2.6 * g; b.pivot.rotation.x += .22 * k.pulse(u, .3, .42, .5, .62); k.shake(b, t, 1.6 * k.pulse(u, .04, .14, .5, .62)); }],
+    lines: { enter: ['The sun goes where I push it.', 'Kings begged me for shade.'], threat: ['There is no shadow left for you.', 'Noon. Again. And again.'], hurt: ['You scratched a god.'], win: ['Buried, like the kings.'], lose: ['Night... falls...'] } },
+  { id: 'dunesnapper', n: 'Dune Snapper', no: 'N22', game: 'Quiet Sand', tag: 'He hears you walking', who: 'The caravans tie cloth around their feet and whisper for two days. They have a name for this part of the desert. They do not say it out loud.',
+    how: 'He hears running. Walk softly between the rocks and sprint only when you must. Ripples in the sand show where he is. When they stop, he is under you.',
+    kind: 'creep', d: 2.14, hit: [.533], w: .16, arms: ['claw-1', 'claw1'], own: ['Sand ambush', 'The ground opens'], far: 3, enter: 'rise', fall: 'sink',
+    sig: ['Crushing claws', 1.7, [.44, .66], (b, u, k, t) => { [[-1, .44], [1, .66]].forEach(([s, a]) => { const o = b.j['claw' + s]; o.rotation.x += -.8 * k.pulse(u, a - .24, a - .1, a - .08, a) + .5 * k.pulse(u, a - .05, a, a + .04, a + .2); b.pivot.rotation.y -= s * .3 * k.pulse(u, a - .08, a, a + .04, a + .2); }); b.pivot.position.z += .8 * k.pulse(u, .2, .42, .72, .95); k.shake(b, t, k.pulse(u, .43, .45, .74, .82)); }],
+    lines: { enter: ['I felt your first step.', 'Shhh. You are standing on my roof.'], threat: ['Do. Not. Run.', 'The sand is soft. It opens easily.'], hurt: ['Loud. So loud.'], win: ['Quiet again.'], lose: ['Too... many... footsteps...'] } },
+  { id: 'miragefox', n: 'Mirage Fox', no: 'N25', game: 'Mirage Chase', tag: 'The one you see is not the one behind you', who: 'Thirsty travelers see water. Lonely travelers see friends. The fox shows them whatever makes them walk the wrong way.',
+    how: 'Race the fox through rings over the dunes. Two fading copies run beside the real one: only the real one leaves tracks. Perfect turns give a boost.',
+    kind: 'beast', d: 1.82, hit: [.432], w: .2, head: 'head', jaw: 'jaw', open: .5, tail: 'tail', own: ['Phantom dash', 'Three lies'], far: 3, pace: .85,
+    sig: ['Vanishing bite', 1.7, [.56], (b, u, k) => { b.pivot.position.x += 1.5 * k.pulse(u, .12, .24, .28, .4) - 1.5 * k.pulse(u, .3, .42, .44, .54); b.pivot.position.z += 2.2 * k.pulse(u, .38, .56, .62, .95); k.head(b, .3 * k.pulse(u, .48, .56, .62, .76)); k.jaw(b, k.pulse(u, .44, .53, .57, .64)); }],
+    lines: { enter: ['Water? Over there. Keep walking.', 'I am the friend you thought you saw.'], threat: ['Which one of me is breathing?', 'You passed that rock before.'], hurt: ['You hit a real one. Rare.'], win: ['You were walking in circles.'], lose: ['Was I... ever here?'] } },
+  { id: 'cactusjack', n: 'Cactus Jack', no: 'N21', game: 'Needle Ring', tag: 'Alone in the desert for a reason', who: 'Nothing grows within a mile of him. It used to. He stands on the horizon, and every time you look back he is a little closer.',
+    how: 'He fires needles in every direction. Slip through the gaps, get close and pull off his flowers one by one. The gaps get smaller each time.',
+    kind: 'brute', d: 1.97, hit: [.586], w: .32, arms: ['arm-1', 'arm1'], own: ['Needle burst', 'Thorn storm'], far: 3, enter: 'stalk', fall: 'back',
+    sig: ['Spine whirl', 2, [.42, .58], (b, u, k) => { b.pivot.rotation.y += k.PI * 4 * k.ease(u, .2, .82); const q = k.pulse(u, .1, .26, .7, .92); k.arms(b, 0, .9 * q); b.pivot.position.z += 1.4 * q; b.pivot.rotation.z += .1 * k.sin(u * 30) * q; }],
+    lines: { enter: ['You looked back. I moved.', 'Nobody hugs me twice.'], threat: ['Come closer. A little closer.', 'I have ten thousand needles and one of you.'], hurt: ['You are bleeding water. I am not.'], win: ['Alone again.'], lose: ['Dry... so dry...'] } },
+  { id: 'urnwarden', n: 'Urn Warden', no: 'N24', game: 'The Warden\'s Riddle', tag: 'What is inside wants company', who: 'Priests sealed something in this urn and buried it at the bottom of a pyramid. It learned to walk, and it brought the pyramid\'s sand with it.',
+    how: 'He shows a row of signs with one missing. Step on the pillar that finishes the pattern before his sand fills the room.',
+    kind: 'brute', d: 2.43, hit: [.638], w: .3, own: ['Sand flood', 'Buried alive'], far: 3, enter: 'rise', fall: 'front', flat: 1.2,
+    sig: ['Rolling tomb', 2.1, [.55], (b, u, k, t) => { b.spin('x', k.PI * 2 * k.ease(u, .26, .66), b.size.h / 2); b.pivot.position.z += 2.3 * k.pulse(u, .26, .56, .66, .97); k.shake(b, t, 1.4 * k.pulse(u, .04, .16, .24, .3)); }],
+    lines: { enter: ['The seal is broken.', 'It is roomy inside. You will see.'], threat: ['Answer. The sand is rising.', 'I kept a place for you.'], hurt: ['Careful. You do not want this open.'], win: ['The lid closes.'], lose: ['It is... out...'] } }
+]);
