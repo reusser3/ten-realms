@@ -1,0 +1,251 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Jungle • Character review</title><style>body{--background:#102e36;background:var(--background);color:#fff;font:16px system-ui;max-width:850px;margin:24px auto;padding:0 12px}button,select{background:#214753;color:white;border:2px solid transparent;border-radius:12px;min-height:44px;font:600 14px system-ui;padding:6px;cursor:pointer}button[aria-pressed=true]{border-color:#ffce53;background:#315967}h2,p{margin:4px 0}.viz-controls{display:flex;gap:6px;flex-wrap:wrap}select{flex:1}textarea{font:16px system-ui;border-radius:8px;padding:9px}.viz-controls{align-items:center}strong{margin-right:auto}body{margin:8px auto}input[type=range]{min-height:44px;vertical-align:middle}#lineup button{min-height:44px}</style><meta charset="utf-8"><script src="../../vendor/three.min.js"></script>
+<script src="jungle.js"></script>
+<script src="reference.js"></script>
+<script>
+const library={
+ "head": [
+  "head.bin",
+  1613,
+  3222,
+  [
+   "#fbeccc"
+  ]
+ ],
+ "face": [
+  "face-moustache.bin",
+  1025,
+  1774,
+  [
+   "#17120f",
+   "#ffffff",
+   "#8f7a70",
+   "#63321e"
+  ]
+ ],
+ "hands": [
+  "hands.bin",
+  302,
+  604,
+  [
+   "#fbeccc"
+  ]
+ ],
+ "starter": [
+  "jungle-starter.bin",
+  21005,
+  40760,
+  [
+   "#fbeccc",
+   "#a5764a",
+   "#a5713d",
+   "#3f8038",
+   "#5fae4a",
+   "#d9b77a",
+   "#e8633a",
+   "#f2c84a",
+   "#fbf4e0",
+   "#b98a4a",
+   "#e8a53a",
+   "#f7d64a",
+   "#d8374a"
+  ]
+ ],
+ "explorer": [
+  "jungle-explorer.bin",
+  21017,
+  41208,
+  [
+   "#fbeccc",
+   "#a58a5a",
+   "#6b4226",
+   "#33211a",
+   "#f0e6cc",
+   "#d9c79a",
+   "#7a4a2a",
+   "#d9a441",
+   "#c8432f",
+   "#e6d6ae",
+   "#3fa08a",
+   "#6f8a4a",
+   "#4f7fa0",
+   "#e2c68a"
+  ]
+ ],
+ "dancer": [
+  "jungle-dancer.bin",
+  21126,
+  41019,
+  [
+   "#fbeccc",
+   "#a5764a",
+   "#f3ead6",
+   "#e8b53a",
+   "#2f7fd0",
+   "#e8433a",
+   "#2f9a7a",
+   "#f7b52f"
+  ]
+ ],
+ "jaguar": [
+  "jungle-jaguar.bin",
+  21282,
+  40981,
+  [
+   "#e8a53a",
+   "#a5702a",
+   "#fbeccb",
+   "#33231a",
+   "#fffaf0",
+   "#8ff05a",
+   "#17120f",
+   "#d8432f",
+   "#2f9a7a",
+   "#e8b53a",
+   "#2fa08a",
+   "#7a4a2a",
+   "#2f3038"
+  ]
+ ],
+ "golem": [
+  "jungle-golem.bin",
+  20888,
+  41144,
+  [
+   "#a9a894",
+   "#5f5f50",
+   "#86876f",
+   "#4af0d0",
+   "#e0ab3a",
+   "#6f9a3a",
+   "#5fae4a",
+   "#ff8ab0"
+  ]
+ ]
+}
+function reference(T,k){return warrior(T,[library.head,library.face,...(["starter","dancer","explorer"].includes(k)?[library.hands]:[]),library[k]])}
+const full=true;
+</script><div id="jungleStudio">
+<div class="viz-controls"><select class="form-select" aria-label="Henchman"></select><button class="btn" id="compare">Compare</button><button class="btn" id="rotate">Rotate</button></div>
+<div id="lineup"></div><canvas aria-label="Jungle henchman. Drag to turn the model" tabindex="0"></canvas><p id="caption" style="font-size:14px;margin:8px 0"></p>
+<div class="viz-controls"><button class="btn" id="idle">Idle</button><button class="btn" id="walk">Walk</button><button class="btn btn-primary" id="attack">Overhead slash</button><button class="btn" id="play">Pause</button><button class="btn" id="speed">1×</button></div>
+<label class="form-label">Attack timeline <output></output><input class="form-range" type="range" min="0" max="1000" value="0"></label>
+<div class="viz-controls"><button class="btn" id="approve">Approve</button><button class="btn" id="revise">Revise</button><span id="status"></span></div>
+<textarea class="form-control" rows="2" maxlength="700" aria-label="Review notes" placeholder="Design and attack notes"></textarea>
+</div>
+<style>#lineup{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#lineup button{min-width:0;padding:0;border-radius:11px;overflow:hidden;background:#f7d6a1}#lineup img{width:100%;display:block;pointer-events:none}#jungleStudio select{width:auto;flex:1;min-width:122px}
+#jungleStudio canvas{width:100%;display:block;height:clamp(310px,65vw,500px);border-radius:17px;touch-action:none;background:linear-gradient(#ffcf93,#ffe3af 65%,#a1c87c 65.2%,#bcd886);cursor:grab}
+#jungleStudio .viz-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0}
+#jungleStudio strong{margin-right:auto}
+#jungleStudio input,#jungleStudio textarea{width:100%;box-sizing:border-box}
+#jungleStudio output{float:right}
+#jungleStudio button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #f6b73b}
+</style>
+<script>
+(()=>{
+const host=document.querySelector('#jungleStudio'),q=x=>host.querySelector(x),T=THREE,canvas=q('canvas'),renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true})
+renderer.outputEncoding=T.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+const scene=new T.Scene(),cam=new T.OrthographicCamera(-2,2,2,-2,.01,35),group=new T.Group()
+
+const models=RealmModels.roster.map((_,i)=>RealmModels.make(i)),refs={},keys=['golem','explorer','starter','dancer','jaguar'],names=['Temple Golem','Explorer','Fruit Gatherer','Feather Dancer','Jaguar Warrior']
+const selector=q('select'),line=q('#lineup')
+let active=0,cat=models[0],ref=new T.Group(),duration=2
+group.add(cat,ref);scene.add(group,new T.HemisphereLight(0xfffaff,0xffd7b6,.675))
+for(let [x,y,z,c,i] of [[-5,6,4,0xfff1dc,.918],[4,4,-5,0xffebc8,.47],[3,1,4,0xfffaff,.212]]){
+ const l=new T.DirectionalLight(c,i);l.position.set(x,y,z);if(x<0){l.castShadow=true;l.shadow.mapSize.set(1024,1024);Object.assign(l.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:.1,far:21});l.shadow.bias=-.0004;l.shadow.normalBias=.022}
+ scene.add(l)
+}
+const floor=new T.Mesh(new T.PlaneGeometry(32,32),new T.ShadowMaterial({opacity:.28}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor)
+let turn=-.48,tilt=.164,spin=false,compare=false,mode='idle',paused=matchMedia('(prefers-reduced-motion: reduce)').matches,speed=1,t=0,p=0,last=0,drag
+const range=q('input'),btn=id=>q('#'+id),mark=(id,v)=>btn(id).setAttribute('aria-pressed',String(v))
+function draw(){
+ cat.pose(t,p,mode==='walk')
+ const wrap=cat.wrap||0,sl=cat.unroll||0,a=cat.strength,w=canvas.clientWidth,h=canvas.clientHeight,r=w/h
+ ref.visible=compare;ref.position.x=1.56;cat.position.x=compare?-1.49:0
+ ref.rotation.y=cat.rotation.y=turn+1.454*a+1.53*sl-.212*wrap
+ let k=Math.max([1.66,1.445,1.62,2.071,1.557][active]+[1.027,.652,.32,.639,.6][active]*a,((compare?3.49:[1.979,1.306,1.32,2.51,1.914][active])+[1.028,1.563,1.681,.713,.537][active]*a)/r,compare?1.91:0)
+ k+=sl*Math.max(.61,2.47/r);if(wrap)k+=(Math.max(1.897,2.31/r)-k)*wrap;cam.top=k;cam.bottom=-k;cam.left=-k*r;cam.right=k*r
+ const reach=[1.077,1.448,1.657,1.048,.53][active]*a-.384*sl+1.078*wrap
+ const x=Math.sin(cat.rotation.y)*reach,y=compare?1.401:[1.334,1.16,1.299,1.542,1.208][active]+[.729,.599,.189,.365,.592][active]*a,z=Math.cos(cat.rotation.y)*reach
+ cam.position.set(x,y+12*Math.sin(tilt),z+12*Math.cos(tilt));cam.lookAt(x,y,z);cam.updateProjectionMatrix()
+ renderer.render(scene,cam)
+ range.value=Math.round(1000*p);const labels=[[[.285,'Chest beats'],[.376,'Crouch'],[.51,'Jump'],[.641,'Slam'],[.831,'Shockwave']],[[.219,'Crouch'],[.46,'Spring'],[.599,'Fire'],[.76,'Land']],[[.245,'Uncoil'],[.514,'Wrap'],[.716,'Squeeze'],[.948,'Release']],[[.28,'Climb'],[.465,'Drop'],[.62,'First bounce'],[.739,'Second bounce'],[.837,'Burst']],[[.14,'Crouch'],[.405,'Rear up'],[.504,'Poise'],[.586,'Slash'],[.692,'Impact']]]
+ q('output').textContent=p===0?'':labels[active].find(v=>p<v[0])?.[1]||'Recover'
+}
+function sync(){
+ for(let id of ['idle','walk','attack'])mark(id,mode===id)
+ btn('compare').textContent=compare?'Solo':full?'Compare':'With Cat';btn('compare').hidden=!full&&active===4
+ q('canvas').setAttribute('aria-label',RealmModels.roster[active][0]+' drag to turn')
+ q('#caption').textContent=compare?'Alongside '+(full?names[active]:'Canopy Cat'):['Beats his chest, jumps and lands on both fists with a slam that sends a shockwave across the clearing.','Leaps sideways and fires three darts at the top of the jump.','Uncoils, wraps around the target and squeezes twice.','Releases a mango that bounces twice before it bursts.','Rears up and drives both front paws down.'][active]
+ mark('compare',compare);mark('rotate',spin)
+ btn('play').textContent=paused?'Play':'Pause';btn('speed').textContent=speed===1?'1×':'½×'
+}
+for(let id of ['idle','walk','attack'])btn(id).onclick=()=>{mode=id;paused=false;p=0;t=0;if(id==='attack'){compare=false;spin=false;turn=-.48}sync();draw()}
+btn('compare').onclick=async()=>{
+ const button=btn('compare'),index=active
+ if(!compare&&!refs[keys[index]]){
+  button.disabled=true
+  try{await loadCostume(keys[index])}
+  catch{q('#status').textContent='Serve the repository over HTTP to compare costumes.';return}
+  finally{button.disabled=false}
+  if(active!==index)return
+ }
+ compare=!compare;
+
+ group.remove(ref)
+ if(compare){
+ const k=keys[active]
+ ref=full?(refs[k]||=reference(T,k)):(refs.cat||=RealmModels.make(4))
+ group.add(ref)
+ }
+ btn('compare').textContent=compare?'Solo':full?'Compare':'With Cat';mode='idle';p=0;turn=-.27;sync();draw()}
+btn('rotate').onclick=()=>{spin=!spin;sync()}
+btn('speed').onclick=()=>{speed=speed===1?.5:1;sync()}
+btn('play').onclick=()=>{paused=!paused;sync()}
+range.oninput=()=>{compare=false;mode='attack';spin=false;paused=true;p=Number(range.value)/1000;t=duration*p;sync();draw()}
+canvas.onpointerdown=e=>{spin=false;sync();drag=[e.clientX,e.clientY,turn,tilt];canvas.setPointerCapture(e.pointerId)}
+canvas.onpointermove=e=>{if(drag){turn=drag[2]+.012*(e.clientX-drag[0]);tilt=Math.max(-.06,Math.min(1,drag[3]+.009*(e.clientY-drag[1])));draw()}}
+canvas.onpointerup=canvas.onpointercancel=()=>drag=null
+canvas.onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){turn+=e.key==='ArrowLeft'?-.29:.29;draw()}}
+const key='jungle-study-v2',note=q('textarea')
+let data={model:0,items:RealmModels.roster.map(([name])=>({name,decision:'Pending',notes:''}))}
+try{data=JSON.parse(localStorage.getItem(key))||data}catch{}
+if(window.openai?.widgetState?.modelContent?.items?.[0]?.name==='Drum Gorilla')data=window.openai.widgetState.modelContent
+function review(save){
+ const state=data.items[active]
+ mark('approve',state.decision==='Approved');mark('revise',state.decision==='Revise')
+ btn('status').textContent=state.decision
+ if(save){try{localStorage.setItem(key,JSON.stringify(data))}catch{}window.openai?.setWidgetState?.({modelContent:data,privateContent:null})?.catch(()=>{})}
+}
+btn('approve').onclick=()=>{data.items[active].decision='Approved';review(true)}
+btn('revise').onclick=()=>{data.items[active].decision='Revise';review(true)}
+note.oninput=()=>{data.items[active].notes=note.value;review(true)}
+function choose(i,save=true){
+ group.remove(cat,ref);active=data.model=i;cat=models[i];group.add(cat);duration=[2.18,1.49,3.46,2.09,1.72][i]
+ turn=i===4?-.48:-.41;tilt=.164;mode='idle';spin=false;compare=false;t=p=0;selector.value=i
+ ;[...line.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+ btn('attack').textContent=RealmModels.roster[i][1]
+ btn('walk').textContent=['Walk','Hop','Slither','Fly','Walk'][i]
+ note.value=data.items[i].notes;review(save);sync();draw()
+}
+selector.onchange=()=>choose(+selector.value)
+renderer.setSize(188,188,false)
+for(let i=0;i<5;i++){
+ const name=RealmModels.roster[i][0]
+ selector.add(new Option(name,i))
+ group.remove(cat);cat=models[i];group.add(cat);active=i;draw()
+ const b=document.createElement('button'),img=new Image()
+ img.src=canvas.toDataURL();img.alt=name;b.title=name;b.append(img);b.onclick=()=>choose(i);line.append(b)
+}
+choose(data.model,false)
+function size(){renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);draw()}
+new ResizeObserver(size).observe(canvas);size()
+function tick(time){
+ const dt=Math.min(.067,(time-last)*.001);last=time
+ if(spin)turn+=.719*dt
+ if(!paused){t+=dt*speed;if(mode==='attack'){p=t/duration;if(p>=1){p=0;mode='idle';sync()}}}
+ if(!paused||spin)draw()
+ if(host.isConnected)requestAnimationFrame(tick)
+}
+requestAnimationFrame(tick)
+})()
+</script>
