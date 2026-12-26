@@ -11,7 +11,7 @@
 - The world never ends. Track wins, rank and best scores.
 - Player battles are agreed duels, where the loser gives up some resources. The one exception is knocking into ships at sea.
 - The main enemy is the Leviathan, a huge black deep sea horror. Everyone fights it together now and then; solo players can fight its henchmen.
-- Seasons change only how the world looks.
+- There are no seasons. There is day and night instead (see below; the seasons still in the code go away in the next big update).
 
 ## The world now
 - A big sea with the Arena in the middle: a floating island over a whirlpool, built inside a sea monster skeleton. It is the main event and must stand out.
@@ -43,6 +43,8 @@
 - Every building has a purpose, as the market sells costumes and ships. The workshop is where weapons are bought and crafted. The training yard has real ways to train inside. Leave open floor for this in the rooms.
 - Every room has the shape of its building: a round hut is round inside, a longhouse is long under a pointed roof. Never the same box everywhere.
 - In the great hall of every realm a player can sit on the throne, sleep in the bed and change at the closet.
+- Day and night replace the seasons. Sleeping in the bed heals a player and turns night into day. Nights must be well apart: nobody should have to go home to bed all the time.
+- The next big update holds everything together: the new buildings, plants and rooms, bigger islands with more spots, running, the throne and the bed, and day and night.
 - One special good that only each realm makes, and trading. Big upgrades should need goods from other realms.
 - Agreed duels between players, and more mini games at the Arena.
 
