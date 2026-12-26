@@ -41,6 +41,8 @@
 - Food changes from something you build with into something you eat to heal. Later it comes from critters (different in every realm, fight them and eat them) and from fishing. The farm island stays for now.
 - Buildings no longer cost food then. They cost the special goods of the realms instead, so players trade.
 - Every building has a purpose, as the market sells costumes and ships. The workshop is where weapons are bought and crafted. The training yard has real ways to train inside. Leave open floor for this in the rooms.
+- Every room has the shape of its building: a round hut is round inside, a longhouse is long under a pointed roof. Never the same box everywhere.
+- In the great hall of every realm a player can sit on the throne, sleep in the bed and change at the closet.
 - One special good that only each realm makes, and trading. Big upgrades should need goods from other realms.
 - Agreed duels between players, and more mini games at the Arena.
 

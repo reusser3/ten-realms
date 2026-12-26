@@ -25,9 +25,9 @@ def publish_rooms(L,name):   # L: kind, name, make(level), colors, people for ea
     for kind,n,f,C0,P in L:
         M=[]
         for l in(1,2,3):bean.LIMIT=10**6;b=f(l);slim(b,21000);M.append(b.save());print(name,'room',kind,l,M[-1]['t'],[s for s in M[-1]['slots'] if s not in C0],flush=True)
-        cm,cc=crew(P)
+        cm,cc=crew(P() if callable(P) else P)
         if kind=='market':cm,cc=with_ships(cm,cc,name)
-        S0={s for m in M for s in m['slots']};o.append(dict(id=kind,name=n,about='',build=1,room=1,size=2,colors={a:v for a,v in C0.items() if a in S0},meshes=M,crew=cm,crewc=cc))
+        S0={s for m in M for s in m['slots']};o.append(dict(id=kind,name=n,about='',build=1,room=1,size=2,colors={a:v for a,v in C0.items() if a in S0},meshes=M,crew=cm,crewc=cc,plan=dict(__import__('rooms_kit').REC)))
     json.dump(o,open(f'beans/room-{name}.json','w'));print(os.path.getsize(f'beans/room-{name}.json')//1024,'KB')
 # ---------- pieces of a room
 def sup(p,rx,rz,e):return (((abs(p[...,0])/rx)**e+(abs(p[...,2])/rz)**e+1e-12)**(1/e)-1)*min(rx,rz)

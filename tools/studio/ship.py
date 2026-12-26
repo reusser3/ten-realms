@@ -143,7 +143,7 @@ def hugging(H,x,a0=-1.6,a1=1.6,n=13,g=.006):   # points around the outside of a 
         P.append(o+d*lo)
     return P
 def join(b,b2,off=(0,0,0)):   # puts the pieces of one bag into another, moved by off
-    for k,(v,n,i,slot,w,bo) in enumerate(b2.L):b.L.append((v+V(*off),n,i,slot,w,bo));b.F[len(b.L)-1]=b2.F.get(k)
+    for k,(v,n,i,slot,w,bo) in enumerate(b2.L):b.L.append((v+V(*off),n,i,slot,w,bo));k in b2.F and b.F.__setitem__(len(b.L)-1,b2.F[k])   # exact pieces stay exact
 def trisail(b,slot,A,B2,C2,bulge=.10,th=.010,em=None):   # a three-cornered sail in the length of the ship; it bellies out to one side
     T=[V(*A),V(*B2),V(*C2)];ar=(T[1]-T[0])[0]*(T[2]-T[0])[1]-(T[1]-T[0])[1]*(T[2]-T[0])[0];T=T if ar>0 else [T[0],T[2],T[1]];s=max(np.linalg.norm(T[i]-T[i-1]) for i in range(3))
     def e(p):return np.stack([((p[...,0]-a[0])*(c[1]-a[1])-(p[...,1]-a[1])*(c[0]-a[0]))/np.hypot(c[0]-a[0],c[1]-a[1]) for a,c in zip(T,T[1:]+T[:1])],-1)

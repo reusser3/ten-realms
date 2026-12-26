@@ -3,18 +3,23 @@ from rooms_kit import *
 import rooms_kit as RK
 from build_china import N as N0,lattice,plaque,vase,lion,koi,drum,finial,eaves
 from plants import blade
-N={**N0,'Floor':'#a8643e','Floor2':'#96542f','Gap':'#5a2f1c','Bar':'#24604f','Teal':'#4fb8c8','Gem':'#4fb8a0','Dado':'#8c2018','Screen':'#f0c65a'}
+N={**N0,'Floor':'#a8643e','Floor2':'#96542f','Gap':'#5a2f1c','Bar':'#24604f','Teal':'#4fb8c8','Gem':'#4fb8a0','Dado':'#8c2018','Screen':'#f0c65a','Tile':'#a9a08e','Tile2':'#928977'}
 def pil(b,x,z,h,r=.036,y=0):lathe(b,('Red',),(x,y,z),[(.03,r),(h-.03,r*.94)],14);lathe(b,('Gold',),(x,y,z),[(0,r*1.5),(.026,r*1.45),(.034,r*1.05)],14);lathe(b,('Gold',),(x,y+h-.045,z),[(0,r*1.05),(.012,r*1.35),(.045,r*1.4)],14)
 def light(b,x,z,h=.42):cyl(b,'Wood',(x,0,z),(x,h,z),.012,8);lathe(b,('Gold',),(x,0,z),[(0,.045),(.014,.040),(.024,.014)],14);cyl(b,'Wood',(x-.0,h,z),(x+.0,h+.01,z+.07),.008,6);paper(b,(x,h-.055,z+.065),.95)
-def shell(b,k,l):
-    room(b,.80,16,None,edge='Roof',base='Red2')
-    slab(b,'Dado',(-1.44,.03,-1.128),(1.44,.25,-1.114));slab(b,'Gold',(-1.44,.25,-1.130),(1.44,.264,-1.108));slab(b,'Red',(-1.46,.66,-1.13),(1.46,.715,-1.095));[b.ball((q,.688,-1.092),(.014,.014,.008),'Gold',m=8) for q in np.linspace(-1.35,1.35,13)]
-    for x in(-1.42,-.98,-.30,.30,.98,1.42):pil(b,x,-1.085,.72)
-    for s in(-1,1):
-        pil(b,s*1.43,-.42,.68);pil(b,s*1.43,.40,.46);slab(b,'Dado',(min(s*1.458,s*1.444),.03,-1.05),(max(s*1.458,s*1.444),.25,.92));slab(b,'Gold',(min(s*1.46,s*1.438),.25,-1.05),(max(s*1.46,s*1.438),.264,.92))
-        cyl(b,'Wood',(s*1.44,.58,0),(s*1.30,.60,0),.010,6);paper(b,(s*1.30,.50,0),1.35);bambu(b,s*1.34,.93)
-    if k!='yard':[lattice(b,(x,.45,-1.118),.115,.135,(0,0,1)) for x in((-.76,.76) if k in('hall','mon') else (-.64,.64) if k=='market' else (.05,))]
-def bambu(b,x,z):   # bamboo in a pot
+SHAPE=dict(hall=dict(kind='rect',w=1.36,d=1.32,corner=.17),work=dict(kind='rect',w=1.20,d=1.20,corner=.14),market=dict(kind='rect',w=1.36,d=1.26,corner=.17),yard=dict(kind='rect',w=1.42,d=1.18,h=.62),mon=dict(kind='rect',w=1.32,d=1.32,corner=.17))
+def post(b,h):pil(b,0,.036,h-.02)
+def lantp(b):cyl(b,'Wood',(0,.58,0),(0,.60,.14),.010,6);paper(b,(0,.50,.14),1.35)
+def shell(b,r,k,l):
+    st=dict(floor=boards(.15) if k!='yard' and k!='mon' else tiles2(.26,('Tile','Tile2')),gap='Gap' if k!='yard' and k!='mon' else 'Stone2',side='Red2',wall='Wall',edge=('Roof',.058),base='Red2',dado=('Dado','Gold',.25),post=post);standard(b,r,st)
+    if k!='yard':r.strip(b,'Red',.655,.710,.020);[put(b,drawn(lantp),O0,r.at(g*(r.w+.38))) for g in(-1,1)]
+    P=r.line(-TH/2,r.H);[b.ball(p+V(0,.075,0),(.030,.036,.030),'Gold',m=10) for p,t in zip(P,r.turns) if t>.6]
+    n=int(r.L/.12)   # round tile ends along the roof edge
+    for i in range(-n,n+1):x,z,a=r.at(i*.12,.022);h=r.hat(i*.12);b.ball((x,h+.004,z),(.017,.017,.017),'Edge',m=7)
+def win(b,k):lattice(b,(0,.45,.016),.115,.135,(0,0,1))
+def head(b,w,l):
+    [cyl(b,'Red',(s*w,0,.035),(s*w,.36,.035),.017,9) for s in(-1,1)];slab(b,'Red2',(-w,.06,.022),(w,.32,.045));b.ball((0,.225,.048),(.062,.062,.010),'Gold',m=18);b.ball((0,.225,.056),(.040,.040,.008),'Red',m=14);rod(b,'Gold',smooth([V(-w-.05,.375,.035),V(-w*.5,.36,.035),V(0,.40,.035),V(w*.5,.36,.035),V(w+.05,.375,.035)],11),.016,.0062)
+    if l>2:[cyl(b,'Red',(s*w,0,.645),(s*w,.50,.645),.014,8) for s in(-1,1)];[cyl(b,'Red',(s*w,.36,.035),(s*w,.50,.035),.014,8) for s in(-1,1)];eaves(b,(0,.50,.34),w+.07,.37,.10,.035)
+def bambu(b,x=0,z=0):   # bamboo in a pot
     lathe(b,('Porc',),(x,0,z),[(0,.050),(.02,.062),(.08,.078),(.10,.080),(.10,.066)],18);lathe(b,('Paint',),(x,.035,z),[(0,.0695),(.022,.0755)],18)
     for i in range(4):
         a=i*1.7;o=V(x+C(a)*.032,.08,z+S(a)*.032);t=o+V(C(a)*.03,.24+.05*(i%3),S(a)*.03);cyl(b,('Bamboo','Bamboo2')[i%2],o,t,.0085,7)
@@ -34,8 +39,9 @@ def table(b,x,z,w,d,h=.115):slab(b,'Red',(x-w,h,z-d),(x+w,h+.020,z+d));slab(b,'G
 def stool(b,x,z):lathe(b,('Porc',),(x,0,z),[(0,.038),(.02,.050),(.040,.054),(.062,.048),(.074,.040)],16);lathe(b,('Paint',),(x,.030,z),[(0,.0530),(.018,.0550)],16);b.ball((x,.076,z),(.046,.012,.046),'Cloth',m=12)
 def pillar(b,x,z):pil(b,x,z,.50,.034);lathe(b,('Gold',),(x,.50,z),[(0,.03),(.01,.06),(.02,.062),(.022,.05)],14);paper(b,(x,.565,z),1.15)
 def hall1(b):vase(b,(1.26,0,-.97),1.75);vase(b,(1.09,0,-1.0),1.2,'Red','Gold')
-def hall2(b):lathe(b,('Bronze',),(0,.0,.70),[(0,.030),(.01,.045),(.03,.018),(.05,.045),(.085,.055),(.095,.060),(.09,.050)],16) if 0 else None;plaque(b,(0,.60,-1.085),1.05)
-def hall3(b):[lion(b,(s*.30,0,-.30),1.25) for s in(-1,1)]
+def hall2(b):lathe(b,('Bronze',),(0,.0,.70),[(0,.030),(.01,.045),(.03,.018),(.05,.045),(.085,.055),(.095,.060),(.09,.050)],16) if 0 else None;plaque(b,(0,.72,-1.09),1.05)
+def guard(b):lion(b,(0,0,0),1.25)
+def hall3(b):vase(b,(0,0,0),1.9)
 def forge(b,x,z):
     k=V(x,0,z);slab(b,'Stone',(x-.24,0,z-.17),(x+.24,.045,z+.20));b.add(lambda p:np.maximum(np.maximum(boxy(p,k+V(0,.20,0),(.195,.175,.150),5),.03-p[...,1]),-ell(p,k+V(0,.135,.16),(.095,.095,.13)))+.004*np.clip(1-abs(((p[...,1]/.050)%1)-.5)*9,0,1)+.0035*np.clip(1-abs(((p[...,0]/.10+np.floor(p[...,1]/.050)*.5)%1)-.5)*14,0,1),k-V(.22,.0,.18),k+V(.22,.40,.18),'Stone2',.0088,None,.28);b.ball(k+V(0,.095,.07),(.085,.045,.07),'Fire',m=16);[fire(b,('Fire','Core')[i%2],k+V((i-1)*.05,.09,.11),k+V((i-1)*.055,.210-.03*abs(i-1),.115),.031,(.01,0,0)) for i in range(3)];eaves(b,(x,.385,z),.27,.22,.10,.035);cyl(b,'Stone',(x,.44,z),(x,.70,z),.050,14,.044);lathe(b,('Stone2',),(x,.69,z),[(0,.044),(.006,.062),(.03,.062),(.03,.045)],14);puffs(b,'Steam',[(x,.79,z,.050),(x-.05,.88,z,.064),(x-.11,.98,z,.076)],.03,.0100)
 def work1(b):logs(b,(1.27,0,-.62),3,.12,.038,(.25,0,1));vase(b,(-1.33,0,-.50),1.4);vase(b,(-1.20,0,-.40),1.0,'Red','Gold')
@@ -64,6 +70,6 @@ def statue(b,y,l):
 def ped(b,x,z,k):slab(b,'Stone2',(x-.075,0,z-.075),(x+.075,.035,z+.075));(lion(b,(x,.03,z),1.9) if k else (slab(b,'Stone',(x-.05,.035,z-.05),(x+.05,.24,z+.05)),slab(b,'Stone2',(x-.07,.24,z-.07),(x+.07,.262,z+.07)),slab(b,'Glow',(x-.045,.262,z-.045),(x+.045,.345,z+.045)),[slab(b,'Red',(x+a*.045-.007,.262,z+c*.045-.007),(x+a*.045+.007,.350,z+c*.045+.007)) for a in(-1,1) for c in(-1,1)],eaves(b,(x,.345,z),.095,.095,.060,.020)))
 def mon1(b,l):
     if l>2:[(lathe(b,('Bronze',),(s*1.30,0,-.92),[(0,.045),(.014,.040),(.03,.018),(.08,.018),(.10,.060),(.13,.072),(.15,.075),(.145,.062)],16),puffs(b,'Steam',[(s*1.30,.20,-.92,.024),(s*1.30+.02,.25,-.92,.032),(s*1.30-.01,.31,-.92,.038)],.015,.0085)) for s in(-1,1)]
-R=dict(shell=shell,step=step,throne=throne,flag=flag,closet=('Wood','Red'),top=top,table=table,stool=stool,light=light,pillar=pillar,hall1=hall1,hall2=hall2,hall3=hall3,forge=forge,work1=work1,work2=work2,work3=work3,jar=jar,bulbs=('Lamp','Glow'),goods=('Porc','Red','Gold','Paint','Leaf'),bowl='Porc',cup='Porc',sign=sign,mid=mid,fence=('Red','Gold','Red'),shield=shieldw,yard1=yard1,yard2=yard2,yard3=yard3,mstep=mstep,statue=statue,ped=ped,mon1=mon1)
+R=dict(shape=SHAPE,shell=shell,win=win,head=head,plant=bambu,guard=guard,step=step,throne=throne,flag=flag,closet=('Wood','Red'),top=top,table=table,stool=stool,light=light,pillar=pillar,hall1=hall1,hall2=hall2,hall3=hall3,forge=forge,work1=work1,work2=work2,work3=work3,jar=jar,bulbs=('Lamp','Glow'),goods=('Porc','Red','Gold','Paint','Leaf'),bowl='Porc',cup='Porc',sign=sign,mid=mid,fence=('Red','Gold','Red'),shield=shieldw,yard1=yard1,yard2=yard2,yard3=yard3,mstep=mstep,statue=statue,ped=ped,mon1=mon1)
 RK.people.f=make(R)
 if __name__=='__main__':publish_rooms(people('china',N,'Pagoda',('tea','warrior','monkey','dragon'),'#f0b58c','#1f1712'),'china')
