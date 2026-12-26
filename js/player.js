@@ -1,7 +1,7 @@
 /* Walking, sailing, crates and targets, and drawing people and ships. The camera and controls are in view.js. */
 let last=0,aboard=false;const keys={},boat={x:0,z:0,a:0,v:0,turn:0};
 /* Size of people (CH outside, full size inside rooms) and of ships. Both are drawn bigger on the whole map. */
-const CH=.5,SHS=1.2,sizeAt=x=>x>500?1:CH;
+const CH=.5,SHS=2.3,sizeAt=x=>x>500?1:CH;
 const turnTo=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const solidsAt=(x,z)=>{if(x>500)return roomNow?.solid.map(s=>[s[0]+roomNow.x,s[1],s[2]])||[];const l=nearLand(x,z).l;return l?l.built.length?l.solid.concat(l.built):l.solid:[]};
 /* Can a player stand here? Used when coming back to a saved spot. */
@@ -15,9 +15,9 @@ function walk(dt){let{x:dx,z:dz}=steer(),push=Math.min(1,Math.hypot(dx,dz));if(p
  for(const[x,z]of[[ox+dx,oz+dz],[ox+dx,oz],[ox,oz+dz]]){if(!ok(x,z))continue;let px=x,pz=z;for(let k=0;k<2;k++)for(const s of S){const a=px-s[0],b=pz-s[1],d=Math.hypot(a,b),r=s[2]+pad;if(d<r&&d>0){px=s[0]+a/d*r;pz=s[1]+b/d*r}}if(ok(px,pz)&&(!inside(px,pz)||inside(ox,oz))){pos.x=px;pos.z=pz;break}}
  pos.moving=Math.hypot(pos.x-ox,pos.z-oz)>v*.2;pos.a=turnTo(pos.a,Math.atan2(dx,dz),Math.min(1,dt*11));if(pos.moving)target.stuck=0;else if(target.on&&(target.stuck=(target.stuck||0)+dt)>.5)target.on=false;tell()}
 /* Ships */
-const flies=r=>r==SKY,boatSize=()=>[2.3,3,3.8][shipStage(my.ship)-1]*SHS;
+const flies=r=>r==SKY,/* length used for landing and steering */boatSize=()=>{const[a,b]=myShip().box;return Math.max(2.2,Math.min(4.8,(b-a)*SHS*.85))};
 function deep(x,z,a=boat.a){const h=boatSize()*.5,c=Math.cos(a),s=Math.sin(a);for(const k of[-1,0,1]){const px=x+c*h*k,pz=z-s*h*k,d=Math.hypot(px,pz);if(d>SEA-1||d<WHIRL+1.5||height(px,pz)>-.5)return false;const l=nearLand(px,pz).l;if(l?.kind=='home'){const u=(px-l.x)/l.S,w=(pz-l.z)/l.S;if(Math.abs(u-DOCK.x)<.75&&w>3.9&&w<DOCK.z1+.3)return false}}return true}
-const topSpeed=()=>7.2+.85*my.ship.sails;
+const topSpeed=()=>7.2+.85*swift();
 /* How far a ship keeps from the middle of an island, and where its middle is for steering */
 const keepOff=l=>l.kind=='arena'?WHIRL+3.5:l.R*1.12+(l.kind=='home'?3.6:2.4),steerZ=l=>l.z+(l.kind=='home'?1.2:0);
 /* Steer around islands: aim beside the first one in the way. */
@@ -25,9 +25,17 @@ function course(tx,tz){const dx=tx-boat.x,dz=tz-boat.z,n=Math.hypot(dx,dz)||1,ux
  return best||[tx,tz]}
 function sail(dt){let want=null,push=1;const k=steer(),kp=Math.min(1,Math.hypot(k.x,k.z));if(kp>.1){target.on=false;push=kp;want=Math.atan2(-k.z,k.x)}else if(target.on){if(Math.hypot(target.x-boat.x,target.z-boat.z)<1.3)target.on=false;else{const c=course(target.x,target.z);want=Math.atan2(-(c[1]-boat.z),c[0]-boat.x)}}
  if(view!='play')want=null;if(want!=null){const off=wrap(want-boat.a);boat.turn=Math.max(-2.2,Math.min(2.2,off*3));boat.v+=(topSpeed()*Math.max(.4,push)*(Math.abs(off)>1.4?.3:1)-boat.v)*Math.min(1,dt*1.5)}else{boat.v*=Math.exp(-dt*1.3);boat.turn=0}
+ if(boat.kx||boat.kz){const x=boat.x+boat.kx*dt,z=boat.z+boat.kz*dt,f=Math.exp(-dt*2.6);if(deep(x,z)){boat.x=x;boat.z=z}boat.kx=Math.abs(boat.kx)<.05?0:boat.kx*f;boat.kz=Math.abs(boat.kz)<.05?0:boat.kz*f}
  const a0=boat.a;boat.a=wrap(boat.a+boat.turn*dt);if(!deep(boat.x,boat.z))boat.a=a0;const nx=boat.x+Math.cos(boat.a)*boat.v*dt,nz=boat.z-Math.sin(boat.a)*boat.v*dt;
  if(deep(nx,nz)){boat.x=nx;boat.z=nz}else{const l=nearLand(boat.x,boat.z).l,out=Math.hypot(boat.x,boat.z)>SEA-6,ax=out?-boat.x:boat.x-l.x,az=out?-boat.z:boat.z-l.z,d=Math.hypot(ax,az)||1;boat.v*=1-dt*2;if(want!=null||boat.v>.3){boat.x+=ax/d*dt*2.4;boat.z+=az/d*dt*2.4;if(want!=null){const q=turnTo(boat.a,Math.atan2(-az,ax)+(wrap(boat.a-Math.atan2(-az,ax))>0?1.35:-1.35),Math.min(1,dt*2.5));if(deep(boat.x,boat.z,q))boat.a=wrap(q)}}}
- pos.x=boat.x;pos.z=boat.z;pos.a=boat.a+Math.PI/2;pos.moving=boat.v>.15;if(pos.moving||target.on)tell();seaThings()}
+ pos.x=boat.x;pos.z=boat.z;pos.a=boat.a+Math.PI/2;pos.moving=boat.v>.15;bump();if(pos.moving||target.on||boat.kx||boat.kz)tell();seaThings()}
+/* Knocking into other ships. It works everywhere except close to a home island, and only when both players are on board.
+   Each player works out what their own push does and tells the other one, who checks it again (Foes.rammed). */
+const haven=(x,z)=>{const n=nearLand(x,z);return n.l.kind=='home'&&n.d<8},bumped={};
+function touching(f){const A=ships['s'+me]?.g.userData.size,B=f.g.userData.size;if(!A||f.x==null)return null;let d=1e9,q=null;for(const i of[-.33,0,.33])for(const j of[-.33,0,.33]){const u=(A.mid+A.L*i)*SHS,w=(B.mid+B.L*j)*SHS,x=boat.x+Math.cos(boat.a)*u-f.x-Math.cos(f.a)*w,z=boat.z-Math.sin(boat.a)*u-f.z+Math.sin(f.a)*w,n=Math.hypot(x,z);if(n<d){d=n;q=[x/(n||1),z/(n||1)]}}const r=(Math.min(.62,A.W/2)+Math.min(.62,B.W/2))*SHS*.95;return d<r?{x:q[0],z:q[1],in:r-d}:null}
+function bump(){if(view!='play'||haven(boat.x,boat.z))return;for(const p of others()){const q=p.presence,f=ships['s'+q.r];if(q.ab!==true||!f||f.x==null||Math.hypot(f.x-boat.x,f.z-boat.z)>12||haven(f.x,f.z))continue;const c=touching(f);if(!c)continue;
+  const nx=boat.x+c.x*c.in*.6,nz=boat.z+c.z*c.in*.6;if(deep(nx,nz)){boat.x=nx;boat.z=nz}const v=-(Math.cos(boat.a)*c.x-Math.sin(boat.a)*c.z)*boat.v;if(v<=0)continue;boat.v*=.35;if(v<2||last-(bumped[p.peer]||-9)<4)continue;bumped[p.peer]=last;const k=Math.min(1,v/9),n=nameOf(q.r);
+  boat.kx=c.x*4*k;boat.kz=c.z*4*k;puff((boat.x+f.x)/2,(boat.z+f.z)/2,0xffffff);puff((boat.x+f.x)/2,(boat.z+f.z)/2,0xffc83d);say({ram:{to:q.r,n:Date.now(),d:+(ramPower(tough())*k).toFixed(2)}});Foes.recoil(ramPower(Ships.stats(q.r,Ships.clean(q.sh))[0])*.3*k,n)}}
 let told='';function tell(){const s={x:+pos.x.toFixed(2),z:+pos.z.toFixed(2),a:+pos.a.toFixed(2),ab:aboard,sx:+boat.x.toFixed(2),sz:+boat.z.toFixed(2),sa:+boat.a.toFixed(2)},k=JSON.stringify(s);if(k!==told){told=k;say(s)}}
 /* Floating crates and target rafts. Each player has their own, so nobody races for them. */
 const crates=[],rafts=[],shots=[],bits=[];let reload=0;
@@ -36,8 +44,8 @@ function initSea(){const K=Kit,spot=(n,seed,f)=>{const r=rng(seed);let k=0;for(l
  spot(46,41,(x,z,k)=>{const g=flat(shapes[k%3].clone());scene.add(g);crates.push({g,x,z,back:0})});spot(16,77,(x,z)=>{const g=flat(raft.clone());g.scale.setScalar(1.5);scene.add(g);rafts.push({g,x,z,hx:x,hz:z,back:0})})}
 const earn=(n,m)=>{my.credits+=n;save();toast('+'+n+(n==1?' credit. ':' credits. ')+m)};
 function seaThings(){for(const f of crates)if(!f.back&&Math.hypot(f.x-boat.x,f.z-boat.z)<1.2+boatSize()*.35){f.back=45;f.g.visible=false;earn(1,'You fished out a crate.')}}
-const gunRange=()=>6+.8*my.ship.guns,reach=m=>gunRange()+(m==Foes.beast?9:0),aimAt=()=>{const near=l=>l.map(m=>({m,d:Math.hypot(m.x-boat.x,m.z-boat.z)})).sort((a,b)=>a.d-b.d)[0],f=near(Foes.targets());return f&&f.d<reach(f.m)?f:near(rafts.filter(m=>!m.back))};
-function fire(){const t=aimAt();if(!t||t.d>reach(t.m)||reload>0)return;reload=1;const n=Math.ceil(my.ship.guns/2);for(let i=0;i<n;i++){const b=new T.Mesh(new T.SphereGeometry(.09+.006*my.ship.guns,10,8),new T.MeshStandardMaterial({color:0x222226,roughness:.4}));scene.add(b);shots.push({b,t:-i*.09,m:t.m,x:boat.x,z:boat.z,last:i==n-1,dx:(i-(n-1)/2)*.14})}}
+const gunRange=()=>6+.8*guns(),reach=m=>gunRange()+(m==Foes.beast?9:0),aimAt=()=>{const near=l=>l.map(m=>({m,d:Math.hypot(m.x-boat.x,m.z-boat.z)})).sort((a,b)=>a.d-b.d)[0],f=near(Foes.targets());return f&&f.d<reach(f.m)?f:near(rafts.filter(m=>!m.back))};
+function fire(){const t=aimAt();if(!t||t.d>reach(t.m)||reload>0)return;reload=1;const n=Math.ceil(guns()/2);for(let i=0;i<n;i++){const b=new T.Mesh(new T.SphereGeometry(.09+.006*guns(),10,8),new T.MeshStandardMaterial({color:0x222226,roughness:.4}));scene.add(b);shots.push({b,t:-i*.09,m:t.m,x:boat.x,z:boat.z,last:i==n-1,dx:(i-(n-1)/2)*.14})}}
 function puff(x,z,c){for(let i=0;i<9;i++){const m=new T.Mesh(new T.SphereGeometry(.07,6,5),new T.MeshBasicMaterial({color:c,transparent:true}));m.position.set(x,.1,z);scene.add(m);bits.push({m,t:0,vx:Math.cos(i*2.4)*(.5+i*.1),vz:Math.sin(i*2.4)*(.5+i*.1),vy:2+(i%3)*.5})}}
 const bin=(m)=>{scene.remove(m);m.geometry.dispose();m.material.dispose()};
 function moveSea(dt,t){reload-=dt;crates.forEach((f,i)=>{if(f.back&&(f.back-=dt)<=0){f.back=0;f.g.visible=true}f.g.position.set(f.x,Math.sin(t*1.6+i)*.04,f.z);f.g.rotation.set(Math.sin(t+i)*.12,i,Math.cos(t*.9+i)*.1)});
@@ -50,10 +58,11 @@ function pose(f,mv,t){const w=mv?Math.sin(t*13)*.75:0;f.userData.L[0].rotation.x
 const flat=g=>{g.traverse(o=>o.castShadow=false);return g};
 let shadeTex=null;function blob(w,h){shadeTex=shadeTex||Kit.canvas((x,n)=>{const g=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);g.addColorStop(0,'#000a');g.addColorStop(.6,'#0006');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,n,n)},64,64);const m=new T.Mesh(new T.PlaneGeometry(w,h).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:shadeTex,transparent:true,depthWrite:false}));m.renderOrder=2;scene.add(m);return m}
 function fig(id,r,v){let f=figs[id];if(!f||f.r!==r||f.v!==v){const o=f;if(f){scene.remove(f.g,f.s);Folk.free(f.g)}f=figs[id]={g:Folk.person(r,v,id=='me'),s:o?.s||blob(.44,.44),r,v,k:CH,x:o?.x,z:o?.z,y:o?.y};if(o)scene.add(o.s);scene.add(f.g)}f.seen=frame;return f}
-function shipFor(id,r,parts){const key=r+JSON.stringify(parts);let f=ships[id];if(!f||f.key!==key){const o=f;if(f){scene.remove(f.g,f.s);Kit.free(f.g)}const g=flat(buildShip(parts,r));g.scale.setScalar(SHS);scene.add(g);f=ships[id]={g,key,s:blob(g.userData.size.L*1.25*SHS,g.userData.size.W*1.85*SHS),x:o?.x,z:o?.z,a:o?.a}}f.seen=frame;return f}
-function drawShip(f,x,z,a,t,lean){const s=f.g.userData.size,fl=s.fly,b=calm?0:Math.sin(t*1.5+x)*(fl?.07:.025),w=calm?0:Math.sin(t*1.1+z)*.025;f.g.position.set(x,.12+fl+b,z);f.g.rotation.set(w-lean,a,w*.6,'YXZ');f.s.position.set(x+.2+fl*.5,.03,z-.15-fl*.4);f.s.rotation.y=a;f.g.userData.flags.forEach((m,i)=>{const p=m.geometry.attributes.position;for(let j=0;j<p.count;j++)p.setZ(j,Math.sin(t*6+p.getX(j)*14+i)*.035*Math.min(1,-p.getX(j)*5));p.needsUpdate=true})}
-const helm=(f)=>{const s=f.g.userData.size;f.g.updateMatrixWorld();const v=f.g.localToWorld(v3.set(s.helm,s.deck+.02,0));v.y/=scene.scale.y;return v};
-const partsOf=v=>cleanShip(typeof v=='string'&&v.length<40?Object.fromEntries(v.split(',').map((n,i)=>[PARTS[i]?.k,+n])):v),packShip=p=>PARTS.map(q=>p[q.k]).join();
+function shipFor(id,r,ship){const key=r+ship;let f=ships[id];if(!f||f.key!==key){const o=f;if(f){scene.remove(f.g,f.s)}const g=Ships.make(r,ship,id=='s'+me);g.scale.setScalar(SHS);scene.add(g);f=ships[id]={g,key,sky:flies(r),s:blob(g.userData.size.L*1.15*SHS,g.userData.size.W*1.7*SHS),x:o?.x,z:o?.z,a:o?.a}}f.seen=frame;return f}
+function drawShip(f,x,z,a,t,lean){const s=f.g.userData.size,fl=f.sky?.5:0,b=calm?0:Math.sin(t*1.5+x)*(fl?.09:.03),w=calm?0:Math.sin(t*1.1+z)*.025;f.g.position.set(x,.05+b,z);f.g.rotation.set(w-lean,a,w*.6,'YXZ');f.s.position.set(x+.2+fl+Math.cos(a)*s.mid*SHS,.03,z-.15-fl*.8-Math.sin(a)*s.mid*SHS);f.s.rotation.y=a}
+const helm=(f)=>{const s=f.g.userData.size;f.g.updateMatrixWorld();const v=f.g.localToWorld(v3.set(...s.helm));v.y/=scene.scale.y;return v};
+/* People stand on a ship at the size it was sculpted for */
+const crewSize=f=>f.g.userData.size.crew*SHS/.6;
 const wake=[];let wakeAt=0,wakeN=0;
 function loop(ms){requestAnimationFrame(loop);const t=ms/1000;if(my&&last&&t-last>60&&!offline&&!paused)comeBack();const real=t-last,dt=Math.min(.1,real||0);last=t;if(!$('rush').hidden)return;frame++;setSeason();Kit.time.value=calm?0:t;
  if(my){aboard?sail(dt):walk(dt);autosave();openLands(false)}else if(frame==1)openLands(true);moveStorms(dt,t);
@@ -62,16 +71,16 @@ function loop(ms){requestAnimationFrame(loop);const t=ms/1000;if(my&&last&&t-las
  const seenShips={};if(my)drawMe(dt,t,seenShips);
  for(const q of wake)if(q){q.t+=dt;q.m.scale.setScalar(1.6+q.t*2.6);q.m.material.opacity=Math.max(0,.34-q.t*.15);q.m.visible=q.t<2.3}
  for(const p of others())drawOther(p,dt,t,seenShips);
- REALMS.forEach((_,r)=>{if(seenShips[r]||!players[r]?.name)return;const h=shipHome(r);drawShip(shipFor('s'+r,r,partsOf(players[r].ship)),h.x,h.z,h.a,t,0)});
- for(const id in figs)if(figs[id].seen!==frame){scene.remove(figs[id].g,figs[id].s);Folk.free(figs[id].g);delete figs[id]}for(const id in ships)if(ships[id].seen!==frame){scene.remove(ships[id].g,ships[id].s);Kit.free(ships[id].g);delete ships[id]}
+ REALMS.forEach((_,r)=>{if(seenShips[r]||!players[r]?.name)return;const h=shipHome(r);drawShip(shipFor('s'+r,r,Ships.one(r,players[r].ship).id),h.x,h.z,h.a,t,0)});
+ for(const id in figs)if(figs[id].seen!==frame){scene.remove(figs[id].g,figs[id].s);Folk.free(figs[id].g);delete figs[id]}for(const id in ships)if(ships[id].seen!==frame){scene.remove(ships[id].g,ships[id].s);delete ships[id]}
  moveSea(dt,t);look(dt,t);Foes.frame(dt,t);Quest.frame(dt,t);
  if(snow.visible){const a=snow.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*.9;if(y<0)y=9;a.setY(i,y)}a.needsUpdate=true;snow.position.set(camAt.x,0,camAt.z);if(pos.x>500)snow.position.y=-50}
  marker.visible=target.on&&view=='play';marker.position.set(target.x,(aboard?0:Math.max(.02,ground(target.x,target.z)))+.05,target.z);marker.scale.setScalar((aboard?4:pos.x>500?.8:.45)*(1+.1*Math.sin(t*6))*(1+2*mapK));
  if(view=='play'&&frame%6==0)acts();cam.updateMatrixWorld();drawLabels();R.render(scene,cam);smooth(real)}
-function drawMe(dt,t,seen){inside(pos.x);roomSigns();const f=fig('me',me,Folk.pack(my.look)),sh=shipFor('s'+me,me,my.ship),z=sizeAt(pos.x);f.k=z;seen[me]=1;drawShip(sh,boat.x,boat.z,boat.a,t,aboard?boat.turn*.05*Math.min(1,boat.v*.4):0);let y;
+function drawMe(dt,t,seen){inside(pos.x);roomSigns();const f=fig('me',me,Folk.pack(my.look)),sh=shipFor('s'+me,me,my.ship),z=sizeAt(pos.x);f.k=aboard?crewSize(sh):z;f.g.visible=shopAt<4;seen[me]=1;drawShip(sh,boat.x,boat.z,boat.a,t,aboard?boat.turn*.05*Math.min(1,boat.v*.4):0);let y;
  if(aboard){const h=helm(sh);f.g.position.copy(h);f.g.rotation.y=boat.a+Math.PI/2;y=h.y;pose(f.g,false,t)}else{const gy=ground(pos.x,pos.z);f.y=f.y==null||Math.abs(gy-f.y)>.8?gy:f.y+(gy-f.y)*Math.min(1,dt*16);y=f.y;f.g.position.set(pos.x,y+(pos.moving?Math.abs(Math.sin(t*11))*.035*z:0),pos.z);f.g.rotation.y=pos.a;pose(f.g,pos.moving,t)}
- f.s.visible=!aboard;f.s.scale.setScalar(z);f.s.position.set(pos.x,y+.012,pos.z);if(far||aboard)label('me',my.name,f.g.position.x,y+(far?1.6:.55),f.g.position.z,'me');
+ f.s.visible=!aboard&&shopAt<4;f.s.scale.setScalar(z);f.s.position.set(pos.x,y+.012,pos.z);if(far||aboard)label('me',my.name,f.g.position.x,y+(far?1.6:.55),f.g.position.z,'me');
  if(aboard&&boat.v>1.2&&t>wakeAt&&!flies(me)){wakeAt=t+.08;let q=wake[wakeN%28];if(!q){q=wake[wakeN%28]={m:new T.Mesh(new T.CircleGeometry(.16,10).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false}))};q.m.position.y=.07;q.m.renderOrder=2;scene.add(q.m)}wakeN++;q.t=0;const d=sh.g.userData.size.L*.4*SHS;q.m.position.x=boat.x-Math.cos(boat.a)*d;q.m.position.z=boat.z+Math.sin(boat.a)*d}
  if(!aboard&&pos.x<500&&!far&&nearLand(pos.x,pos.z).l.kind!='arena'&&Math.hypot(pos.x-boat.x,pos.z-boat.z)>4)label('ship','Your ship',boat.x,2.6+(flies(me)?1.5:0),boat.z)}
-function drawOther(p,dt,t,seen){const q=p.presence,r=q.r;if(seen[r])return;seen[r]=1;const f=fig(p.peer,r,typeof q.lk=='string'?q.lk:Folk.pack(Folk.clean(players[r]?.look))),on=q.ab===true,k=Math.min(1,dt*9),x=num(q.x),z=num(q.z,6),sh=shipFor('s'+r,r,partsOf(q.sh)),home=shipHome(r),sx=num(q.sx,home.x),sz=num(q.sz,home.z),sa=num(q.sa,home.a);f.k=sizeAt(x);if(sh.x==null||Math.hypot(sx-sh.x,sz-sh.z)>25){sh.x=sx;sh.z=sz;sh.a=sa}sh.x+=(sx-sh.x)*k;sh.z+=(sz-sh.z)*k;sh.a=turnTo(sh.a,sa,k);drawShip(sh,sh.x,sh.z,sh.a,t,0);
- if(f.x==null||Math.hypot(x-f.x,z-f.z)>8){f.x=x;f.z=z}const d=Math.hypot(x-f.x,z-f.z);f.x+=(x-f.x)*k;f.z+=(z-f.z)*k;let y;if(on){const h=helm(sh);f.g.position.copy(h);f.g.rotation.y=sh.a+Math.PI/2;y=h.y}else{y=Math.max(0,ground(f.x,f.z));f.g.position.set(f.x,y,f.z);f.g.rotation.y=turnTo(f.g.rotation.y,num(q.a),k)}pose(f.g,!on&&d>.03,t);f.s.visible=!on;f.s.scale.setScalar(f.k);f.s.position.set(f.x,y+.012,f.z);const show=(pos.x>500)==(f.x>500)&&(pos.x<500||Math.abs(f.x-pos.x)<8);f.g.visible=show;if(!show)f.s.visible=false;if(show)label(p.peer,String(q.n||REALMS[r].n).slice(0,14),f.g.position.x,y+(far?1.6:.74*f.k+.06),f.g.position.z,'pl')}
+function drawOther(p,dt,t,seen){const q=p.presence,r=q.r;if(seen[r])return;seen[r]=1;const f=fig(p.peer,r,typeof q.lk=='string'?q.lk:Folk.pack(Folk.clean(players[r]?.look))),on=q.ab===true,k=Math.min(1,dt*9),x=num(q.x),z=num(q.z,6),sh=shipFor('s'+r,r,Ships.one(r,q.sh).id),home=shipHome(r),sx=num(q.sx,home.x),sz=num(q.sz,home.z),sa=num(q.sa,home.a);f.k=on?crewSize(sh):sizeAt(x);if(sh.x==null||Math.hypot(sx-sh.x,sz-sh.z)>25){sh.x=sx;sh.z=sz;sh.a=sa}sh.x+=(sx-sh.x)*k;sh.z+=(sz-sh.z)*k;sh.a=turnTo(sh.a,sa,k);drawShip(sh,sh.x,sh.z,sh.a,t,0);
+ if(f.x==null||Math.hypot(x-f.x,z-f.z)>8){f.x=x;f.z=z}const d=Math.hypot(x-f.x,z-f.z);f.x+=(x-f.x)*k;f.z+=(z-f.z)*k;let y;if(on){const h=helm(sh);f.g.position.copy(h);f.g.rotation.y=sh.a+Math.PI/2;y=h.y}else{y=Math.max(0,ground(f.x,f.z));f.g.position.set(f.x,y,f.z);f.g.rotation.y=turnTo(f.g.rotation.y,num(q.a),k)}pose(f.g,!on&&d>.03,t);f.s.visible=!on;f.s.scale.setScalar(f.k);f.s.position.set(f.x,y+.012,f.z);const show=(pos.x>500)==(f.x>500)&&(pos.x<500||Math.abs(f.x-pos.x)<8);f.g.visible=show;if(!show)f.s.visible=false;if(show)label(p.peer,String(q.n||REALMS[r].n).slice(0,14),f.g.position.x,y+(far?1.6:.74*f.k+.06),f.g.position.z,'pl');if(on&&aboard&&!far&&Array.isArray(q.hp)&&num(q.hp[0])<num(q.hp[1])&&Math.hypot(sh.x-boat.x,sh.z-boat.z)<26)label('hp'+p.peer,'Hull '+Ships.half(num(q.hp[0]))+' of '+num(q.hp[1]),sh.x,.5,sh.z,'foe')}

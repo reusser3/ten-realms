@@ -1,128 +1,30 @@
-/* Ships. Five parts from level 1 to 10. Every part changes how the ship looks, and the whole ship grows when the ship level reaches 5 and 10.
-   Ship level = the average of the five parts, rounded down. The bow points toward +x. */
-const PARTS = [
-  { k: 'hull', n: 'Hull', d: 'Toughness' },
-  { k: 'sails', n: 'Sails', d: 'Speed' },
-  { k: 'cargo', n: 'Cargo', d: 'Carry more' },
-  { k: 'guns', n: 'Weapons', d: 'Longer range' },
-  { k: 'figure', n: 'Figurehead', d: 'Just for looks' }];
-const shipLevel = p => Math.floor(PARTS.reduce((a, q) => a + p[q.k], 0) / PARTS.length);
-const shipStage = p => { const l = shipLevel(p); return l >= 10 ? 3 : l >= 5 ? 2 : 1; };
-const shipName = (r, p) => SHIP_LOOK[r].names[shipStage(p) - 1];
-const newShip = () => Object.fromEntries(PARTS.map(p => [p.k, 1]));
-const cleanShip = q => Object.fromEntries(PARTS.map(p => [p.k, Math.max(1, Math.min(10, num(q && q[p.k], 1) | 0))]));
-/* Sails that are not square */
-const rigs = {
-  // Mushroom caps that catch the wind
-  cap({ masts, k, i, look, sheer, L, p, flags }) { const K = Kit; masts.forEach(([x, m], j) => { const s = k * m * [1, 1.04, 1.1][i], y = sheer(x / L + .5), r = .72 * s, h = .95 * s + .25; K.lathe([[.07, 0], [.05, h * .5], [.06, h]], '#efe0c4', x, y - .1, 0, 10); K.lathe([[0, r * .62], [r * .42, r * .57], [r * .78, r * .38], [r, r * .1], [r * .94, 0]], look.caps[j % 3], x, y + h - .12, 0, 24); K.lathe([[r * .94, 0], [r * .45, r * .05], [.05, r * .12]], '#ead7bd', x, y + h - .12, 0, 24); for (let q = 0; q < 6 + p.sails; q++) { const a = q * 2.4, z = .25 + .58 * ((q * 7) % 9) / 9; K.ball(r * .1, '#fff3df', x + Math.cos(a) * r * z, y + h - .12 + r * .62 * (1 - Math.pow(z, 2.4) * .82), Math.sin(a) * r * z, 1, .4, 1); } if (p.sails > 5) for (let q = 0; q < 8; q++) K.ball(.035, ['#ffe08a', 2], x + Math.cos(q * .785) * r * .97, y + h - .15, Math.sin(q * .785) * r * .97); flags.push([x, y + h + r * .62 + .28, .28]); }); },
-  junk({ masts, k, i, look, sheer, L, flags }) { const T = THREE, K = Kit; for (const [x, m] of masts) { const s = k * m * [1, 1.04, 1.1][i], w = 1.05 * s, h = 1.25 * s, y = sheer(x / L + .5) + .22; K.cyl(.03, .045, h + .55 + y, look.mast, x, .1, 0, 8); K.group(x, y, .05, { r: .5 }, () => { const g = new T.PlaneGeometry(w, h, 10, 8), p = g.attributes.position; for (let j = 0; j < p.count; j++) { const u = p.getX(j) / w + .5, v = p.getY(j) / h + .5; p.setXYZ(j, -w * .42 + u * w * (1 - .3 * v), v * h + .18 * (1 - u) * v, .1 * Math.sin(u * Math.PI)); } g.computeVertexNormals(); K.add(g, look.cloth); for (let j = 0; j < 6; j++) { const v = j / 5; K.rod([-w * .42, v * h + .18 * v, .04], [-w * .42 + w * (1 - .3 * v), v * h, .04], .018, i == 2 ? look.gold : '#e9c98a'); } }); flags.push([x, h + .62 + y, .32]); } },
-  lateen({ masts, k, i, look, cloth, sheer, L, flags }) { const T = THREE, K = Kit; for (const [x, m] of masts) { const s = k * m * [1.05, 1.08, 1.12][i], y = sheer(x / L + .5) + .15, A = [x + .95 * s, y + .1, 0], Bb = [x - .95 * s, y + .05, .12], C = [x - .4 * s, y + 1.65 * s, 0]; K.cyl(.03, .045, 1.25 * s + y, look.mast, x, .1, 0, 8); K.rod([A[0] + .05, A[1] - .04, 0], [C[0] - .04, C[1] + .08, 0], .026, look.mast); const n = 9, v = [], uv = [], ix = [], id = (r, q) => r * (n + 1) - r * (r - 1) / 2 + q; for (let r = 0; r <= n; r++) for (let q = 0; q <= n - r; q++) { const u = r / n, w = q / n, t = 1 - u - w; v.push(A[0] * t + Bb[0] * u + C[0] * w, A[1] * t + Bb[1] * u + C[1] * w, Bb[2] * u + 3 * u * w * t); uv.push(u, w); } for (let r = 0; r < n; r++) for (let q = 0; q < n - r; q++) { ix.push(id(r, q), id(r + 1, q), id(r, q + 1)); if (q < n - r - 1) ix.push(id(r + 1, q), id(r + 1, q + 1), id(r, q + 1)); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); K.add(g, cloth); flags.push([C[0], C[1] + .2, .3]); } },
-  fan({ masts, k, i, look, cloth, sheer, L, flags }) { const T = THREE, K = Kit; for (const [x, m] of masts) { const s = k * m * [1, 1.04, 1.1][i], y = sheer(x / L + .5) + .18, R = 1.15 * s; K.cyl(.03, .045, R + y, look.mast, x, .1, 0, 8); const n = 28, v = [0, 0, 0], uv = [.5, 0], ix = []; for (let j = 0; j <= n; j++) { const a = -1.05 + 2.1 * j / n, r = R * (1 + .05 * Math.abs(Math.cos(j / n * Math.PI * 7))); v.push(-.3 * s * Math.cos(a), Math.cos(a) * r, Math.sin(a) * r * .8); uv.push(j / n, 1); if (j) ix.push(0, j, j + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); K.add(g, cloth, x + .05, y, 0); if (i) K.ball(.07, look.gold, x + .06, y, 0); flags.push([x, R + y + .3, .28]); } },
-  air({ k, st, i, L, W, sheer, look, cloth, p, flags }) { const T = THREE, K = Kit, rx = L * .56 * (.8 + .25 * k), ry = (.5 + .12 * i) * (.75 + .3 * k), y = sheer(.5) + .55 + ry; K.add(new T.SphereGeometry(1, 30, 18), cloth, 0, y, 0, o => { o.rotation.z = Math.PI / 2; o.scale.set(ry, rx, ry); }); K.ball(.08, look.gold, rx, y, 0); for (const x of [-.32, -.1, .12, .34]) for (const s of [-1, 1]) K.rod([x * L, sheer(x + .5), s * W * .36], [x * L * 1.05, y - ry * .55, s * ry * .72], .012, look.mast); for (const a of [0, 1, 2, 3].slice(0, 2 + (p.sails > 3) + (p.sails > 6))) { const b = a * Math.PI / 2 + (p.sails > 6 ? .78 : Math.PI / 2); K.add(new T.BoxGeometry(.4, .3 + .1 * i, .03), look.trim, -rx * .9, y + Math.sin(b) * ry * .62, Math.cos(b) * ry * .62, o => o.rotation.x = -b + Math.PI / 2); } if (st > 1) for (const x of [-.4, .4]) K.add(new T.TorusGeometry(ry * Math.sqrt(1 - x * x) + .01, .02, 6, 36), look.gold, x * rx, y, 0, o => o.rotation.y = Math.PI / 2); flags.push([-rx * .2, y + ry + .32, .3]); }
-};
-/* How each realm's ship looks. rig: square, junk, lateen, fan or air (balloon). wood and rail have one color per ship size. */
-const SHIP_LOOK = (() => {
-  const K = Kit, T = THREE, PI = Math.PI, S = K.ball, tube = K.tube, gold = '#e3b341';
-  const stripes = (a, b, n, more) => (x, w, h, st) => { for (let i = 0; i < n; i++) { x.fillStyle = i % 2 ? b : a; x.fillRect(i * w / n, 0, w / n + 1, h); } if (st > 1) { x.strokeStyle = '#e8c14c'; x.lineWidth = st * 6; x.strokeRect(x.lineWidth / 2, x.lineWidth / 2, w - x.lineWidth, h - x.lineWidth); } more && more(x, w, h, st); };
-  const skull = (x, w, h) => { x.fillStyle = x.strokeStyle = '#efe9dc'; x.lineCap = 'round'; x.lineWidth = 15; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(w / 2 - s * 66, h * .8); x.lineTo(w / 2 + s * 66, h * .5); x.stroke(); } x.beginPath(); x.arc(w / 2, h * .4, 44, 0, 7); x.fill(); x.fillRect(w / 2 - 24, h * .52, 48, 26); x.fillStyle = '#22222a'; for (const s of [-17, 17]) { x.beginPath(); x.arc(w / 2 + s, h * .41, 11, 0, 7); x.fill(); } };
-  const flame = (x, w, h) => { for (const [k, c] of [[1, '#ff7a1f'], [.6, '#ffd76a']]) { x.fillStyle = c; x.beginPath(); x.moveTo(w / 2, h * (.55 - .32 * k)); x.quadraticCurveTo(w * (.5 + .24 * k), h * .5, w * (.5 + .13 * k), h * (.55 + .2 * k)); x.lineTo(w * (.5 - .13 * k), h * (.55 + .2 * k)); x.quadraticCurveTo(w * (.5 - .24 * k), h * .5, w / 2, h * (.55 - .32 * k)); x.fill(); } };
-  const leaf = (x, w, h) => { x.fillStyle = '#8fbf4d'; x.fillRect(0, 0, w, h); x.strokeStyle = '#4f8a33'; x.lineWidth = 7; for (let i = -3; i < 9; i++) { x.beginPath(); x.moveTo(0, i * 40); x.lineTo(w, i * 40 + 90); x.stroke(); } };
-  const ribs = (x, w, h) => { x.fillStyle = '#f0a4b4'; x.fillRect(0, 0, w, h); x.strokeStyle = '#c9687f'; x.lineWidth = 6; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(w / 2, h); x.lineTo(i * w / 8, 0); x.stroke(); } };
-  const neck = c => tube([[-.05, -.06, 0], [.1, .06, 0], [.13, .22, 0], [.2, .34, 0]], .07, c, 14), eyes = (x, y, z, w) => { for (const s of [-1, 1]) { S(w || .02, '#ffffff', x, y, s * z); S((w || .02) * .55, '#1b1b20', x + .012, y, s * (z + .01)); } };
-  // Figureheads: f = metal color, p = parts
-  const snail = f => { K.add(new T.TorusGeometry(.12, .055, 9, 20), f, .02, .2, 0); S(.07, f, .02, .2, 0); tube([[-.06, .02, 0], [.12, .03, 0], [.22, .14, 0], [.24, .28, 0]], .05, '#e8d8b8', 12); S(.06, '#e8d8b8', .25, .3, 0); for (const s of [-1, 1]) { K.rod([.25, .32, s * .03], [.3, .44, s * .07], .011, '#e8d8b8'); S(.022, '#1b1b20', .3, .45, s * .07); } };
-  const owl = f => { S(.12, f, .12, .16, 0, .9, 1.3, .9); S(.1, f, .16, .36, 0, 1, .9, 1.05); eyes(.24, .37, .045, .035); K.add(new T.ConeGeometry(.022, .06, 5), gold, .28, .33, 0, o => o.rotation.z = -PI / 2 - .5); for (const s of [-1, 1]) { K.cone(.022, .07, f, .15, .42, s * .06, 5); S(.1, f, .04, .16, s * .1, .6, 1.4, .25); } };
-  const dragon = f => { tube([[-.05, -.06, 0], [.12, .04, 0], [.05, .2, 0], [.18, .36, 0]], .065, f, 16); S(.08, f, .22, .4, 0, 1.2, .8, .85); S(.055, f, .33, .38, 0, 1.4, .7, .9); eyes(.25, .45, .05); for (const s of [-1, 1]) { tube([[.17, .44, s * .04], [.1, .53, s * .07], [.02, .55, s * .06]], .014, gold, 8); tube([[.38, .38, s * .03], [.46, .42, s * .09], [.44, .5, s * .12]], .007, '#c8412c', 8); } for (let i = 0; i < 4; i++) K.cone(.028, .08, '#c8412c', .06 - .015 * i, .12 + i * .085, 0, 4); };
-  const mask = f => { K.box(.09, .42, .26, f, .1, 0, 0); for (const s of [-1, 1]) { K.box(.03, .06, .07, '#2a1c14', .15, .27, s * .06); S(.02, ['#59d0a0', 2], .165, .3, s * .06); K.box(.02, .22, .03, '#e8633a', .1, .4, s * .09, 0, 0); } K.box(.03, .07, .15, '#f4e8cf', .15, .1, 0); K.box(.02, .28, .035, '#5fae4a', .1, .41, 0); };
-  const falcon = f => { S(.1, f, .1, .16, 0, .9, 1.4, .8); S(.075, f, .16, .36, 0); eyes(.21, .38, .045); K.add(new T.ConeGeometry(.024, .08, 6), gold, .26, .35, 0, o => o.rotation.z = -PI / 2 - .4); for (const s of [-1, 1]) S(.17, f, -.02, .2, s * .11, 1.3, .55, .14); };
-  const serpent = f => { tube([[-.05, -.1, 0], [.14, .02, 0], [.18, .28, 0], [.1, .46, 0], [.24, .58, 0]], .055, f, 18); S(.075, f, .27, .58, 0, 1.5, .8, .8); eyes(.3, .62, .045); K.cone(.03, .13, f, .18, .62, 0, 6); for (let i = 0; i < 5; i++) K.cone(.02, .07, gold, .1 - (i > 2 ? .03 : 0), .1 + i * .085, 0, 4); };
-  const bones = f => { S(.13, f, .14, .24, 0, 1, 1.05, .95); S(.09, f, .19, .13, 0, .9, .8, .9); for (const s of [-1, 1]) S(.034, '#1b1b20', .25, .26, s * .05); S(.016, '#1b1b20', .27, .19, 0); for (const s of [-1, 1]) K.rod([.05, .02, -s * .17], [.05, .42, s * .17], .018, f); };
-  const ram = f => { S(.11, f, .12, .2, 0, 1.2, 1, .9); S(.07, f, .24, .14, 0, 1.2, .8, .9); eyes(.2, .25, .07); for (const s of [-1, 1]) tube([[.1, .28, s * .07], [0, .34, s * .13], [-.05, .22, s * .17], [.03, .13, s * .18], [.1, .18, s * .18]], .03, '#c9803c', 14); K.cone(.05, .14, ['#ff7a1f', 2], .1, .3, 0, 7); };
-  const wings = f => { S(.1, ['#8fd6ff', 1.5], .1, .2, 0); for (let i = 0; i < 8; i++) { const a = i * PI / 4; K.add(new T.ConeGeometry(.025, .13, 5), f, .1, .2 + Math.sin(a) * .15, Math.cos(a) * .15, o => o.rotation.set(PI / 2 - a, 0, 0)); } for (const s of [-1, 1]) for (let i = 0; i < 3; i++) S(.1 - .015 * i, f, .02 - i * .07, .2 + i * .06, s * (.17 + i * .05), 1.5, .35, .3); };
-  const seahorse = f => { tube([[.0, -.1, 0], [.12, -.05, 0], [.15, .1, 0], [.07, .25, 0], [.14, .4, 0]], .06, f, 16); S(.075, f, .18, .43, 0, 1.1, .9, .8); tube([[.22, .42, 0], [.3, .39, 0], [.35, .4, 0]], .025, f, 8); eyes(.22, .47, .045); for (let i = 0; i < 4; i++) K.cone(.022, .07, '#f0a4b4', .08 - (i % 2) * .02, .14 + i * .1, 0, 4); };
-  const sideShields = (d, cs) => { for (const s of [-1, 1]) for (let i = 0; i < 5 + d.st; i++) { const u = .24 + i * .085 * (d.st > 2 ? .85 : 1), z = d.wd(u) / 2 + .02; K.add(new T.CylinderGeometry(.1, .1, .03, 14), cs[i % 3], (u - .5) * d.L, d.sheer(u) - .1, s * z, o => o.rotation.x = PI / 2); S(.03, '#c9ced2', (u - .5) * d.L, d.sheer(u) - .1, s * (z + .02)); } };
-  const oars = d => { for (const s of [-1, 1]) for (let i = 0; i < 6 + d.st; i++) { const u = .25 + i * .06, z = d.wd(u) / 2; K.rod([(u - .5) * d.L, d.sheer(u) - .1, s * z * .8], [(u - .5) * d.L - .1, -.1, s * (z + .5)], .015, '#d8b983'); } };
-  return [
-    { names: ['Toadstool boat', 'Sporewind', 'Elder bloom'], rig: 'cap', wood: ['#7a5a44', '#6b4a5c', '#4d3a78'], rail: ['#c9b08a', '#c9b08a', gold], trim: '#8a4fc0', caps: ['#c8372f', '#8a4fc0', '#d9822f'], head: snail, more: d => { for (const s of [-1, 1]) for (let i = 0; i < 3 + d.st; i++) { const u = .22 + i * .1; S(.05, i % 2 ? ['#6af0d0', 1.7] : ['#c08aff', 1.6], (u - .5) * d.L, d.sheer(u) - .12, s * (d.wd(u) / 2 + .02)); } } },
-    { names: ['Oar boat', 'Swift trireme', 'Sun warship'], rig: 'square', wood: ['#a5552f', '#96432a', '#7d2f2a'], rail: ['#d8b06a', '#e0b040', gold], trim: '#f0e4c8', rise: [.7, 1.7], sail: stripes('#f7f1e3', '#f7f1e3', 2, (x, w, h) => { x.strokeStyle = '#b5402a'; x.lineWidth = 14; x.strokeRect(14, 14, w - 28, h - 28); x.beginPath(); x.arc(w / 2, h / 2, 48, 0, 7); x.stroke(); }), head: owl, more: d => { oars(d); for (const s of [-1, 1]) { S(.075, '#ffffff', d.L * .38, d.sheer(.88) - .16, s * (d.wd(.88) / 2 + .01), 1, 1, .4); S(.035, '#1d2b4a', d.L * .385, d.sheer(.88) - .16, s * (d.wd(.88) / 2 + .035), 1, 1, .4); } } },
-    { names: ['River junk', 'Lantern junk', 'Dragon treasure ship'], rig: 'junk', wood: ['#6e3a22', '#7a2d20', '#8c2018'], rail: ['#a8261f', '#c8412c', gold], trim: '#2c5f55', rise: [1, 1.5], cloth: '#c8412c', roof: '#2c5f55', head: dragon },
-    { names: ['Outrigger', 'Great outrigger', 'Jungle king'], rig: 'lateen', wood: ['#8a5a30', '#7a5a2c', '#5a6a34'], rail: ['#d9b45c', '#d9b45c', gold], trim: '#5fae4a', rise: [1.5, 1.1], slim: .72, sail: leaf, head: mask, more: d => { for (const s of d.st > 1 ? [-1, 1] : [1]) { for (const x of [-.22, .22]) tube([[x * d.L, .3, 0], [x * d.L, .5, s * .45], [x * d.L, .1, s * .9]], .028, '#c9a05a', 10); S(.1, '#a5713d', 0, .05, s * .92, d.L * 3.3, 1, 1); } } },
-    { names: ['Little dhow', 'Merchant dhow', 'Sultan\'s dhow'], rig: 'lateen', wood: ['#9c6234', '#8a4f2a', '#236f70'], rail: ['#2f9c9a', '#2f9c9a', gold], trim: '#e6b13c', rise: [1.5, 1], sail: stripes('#f6ead0', '#e6a23c', 7), head: falcon },
-    { names: ['Longboat', 'Raider longship', 'Jarl\'s dragonship'], rig: 'square', wood: ['#6b4529', '#5d3c25', '#4a3324'], rail: ['#c99a4e', '#c99a4e', gold], trim: '#b8392e', rise: [2.2, 2.0], slim: .82, sail: stripes('#b8392e', '#f1e9d8', 7), head: serpent, more: d => { sideShields(d, ['#b8392e', '#d9b44a', '#3f6d94']); const u = d.L * .5; tube([[-u, d.sheer(0) - .1, 0], [-u - .14, d.sheer(0) + .25, 0], [-u + .02, d.sheer(0) + .46, 0], [-u + .13, d.sheer(0) + .3, 0]], .045, d.rail, 14); } },
-    { names: ['Sloop', 'Brigantine', 'Dread galleon'], rig: 'square', wood: ['#4a3226', '#3a2a24', '#2a2430'], rail: ['#b98b3e', '#b98b3e', gold], trim: '#c0392b', sail: stripes('#22222a', '#22222a', 2, skull), plain: '#2c2c35', head: bones },
-    { names: ['Ember boat', 'Iron steamer', 'Volcano dreadnought'], rig: 'square', wood: ['#514c57', '#45414c', '#3a3034'], rail: ['#c06a2c', '#c9803c', ['#ffa040', 1.4]], trim: '#c9803c', sail: stripes('#b5381f', '#2f2b33', 5, flame), plain: '#4a3a3a', head: ram, more: d => { for (let i = 0; i < d.st; i++) { const x = -d.L * (.19 - i * .1), y = d.sheer(.3) - .1; K.cyl(.09, .12, .55 + .1 * d.st, '#2f2b33', x, y, 0, 10); K.cyl(.12, .12, .06, '#c06a2c', x, y + .5 + .1 * d.st, 0, 10); K.cyl(.07, .07, .03, ['#ff7a1f', 2.2], x, y + .57 + .1 * d.st, 0, 10); } } },
-    { names: ['Little airship', 'Cloud cruiser', 'Star zeppelin'], rig: 'air', wood: ['#a5713d', '#8f7a5a', '#4d6fa8'], rail: ['#e6b84a', '#e6b84a', gold], trim: '#4d97d8', sail: stripes('#4d97d8', '#f7f3ea', 10), head: wings },
-    { names: ['Turtle boat', 'Reef glider', 'Tide queen'], rig: 'fan', wood: ['#2f9c94', '#2a8a8f', '#256f8f'], rail: ['#e8c56a', '#e8c56a', gold], trim: '#f0a4b4', deck: '#d9c69a', sail: ribs, head: seahorse, more: d => { for (const s of [-1, 1]) for (const [x, k] of [[.2, 1], [-.24, .75]]) S(.4 * k, '#5fb592', x * d.L, .0, s * (d.W / 2 + .16), .8, .14, 1.05); K.dome(.16 + .03 * d.st, '#c8f4f2', -d.L * .3, d.sheer(.2) + .06, 0); } }];
+/* Ships. Every realm has five: a free starter and four to buy at the market. The shapes come from tools/studio and are packed in assets/ships.
+   A ship is saved by its id (my.ship). Owned ships are in my.ships, and damage is kept for each ship apart (my.dmg). The bow points toward +x. */
+const Ships = (() => {
+  const T = THREE, DIR = 'assets/ships/', files = {}, shapes = {}, COST = [0, 300, 800, 2000, 5000], TIER = ['Starter', 'Common', 'Rare', 'Epic', 'Legendary'], STATS = ['Toughness', 'Speed', 'Cargo', 'Weapons'];
+  const BRIGHT = { Glow: 1.5, Lava: 1.35, Core: 1.4, Fire: 1.3, Flame: 1.3, Bolt: 1.25 }, idOk = i => typeof i == 'string' && /^[a-z]{2,14}$/.test(i);
+  let data = null, mat = null;
+  async function load() { data = await fetch(DIR + 'index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error('ships'); return r.json(); }); }
+  /* Files are fetched once. A failed one is tried again a few times. */
+  function get(n) { if (files[n]) return files[n]; const go = k => fetch(DIR + n + '.bin?v=' + data.v).then(r => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }).catch(e => { if (k > 3) { delete files[n]; throw e; } return new Promise(r => setTimeout(r, 1500 * k)).then(() => go(k + 1)); }); return files[n] = go(1); }
+  const list = r => data.realms[r], one = (r, id) => list(r).find(s => s.id === id) || list(r)[0], tier = (r, id) => Math.max(0, list(r).findIndex(s => s.id === id));
+  const clean = id => idOk(id) ? id : 'starter', owned = a => ['starter', ...new Set((Array.isArray(a) ? a : []).filter(i => idOk(i) && i != 'starter').slice(0, 40))];
+  const cleanDmg = d => Object.fromEntries(Object.entries(d && typeof d == 'object' ? d : {}).filter(([k, v]) => idOk(k) && num(v) > 0).slice(0, 40).map(([k, v]) => [k, Math.min(8, v)]));
+  function shape(s, d, b) {
+    const [v, t] = d, o1 = t * 6, o2 = o1 + v * 6, o3 = o2 + v * 3, x = new Int16Array(b, o1, v * 3), k = new Uint8Array(b, o3, v), X = new Float32Array(v * 3), C = new Float32Array(v * 3), pal = s.s.map(n => { const c = Kit.col(s.colors[n] || '#888888').multiplyScalar(BRIGHT[n] || 1); return [c.r, c.g, c.b]; });
+    for (let i = 0; i < v * 3; i++) X[i] = x[i] / 32767 * 1.6 * s.size; for (let i = 0; i < v; i++) C.set(pal[k[i]], i * 3);
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(X, 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(b, o2, v * 3), 3, true)); g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setIndex(new T.BufferAttribute(new Uint16Array(b, 0, t * 3), 1)); return g;
+  }
+  /* Makes a ship. It appears as soon as its file is there: first the light version, then the sharp one if `fine`. Shapes are shared, so nothing has to be thrown away. */
+  function make(r, id, fine, then) {
+    mat = mat || new T.MeshStandardMaterial({ vertexColors: true, roughness: .62 }); const s = one(r, id), g = new T.Group(), n = data.realms[r].key + '-' + s.id; let level = 0, mesh = null;
+    const want = (lv, name, d) => (shapes[name] ? Promise.resolve(shapes[name]) : get(name).then(b => shapes[name] = shapes[name] || shape(s, d, b))).then(q => { if (level >= lv) return; level = lv; if (mesh) g.remove(mesh); mesh = new T.Mesh(q, mat); mesh.castShadow = !!then; mesh.receiveShadow = true; g.add(mesh); then && then(); }).catch(() => {});
+    want(1, n + '-s', s.l); if (fine) want(2, n, s.b); const [x0, x1, w, wide, h] = s.box; g.userData.size = { L: x1 - x0, mid: (x0 + x1) / 2, W: w * 2, wide, h, helm: s.helm.slice(0, 3).map(q => q * s.size), crew: s.helm[3] * s.size }; return g;
+  }
+  return { async load() { await load(); ['mushroom', 'greek', 'china', 'jungle', 'desert', 'viking', 'pirate', 'volcano', 'sky', 'sea'].forEach((k, i) => data.realms[i].key = k); }, COST, TIER, STATS, half: n => (Math.floor(n) || (n % 1 ? '' : '0')) + (n % 1 ? '½' : ''), list, one, tier, clean, owned, cleanDmg, make, size: (r, id) => one(r, id).box, stats: (r, id) => one(r, id).stats };
 })();
-function buildShip(p, realm = 0) {
-  const look = { deck: '#b98a55', gold: '#e3b341', mast: '#6b4424', plain: '#efe5cf', rise: [1, 1], slim: 1, ...SHIP_LOOK[realm] };
-  const T = THREE, K = Kit, PI = Math.PI, st = shipStage(p), i = st - 1;
-  const tier = l => l >= 10 ? 3 : l >= 7 ? 2 : l >= 4 ? 1 : 0; // four materials: wood, iron, silver, gold
-  const L = [2.3, 3.0, 3.8][i], W = [.86, 1.04, 1.24][i] * (1 + .008 * p.hull) * look.slim, H = [.34, .44, .56][i] + .006 * p.hull, bow = [.3, .42, .5][i] * look.rise[0], stern = [.32, .5, .72][i] * look.rise[1], aft = .42;
-  const wd = u => W * Math.pow(Math.sin(PI * Math.min(1, Math.max(0, u * (1 - aft) + aft * .5))) + 1e-4, .6) * (u > .6 ? Math.pow(Math.max(0, 1 - (u - .6) / .4), .55) : 1);
-  const sheer = u => H + bow * Math.pow(Math.max(0, u - .5) * 2, 2.4) + stern * Math.pow(Math.max(0, .5 - u) * 2, 2.4);
-  const keel = u => -.27 + bow * .9 * Math.pow(Math.max(0, u - .62) / .38, 2.6) + stern * .6 * Math.pow(Math.max(0, .3 - u) / .3, 2.6);
-  const skin = (u, a, out = 0) => { const s = sheer(u), k = Math.min(keel(u), s - .03); return [(u - .5) * L, s - (s - k) * Math.pow(Math.max(0, Math.sin(a)), .75), -Math.cos(a) * (Math.max(.02, wd(u)) / 2 + out)]; };
-  const flags = [];
-  const g = K.make(() => {
-    // Hull shell and deck
-    { const n = 34, m = 12, v = [], c = [], ix = [], wood = K.col([].concat(look.wood[i])[0]), dark = wood.clone().multiplyScalar(.72), q = new T.Color();
-      for (let a = 0; a <= n; a++) for (let b = 0; b <= m; b++) { v.push(...skin(a / n, PI * b / m)); const e = Math.min(b, m - b); q.copy((e + (a >> 2)) % 2 ? wood : dark); c.push(q.r, q.g, q.b); }
-      for (let a = 0; a < n; a++) for (let b = 0; b < m; b++) { const e = a * (m + 1) + b, f = e + m + 1; ix.push(e, f, e + 1, f, f + 1, e + 1); }
-      const s = new T.BufferGeometry(); s.setAttribute('position', new T.Float32BufferAttribute(v, 3)); s.setAttribute('color', new T.Float32BufferAttribute(c, 3)); s.setIndex(ix); s.computeVertexNormals(); K.add(s, '#fff');
-      const dv = [], di = []; for (let a = 0; a <= n; a++) { const u = a / n, y = sheer(u) - .13, w = Math.max(.02, wd(u)) * .46; dv.push((u - .5) * L * .99, y, -w, (u - .5) * L * .99, y, w); } for (let a = 0; a < n; a++) di.push(a * 2, a * 2 + 1, a * 2 + 2, a * 2 + 1, a * 2 + 3, a * 2 + 2);
-      const d = new T.BufferGeometry(); d.setAttribute('position', new T.Float32BufferAttribute(dv, 3)); d.setIndex(di); d.computeVertexNormals(); K.add(d, look.deck); }
-    { const n = 12, v = [], ix = [], c = skin(0, PI / 2); v.push(c[0], sheer(0) - .1, 0); for (let b = 0; b <= n; b++) v.push(...skin(0, PI * b / n)); for (let b = 1; b <= n; b++) ix.push(0, b, b + 1); // back panel
-      const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(v, 3)); q.setIndex(ix); q.computeVertexNormals(); K.add(q, look.wood[i]); K.rod(skin(0, 0), skin(0, PI), .035 + .004 * i, look.rail[i]); if (st > 1) K.ball(.09 * st * .7, look.gold, c[0] - .01, sheer(0) - .2, 0, .3, 1, 1); }
-    for (const s of [0, PI]) K.tube([...Array(13)].map((_, a) => skin(a / 12, s)), .03 + .004 * i, look.rail[i], 40);
-    // Painted stripes along the side: one from hull level 2, two from level 5
-    for (const h of p.hull >= 5 ? [.22, .5] : p.hull > 1 ? [.22] : []) for (const s of [h, PI - h]) K.tube([...Array(13)].map((_, a) => skin(a / 12, s, .004)), .02 + .004 * i, st == 3 ? look.gold : look.trim, 40);
-    // Hull level: metal bands around the hull, one more each level
-    const metal = ['#6f5a45', '#5f666e', '#aab4bd', look.gold][tier(p.hull)];
-    for (let a = 1; a < p.hull; a++) { const u = .1 + .74 * a / Math.max(2, p.hull); K.tube([...Array(9)].map((_, b) => skin(u, PI * b / 8, .012)), .018 + .002 * tier(p.hull), metal, 24); }
-    if (p.hull >= 7) K.tube([skin(.72, PI / 2, 0), [L * .4, -.05, 0], [L * .56, .02, 0], [L * .64, .04, 0]], .05, metal, 12); // ram
-    // Aft castle
-    const ax = -L * .36, ay = sheer(.14) - .12, aw = W * .7;
-    if (st == 1) K.box(L * .18, .18, aw, look.wood[0], ax, ay - .08);
-    else {
-      const h = st == 2 ? .3 : .36; K.box(L * .22, h, aw, look.wood[i], ax, ay - .08); K.box(L * .235, .05, aw + .08, look.rail[i], ax, ay - .08 + h);
-      for (const s of [-1, 1]) for (let a = 0; a < 2 + (st == 3); a++) K.box(.09, .11, .02, '#ffd873', ax - .16 + a * .16, ay + .03, s * (aw / 2 + .005));
-      if (st == 3) { K.box(L * .16, .3, aw * .86, look.wood[2], ax - .08, ay + .33); K.box(L * .175, .05, aw * .94, look.gold, ax - .08, ay + .63); for (const s of [-1, 1]) { K.box(.1, .12, .02, '#ffd873', ax - .08, ay + .42, s * (aw * .43 + .005)); K.cyl(.02, .02, .22, look.gold, ax - .3, ay + .66, s * aw * .36, 6); K.ball(.06, '#ffdf7a', ax - .3, ay + .93, s * aw * .36); } }
-      else { K.cyl(.015, .015, .2, look.mast, ax - .24, ay + .24, 0, 6); K.ball(.05, '#ffdf7a', ax - .24, ay + .48); }
-    }
-    if (look.roof) { const y = ay - .08 + [.18, .35, .71][i]; for (const a of [-1, 1]) for (const b of [-1, 1]) K.cyl(.02, .02, .2, look.rail[0], ax + a * .14, y, b * aw * .36, 5); K.sweep(L * .28, aw + .3, .2, look.roof, ax, y + .18, 0, .2, .14); }
-    const bx = L * .5, by = sheer(1);
-    // Sails: size grows every level. Jib at 3, top sails at 6, extra jib and gold tips at 9.
-    const k = .74 + .036 * p.sails, masts = [[.05, 1]], cloth = look.sail && K.wear(new T.MeshStandardMaterial({ map: K.canvas((x, w, h) => look.sail(x, w, h, st)), side: T.DoubleSide, roughness: .75 })), plain = look.plain;
-    if (st == 2) masts.splice(0, 1, [.42, .95], [-.38, .82]); if (st == 3) masts.splice(0, 1, [.95, .86], [.1, 1.05], [-.72, .8]);
-    if (look.rig != 'square') rigs[look.rig]({ masts, k, cloth, st, i, L, W, sheer, look, p, flags }); else for (const [x, m] of masts) {
-      const s = k * m * [1, 1.04, 1.1][i], w = 1.2 * s, h = 1.0 * s, y0 = sheer(x / L + .5) + .3, top = p.sails >= 6, mh = h + .42 + (top ? h * .55 : 0) + y0 - .1;
-      K.cyl(.03, .048, mh, look.mast, x, .1, 0, 9);
-      const sq = (w, h, y) => { const q = new T.PlaneGeometry(w, h, 10, 8), a = q.attributes.position; for (let j = 0; j < a.count; j++) { const u = a.getX(j) / (w / 2), v = a.getY(j) / (h / 2); a.setZ(j, .24 * s * (1 - u * u) * (1 - .5 * v * v)); a.setX(j, a.getX(j) * (1 - .12 * v)); } q.computeVertexNormals(); q.rotateY(PI / 2); K.add(q, cloth, x + .04, y + h / 2, 0); K.rod([x, y + h + .02, -w * .48], [x, y + h + .02, w * .48], .026, look.mast); if (p.sails >= 9) for (const z of [-1, 1]) K.ball(.045, look.gold, x, y + h + .02, z * w * .48); };
-      sq(w, h, y0); if (top) sq(w * .68, h * .5, y0 + h + .07);
-      if (st == 3 || p.sails >= 8) { K.cyl(.15, .1, .11, look.wood[1], x, y0 + h + .02, 0, 12); }
-      flags.push([x, .1 + mh, .3 + .012 * p.sails]);
-    }
-    if (look.rig == 'square') { const f = masts[0], tri = (a, b, c) => { const q = new T.BufferGeometry(), v = [], ix = [], n = 8, id = (r, s) => r * (n + 1) - r * (r - 1) / 2 + s; for (let r = 0; r <= n; r++) for (let s = 0; s <= n - r; s++) { const u = r / n, w = s / n, t = 1 - u - w; v.push(a[0] * t + b[0] * u + c[0] * w, a[1] * t + b[1] * u + c[1] * w, 2.6 * u * w * t); } for (let r = 0; r < n; r++) for (let s = 0; s < n - r; s++) { ix.push(id(r, s), id(r + 1, s), id(r, s + 1)); if (s < n - r - 1) ix.push(id(r + 1, s), id(r + 1, s + 1), id(r, s + 1)); } q.setAttribute('position', new T.Float32BufferAttribute(v, 3)); q.setIndex(ix); q.computeVertexNormals(); K.add(q, plain); };
-    if (p.sails >= 3) { K.rod([bx - .15, by - .06, 0], [bx + .5, by + .2, 0], .026, look.mast); tri([bx + .44, by + .18, 0], [f[0] + .28, by + .16, 0], [f[0] + .08, .1 + 1.45 * k * f[1] + by * .5, 0]); } if (p.sails >= 9) tri([bx + .2, by + .14, .06], [f[0] + .5, by + .22, .06], [f[0] + .16, .1 + 1.15 * k * f[1] + by * .5, .06]); }
-    // Cargo: one more crate, barrel or sack each level, in rows along the deck. Gold chest at 10.
-    const kinds = ['crate_A_big', 'barrel', 'sack', 'crate_B_big'], cs = [1, 1.12, 1.25][i], spots = [];
-    for (let r = 0; r < 5; r++) for (const z of [-1, 1]) spots.push([(-.13 + r * .115) * L, z * W * .235]); const free = spots.filter(q => masts.every(m => Math.abs(m[0] - q[0]) > .09));
-    for (let a = 0; a < p.cargo; a++) { const [x, z] = free[a % free.length], up = a >= free.length ? .2 * cs : 0; if (a == 9) K.group(x, sheer(x / L + .5) - .13 + up, z, {}, () => { K.box(.26, .15, .18, '#8a5a30'); K.box(.27, .05, .19, look.gold, 0, .15); K.box(.05, .1, .2, look.gold, 0, .05); }); else K.put(kinds[(a * 3 + 1) % 4], x, z, { y: sheer(x / L + .5) - .13 + up, s: cs, r: a * .7 }); }
-    // Weapons: cannons per side, thicker and brighter with level
-    const guns = Math.ceil(p.guns / 2), gc = ['#3a3a40', '#4d5560', '#98a2ab', look.gold][tier(p.guns)], gr = .036 + .0035 * p.guns;
-    for (let a = 0; a < guns; a++) { const x = (guns == 1 ? .06 : -.17 + .42 * a / (guns - 1)) * L, u = x / L + .5, z = wd(u) / 2, y = sheer(u) + .015; for (const s of [-1, 1]) { K.add(new T.CylinderGeometry(gr, gr * 1.35, .2 + .012 * p.guns, 12), gc, x, y + gr, s * (z + .02), o => o.rotation.x = s * PI / 2); K.box(gr * 3.2, .06, .13, look.wood[2], x, y - .05, s * (z - .06)); if (p.guns >= 4) K.add(new T.TorusGeometry(gr * 1.1, .013, 6, 14), look.gold, x, y + gr, s * (z + .1)); } }
-    // Figurehead: knob, then a horse that turns from wood to iron, silver and gold
-    const fc = ['#c99a5e', '#6d757d', '#c3ccd3', look.gold][tier(p.figure)];
-    if (p.figure == 1) K.ball(.075, fc, bx + .03, by + .02, 0); else K.group(bx - .04, by - .1, 0, { s: .72 + .06 * p.figure + .12 * i }, () => {
-      look.head(fc, p);
-      if (p.figure >= 6) K.add(new T.TorusGeometry(.085, .02, 6, 16), look.gold, -.01, -.02, 0, o => o.rotation.y = PI / 2);
-      if (p.figure >= 8) for (const s of [-1, 1]) for (let a = 0; a < 3; a++) K.add(new T.SphereGeometry(.13 - .02 * a, 10, 8), fc, -.06 - a * .07, .12 + a * .06, s * (.1 + a * .035), o => { o.scale.set(1.3, .35, .12); o.rotation.set(0, s * .35, 2.6); });
-      if (p.figure == 10) { K.cyl(.06, .05, .045, '#fff1b0', .2, .43, 0, 10); for (let a = 0; a < 5; a++) K.cone(.017, .05, '#fff1b0', .2 + .05 * Math.cos(a * 1.257), .475, .05 * Math.sin(a * 1.257), 6); } });
-    look.more && look.more({ L, W, H, st, sheer, wd, rail: look.rail[i], p });
-  });
-  // Flags wave on their own
-  g.userData.flags = flags.map(([x, y, s]) => { const m = new T.Mesh(new T.PlaneGeometry(s, s * .5, 6, 1).translate(-s / 2, 0, 0), new T.MeshStandardMaterial({ color: K.col(st == 3 ? look.gold : [].concat(look.trim)[0]), side: T.DoubleSide, roughness: .8 })); m.position.set(x, y - s * .25, 0); g.add(m); return m; });
-  g.userData.size = { L, W, deck: ay_(), helm: -L * (look.rig == 'air' ? .2 : .27), fly: look.rig == 'air' ? 1.55 : 0 }; function ay_() { return sheer(.23) - .13; }
-  return g;
-}
+/* The strengths of the ship you sail now, from 1 to 10 */
+const myShip = () => Ships.one(me, my.ship), tough = () => myShip().stats[0], swift = () => myShip().stats[1], roomy = () => myShip().stats[2], guns = () => myShip().stats[3];
+/* How many hits a ship can take, how hard it rams, and what a repair costs */
+const heartsOf = t => 3 + Math.floor(t / 2), ramPower = t => .8 + .17 * t, hurtNow = () => Math.min(heartsOf(tough()), num(my.dmg[my.ship]));
+const repairCost = () => { const n = hurtNow(), k = Ships.tier(me, my.ship); return { wood: Math.ceil(n * (1 + k * .5)), money: Math.ceil(n * (2 + 2 * k)) }; };

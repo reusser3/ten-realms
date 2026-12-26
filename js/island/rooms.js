@@ -12,7 +12,7 @@ const Rooms = (() => {
   const wardrobe = (x, z, s) => { G(x, z, {}, () => { B(.92, .06, .34, s.trim); B(.86, 1.0, .03, s.wood, 0, .06, -.14); for (const a of [-1, 1]) { B(.04, 1.0, .3, s.wood, a * .42, .06); G(a * .44, .15, { r: a * -1.05 }, () => { B(.4, .96, .03, s.wood, a * -.2 * -1, .08); B(.28, .36, .035, s.trim, a * .2, .16); B(.28, .36, .035, s.trim, a * .2, .6); S(.025, gold, a * .35, .55, .03); }); } B(.96, .08, .38, s.trim, 0, 1.06); K.gable(.96, .16, .3, s.wood, 0, 1.14, 0); S(.045, gold, 0, 1.33); K.rod([-.4, .92, 0], [.4, .92, 0], .012, gold);
     [s.cloth[0], '#f3ead6', s.cloth[1], '#3f6fb0', '#e6b13c'].forEach((c, i) => { const q = (i - 2) * .15; K.cone(.075, .12, c, q, .8, 0, 8); C(.06, .085, .36 - .05 * (i % 2), c, q, .46 + .05 * (i % 2), 0, 10); }); for (const q of [-.24, .02, .24]) { B(.07, .06, .14, '#5a3a26', q, .06, .02); B(.07, .06, .14, '#5a3a26', q + .09, .06, .02); } }); return { x, z }; };
   function build(r, t, l) {
-    const s = Realms.STYLE[r], W = ROOM.w, D = ROOM.d, solid = [], stands = []; let closet = null; const stop = (x, z, q) => solid.push([x, z, q]), g = K.make(() => {
+    const s = Realms.STYLE[r], W = ROOM.w, D = ROOM.d, solid = [], stands = [], boats = []; let closet = null; const stop = (x, z, q) => solid.push([x, z, q]), g = K.make(() => {
       // Floor, walls with openings of light, and a rug
       B(W * 2 + .3, .16, D * 2 + .3, s.wood, 0, -.17); for (let i = 0; i < 10; i++) B(W * .2 - .012, .02, D * 2, s.floor, (i - 4.5) * W * .2, -.015);
       for (const [w, d, x, z] of [[W * 2 + .3, .15, 0, -D - .07], [.15, D * 2 + .3, -W - .07, 0], [.15, D * 2 + .3, W + .07, 0]]) { B(w, 1.55, d, s.wall, x, 0, z); B(w + .04, .12, d + .04, s.wood, x, 0, z); B(w + .06, .09, d + .06, s.trim, x, 1.55, z); }
@@ -38,7 +38,8 @@ const Rooms = (() => {
         if (l > 2) { for (const [x, y, q] of [[-.35, 1.0, .26], [.02, 1.22, .17]]) K.add(new T.TorusGeometry(q, .05, 6, 12), gold, x, y, -D + .1); K.put('resource_stone', -2.35, 1.5, { s: .9 }); stop(-2.35, 1.5, .28); }
       } else if (t == 'market') {
         const goods = (x, y, i) => i % 4 == 0 ? C(.045, .04, .12, ['#c23f2e', '#3f6d94', gold][i % 3], x, y, 0, 8) : i % 4 == 1 ? S(.05, '#e6b13c', x, y + .04, 0) : i % 4 == 2 ? B(.09, .09, .09, s.cloth[i % 2], x, y) : S(.05, '#5f8a3a', x, y + .04, 0);
-        B(1.9, .42, .4, s.wood, 0, 0, -.85); B(2.0, .05, .5, s.trim, 0, .42, -.85); for (const x of [-.75, -.25, .25, .75]) stop(x, -.85, .3); C(.02, .02, .3, gold, .5, .47, -.85, 6); B(.3, .015, .015, gold, .5, .74, -.85); for (const a of [-1, 1]) C(.06, .03, .03, gold, .5 + a * .14, .62, -.85, 10); for (let i = 0; i < 3 * l; i++) C(.035, .035, .012, gold, -.5 + (i % 3) * .08, .47 + (i / 3 | 0) * .014, -.8, 10);
+        /* A long counter with the four ships this market sells, as models */
+        B(3.3, .34, .5, s.wood, 0, 0, -.95); B(3.44, .05, .62, s.trim, 0, .34, -.95); for (let i = 0; i < 9; i++) stop((i - 4) * .4, -.95, .32); for (const x of [-1.26, -.42, .42, 1.26]) { C(.33, .35, .04, s.cloth[1], x, .39, -.95, 24); C(.29, .31, .03, ['#3f9fb0', 1], x, .425, -.95, 24); boats.push([x, .455, -.95, 1]); }
         shelf(-1.7, -D + .2, s.wood, goods); stop(-1.95, -D + .2, .22); stop(-1.45, -D + .2, .22); K.put('barrel', -2.65, -1.35, { s: 1.6 }); stop(-2.65, -1.35, .2);
         /* Stands for the four costumes this market sells */
         for (const [x, z] of [[-2.25, .95], [-2.25, -.35], [2.25, -.35], [2.25, .95]]) { C(.36, .4, .1, s.wood, x, 0, z, 24); C(.33, .36, .06, s.trim, x, .1, z, 24); C(.3, .3, .02, s.cloth[0], x, .155, z, 24); stop(x, z, .4); stands.push([x, .17, z]); }
@@ -54,7 +55,7 @@ const Rooms = (() => {
         for (const x of [-1, 1]) for (const z of l > 1 ? [-1.3, .2] : [-1.3]) { C(.16, .2, .5, s.wall2, x * 1.9, 0, z, 12); C(.2, .16, .05, gold, x * 1.9, .5, z, 12); stop(x * 1.9, z, .24); x * z > 0 ? (C(.05, .02, .14, gold, x * 1.9, .55, z, 8), S(.08, gold, x * 1.9, .74, z)) : K.add(new T.OctahedronGeometry(.11), ['#9b6cff', 1.3], x * 1.9, .7, z); }
         for (const x of [-1, 1]) banner(x * 1.05, -D + .05, s.cloth[0], s.cloth[1]); if (l > 2) for (let i = 0; i < 8; i++) { const a = i * PI / 4 + .39; C(.03, .035, .12 + .04 * (i % 2), '#fff6dd', Math.cos(a) * 1.12, 0, -.75 + Math.sin(a) * 1.12, 8); S(.03, fire, Math.cos(a) * 1.12, .17 + .04 * (i % 2), -.75 + Math.sin(a) * 1.12, .8, 1.5, .8); }
       }
-    }); return { g, solid, stands, closet };
+    }); return { g, solid, stands: stands.concat(boats), closet };
   }
   return { build };
 })();

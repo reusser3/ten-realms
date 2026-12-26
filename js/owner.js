@@ -15,7 +15,7 @@ function resetPanel() {
   });
 }
 function sure(title, list) {
-  panel(title, p => p.append(el('p', 'All credits, resources, buildings, ship parts and the character are lost. This cannot be undone.')), [['Yes, reset', async e => {
+  panel(title, p => p.append(el('p', 'All credits, resources, buildings, ships, costumes and the character are lost. This cannot be undone.')), [['Yes, reset', async e => {
     e.target.disabled = true; const at = Date.now(), bad = []; /* your own realm goes last, because that reloads this page */
     for (const i of [...list].sort((a, b) => (a == me) - (b == me))) try { if (await db.doc('realms/r' + i).set({ rs: Math.max(at, num(resets[i]) + 1), t: 0 }) === false) bad.push(i); } catch (x) { bad.push(i); }
     if (!paused) { close(); toast(bad.length ? 'That did not work. Check the connection and try again.' : 'Done. ' + (list.length > 1 ? 'They all start over.' : 'That player starts over.')); }
