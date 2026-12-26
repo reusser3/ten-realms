@@ -29,13 +29,13 @@ const Setting = (() => {
     dome = new T.Mesh(new T.SphereGeometry(3400, 40, 24), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, toneMapped: false, depthWrite: false })); dome.renderOrder = -5; dome.frustumCulled = false; table.scale.setScalar(F); scene.add(table, ocean, clouds, dome);
   }
   function show(w) { // table, ocean, or room (inside a building)
-    if (w == shown) return; shown = w; const o = w == 'ocean', r = w == 'room'; table.visible = w == 'table'; ocean.visible = o; dome.visible = !r;
-    if (!r) { skies[w] = skies[w] || (o ? sky() : room()); dome.material.map = skies[w]; dome.material.needsUpdate = true; } const c = K.col(o ? '#b4d8e0' : '#1b0f08'); scene.background = c.clone(); fog.copy(c);
+    if (w == shown) return; shown = w; const o = w == 'ocean' || w == 'garden', r = w == 'room'; table.visible = w == 'table'; ocean.visible = w == 'ocean'; dome.visible = !r;
+    if (!r) { const n = o ? 'sky' : w; skies[n] = skies[n] || (o ? sky() : room()); dome.material.map = skies[n]; dome.material.needsUpdate = true; } const c = K.col(o ? '#b4d8e0' : '#1b0f08'); scene.background = c.clone(); fog.copy(c);
   }
-  function frame(k, t, indoors) {
-    show(indoors ? 'room' : k > .5 ? mode : 'ocean'); dome.position.copy(cam.position); dome.scale.y = 1 / scene.scale.y; dome.position.y /= scene.scale.y; clouds.visible = k > .02;
+  function frame(k, t, indoors, garden) {
+    show(garden ? 'garden' : indoors ? 'room' : k > .5 ? mode : 'ocean'); dome.position.copy(cam.position); dome.scale.y = 1 / scene.scale.y; dome.position.y /= scene.scale.y; clouds.visible = k > .02;
     clouds.children.forEach(g => { const u = g.userData, a = u.a + (calm ? 0 : t * .006); g.position.set(Math.cos(a) * u.d, u.y / scene.scale.y, Math.sin(a) * u.d); const c = Math.hypot(cam.position.x, cam.position.z) || 1, away = (g.position.x * cam.position.x + g.position.z * cam.position.z) / c / u.d, s = Math.max(.001, k * F * (1 - K.ease(-.15, .3, away))); g.scale.set(s, s / scene.scale.y, s); /* none in front of the camera */ });
-    const o = shown == 'ocean'; scene.fog.near = o ? 50 + 500 * k : 4000; scene.fog.far = o ? 290 + 2000 * k : 9000;
+    const o = shown == 'ocean' || shown == 'garden'; scene.fog.near = o ? 50 + 500 * k : 4000; scene.fog.far = o ? 290 + 2000 * k : 9000;
   }
   return { build, frame, fog, get shown() { return shown; }, get dome() { return dome; }, get mode() { return mode; }, set(m) { mode = m; ls.set('tr-setting', m); } };
 })();
