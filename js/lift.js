@@ -3,7 +3,7 @@
    To leave you run out through the gate and leap down onto your ship, which waits below it.
    Everyone else sees it too: `ry` says how high a rider is, only while the stage has to be open, or the rider is in the water or in the air. */
 const Lift = (() => {
-  const DEEP_Y = -5.05, FLOOR = ARENA_Y + .35, TOP = ARENA_Y + 2, EDGE = WHIRL - 4, UP = [1.1, 3.1, .4, 3, 1.1, 1], RUN = 3.2, BRINK = [0, 12.5];
+  const DEEP_Y = -5.05, FLOOR = ARENA_Y, TOP = ARENA_Y + 2, EDGE = WHIRL - 4, UP = [1.1, 3.1, .4, 3, 1.1, 1], RUN = 3.2, BRINK = [0, 12.5];
   const mix = (a, b, u) => a + (b - a) * u, soft = u => u * u * (3 - 2 * u), part = (a, b, v) => soft(Math.min(1, Math.max(0, (v - a) / (b - a)))), funnel = r => -5.2 * Math.pow(Math.max(0, 1 - r / WHIRL), 1.7) + .12;
   let go = null; const cs = { p: 0, d: 0, yaw: 0 }, from = [];
   /* from: where you are now. to: a function that gives the spot on your ship, because it moves with the waves. */

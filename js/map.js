@@ -19,12 +19,12 @@ const homeOf=r=>LANDS[1+r],arena=LANDS[0];
 const toWorld=(l,x,z)=>[l.x+x*l.S,l.z+z*l.S];
 /* Shore distance from the middle in direction a, in island units. rim() is 0 in the middle and about 1 at the shore. */
 const edge=(l,a)=>l.R0*(.88+.26*Kit.fbm(Math.cos(a)*1.5+l.k*9+4,Math.sin(a)*1.5+l.k*5+4));
-const SKY=8,VOLCANO=7,CONE={x:-2.95,z:-2.75,r:1.95},ARENA_Y=7,/* the round stage in the Arena */STAGE_R=4.2;
+const SKY=8,VOLCANO=7,CONE={x:-2.95,z:-2.75,r:1.95},ARENA_Y=7,/* the floor of the Arena, all of it stage */STAGE_R=7.5;
 /* How far the stage floor is raised or lowered at a spot. js/island/arena.js sets it, because the stage changes shape. */
 let stageLift=()=>0;
 /* Height in island units */
 function localHeight(l,x,z){const d=Math.hypot(x,z);if(d>l.R0*1.3)return-1.2;const r=d/edge(l,Math.atan2(z,x)),e=Kit.ease;if(r>1.15)return-1.2;
- if(l.kind=='arena')return r<.97?ARENA_Y+(d<STAGE_R?.35+stageLift(x,z):.35*(1-(Math.min(d,STAGE_R+.75)-STAGE_R)/.75)):-1.2;
+ if(l.kind=='arena')return r<.97?ARENA_Y+(d<STAGE_R?stageLift(x,z):0):-1.2;
  let y=-1.2+1.32*(1-e(.93,1.12,r))+.38*(1-e(.76,.84,r));if(l.kind!='home')return y;
  const h=Math.hypot((x+.3)*.95,z+1.6),hill=1-e(2.25,2.7,h),ramp=(1-Math.min(1,Math.max(0,(h-2.05)/1.7)))*(1-e(.34,.6,Math.abs(x-.4)));
  if(l.i==SKY)return r<.97?1.9+.62*Math.max(hill,ramp):-1.2;

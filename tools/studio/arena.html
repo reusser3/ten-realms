@@ -27,7 +27,7 @@ textarea{width:100%;min-height:84px;font-size:16px;border:0;border-radius:12px;p
 @media(min-width:900px){body{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100vh;overflow:hidden}#stage{height:100vh}#side{height:100vh;overflow:auto}}
 </style>
 <main id="stage"><canvas id="c" aria-label="The Arena in 3D. Drag to turn, scroll or pinch to zoom."></canvas><h1 id="name">The Arena</h1>
-<div id="tools"><button id="bride">Ride up</button><button id="bwalk" aria-pressed="false">Walk inside</button><button id="bten" aria-pressed="true">10 players</button><button id="bspin" aria-pressed="false">Turn slowly</button></div>
+<div id="tools"><button id="bride">Ride up</button><button id="bwalk" aria-pressed="false">Walk inside</button><button id="bflip">Flip the floor</button><button id="bten" aria-pressed="true">10 players</button><button id="bspin" aria-pressed="false">Turn slowly</button></div>
 <div id="stick" hidden><i></i></div><div id="tip"></div><div id="wait" role="status"><span id="wtext">Building the temple…</span><div><i id="wbar"></i></div></div></main>
 <section id="side">
 <div><h2>Parts of the temple</h2><div class="set" id="parts"></div></div>
@@ -59,9 +59,9 @@ let shadeTex=null;function blob(w,h){shadeTex=shadeTex||Kit.canvas((x,n)=>{const
 const PARTS={
  whole:['Whole temple','The dark temple of the Leviathan, on a floating rock over a whirlpool.',[0,8.3,0],-.48,.32,36],
  ship:['From your ship','About what you see when you sail up to it. From here you leap into the whirlpool.',[0,6.5,0],0,.02,34],
- gate:['Gate','The way out. You run through it and leap down to your ship. Two clawed pillars, a black road, and the back of the Leviathan as the arch.',[0,9.4,10.5],.22,.06,11.5],
+ gate:['Gate','The way out. You run through it and leap down to your ship. You can also just walk off the edge. Two clawed pillars, a black road, and the back of the Leviathan as the arch.',[0,9.4,10.5],.22,.06,11.5],
  head:['Leviathan head','It looks down at the stage from the north side.',[0,10.6,-8.4],.42,-.04,8.5],
- floor:['Stage and floor','The round stage for every mini game. The tiles in the middle fly apart when someone rides up.',[0,7.2,0],0,.72,14],
+ floor:['Stage and floor','The whole floor is made of hexagons. For a mini game they flip over and become its ground. Tap Flip the floor to see it, with a few test shapes.',[0,7.1,0],0,.85,17],
  crowd:['Crowd and banners','Three steps of people, fire bowls, and a banner and a great fang for every realm.',[6.6,9,-5.2],-.9,.06,10.5],
  body:['Leviathan body','It lies on the wall all the way around, from the head to the tip of the tail.',[10.5,10.4,-2],1.0,.42,11],
  under:['Underside','Hanging rock and crystals, the shaft you ride up through, and the whirlpool.',[0,3.2,0],1.45,-.02,29]};
@@ -75,17 +75,18 @@ let db=null,data={},busy={},timers={},loaded=false;const status=s=>$('save').tex
 async function send(id){if(busy[id])return busy[id]=2;busy[id]=1;try{do{busy[id]=1;status('Saving…');await db.doc('arena/'+id).set(JSON.parse(JSON.stringify(data[id])))}while(busy[id]==2);status('Saved')}catch(e){status('Not saved. Check the connection, then change it again.')}busy[id]=0}
 function put(id,o){data[id]={...data[id],...o,t:Date.now()};marks();if(!db)return status('Notes cannot be saved in this view. Tell Claude in the chat instead.');clearTimeout(timers[id]);timers[id]=setTimeout(()=>send(id),500)}
 function marks(){for(const b of document.querySelectorAll('.set button')){b.setAttribute('aria-pressed',b.dataset.id==at);b.className=data[b.dataset.id]?.v||''}for(const v of['good','change'])$(v).setAttribute('aria-pressed',data[at]?.v==v)}
-function panel(){const o=items[at];$('nname').textContent=o.n;$('nabout').textContent=o.d;$('text').value=data[at]?.note||'';$('text').disabled=$('good').disabled=$('change').disabled=$('ideas').disabled=!loaded;$('bride').textContent=Lift.on?'Skip':walk?'Jump off':'Ride up';$('bwalk').hidden=Lift.on;$('name').textContent=Lift.on?Lift.now.up?'Whirlpool ride':'Jumping off':walk?'Walking inside':o.n;$('bwalk').setAttribute('aria-pressed',walk);$('bwalk').textContent=walk?'Stop walking':'Walk inside';$('bspin').hidden=walk||Lift.on;$('bten').setAttribute('aria-pressed',ten);$('bspin').setAttribute('aria-pressed',spin);
+function panel(){const o=items[at];$('nname').textContent=o.n;$('nabout').textContent=o.d;$('text').value=data[at]?.note||'';$('text').disabled=$('good').disabled=$('change').disabled=$('ideas').disabled=!loaded;$('bride').textContent=Lift.on?'Skip':walk?'Jump off':'Ride up';$('bwalk').hidden=$('bflip').hidden=Lift.on;$('name').textContent=Lift.on?Lift.now.up?'Whirlpool ride':'Jumping off':walk?'Walking inside':o.n;$('bwalk').setAttribute('aria-pressed',walk);$('bwalk').textContent=walk?'Stop walking':'Walk inside';$('bspin').hidden=walk||Lift.on;$('bten').setAttribute('aria-pressed',ten);$('bspin').setAttribute('aria-pressed',spin);
  $('tip').hidden=Lift.on;$('tip').textContent=walk?coarse?'Left thumb walks, right thumb looks around':'W A S D to walk, drag to look around':coarse?'Drag to turn, pinch to zoom, two fingers to move':'Drag to turn, scroll to zoom, right drag to move';marks()}
 function look(v){const w=()=>innerWidth/innerHeight<.8||$('stage').clientWidth/$('stage').clientHeight<1.05?1.3:1;goal.t.set(...v[2]);goal.yaw=orbit.yaw+Math.atan2(Math.sin(v[3]-orbit.yaw),Math.cos(v[3]-orbit.yaw));goal.tilt=v[4];goal.d=v[5]*w();if(calm){orbit.t.copy(goal.t);Object.assign(orbit,{yaw:goal.yaw,tilt:goal.tilt,d:goal.d})}}
 function pick(id){if(Lift.on)return;at=id;document.querySelector(`[data-id="${id}"]`).scrollIntoView({block:'nearest',inline:'center',behavior:calm?'auto':'smooth'});const o=items[id];if(walk)setWalk(false);look(o.v);panel()}
 /* The ride, with the same code as in the game. The ship waits at the edge of the whirlpool. */
 const SHIP={x:4.6,z:21.1,a:-1.36},onShip=()=>{const h=ship.userData.size.helm;ship.updateMatrixWorld();const v=ship.localToWorld(new T.Vector3(...h));return{x:v.x,y:v.y,z:v.z}};
-function rideNow(){if(Lift.on)return Lift.skip();const b=Math.atan2(SHIP.z,SHIP.x);if(walk){eye.yaw=me3.yaw;Lift.start(false,{x:me3.x,y:ground(me3.x,me3.z),z:me3.z,a:me3.a},b,onShip,()=>{setWalk(false);at='part-ship';look(PARTS.ship)});}else{Lift.start(true,{...onShip(),a:0},b,onShip,()=>{setWalk(true);Object.assign(me3,{x:0,z:0,a:Math.PI,yaw:0,pitch:.3});panel()})}stick.x=stick.y=0;panel()}
+function flip(){const k=Object.keys(Colosseum.SHAPES),s=k[(k.indexOf(Colosseum.now)+1)%k.length];Colosseum.stage(s);if(!walk&&at!='part-floor')pick('part-floor');clearTimeout(flip.t);$('tip').textContent=Colosseum.SHAPES[s].n;flip.t=setTimeout(panel,3500)}
+function rideNow(){if(Lift.on)return Lift.skip();Colosseum.stage('temple');const b=Math.atan2(SHIP.z,SHIP.x);if(walk){eye.yaw=me3.yaw;Lift.start(false,{x:me3.x,y:ground(me3.x,me3.z),z:me3.z,a:me3.a},b,onShip,()=>{setWalk(false);at='part-ship';look(PARTS.ship)});}else{Lift.start(true,{...onShip(),a:0},b,onShip,()=>{setWalk(true);Object.assign(me3,{x:0,z:0,a:Math.PI,yaw:0,pitch:.3});panel()})}stick.x=stick.y=0;panel()}
 function setWalk(v){walk=v;stick.x=stick.y=0;stick.id=null;$('stick').hidden=true;if(v){Object.assign(me3,{x:0,z:10.4,a:Math.PI,yaw:0,pitch:.2,y:null})}panel()}
 for(const id in items){const b=el('button');b.dataset.id=id;b.append(el('i'),items[id].n);b.onclick=()=>pick(id);$('parts').append(b)}
 $('good').onclick=()=>put(at,{v:data[at]?.v=='good'?null:'good'});$('change').onclick=()=>{put(at,{v:data[at]?.v=='change'?null:'change'});if(data[at].v)$('text').focus({preventScroll:true})};$('text').oninput=()=>put(at,{note:$('text').value,...($('text').value.trim()&&!data[at]?.v?{v:'change'}:{})});$('ideas').oninput=()=>put('ideas',{note:$('ideas').value});
-$('bride').onclick=rideNow;$('bwalk').onclick=()=>setWalk(!walk);$('bten').onclick=()=>{ten=!ten;panel()};$('bspin').onclick=()=>{spin=!spin;panel()};
+$('bride').onclick=rideNow;$('bflip').onclick=flip;$('bwalk').onclick=()=>setWalk(!walk);$('bten').onclick=()=>{ten=!ten;panel()};$('bspin').onclick=()=>{spin=!spin;panel()};
 
 /* Touch, mouse and keys */
 const cv=$('c'),ptr={};let gap=0,mid=null;
@@ -110,7 +111,7 @@ let sharp=Math.min(2,devicePixelRatio||1);function fit(){const s=$('stage');R.se
 function swing(g,on,t,i){const w=on?Math.sin(t*13)*.75:0,u=g.userData;u.L[0].rotation.x=w;u.L[1].rotation.x=-w;u.A[0].rotation.x=-w*.7;u.A[1].rotation.x=on?w*.7:i!=null&&!calm&&Math.sin(t*.7+i*1.9)>.75?-2.6+Math.sin(t*12)*.25:0}
 function step(dt){let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+stick.x,z=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+stick.y;const n=Math.hypot(x,z),p=me3;if(n<.08)return false;const c=Math.cos(p.yaw),s=Math.sin(p.yaw),dx=(x*c+z*s)/n,dz=(z*c-x*s)/n,v=.78*Math.min(1,Math.max(.35,n))*dt,ox=p.x,oz=p.z,g0=ground(ox,oz),ok=(a,b)=>{const h=ground(a,b);return h>.03&&Math.abs(h-g0)<.02+3.2*Math.hypot(a-ox,b-oz)};
  for(const[a,b]of[[ox+dx*v,oz+dz*v],[ox+dx*v,oz],[ox,oz+dz*v]]){let q=a,w=b;for(let k=0;k<2;k++)for(const o of arena.solid){const e=q-o[0],f=w-o[1],d=Math.hypot(e,f),r=o[2]+.05;if(d<r&&d>0){q=o[0]+e/d*r;w=o[1]+f/d*r}}if(ok(q,w)){p.x=q;p.z=w;break}}
- p.a+=Math.atan2(Math.sin(Math.atan2(dx,dz)-p.a),Math.cos(Math.atan2(dx,dz)-p.a))*Math.min(1,dt*11);const went=Math.hypot(p.x-ox,p.z-oz)>v*.2;if(went&&!Object.keys(ptr).some(i=>+i!==stick.id)){const o=Math.atan2(Math.sin(p.a+Math.PI-p.yaw),Math.cos(p.a+Math.PI-p.yaw));if(Math.abs(o)<2.5)p.yaw+=o*Math.min(1,dt*1.1)}return went}
+ if(dz>0&&p.z>12.3&&dz>Math.abs(dx)*.5){rideNow();return false}p.a+=Math.atan2(Math.sin(Math.atan2(dx,dz)-p.a),Math.cos(Math.atan2(dx,dz)-p.a))*Math.min(1,dt*11);const went=Math.hypot(p.x-ox,p.z-oz)>v*.2;if(went&&!Object.keys(ptr).some(i=>+i!==stick.id)){const o=Math.atan2(Math.sin(p.a+Math.PI-p.yaw),Math.cos(p.a+Math.PI-p.yaw));if(Math.abs(o)<2.5)p.yaw+=o*Math.min(1,dt*1.1)}return went}
 let last=0,sum=0,count=0;
 function draw(ms){requestAnimationFrame(draw);const t=ms/1000,real=t-last,dt=Math.min(.1,real||0),k=Math.min(1,dt*6);last=t;Kit.time.value=calm?0:t;
  crew.forEach((q,i)=>{const a=i/10*TAU+.3,x=Math.cos(a)*2.75,z=Math.sin(a)*2.75,y=ground(x,z);q.g.visible=q.s.visible=ten;q.g.position.set(x,y,z);q.g.rotation.y=Math.atan2(-x,-z);q.s.position.set(x,y+.012,z);swing(q.g,false,t,i)});

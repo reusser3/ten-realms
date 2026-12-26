@@ -3,7 +3,7 @@
 const Quest = (() => {
   const touch = matchMedia('(pointer:coarse)').matches, plot = i => { const l = homeOf(me); return toWorld(l, PLOTS[i].x, PLOTS[i].z + PLOTS[i].r * .6); }, dock = () => { const l = homeOf(me); return toWorld(l, DOCK.x, 6.2); }, wild = i => { const l = LANDS.find(l => l.kind == 'wild' && l.i == i); return l; };
   /* On the way to a place over the sea. On foot, first back to the ship. */
-  const viaShip = p => aboard ? p : on() == homeOf(me) ? dock() : on() == arena ? [0, 11.5] : [boat.x, boat.z];
+  const viaShip = p => aboard ? p : on() == homeOf(me) ? dock() : on() == arena ? [0, 12.2] : [boat.x, boat.z];
   const hall = () => Realms.HALL[me], on = () => pos.x > 500 ? null : nearLand(pos.x, pos.z).l, have = i => my.res[i] + my.hold[i], tree = i => { const l = wild(i), t = tiles.filter(t => t.land == l && t.rest < Date.now()).sort((a, b) => Math.hypot(a.x - pos.x, a.z - pos.z) - Math.hypot(b.x - pos.x, b.z - pos.z))[0]; return on() == l && !aboard && t ? [t.x, t.z] : viaShip(berth(l)); };
   const homeward = () => viaShip(berth(homeOf(me))), seen = { walk: 0, look: 0 };
   /* Where to get what is still missing for a price */
@@ -11,7 +11,7 @@ const Quest = (() => {
   const free = () => [4, 3, 2, 5, 1, 6, 7].find(j => plotOpen(my, j) && !my.plots[j]), shop = () => +Object.keys(my.plots).find(j => my.plots[j].t == 'market') || 0;
   /* With no free spot left, the hall has to grow first */
   const forMarket = () => { const h = my.plots[0]?.l || 0; return free() || h > 2 ? fetch0(BUILD.market.c[0], 'a market') : fetch0(BUILD.hall.c[h], hall() + ' level ' + (h + 1)); };
-  const arenaGo = () => on() == arena && !aboard ? [0, STAGE_R - 1] : viaShip(berth(arena));
+  const arenaGo = () => on() == arena && !aboard ? [0, 1.6] : viaShip(berth(arena));
   const S = [
     { t: () => touch ? 'Slide your left thumb on the screen to walk.' : 'Walk with W A S D or the arrow keys.', at: () => null, ok: () => seen.walk > 1.6 },
     { t: () => touch ? 'Slide your right thumb to look around.' : 'Drag with the mouse to look around.', at: () => null, ok: () => seen.look > 160 },
