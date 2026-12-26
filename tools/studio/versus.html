@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ten Realms: 50 mini games</title>
+<meta name="claude:search" content="A playable 3D test page with the 50 player vs henchman mini games of the family game Ten Realms, on the temple Arena stage. Pick a game from a list by realm, choose easy, normal or hard, add extra dangers, then play with a thumb stick or keys, or press Watch to see computer players do it. Dark temple with hexagon tiles, a menu of fifty games and star ratings. An arcade or party game collection.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap">
+<style>
+/* The Arena fills the screen. A card over it to choose and start a game, thin labels while playing. Same colors as the buttons in the game. */
+:root{--deep:#083e52;--night:#0c1c2b;--go:#d93a22;--gold:#ffc83d;--paper:#fffaf0;--brown:#2a1710}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:#101a30;color:#fff;font:700 16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:800 15px/1.15 Nunito,system-ui,sans-serif;color:#fff;min-height:44px;border:0;border-radius:12px;padding:8px 13px;background:#083e52ee;cursor:pointer;touch-action:manipulation}
+button[aria-pressed=true]{background:var(--gold);color:#3a2205}:focus-visible{outline:3px solid #fff;outline-offset:2px}h1,h2,h3{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.08;margin:0}p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#stage{position:fixed;inset:0;overflow:hidden}#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#top{position:absolute;left:0;right:0;top:0;padding:8px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:start;pointer-events:none}#top button{pointer-events:auto}
+#hud{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}#hud span{background:#083e52d9;border-radius:9px;padding:4px 9px;font-size:14px;font-variant-numeric:tabular-nums}#hud .time{background:#fff;color:#12303b}#hud .heart{color:#ff8a7a;letter-spacing:1px}#hud .fire{background:var(--gold);color:#3a2205}
+#ban{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;width:min(560px,92vw);text-shadow:0 3px 0 #0009,0 0 22px #000a}#ban b{display:block;font:400 clamp(38px,9vw,64px)/1 "Lilita One",Nunito,sans-serif;color:var(--gold)}#ban span{font-size:clamp(17px,4.2vw,22px)}#ban.last b{color:#ff6a4d}
+#say{position:absolute;left:0;top:0;width:max-content;max-width:min(260px,68vw);background:var(--paper);color:var(--brown);padding:7px 12px;border-radius:15px;text-align:center;pointer-events:none;font-size:15px}#say::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--paper);border-bottom:0}
+#cue{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);font:400 clamp(18px,4.6vw,26px)/1.1 "Lilita One",Nunito,sans-serif;background:var(--go);border-radius:13px;padding:7px 16px;text-align:center;pointer-events:none;max-width:92vw}#cue.good{background:#23764a}
+#pad{position:absolute;right:16px;bottom:20px;display:flex;gap:12px;align-items:end}#pad button{width:78px;height:78px;border-radius:50%;font:400 26px/1 "Lilita One",Nunito,sans-serif;background:#d93a22d9;touch-action:none}#pad #pb{width:62px;height:62px;background:#083e52d9;font-size:21px}#pad button.on{transform:scale(.92);filter:brightness(1.3)}
+#stick{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;background:#0003;border:3px solid #fff8;pointer-events:none}#stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#fffc}
+#bar{position:absolute;left:0;right:0;bottom:0;height:7px;background:#0008}#bar i{display:block;height:100%;width:0;background:var(--gold)}#bar b{position:absolute;top:0;bottom:0;width:3px;background:#fff}
+.card{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(560px,calc(100% - 20px));max-height:calc(100% - 70px);overflow:auto;background:var(--paper);color:var(--brown);border-radius:20px;padding:15px 17px;display:grid;gap:10px;user-select:text;-webkit-user-select:text}
+.card h2{font-size:clamp(25px,6.4vw,34px)}.card .row{display:flex;flex-wrap:wrap;gap:7px}.card button{background:#e9dcc3;color:var(--brown)}.card button[aria-pressed=true]{background:var(--deep);color:#fff}.card .go{background:var(--go);color:#fff;flex:1;font-size:18px;min-height:52px}.card .alt{background:var(--deep);color:#fff;flex:1;font-size:18px;min-height:52px}
+.card .sub{font-size:15px;color:#7a5230}.card ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:15px}.card li b{color:#b32d18}
+#stars{font-size:46px;line-height:1;letter-spacing:4px;color:#e0a31a}#stars i{font-style:normal;color:#dccdb0}
+#menu{position:absolute;inset:0;background:var(--night);overflow:auto;padding:14px max(14px,calc((100% - 1160px)/2)) 40px}#menu header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}#menu h1{font-size:clamp(26px,6vw,40px)}#menu header p{font-size:15px;color:#b9d3dc}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px 22px}#list h3{font-size:20px;margin:0 0 7px;display:flex;align-items:center;gap:9px}#list h3 i{width:16px;height:16px;border-radius:5px}#list button{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;margin-bottom:5px;background:#17344a;font-size:16px}#list button:hover{background:#1f4460}#list button span{color:#8fb1c2;font-variant-numeric:tabular-nums}#list small{font-size:14px;color:#ffd984;white-space:nowrap}
+#wait{position:absolute;inset:0;display:grid;place-content:center;gap:10px;text-align:center;background:#101a30;font-size:17px;padding:20px}#wait div{width:min(260px,70vw);height:12px;border-radius:6px;background:#fff3;overflow:hidden}#wait i{display:block;height:100%;width:0;background:#35d6f0}
+</style></head><body>
+<main id="stage"><canvas id="c" aria-label="The Arena in 3D"></canvas>
+<div id="say" hidden></div><div id="ban" hidden><b></b><span></span></div><div id="cue" hidden></div>
+<div id="play" hidden><div id="stick" hidden><i></i></div><div id="pad"><button id="pb" aria-label="Button B">B</button><button id="pa" aria-label="Button A">A</button></div><div id="bar" aria-hidden="true"><i></i><b style="left:45%"></b></div></div>
+<div id="top"><button id="bmenu">Games</button><div id="hud"></div><div style="display:grid;gap:6px"><button id="bstop" hidden>Pause</button><button id="bcam" hidden>View</button></div></div>
+<section class="card" id="intro" hidden><div><p class="sub" id="ino"></p><h2 id="iname"></h2></div><p id="ihow"></p><ul><li><b>Controls:</b> <span id="ikeys"></span></li><li><b>Halfway:</b> <span id="itwist"></span></li><li><b>On hard:</b> <span id="ihard"></span></li></ul>
+<div class="row" id="lv" role="group" aria-label="Level"><button>Easy</button><button>Normal</button><button>Hard</button></div><div class="row" id="cu" role="group" aria-label="Extra danger"></div><p class="sub" id="cutext"></p><div class="row"><button class="go" id="gplay">Play</button><button class="alt" id="gwatch">Watch</button></div></section>
+<section class="card" id="end" role="status" hidden><p class="sub" id="ewho"></p><h2 id="etitle"></h2><div id="stars"></div><p id="etext"></p><p class="sub" id="epay"></p><div class="row"><button class="go" id="eagain">Again</button><button class="alt" id="enext">Next game</button><button id="eback">All games</button></div></section>
+<section id="menu" hidden><header><div><h1>50 mini games</h1><p id="mcount"></p></div><button id="mclose" hidden>Back</button></header><div id="list"></div></section>
+<div id="wait" role="status"><span id="wtext">Building the Arena…</span><div><i id="wbar"></i></div></div></main>
+<script>
+/* The packed models travel as text files here (name.json holding name.bin), and the game code asks for .bin. */
+{const real=window.fetch.bind(window);window.fetch=(u,o)=>{const m=typeof u=='string'&&u.match(/(?:^|\/)(assets\/[\w\/-]+)\.bin/);return m?real(m[1]+'.bin.json').then(async r=>{if(!r.ok)return r;const s=atob((await r.json()).b),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new Response(b.buffer)}):real(u,o)}}
+</script>
+<script src="vendor/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/island/kit.js"></script>
+<script src="js/map.js"></script>
+<script src="js/island/people.js"></script>
+<script src="js/island/realms.js"></script>
+<script src="js/island/setting.js"></script>
+<script src="js/island/arena.js"></script>
+<script src="js/world.js"></script>
+<script src="js/henchmen/henchmen.js"></script>
+<script>
+/* What the arena code expects from the rest of the game */
+const pos={x:0,z:3},players={},me=-1,my={wins:0},far=false,view='play';
+const toast=()=>{},flat=g=>{g.traverse(o=>o.castShadow=false);return g};
+let shadeTex=null;function blob(w,h){shadeTex=shadeTex||Kit.canvas((x,n)=>{const g=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);g.addColorStop(0,'#000a');g.addColorStop(.6,'#0006');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,n,n)},64,64);const m=new T.Mesh(new T.PlaneGeometry(w,h).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:shadeTex,transparent:true,depthWrite:false}));m.renderOrder=2;scene.add(m);return m}
+</script>
+<script src="js/minigames/versus/engine.js"></script>
+<script src="js/minigames/versus/mushroom.js"></script><script src="js/minigames/versus/greek.js"></script><script src="js/minigames/versus/china.js"></script><script src="js/minigames/versus/jungle.js"></script><script src="js/minigames/versus/desert.js"></script>
+<script src="js/minigames/versus/viking.js"></script><script src="js/minigames/versus/pirate.js"></script><script src="js/minigames/versus/volcano.js"></script><script src="js/minigames/versus/sky.js"></script><script src="js/minigames/versus/sea.js"></script>
+<script src="js/minigames/versus/stage.js"></script>
+<script src="versus-page.js"></script>
+</body></html>
