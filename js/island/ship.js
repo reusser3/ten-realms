@@ -21,10 +21,10 @@ const Ships = (() => {
     const want = (lv, name, d) => (shapes[name] ? Promise.resolve(shapes[name]) : get(name).then(b => shapes[name] = shapes[name] || shape(s, d, b))).then(q => { if (level >= lv) return; level = lv; if (mesh) g.remove(mesh); mesh = new T.Mesh(q, mat); mesh.castShadow = !!then; mesh.receiveShadow = true; g.add(mesh); then && then(); }).catch(() => {});
     want(1, n + '-s', s.l); if (fine) want(2, n, s.b); const [x0, x1, w, wide, h] = s.box; g.userData.size = { L: x1 - x0, mid: (x0 + x1) / 2, W: w * 2, wide, h, helm: s.helm.slice(0, 3).map(q => q * s.size), crew: s.helm[3] * s.size }; return g;
   }
-  return { async load() { await load(); ['mushroom', 'greek', 'china', 'jungle', 'desert', 'viking', 'pirate', 'volcano', 'sky', 'sea'].forEach((k, i) => data.realms[i].key = k); }, COST, TIER, STATS, half: n => (Math.floor(n) || (n % 1 ? '' : '0')) + (n % 1 ? '½' : ''), list, one, tier, clean, owned, cleanDmg, make, size: (r, id) => one(r, id).box, stats: (r, id) => one(r, id).stats };
+  return { async load() { await load(); ['mushroom', 'greek', 'china', 'jungle', 'desert', 'viking', 'pirate', 'volcano', 'sky', 'sea'].forEach((k, i) => data.realms[i].key = k); }, COST, TIER, STATS, half: n => { const q = ['', '¼', '½', '¾'][Math.round(n % 1 * 4) % 4]; return (Math.floor(n) || (q ? '' : '0')) + q; }, list, one, tier, clean, owned, cleanDmg, make, size: (r, id) => one(r, id).box, stats: (r, id) => one(r, id).stats };
 })();
 /* The strengths of the ship you sail now, from 1 to 10 */
 const myShip = () => Ships.one(me, my.ship), tough = () => myShip().stats[0], swift = () => myShip().stats[1], roomy = () => myShip().stats[2], guns = () => myShip().stats[3];
-/* How many hits a ship can take, how hard it rams, and what a repair costs */
-const heartsOf = t => 3 + Math.floor(t / 2), ramPower = t => .8 + .17 * t, hurtNow = () => Math.min(heartsOf(tough()), num(my.dmg[my.ship]));
+/* How many hits a ship can take, how hard it rams (the strongest ship sinks a free one in 4 or 5 rams), and what a repair costs */
+const heartsOf = t => 3 + Math.floor(t / 2), ramPower = t => .42 + .033 * t, hurtNow = () => Math.min(heartsOf(tough()), num(my.dmg[my.ship]));
 const repairCost = () => { const n = hurtNow(), k = Ships.tier(me, my.ship); return { wood: Math.ceil(n * (1 + k * .5)), money: Math.ceil(n * (2 + 2 * k)) }; };
