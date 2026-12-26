@@ -11,12 +11,12 @@
 - The world never ends. Track wins, rank and best scores.
 - Player battles are agreed duels, where the loser gives up some resources. The one exception is knocking into ships at sea.
 - The main enemy is the Leviathan, a huge black deep sea horror. Everyone fights it together now and then; solo players can fight its henchmen.
-- There are no seasons. There is day and night instead (see below; the seasons still in the code go away in the next big update).
+- There are no seasons. Every hour has 50 minutes of day and then 10 minutes of night, at the same moment for everyone.
 
 ## The world now
 - A big sea with the Arena in the middle: a floating island over a whirlpool, built inside a sea monster skeleton. It is the main event and must stand out.
-- Three rings around it: five gathering islands, ten home islands, five far gathering islands. Every island is walked in 3rd person; a home island takes about 30 seconds to cross.
-- Timber, Quarry and Farm island are open from the start. Storms cover the others until you have enough building levels (`NEEDS` and `FAR_NEEDS` in `js/map.js`). Building spots open with the level of the great hall (`PLOT_NEEDS`), and a building cannot be a higher level than the hall.
+- Three rings around it: five gathering islands, ten home islands, five far gathering islands. Every island is walked in 3rd person; a home island takes about 25 seconds to cross when you run.
+- Timber, Quarry and Farm island are open from the start. Storms cover the others until you have enough building levels (`NEEDS` and `FAR_NEEDS` in `js/map.js`). A home island has 11 building spots along its roads (`PLOTS`, `ROADS`), plus the hill. They open with the level of the great hall (`PLOT_NEEDS`), and a building cannot be a higher level than the hall.
 - The ten realms: Mushroom forest, Greek and Roman, Chinese temple, Jungle, Desert, Viking, Pirate cove, Volcano forge, Sky islands, Undersea. Each has its own buildings, plants, rooms, ship and costumes.
 - Characters are beans, sculpted in `tools/studio`. Every realm has five: a free starter and four costumes for 100, 250, 600 and 1,500 credits. A costume can only be worn by players of its own realm. More costumes will come later.
 - Players pick skin, hair, face and clothing colors at the start. The market of a realm shows its costumes on stands and sells them. The closet in the great hall holds the costumes a player owns, and is where they change.
@@ -31,20 +31,18 @@
 - Damage to a ship stays until it is repaired at the own dock, for timber and credits. A ship that runs out of health sends its player home with half of the cargo lost and the ship patched up halfway.
 - Ships can knock into each other (`bump` in `js/player.js`). Only when both players are on board, and never close to a home island (`haven`). A tougher ship takes less damage and deals more. The one who rams says so (`ram`), and the one who is hit checks it (`Foes.rammed`).
 - Money is called credits. A player's level is called rank.
-- Crates and target rafts are separate for every player.
+- Crates, target rafts and treasure chests are separate for every player. Every island hides one chest (`js/finds.js`): 5 credits, and 8 minutes later there is another one in a new place.
+- Buildings, plants and rooms are sculpted in `tools/studio`, with 3 levels for now. Every room has the shape of its building: a round hut is round inside, a longhouse is long under a pointed roof. Never the same box everywhere.
+- In the great hall of every realm a player can sit on the throne, sleep in the bed and change at the closet.
+- Sleeping heals a player. When everyone who is online lies in bed at night, it is morning for everyone (`js/day.js`). A game in the background does not count. Each of them stores the number of that night (`my.nt`), so people who come later see the morning too.
+- At night lamps and windows shine, and more henchmen come out. All henchmen pay double at night.
+- Running on land: hold Shift on a computer, or tap the Run button on a phone. Players never get tired.
 
 ## Decided, not built yet
-- All buildings get new sculpted shapes, made like the characters and ships (`build*.py`, `plants*.py` and `rooms*.py` in `tools/studio`). Each realm also gets its own plants and rocks, and rooms in the same style. There are 3 building levels for now, more will come later. Ethan looks at them in the studio first. They go into the game when all ten realms are done.
-- The plan, in this order: 1) sculpt the outsides of all ten realms, then the rooms; 2) put them into the game, make every island 2.5 times bigger at the same time, and add running; 3) weapons for every realm; 4) critters for every realm, designed in the studio; 5) training, and a purpose for every building.
-- Bigger islands: 2.5 times as wide, still well apart from each other. The extra space is for more building spots, places to explore and critters that roam around.
-- Running on land: hold Shift on a computer, and a button on phones. Players never get tired.
+- The plan, in this order: 1) weapons for every realm; 2) critters for every realm, designed in the studio; 3) food to eat and fishing; 4) training, and a purpose for every building.
 - Food changes from something you build with into something you eat to heal. Later it comes from critters (different in every realm, fight them and eat them) and from fishing. The farm island stays for now.
 - Buildings no longer cost food then. They cost the special goods of the realms instead, so players trade.
 - Every building has a purpose, as the market sells costumes and ships. The workshop is where weapons are bought and crafted. The training yard has real ways to train inside. Leave open floor for this in the rooms.
-- Every room has the shape of its building: a round hut is round inside, a longhouse is long under a pointed roof. Never the same box everywhere.
-- In the great hall of every realm a player can sit on the throne, sleep in the bed and change at the closet.
-- Day and night replace the seasons. Sleeping in the bed heals a player and turns night into day. Nights must be well apart: nobody should have to go home to bed all the time.
-- The next big update holds everything together: the new buildings, plants and rooms, bigger islands with more spots, running, the throne and the bed, and day and night.
 - One special good that only each realm makes, and trading. Big upgrades should need goods from other realms.
 - Agreed duels between players, and more mini games at the Arena.
 
@@ -60,28 +58,30 @@
 ## Where things are
 | File | What |
 |---|---|
-| `js/data.js` | Realms, costs, rewards text, season names |
-| `js/map.js` | Islands, ground height, docks, building plots, places to gather. No drawing |
+| `js/data.js` | Realms, costs, rewards text |
+| `js/map.js` | Islands, ground height, roads, docks, building plots, places to gather. No drawing |
 | `js/island/kit.js` | Shapes, free models, materials, and joining pieces so phones stay fast |
-| `js/island/realms.js` | Each realm's ground, plants and buildings |
-| `js/island/rooms.js` | The inside of buildings |
+| `js/island/realms.js` | Colors and names of each realm |
+| `js/island/homes.js` | Buildings, plants and rooms: loading, the sharp and light versions, and where you can walk in a room |
 | `js/island/ship.js` | Ships: loading, prices, strengths, and what damage and repairs cost |
 | `js/island/people.js` | Player characters: loading, looks, costumes and prices |
 | `js/island/arena.js` | The Arena and the whirlpool |
 | `js/island/beasts.js` | Shapes of the Leviathan and its henchmen |
 | `js/island/setting.js` | What surrounds the world: the wooden table or open ocean, and clouds on the map |
 | `js/state.js` | Player data and saving |
-| `js/world.js` | 3D scene, sea, seasons, labels |
+| `js/world.js` | 3D scene, islands, sea, labels, and what is drawn sharp or light (`detail`) |
+| `js/day.js` | Day and night, sleeping and the throne |
 | `js/view.js` | Camera, touch and keys, grass around your feet |
 | `js/player.js` | Walking, sailing, crates and targets |
 | `js/path.js` | Finds the way on foot around hills and houses |
 | `js/foes.js` | What the Leviathan and henchmen do |
+| `js/finds.js` | The treasure chests |
 | `js/quest.js` | The goals that teach the game, and the guide light |
 | `js/ui.js` | Buttons and panels |
 | `js/owner.js` | The Reset button, only on Ethan's devices, for testing |
 | `js/minigames/` | One file per mini game |
-| `assets/`, `tools/` | Packed models and the scripts that pack them. `assets/beans` is made by `tools/studio/pack.py` and `assets/ships` by `tools/studio/pack_ships.py`; never edit them by hand |
-| `tools/studio/` | How the characters and ships are sculpted, and the studio page where Ethan reviews designs |
+| `assets/`, `tools/` | Packed models and the scripts that pack them. `assets/beans` is made by `tools/studio/pack.py` `assets/ships` by `tools/studio/pack_ships.py` and `assets/homes` by `tools/studio/pack_homes.py`; never edit them by hand |
+| `tools/studio/` | How the characters, ships, buildings, plants and rooms are sculpted, and the studio page where Ethan reviews designs |
 | `js/net.js` | The only file that talks to Firebase |
 | `js/main.js` | Start screen and joining |
 
@@ -90,6 +90,9 @@
 - Islands are made in their own small units and scaled up by `l.S`. Use `toWorld(l, x, z)` to turn island units into world positions. People are half size outside (`CH`) and full size in rooms.
 - Build shapes inside `Kit.make(() => { ... })`. It joins them into one or two pieces. Avoid adding many separate meshes to the scene.
 - On the whole map (`far`), `mapK` goes to 1 and `scene.scale.y` makes everything taller. Divide by `scene.scale.y` when turning a world height back into a scene height.
+- Things that are close are drawn sharp and the rest light, so phones stay fast. A walk should stay around 600,000 triangles or less (`R.info.render.triangles`).
+- `rest` says if you sit or lie (`settle`, `getUp`). Others get `ps` (1 sits, 2 lies) and `py` (how high).
+- A color brighter than 1 in `Kit` (`['#ffcf6a', 1.7]`) is a lamp or fire and shines at night.
 - Shadows are drawn only when needed. Call `shade()` after changing something that stands still. Moving things use `flat()` and `blob()`.
 - Mini games open from the Arena with `lobby()`. They can use `panel`, `item`, `say`, `others`, `my`, `save` and `toast`, as `js/minigames/hex-rush.js` does.
 
