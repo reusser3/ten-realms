@@ -38,10 +38,10 @@
 - Crates, target rafts and treasure chests are separate for every player. Every island hides one chest (`js/finds.js`): 5 credits, and 8 minutes later there is another one in a new place.
 - Buildings, plants and rooms are sculpted in `tools/studio`, with 3 levels for now. Every room has the shape of its building: a round hut is round inside, a longhouse is long under a pointed roof. Never the same box everywhere.
 - In the great hall of every realm a player can sit on the throne, sleep in the bed and change at the closet.
-- Critters: three kinds in every realm (easy, medium, tough), on the player's own home island once the great hall stands, and more of them at night (`js/critters.js`). They belong to each player alone, like henchmen. They leave you in peace until you come close or hit them. Every attack shows a red circle or stripe first; step out of it, or be in the air when it goes off. A beaten critter comes back after 90 seconds.
+- Critters: three kinds in every realm (easy, medium, tough), on the player's own home island once the great hall stands, and more of them at night (`js/critters.js`). They belong to each player alone, like henchmen. They leave you in peace until you come close or hit them. Every attack shows a red circle or stripe first; step out of it, or be in the air when it goes off. A beaten critter comes back after 5 minutes.
 - A critter gives its food and 1, 2 or 3 of the special good of the realm (`GOODS` in `js/data.js`). Buildings cost that good where they used to cost food: it is number 2 in `my.res`. Players only get the good of their own realm for now.
 - Food is for eating (`js/food.js`). `my.food` counts it, by critter id or `bread`. Easy food gives 2 health, medium 4, tough 6, bread 1. Wheat of the Farm island becomes bread when it is unloaded at home.
-- Health on foot is `my.hl`, 6 at most. Food and sleep bring it back; by itself it only grows by one every 45 seconds. The hull of a ship is separate.
+- Health on foot is `my.hl`, 6 at most, shown as hearts (`Food.hearts`). Food and sleep bring it back; by itself it only grows by one every 45 seconds. The hull of a ship is separate.
 - Sleeping heals a player. When everyone who is online lies in bed at night, it is morning for everyone (`js/day.js`). A game in the background does not count. Each of them stores the number of that night (`my.nt`), so people who come later see the morning too.
 - At night lamps and windows shine, and more henchmen come out. All henchmen pay double at night.
 - Running on land: hold Shift on a computer, or tap the Run button on a phone. Players never get tired. Jumping: space bar, or the Jump button (`hop` in `js/player.js`; others get `j`). You can jump onto anything low enough and stand on it: small mushrooms, stones, tables, beds (`js/tops.js`; others get `e`, how high you stand above the ground).
@@ -58,6 +58,7 @@
 - Not ready to build: cooking, daily quests, treasure maps and shipwrecks.
 - Every building has a purpose, as the market sells costumes and ships. The training yard still needs real ways to train. Leave open floor for this in the rooms.
 - Big upgrades should need goods from other realms once players can trade.
+- The names of the ten special goods are approved. Their 3D shapes are in the studio (`tools/studio/goods.py`), waiting for Ethan, and go into the game with trading.
 - When a mini game starts, the great fangs (the bones around the outside of the Arena) make a dome. Once it is closed, the dome turns into clear hexagons, and then changes into the environment of that mini game, while the tiles of the floor flip over and become its ground. Ethan's idea; build it together with the mini games.
 - Agreed duels between players, and more mini games at the Arena. Mini games against foes (`npc`) get their own 50 henchmen, five for each realm. Those are other ones than the four henchmen in the world (pirates, anglerfish, sirens, crabs).
 
