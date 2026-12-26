@@ -4,6 +4,7 @@ from types import SimpleNamespace as NS
 from skimage.measure import marching_cubes
 import fast_simplification as fs
 A=lambda *a:np.array(a,float)
+LIGHT=1.   # how much detail to keep: 1 is everything, .15 is for phones (pack_critters.py sets it). Colors are cut after this, so their edges stay sharp.
 def rot(r):
     if r is None:return None
     x,y,z=np.radians(r);cx,sx,cy,sy,cz,sz=np.cos(x),np.sin(x),np.cos(y),np.sin(y),np.cos(z),np.sin(z)
@@ -88,7 +89,7 @@ class Pet:
             for z in L:
                 if z.m:lo[0]=min(lo[0],-z.hi[0]);hi[0]=max(hi[0],z.hi[0])
             lo-=hh*2.5;hi+=hh*2.5;ax=[np.arange(a,b+hh,hh,dtype=np.float32) for a,b in zip(lo,hi)];G=np.stack(np.meshgrid(*ax,indexing='ij'),-1);F=np.concatenate([s.field(G[i:i+24],g) for i in range(0,len(G),24)])
-            v,f,_,_=marching_cubes(F,0,spacing=(hh,)*3);v=v+lo;v,f=fs.simplify(v.astype(np.float32),f.astype(np.int32),1-keep if g=='skin' else .5,agg=2);v=v.astype(float)
+            v,f,_,_=marching_cubes(F,0,spacing=(hh,)*3);v=v+lo;v,f=fs.simplify(v.astype(np.float32),f.astype(np.int32),1-keep*LIGHT if g=='skin' else 1-.5*min(1,LIGHT*1.25),agg=2 if LIGHT==1 else 5);v=v.astype(float)
             t=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]);n=s.norm(v,g)
             if (t*n[f[:,0]]).sum()<0:f=f[:,::-1]
             cols=list(dict.fromkeys(z.col for z in L));lab=np.zeros(len(f),int)
@@ -119,7 +120,7 @@ class Pet:
             def f(c,r,col,n,tilt=0):
                 n=n/np.linalg.norm(n);x=np.cross(A(0,1,0),n);x=x/np.linalg.norm(x) if np.linalg.norm(x)>.05 else A(1,0,0);u=np.cross(n,x)
                 if tilt:a=np.radians(tilt);x,u=x*np.cos(a)+u*np.sin(a),u*np.cos(a)-x*np.sin(a)
-                a=max(r[:2]);M=22 if a>.03 else 14;K=8 if a>.03 else 6;T=np.linspace(0,np.pi*.72,K);ph=np.arange(M)*2*np.pi/M;S=np.array([[np.sin(t)*np.cos(q),np.sin(t)*np.sin(q),np.cos(t)] for t in T for q in ph]);B=np.c_[x,u,n].T
+                a=max(r[:2]);q=min(1,LIGHT**.42);M=max(7 if a>.03 else 5,round((22 if a>.03 else 14)*q));K=max(4 if a>.03 else 3,round((8 if a>.03 else 6)*q));T=np.linspace(0,np.pi*.72,K);ph=np.arange(M)*2*np.pi/M;S=np.array([[np.sin(t)*np.cos(q),np.sin(t)*np.sin(q),np.cos(t)] for t in T for q in ph]);B=np.c_[x,u,n].T
                 N=S/A(*r);N/=np.linalg.norm(N,axis=1,keepdims=True);I=[]
                 for i in range(K-1):
                     for j in range(M):z,w=i*M+j,i*M+(j+1)%M;I+=[[z,z+M,w],[w,z+M,w+M]]

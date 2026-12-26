@@ -4,7 +4,7 @@
 const Arms = (() => {
   const T = THREE, DIR = 'assets/weapons/', PI = Math.PI, files = {}, shapes = {}, SIZE = .6, BRIGHT = { Glow: 1.5, GlowB: 1.4, GlowO: 1.4, Lava: 1.35, Fire: 1.3, Bolt: 1.2 };
   const COST = [0, 150, 400, 1000, 2500], TIER = ['Starter', 'Common', 'Rare', 'Epic', 'Legendary'], STATS = ['Power', 'Speed', 'Reach'], idOk = i => typeof i == 'string' && /^[a-z0-9_]{2,14}$/.test(i);
-  /* What welding takes besides credits. Order: timber, stone, food, crystal, iron, Leviathan scales. Close up needs more stone and iron, far away more timber and crystal. */
+  /* What welding takes besides credits. Order: timber, stone, special good, crystal, iron, Leviathan scales. Close up needs more stone and iron, far away more timber and crystal. */
   const NEED = [[null, [2, 6, 0, 0, 0, 0], [4, 8, 0, 0, 3, 0], [6, 12, 0, 4, 6, 0], [8, 14, 0, 8, 10, 2]], [null, [6, 2, 0, 0, 0, 0], [8, 4, 0, 3, 0, 0], [12, 6, 0, 6, 4, 0], [14, 8, 0, 10, 8, 2]]];
   let data = null; async function load() { data = await fetch(DIR + 'index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error('weapons'); return r.json(); }); }
   function get(n) { if (files[n]) return files[n]; const go = k => fetch(DIR + n + '.bin?v=' + data.v).then(r => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }).catch(e => { if (k > 3) { delete files[n]; throw e; } return new Promise(r => setTimeout(r, 1500 * k)).then(() => go(k + 1)); }); return files[n] = go(1); }
