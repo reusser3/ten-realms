@@ -88,7 +88,7 @@ class Pet:
             for z in L:
                 if z.m:lo[0]=min(lo[0],-z.hi[0]);hi[0]=max(hi[0],z.hi[0])
             lo-=hh*2.5;hi+=hh*2.5;ax=[np.arange(a,b+hh,hh,dtype=np.float32) for a,b in zip(lo,hi)];G=np.stack(np.meshgrid(*ax,indexing='ij'),-1);F=np.concatenate([s.field(G[i:i+24],g) for i in range(0,len(G),24)])
-            v,f,_,_=marching_cubes(F,0,spacing=(hh,)*3);v=v+lo;v,f=fs.simplify(v.astype(np.float32),f.astype(np.int32),1-keep if g=='skin' else .5,agg=2);v=v.astype(float)
+            v,f,_,_=marching_cubes(F,0,spacing=(hh,)*3);v=v+lo;v,f=fs.simplify(v.astype(np.float32),f.astype(np.int32),1-keep if g=='skin' or keep<.5 else .5,agg=2);v=v.astype(float)
             t=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]);n=s.norm(v,g)
             if (t*n[f[:,0]]).sum()<0:f=f[:,::-1]
             cols=list(dict.fromkeys(z.col for z in L));lab=np.zeros(len(f),int)

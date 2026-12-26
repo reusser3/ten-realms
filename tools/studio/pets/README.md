@@ -102,9 +102,19 @@ To make the page's sound files: put each mp3 as base64 in `page/data/sfx.json` (
 - **Food**: food from critters can only be cooked at Ian's shops. Eating it raw does nothing.
 - **Rank speed**: Long. XP from rank r to r+1 is 100 + 40r, about 120 hours to rank 50.
 - **Chat and replies**: the Talking tab's messages are approved as shown.
-- **Emotes**: remade with bending arms and simple faces; waiting for his OK. In `page/pets.js`, `rider()` makes the bones, `reach()` keeps an arm outside the body and `emote()` holds the poses. `check-arms.js` measures it. Bigger hats or costumes need bigger numbers in `GIRTH`.
-- **Monument**: the tab was rewritten because the first version was not clear. Waiting for his picks.
+- **Emotes**: approved. Bending arms and simple faces. In `page/pets.js`, `rider()` makes the bones, `reach()` keeps an arm outside the body and `emote()` holds the poses. `check-arms.js` measures it. Bigger hats or costumes need bigger numbers in `GIRTH`.
 - **Music** (file ending): `-b` (Lively) for all ten realms and `sail`, `arena-b`, `levi-b`, and `night-b` (Harp).
 - **Sounds, first version (`-a`)**: upgrade, pick, mine, chop, swing, hurt, hatch, waves, horn, tap, credits, message.
 - **Sounds, second version (`-b`)**: build, bow, magic, poof, eat, happy, cast, bite, caught, ram, xp, level.
-- **Sounds not picked**: all five footsteps, night crickets, wind, Leviathan roar. Ask before using or remaking them.
+- **Sounds not picked**: all five footsteps, night crickets, wind, Leviathan roar. Leave them out for now.
+
+## Second round, Dec 26 2026
+Decided by Ethan:
+- **Who hears a message**: typing near others shows the round bubble over your head, with your voice, and only players close by see and hear it. There is also a community chat that all players see, where they can type anything. (How close is "close" is open: the page says about as far as across a house.) Show other players' text with `textContent`.
+- **Monument**: he likes the idea. The statue is the same for all realms, everything else fits the realm. `zoo9.py` has six pieces per realm (base, stand, cup, light, story, gift), and `MON` in `page/more.js` says where they stand. The other trophies are the realm's own tough fish and tough critter in gold, and the Leviathan's scale. Waiting for his OK on the looks.
+- **Rank up**: the pillar of light. Every rank opens something, every fifth rank at least two things. The list is `ROAD` in `page/more.js`; a star marks what still has to be made. Waiting for his OK on the list.
+- **Rules**: one number (rank); the same thing over and over gives less XP; a player loses XP when their ship sinks or they run out of health.
+
+My suggestions, not decided: 10% of the XP that the rank needs for a sunk ship and 5% for running out of health, no loss for a lost duel or mini game, and whether a player can drop a rank.
+
+Voices: the first ones were too robotic. `../audio/voices.py` makes new ones from a real human voice model saying invented words (Piper, LibriTTS, CC BY 4.0: credit it in `assets/CREDITS.md` if they go in the game). Not checked by ear. Waiting for his picks.

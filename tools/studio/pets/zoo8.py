@@ -27,8 +27,9 @@ def t_fish(p):
     for s in(1,-1):p.stud((.15,.63,0),(.2,.05,s),(.028,.032,.012),'Eye','body',m=False,g='gold')
 def scale2(v):
     x=abs(v[...,0]);y=v[...,1]-.66;return np.where(y>0,np.hypot(x,y)-.25,np.hypot(x+.165,y)-.415)
-def t_scale(p):
-    ro(p);stand(p);bow=lambda v:v[...,2]+.9*v[...,0]**2+.35*(v[...,1]-.62)**2-.03
+def scale(p):ro(p);t_scale(p,False)
+def t_scale(p,st=True):
+    ro(p)if st else 0;stand(p)if st else 0;bow=lambda v:v[...,2]+.9*v[...,0]**2+.35*(v[...,1]-.62)**2-.03
     p.add(lambda v:(np.maximum(scale2(v),abs(bow(v))-.030)+np.maximum(0,scale2(v)+.03)*.25).astype(np.float32),A(-.27,.27,-.16),A(.27,.93,.09),'Scale','body','scale',.03,False)
     f=lambda x,y:(x,y,.061-.9*x*x-.35*(y-.62)**2)
     for n,a in enumerate((-58,-30,0,30,58)):
@@ -77,5 +78,5 @@ def b_levi(p):
 Q=dict(Stone='#d9d2c4',Stone2='#aca496',Trim='#e8b53a',Gold='#f2b830',Gold2='#ffd970',White='#ffffff',Red='#d8382c',Glow='#4ff0d4',Blue='#3f7fe0',Leaf='#4f9a3f',Pink='#f58ab4',Yel='#ffd84a',Lava='#ff6a1f',Fire='#ffd23a',Scale='#1f2a3a')
 def bd(m,d,l):return dict(Q,Main=m,Dark=d,Lite=l)
 PETS=[('greek',i,n,'','',f,'still',c) for i,n,f,c in(
-('plinth','Base',plinth,Q),('t_empty','Empty stand',t_empty,Q),('t_cup','Mini game cup',t_cup,Q),('t_fish','Golden fish',t_fish,Q),('t_scale','Leviathan scale',t_scale,Q),('t_crown','Critter crown',t_crown,Q),('crown','Crown',crown,Q),('bowl','Fire bowl',bowl,Q),('story','Story stone',story,Q),('flowers','Flowers',flowers,Q),
+('plinth','Base',plinth,Q),('t_empty','Empty stand',t_empty,Q),('t_cup','Mini game cup',t_cup,Q),('t_fish','Golden fish',t_fish,Q),('t_scale','Leviathan scale',t_scale,Q),('scale','Leviathan scale',scale,Q),('t_crown','Critter crown',t_crown,Q),('crown','Crown',crown,Q),('bowl','Fire bowl',bowl,Q),('story','Story stone',story,Q),('flowers','Flowers',flowers,Q),
 ('b_wood','Wood badge',b_wood,bd('#c98f54','#7a4a26','#e8c08a')),('b_stone','Stone badge',b_stone,bd('#c4c2bc','#7f7d7a','#ffffff')),('b_bronze','Bronze badge',b_bronze,bd('#d08a4a','#8a4f26','#ffd9a0')),('b_silver','Silver badge',b_silver,bd('#c4d2e0','#6f8298','#ffffff')),('b_gold','Gold badge',b_gold,bd('#f2b830','#b87a1a','#fff0a8')),('b_levi','Leviathan badge',b_levi,bd('#2f3a52','#141b2a','#eef6ff')))]
