@@ -3,10 +3,11 @@
 The working list of mini games for the Arena: 50 against foes, 25 player vs player, 25 alone, and spare ideas at the bottom.
 
 - **The spreadsheet "Ten Realms mini games" is the main list.** This file is a copy of it, so change the spreadsheet first.
+- N01 to N50 are playable on a test page (branch `fifty-mini-games`, `tools/studio/versus.html`). The numbers in "How you win" are for Normal.
 - Everything marked Idea is a suggestion that the family has not approved yet. Henchman names are working names.
 - "Inspired by" is only a note about the kind of play. Names, characters, art and music in the game must be our own.
 - Every game follows the rules in `AGENTS.md`: no luck, and the same challenge for everyone. Shuffles, waves and attacks come from a shared seed and are shown before they hit.
-- Against foes: every player gets the same henchman with the same moves, and the best result wins. This also works alone, for fewer credits.
+- Against foes: the sides differ per game, from 1 against 1 to 10 against 10. "3 vs 1" means three players against one henchman. Missing teammates are played by the computer, so every game also works alone.
 - One against everyone: play as many rounds as there are players, so everyone is the one exactly once.
 - Stage is the shape the Arena floor takes. "New" means that the shape does not exist yet. "On screen" is played on a panel.
 - Size is a rough guess of the work: S, M or L.
@@ -17,101 +18,101 @@ The working list of mini games for the Arena: 50 against foes, 25 player vs play
 
 | No. | Game | Henchman | How to play | How you win | Inspired by | Stage | Size | Status |
 |---|---|---|---|---|---|---|---|---|
-| N01 | Spore Panic | Puffbell | She rises, then drops and lets go of a ring of spores with a gap in it. The gap glows first: stand there. A lash strikes down one single glowing lane. | Stay clean longest | Bullet dodging games | Honeycomb | S | Idea |
-| N02 | Root Stomp | Snapbud | Every stomp sends a wave across the floor: jump it. On harder levels the stomps come in pairs, so it is jump, jump. After a long attack its roots are stuck and you can strike. | Last the full 45 seconds | Jump rope games in Mario Party | Temple floor | S | Idea |
-| N03 | Whack-a-Truffle | Truffle Tunneler | He bursts out of the holes with your truffles in his claws. Hit him before he goes under. When he comes all the way out he stays longer and counts double. Leave the baby mushrooms alone. | Win back more truffles than he keeps | Whac-A-Mole | Honeycomb | S | Idea |
-| N04 | Creeping Brambles | Berry Bats | A bat dives and drops a seed on a tile, and brambles creep out from there. Stomp the growing tips before they cover the floor. After a triple dive the swarm is slow and nothing gets planted. | Hold more than half the floor at the bell | Territory games | Honeycomb | M | Idea |
-| N05 | Don't Wake Nutmeg | Nutmeg | Sneak acorns off his hoard while his eyes are dark. When they start to burn he is about to wake: freeze. If he sees you move you drop them all. A growl in his sleep means nothing. Keep going. | Carry out 10 acorns | Red light, green light | Hill | S | Idea |
+| N01 | Spore Panic | Puffbell | 3 vs 1. Each ring of spores has one gap. It glows first: be there when the ring arrives. Halfway: The gaps start to turn while the ring travels. On hard: Lashes strike two lanes at once. | Last all 45 seconds | Bullet dodging games | Honeycomb | S | Testing |
+| N02 | Root Stomp | Snapbud | 5 vs 1. Jump the waves. When his roots get stuck, run in and strike him. Twelve strikes end it early. Halfway: Waves also roll back in from the edge. On hard: Stomps come in threes. | Strike him 12 times, or last 45 seconds | Jump rope games in Mario Party | Temple floor | S | Testing |
+| N03 | Whack-a-Truffle | Truffle Tunneler | 2 vs 2. Bonk the moles before they duck and take your truffles back. Never bonk a baby mushroom. Halfway: The moles throw clods of dirt at you. On hard: Some moles only pretend to come up. | Take back more truffles than they keep | Whac-A-Mole | Honeycomb | S | Testing |
+| N04 | Creeping Brambles | Berry Bats | 2 vs 3. Young shoots die when you run over them. Grown thorns hurt, so jump on them. Keep the floor clear. Halfway: Old brambles bloom and spit thorns. On hard: Brambles grow back faster at the edge. | Keep brambles off most of the floor for 45 seconds | Territory games | Honeycomb | M | Testing |
+| N05 | Don't Wake Nutmeg | Nutmeg | 1 vs 1. Carry acorns to your basket while his eyes are dark. When they burn, freeze. Halfway: Dry leaves blow in. They crunch and wake him sooner. On hard: He growls in his sleep to scare you. | Carry out 10 acorns | Red light, green light | Hill | S | Testing |
 
 ### Greek and Roman
 
 | No. | Game | Henchman | How to play | How you win | Inspired by | Stage | Size | Status |
 |---|---|---|---|---|---|---|---|---|
-| N06 | Discus Dodge | Marble Munch | He tears paving stones out of the floor and hurls them. They bounce off the walls. Dodge them, or catch one at the right moment and throw it back. | Hit him 5 times | Dodgeball | Temple floor | M | Idea |
-| N07 | Mirror, Mirror | Ember Hydra | Three heads fire slow beams, one after another. The crest that lights up fires next. Turn your shield to send each beam into the locks of the door. | Light all 4 locks | Beam and mirror puzzles | Pillars | M | Idea |
-| N08 | Boulder Hill | Shieldback | Climb the hill while he tucks in and rolls down at you again and again. Jump him or press into the gaps in the wall, then ring the bell at the top. | Ring the bell before time is up | Donkey Kong | Hill | M | Idea |
-| N09 | Olive Raid | Storm Harpy | She and her flock dive at your baskets in rows. Knock them back with your sling before they land. Three bolts always strike one after another. | Save at least 1 basket | Space Invaders | Crown | M | Idea |
-| N10 | Three Gates | Bronze Bull | The Bull is locked behind one of the gates. The gates shuffle faster every round. Follow the right one and never stand in front of it when it opens. | Follow the Bull for 7 rounds | The shell game | On screen | S | Idea |
+| N06 | Discus Dodge | Marble Munch | 5 vs 5. Five against five. Run over a discus to pick it up, throw it across the line. A well timed catch sends their thrower out. Halfway: The line is gone. Go anywhere. On hard: Their leader takes three hits and throws two at once. | Put all five of them out | Dodgeball | Temple floor | M | Testing |
+| N07 | Mirror, Mirror | Ember Hydra | 1 vs 1. Catch her fire with the mirror and send it into a crystal. Light all four, more than once. Halfway: The crystals start to circle the stage. On hard: Two heads fire at once, and a lit crystal goes out after a while. | Light 12 crystals | Beam and mirror puzzles | Pillars | M | Testing |
+| N08 | Boulder Hill | Shieldback | 3 vs 1. Climb the hill and ring the bell. Jump the boulders or slip past them. Every ring sends you back down. Halfway: Boulders burst into smaller ones. On hard: He rolls down the hill himself. | Ring the bell 17 times | Donkey Kong | Hill | M | Testing |
+| N09 | Olive Raid | Storm Harpy | 2 vs 10. Ten harpies dive for four baskets. Shoot them down before they carry the olives off. Halfway: Storm harpies drop lightning on you. On hard: They dive two at a time. | Save at least 1 of 4 baskets | Space Invaders | Crown | M | Testing |
+| N10 | Three Gates | Bronze Bull | 1 vs 1. Watch which gate the Bull hides behind. Set your trap in front of it, then get out of his way. Halfway: Now there are five gates. On hard: He shuffles twice as long. | Trap the Bull 5 times | The shell game | On screen | S | Testing |
 
 ### Chinese temple
 
 | No. | Game | Henchman | How to play | How you win | Inspired by | Stage | Size | Status |
 |---|---|---|---|---|---|---|---|---|
-| N11 | Lantern Maze | Cloud Dragon | Collect every lantern while he hunts you through the maze. A golden lantern drives him back for a few seconds. Keep out of straight corridors when he breathes in. | Light every lantern | Pac-Man | Maze | M | Idea |
-| N12 | Short Fuse | Lantern Imp | Drop firecrackers to break pots and corner him. Blasts run in straight lines, so get out of the way. He rises above you and rains sparks when he feels trapped. | Blast the imp 3 times | Bomberman | Pillars | M | Idea |
-| N13 | Battle Bells | Bell Toad | He rings a rhythm on four bells. Play it back in time. Each round adds a new part, and a wrong note sends a shock wave at you. | Match 8 beats | Rhythm games | Temple floor | S | Idea |
-| N14 | Jade Shove | Jade Lion | Push him out of the ring before he pushes you. Shove when his paw lifts. Step aside when he lowers his head. The orb comes back for a second hit. | Best of 3 rounds | Sumo | Temple floor | M | Idea |
-| N15 | Silk Slice | Bamboo Bandit | Silk rolls fly through the air. Slice them before he does, and leave the darts alone. When he plants his feet, his staff clears the whole row. | Beat his score | Fruit Ninja | On screen | S | Idea |
+| N11 | Lantern Maze | Cloud Dragon | 1 vs 3. Light every lantern in the maze while three dragons hunt you. A golden lantern scares them off for a while. Halfway: The walls of the maze move. On hard: The dragons cut you off instead of following you. | Light every lantern | Pac-Man | Maze | M | Testing |
+| N12 | Short Fuse | Lantern Imp | 2 vs 2. Your firecrackers blast in straight lines. Break the pots, corner the imps and get out of the way. Halfway: All blasts reach twice as far. On hard: The imps throw their firecrackers at you. | Blast both imps out | Bomberman | Pillars | M | Testing |
+| N13 | Battle Bells | Bell Toad | 1 vs 1. Listen to his rhythm, then ring the four bells in the same order and in time. Halfway: Now ring it backwards. On hard: The beat is much faster. | Match all 7 rhythms | Rhythm games | Temple floor | S | Testing |
+| N14 | Jade Shove | Jade Lion | 3 vs 3. Three against three on a raised ring. Push every one of them off twice before they push you off. Halfway: The ring crumbles from the outside. On hard: Their leader is much heavier. | Push all three off twice | Sumo | Temple floor | M | Testing |
+| N15 | Silk Slice | Bamboo Bandit | 1 vs 1. Slice the silk rolls before they fall. Two or more in one cut count extra. Never touch a dart. Halfway: Silk flies in from both sides at once. On hard: Golden rolls need two cuts. | Slice more than he does | Fruit Ninja | On screen | S | Testing |
 
 ### Jungle
 
 | No. | Game | Henchman | How to play | How you win | Inspired by | Stage | Size | Status |
 |---|---|---|---|---|---|---|---|---|
-| N16 | Mango Storm | Mango Macaw | He drops fruit from high above. Catch the ripe ones and leave the spiky ones. When he climbs out of sight, the next one is aimed at you. | Catch 30 before you miss 3 | Kaboom! and catching games | Temple floor | S | Idea |
-| N17 | Vine Swing | Vine Viper | She crawls after you through the trees. Swing from vine to vine and let go at the right moment. Some of the vines are hers: look for the eyes. | Reach the far ledge | Pitfall! | Bridges | M | Idea |
-| N18 | The Beating Path | Drum Gorilla | He beats the floor and the safe tiles light up for 3 seconds. Then it goes dark. Cross by heart. One wrong step and he drums again. | Cross 5 floors | Memory path games in Mario Party | Honeycomb | S | Idea |
-| N19 | River Crossing | Canopy Cat | Hop across the river on logs and turtles while she hunts along both banks. She crouches before she leaps: be on the next log by then. | Bring 5 explorers across | Frogger | Bridges | M | Idea |
-| N20 | Tongue Twister | Dart Hopper | A fly lands. Tap it before his tongue does. Do not tap the wasps. He gets faster each round and never misses twice. | First to 7 flies | Reaction duels in WarioWare | On screen | S | Idea |
+| N16 | Mango Storm | Mango Macaw | 4 vs 1. Stand under the falling fruit to catch it. Yellow is ripe, purple is spiky. Five fruits on the floor is too many. Halfway: The wind blows the fruit sideways. On hard: She dives at whoever caught the most. | Catch 42 fruits | Kaboom! and catching games | Temple floor | S | Testing |
+| N17 | Vine Swing | Vine Viper | 1 vs 2. Let go at the end of a swing to fly to the next vine. Two vipers are right behind you. Halfway: Some vines are vipers. Look for the red eyes and leave quickly. On hard: Vines hang farther apart. | Pass 42 vines | Pitfall! | Bridges | M | Testing |
+| N18 | The Beating Path | Drum Gorilla | 2 vs 1. The safe way lights up for a moment. Remember it and cross. A wrong step drops you into the river. Halfway: He mixes in false lights: red tiles are lies. On hard: The path shows for barely a second. | Cross 5 times | Memory path games in Mario Party | Honeycomb | S | Testing |
+| N19 | River Crossing | Canopy Cat | 1 vs 2. Bring the explorers across on the drifting logs. Cats wait on both banks and pounce on anyone who stands still. Halfway: Some logs sink when you stand on them. On hard: The river runs faster in the middle. | Bring 5 explorers across | Frogger | Bridges | M | Testing |
+| N20 | Tongue Twister | Dart Hopper | 1 vs 1. Snatch the flies before he does. Leave the wasps alone. Halfway: Two insects land at the same time. On hard: A wasp can turn into a fly, and a fly into a wasp. | First to 9 flies | Reaction duels in WarioWare | On screen | S | Testing |
 
 ### Desert
 
 | No. | Game | Henchman | How to play | How you win | Inspired by | Stage | Size | Status |
 |---|---|---|---|---|---|---|---|---|
-| N21 | Needle Ring | Cactus Jack | He fires needles in every direction. Slip through the gaps, get close and pull off his flowers one by one. The gaps get smaller each time. | Pull off all 6 flowers | Tail tag | Temple floor | M | Idea |
-| N22 | Quiet Sand | Dune Snapper | He hears running. Walk softly between the rocks and sprint only when you must. Ripples in the sand show where he is. When they stop, he is under you. | Reach 6 rocks and get home | The floor is lava | Islands | M | Idea |
-| N23 | Scarab Roll | Sun Scarab | Roll a ball of sand to make it bigger, then ram the Scarab's. The bigger and faster ball wins the crash. Stay out of the beam when its wings open. | Knock its ball off the stage | Snowball games in Mario Party | Temple floor | M | Idea |
-| N24 | The Warden's Riddle | Urn Warden | He shows a row of signs with one missing. Step on the pillar that finishes the pattern before his sand fills the room. | Solve 8 patterns | Pattern puzzles | Pillars | S | Idea |
-| N25 | Mirage Chase | Mirage Fox | Race the fox through rings over the dunes. Two fading copies run beside the real one: only the real one leaves tracks. Perfect turns give a boost. | Cross the line first | Diddy Kong Racing | New: ring course | L | Idea |
+| N21 | Needle Ring | Cactus Jack | 2 vs 1. Slip through his needles and pull off his flowers. He fires a burst after each one. Halfway: His needles start to curve. On hard: He turns twice as fast and fires on both sides. | Pull off all his flowers | Tail tag | Temple floor | M | Testing |
+| N22 | Quiet Sand | Dune Snapper | 3 vs 2. Fetch a relic from every rock and bring it home. The snappers hunt by sound, so walk softly on the sand. Halfway: The rocks sink while you stand on them. On hard: They hear you from twice as far. | Bring home 12 relics | The floor is lava | Islands | M | Testing |
+| N23 | Scarab Roll | Sun Scarab | 1 vs 3. Your ball grows as it rolls. Hit theirs with speed and size, and knock all three scarabs off. Halfway: The leader sweeps the stage with a sunbeam. On hard: Beaten scarabs come back once. | Knock all three scarabs off | Snowball games in Mario Party | Temple floor | M | Testing |
+| N24 | The Warden's Riddle | Urn Warden | 4 vs 1. One sign in the row is missing. Stand on the sign that belongs there before time runs out. Halfway: The answers move around. On hard: Two rules are mixed in one row. | Solve 6 riddles | Pattern puzzles | Pillars | S | Testing |
+| N25 | Mirage Chase | Mirage Fox | 1 vs 3. Five laps around the dunes. Fly through the rings for speed and stay clear of the rocks. Only the fox that leaves tracks is real. Halfway: A sandstorm hides half of the rings. On hard: The copies block your way. | Cross the line first | Diddy Kong Racing | New: ring course | L | Testing |
 
 ### Viking
 
 | No. | Game | Henchman | How to play | How you win | Inspired by | Stage | Size | Status |
 |---|---|---|---|---|---|---|---|---|
-| N26 | Snowball Siege | Glacier Troll | Duck behind your snow wall, pack a snowball, pop up and throw. Your wall gets smaller with each hit. When he lifts the ice block, leave the wall. | Knock down his fort first | Snowball fights | Crown | M | Idea |
-| N27 | Longship Race | Shield Seal | Tap left and right in time with the drum to row away from him. Rowing too fast tangles the oars. When the shield flies, duck. | Reach the shore before he sinks you | Rowing games in Mario Party | New: two lanes | M | Idea |
-| N28 | Thin Ice | Frost Puffin | Every tile cracks after you step on it. Keep moving and do not trap yourself. His ice shards break the tiles you were counting on. | Be the last one on the ice | Hex-A-Gone in Fall Guys | Honeycomb | M | Idea |
-| N29 | Keep the Flame | Fjord Fang | The pack circles your campfire. Bring wood to keep it bright and wave your torch at the glowing eyes. The closer the dark, the closer he is. | Keep the fire lit until dawn | Tower defense | Crown | M | Idea |
-| N30 | The Ram's Bell | Rune Ram | A marker sweeps up and down. Swing when it is in the gold to ring the bell higher than his headbutt. The gold gets smaller on every swing. | Ring it higher than the Ram over 5 swings | The high striker at a fair | Temple floor | S | Idea |
+| N26 | Snowball Siege | Glacier Troll | 5 vs 5. Five against five behind walls of snow. The longer you hold, the farther you throw. Knock their fort down first. Halfway: He starts to lob blocks of ice that smash the wall. On hard: They rebuild their wall. | Knock down their fort first | Snowball fights | Crown | M | Testing |
+| N27 | Longship Race | Shield Seal | 1 vs 2. Row by pushing left, right, left, right on the drum. Too early tangles the oars. Duck when a shield flies. Halfway: Drifting ice: push up to jump the bow over it. On hard: The drum changes speed. | Reach the shore | Rowing games in Mario Party | New: two lanes | M | Testing |
+| N28 | Thin Ice | Frost Puffin | 10 vs 10. Ten against ten. Every tile breaks after you step on it. Do not run out of ice. Halfway: Ice shards rain down and break whole patches. On hard: The ice breaks almost at once. | Have more standing after 60 seconds | Hex-A-Gone in Fall Guys | Honeycomb | M | Testing |
+| N29 | Keep the Flame | Fjord Fang | 4 vs 6. Feed the fire until dawn. Wave your torch at the wolves before they reach you or the flame. Halfway: Snow falls and the fire burns down faster. On hard: Wolves steal the wood. | Keep the fire lit for 60 seconds | Tower defense | Crown | M | Testing |
+| N30 | The Ram's Bell | Rune Ram | 1 vs 1. Swing when the marker is in the gold. Best of five swings: ring your bell higher than the Ram. Halfway: The marker jumps back without warning. On hard: He beats his own record every round. | Win 3 of 5 swings | The high striker at a fair | Temple floor | S | Testing |
 
 ### Pirate cove
 
 | No. | Game | Henchman | How to play | How you win | Inspired by | Stage | Size | Status |
 |---|---|---|---|---|---|---|---|---|
-| N31 | Raider's Orders | Reef Raider | Do what he orders, but only when he says "Captain's orders". He gets faster and tries to trick you. Disobey and he dives. | Follow 15 orders | Simon says | Temple floor | S | Idea |
-| N32 | Cannon Duel | Broadside | Set your angle and power to hit him over the rocks. Flags show the wind for every shot. He corrects his aim after every miss. | Sink her in fewer shots | Worms | Islands | M | Idea |
-| N33 | Walk the Plank | Barrel Jack | Strike, block and dodge on a narrow plank. Each hit pushes the other one back a step. When the fuse glows white, jump over him. | Push him off the end | Nidhogg | Bridges | M | Idea |
-| N34 | Crew Rescue | Captain Inky | He grabs your crew one by one. Dodge the slams and hit the glowing suckers to make him let go. The arms that rise are the arms that fall. | Free all 6 sailors | Boss fights in Zelda | Islands | L | Idea |
-| N35 | Ghost Run | Wraithfin | This time you hunt. Close doors and cut corners to trap it in the hold. It passes through one wall each round, and then it comes for you. | Catch him 3 times | Pac-Man, the other way around | Maze | M | Idea |
+| N31 | Raider's Orders | Reef Raider | 5 vs 1. Obey, but only when he says "Captain's orders". Otherwise do nothing at all. Halfway: Now he also gives orders you must do the other way around. On hard: Two orders in one. | Follow 15 orders, or last 70 seconds | Simon says | Temple floor | S | Testing |
+| N32 | Cannon Duel | Broadside | 1 vs 1. Fire over the island and sink his ship before he finds your range. The flag shows the wind. Halfway: A storm comes up: the ships ride the waves. On hard: He never misses twice in a row. | Sink his ship | Worms | Islands | M | Testing |
+| N33 | Walk the Plank | Barrel Jack | 1 vs 3. Three pirates, one plank. Every hit pushes back a step. Watch the color above their head: red is a strike, white is a bomb. Halfway: The plank starts to rock. On hard: They fake a strike before the real one. | Knock all three into the water | Nidhogg | Bridges | M | Testing |
+| N34 | Crew Rescue | Captain Inky | 2 vs 1. His arms rise and slam down. After a slam the sucker glows: hit it to free a sailor. Halfway: Two arms sweep around the deck. Jump them. On hard: The suckers close faster and he grabs sailors back. | Free 13 sailors | Boss fights in Zelda | Islands | L | Testing |
+| N35 | Ghost Run | Wraithfin | 3 vs 1. This time you hunt. Corner the ghost in the maze and catch it again and again. After each catch it hunts you for a while. Halfway: It swims through walls. On hard: It splits into two, and only one is real. | Catch the ghost 5 times | Pac-Man, the other way around | Maze | M | Testing |
 
 ### Volcano forge
 
 | No. | Game | Henchman | How to play | How you win | Inspired by | Stage | Size | Status |
 |---|---|---|---|---|---|---|---|---|
-| N36 | Lava Trail | Cinderback | You both leave a burning wall behind you. Box him in without running into a wall yourself. He speeds up on straight lines. | Win 2 out of 3 | The light cycles in Tron | Temple floor | M | Idea |
-| N37 | Hot Floor | Basalt Drake | He breathes on the floor and marks the tiles that are about to melt. Keep jumping to cool ground while the lava rises. Count his breaths. | Last 60 seconds | The floor is lava | Islands | S | Idea |
-| N38 | Forge Frenzy | Tongs | Orders come in for swords, shields and horseshoes. Carry ore, heat it, hammer it and hand it over. When his hammer falls, everything on the tables jumps. | Fill more orders than he does | Overcooked | New: work stations | L | Idea |
-| N39 | Ember Flight | Ashwing | Tap to flap up through the vents of the volcano with her right behind you. Three burning feathers close in from three sides: go through the middle early. | Reach the top of the chimney | Flappy Bird | New: tall shaft | S | Idea |
-| N40 | Obsidian Rounds | Kiln Guard | Read his moves. Each punch has its own warning. Dodge, then hit the glowing crack in his armor while he is off balance. | Knock him down 3 times | Punch-Out!! | Temple floor | L | Idea |
+| N36 | Lava Trail | Cinderback | 2 vs 2. Everyone leaves a burning trail. Make them crash into one and never touch one yourself. Halfway: Trails stay twice as long. On hard: They speed up on straight lines. | Make both of them crash out | The light cycles in Tron | Temple floor | M | Testing |
+| N37 | Hot Floor | Basalt Drake | 4 vs 1. Tiles glow and then melt away. Jump to cool ground before yours goes. Halfway: Only a few islands stay cool, and they move. On hard: He spits fire at the last cool spots. | Last 55 seconds | The floor is lava | Islands | S | Testing |
+| N38 | Forge Frenzy | Tongs | 2 vs 1. Take the right ore, heat it in the fire, hammer it six times and hand it in. Take it out before it burns. Halfway: His hammer shakes the floor: jumpy hands drop things. On hard: He takes the same orders you are working on. | Make more than Tongs in 75 seconds | Overcooked | New: work stations | L | Testing |
+| N39 | Ember Flight | Ashwing | 1 vs 1. Fly up the chimney through the gaps in the rock. Ashwing is right below you. Halfway: Burning feathers cross the shaft. On hard: The gaps slide from side to side. | Climb out of the chimney | Flappy Bird | New: tall shaft | S | Testing |
+| N40 | Obsidian Rounds | Kiln Guard | 1 vs 1. Watch his fists. Dodge the punch, then hit him while he is off balance. Knock him down three times. Halfway: He mixes two punches into one combination. On hard: He changes sides in the middle of a punch. | Knock him down 3 times | Punch-Out!! | Temple floor | L | Testing |
 
 ### Sky islands
 
 | No. | Game | Henchman | How to play | How you win | Inspired by | Stage | Size | Status |
 |---|---|---|---|---|---|---|---|---|
-| N41 | Ram Rodeo | Nimbus Ram | He lowers his horns and charges. Step aside at the last second so that he hits a pillar. Four pillars and he is done. Miss once and you fly. | Make him hit 4 pillars | Bullfighting, without hurting him | Pillars | S | Idea |
-| N42 | Cloud Hop | Ribbon Kite | Bounce up from cloud to cloud after it. Grey clouds break. Golden ones shoot you up. Its wing slices one cloud in half on every pass. | Catch him before the top | Doodle Jump | New: tall shaft | M | Idea |
-| N43 | Blown Away | Brass Buoy | Arrows show where the next gust comes from. Get behind something or run against it. When its shadow covers you, leave: the bomb is already falling. | Stay on for 10 gusts | Platform survival in Mario Party | Pillars | S | Idea |
-| N44 | Feather Fall | Tempest Rook | Dive through rings on your way down while he tries to close them. Tuck in to go faster. When the light goes out above you, turn. | More rings than he closes | Pilotwings | New: long drop | M | Idea |
-| N45 | Lightning Rods | Squall | Turn tiles to build a path for the lightning to your tower before it finishes its own. It strikes the tile it points at: do not use that one. | Finish 3 paths first | Pipe Mania | Honeycomb | M | Idea |
+| N41 | Ram Rodeo | Nimbus Ram | 1 vs 2. Stand in front of a pillar, wait for the charge and step aside. Broken pillars grow back. Halfway: The rams turn in the middle of a charge. On hard: They charge at the same time. | Break 8 pillars | Bullfighting, without hurting him | Pillars | S | Testing |
+| N42 | Cloud Hop | Ribbon Kite | 1 vs 1. Bounce from cloud to cloud and catch the kite. Grey clouds break. Golden clouds shoot you up. Halfway: The kite cuts clouds in half behind it. On hard: More clouds drift, and more of them break. | Catch the kite | Doodle Jump | New: tall shaft | M | Testing |
+| N43 | Blown Away | Brass Buoy | 10 vs 1. Ten of you on one small island. Hide behind a pillar when the wind comes. The arrows show from where. Halfway: He drops bombs between the gusts. On hard: Pillars break after three gusts. | Have someone standing after 10 gusts | Platform survival in Mario Party | Pillars | S | Testing |
+| N44 | Feather Fall | Tempest Rook | 1 vs 2. You are falling toward the Arena. Steer through the rings before the rooks can close them. Halfway: Lightning clouds come up between the rings. On hard: The rings move. | Fly through 32 rings | Pilotwings | New: long drop | M | Testing |
+| N45 | Lightning Rods | Squall | 1 vs 1. Turn the tiles until the golden line runs from the cloud to your tower. Squall works on a path of its own. Halfway: Squall strikes tiles and turns them back. On hard: The paths are longer and have more bends. | Finish 3 paths first | Pipe Mania | Honeycomb | M | Testing |
 
 ### Undersea
 
 | No. | Game | Henchman | How to play | How you win | Inspired by | Stage | Size | Status |
 |---|---|---|---|---|---|---|---|---|
-| N46 | Lights Out | Lantern Lurker | The Arena goes dark. Find pearls by the glow of your lamp. One of the lights out there is not a pearl, and it moves when you look away. | Find 8 pearls | Luigi's Mansion | Maze | M | Idea |
-| N47 | Claw Tug | Snapping Crab | Tug of war across the pit. Pull on the beat. When his claws open he is about to yank: let go of the rope for a moment. | Pull him over the line | Tug of war | New: two lanes | S | Idea |
-| N48 | Undertow | Crown Shark | The current drags you toward him. Steer against it and pick up 12 shells without drifting into his circle. When the fin disappears, move. | Collect 12 shells | Whirlpool games in Mario Party | Pit | M | Idea |
-| N49 | Puffer Pong | Thorn Puffer | Hit him back and forth across the court. He grows more spines with every hit and then fires them all. First to 7 goals. | First to 7 goals | Pong and air hockey | Temple floor | S | Idea |
-| N50 | Shock Grid | Electric Eel | She hides under the tiles. Numbers show how many live tiles are next door. Every board can be solved without guessing. One mistake lights it up. | Clear the board without a shock | Minesweeper | Honeycomb | S | Idea |
+| N46 | Lights Out | Lantern Lurker | 1 vs 3. It is dark. Find the pearls. The lurkers only move while your lamp is not on them. Halfway: Your lamp starts to flicker. On hard: Lurkers carry false pearls. | Find 12 pearls | Luigi's Mansion | Maze | M | Testing |
+| N47 | Claw Tug | Snapping Crab | 5 vs 5. Five against five on one chain. Pull when the ring closes. When the claws snap open, do not pull. Halfway: Double beats: pull twice. On hard: The beat changes speed all the time. | Pull them into the pit | Tug of war | New: two lanes | S | Testing |
+| N48 | Undertow | Crown Shark | 1 vs 2. The current pulls you toward the middle, where Crown Shark waits. Collect the shells and stay out of his ring. Halfway: The current turns the other way around. On hard: He comes out of his ring to hunt. | Collect 20 shells | Whirlpool games in Mario Party | Pit | M | Testing |
+| N49 | Puffer Pong | Thorn Puffer | 2 vs 2. Knock the puffer into the other goal. Every hit makes him grow, and after eight hits he shoots his spines. Halfway: A second puffer joins in. On hard: Their keepers smash every other ball. | First to 6 goals | Pong and air hockey | Temple floor | S | Testing |
+| N50 | Shock Grid | Electric Eel | 1 vs 1. Live tiles hide under the floor. A number says how many of its neighbours are live. You never have to guess. Halfway: The Eel covers some of the numbers. On hard: She takes a heart when you are too slow. | Open every safe tile | Minesweeper | Honeycomb | S | Testing |
 
 ## Player vs player
 
