@@ -87,7 +87,7 @@ function loop(ms){requestAnimationFrame(loop);const t=ms/1000;if(my&&last&&t-las
  FoeGames.draw(dt,t);Beacon.draw(dt,t);
  REALMS.forEach((_,r)=>{if(seenShips[r]||!players[r]?.name)return;const h=shipHome(r);drawShip(shipFor('s'+r,r,Ships.one(r,players[r].ship).id),h.x,h.z,h.a,t,0)});
  for(const id in figs)if(figs[id].seen!==frame){scene.remove(figs[id].g,figs[id].s);Folk.free(figs[id].g);delete figs[id]}for(const id in ships)if(ships[id].seen!==frame){scene.remove(ships[id].g,ships[id].s);delete ships[id]}
- moveSea(dt,t);Armory.frame(dt,t);look(dt,t);Day.frame(dt,t);Critters.frame(dt,t);Training.frame(dt,t);Food.frame();Chat.frame();Ranks.frame();Monument.frame();Trade.frame(dt,t);Fights.frame();Daily.frame();Wreck.mark(t);Fishing.frame(dt,t);Pet.frame(dt,t);Foes.frame(dt,t);if(my)Finds.frame(dt,t);Visit.frame();Quest.frame(dt,t);
+ moveSea(dt,t);Armory.frame(dt,t);look(dt,t);Day.frame(dt,t);Critters.frame(dt,t);Training.frame(dt,t);Food.frame();Chat.frame();Ranks.frame();Monument.frame();Trade.frame(dt,t);Fights.frame();Daily.frame();Wreck.mark(t);Fishing.frame(dt,t);Pet.frame(dt,t);Foes.frame(dt,t);if(my)Finds.frame(dt,t);Visit.frame();Quest.frame(dt,t);Minimap.frame();
  marker.visible=target.on&&view=='play';marker.position.set(target.x,(aboard?0:Math.max(.02,ground(target.x,target.z)))+.05,target.z);marker.scale.setScalar((aboard?4:pos.x>500?.8:.45)*(1+.1*Math.sin(t*6))*(1+2*mapK));
  if(view=='play'&&frame%6==0)acts();cam.updateMatrixWorld();drawLabels();R.render(scene,cam);smooth(real)}
 /* Going up through the whirlpool, or leaping down again (js/lift.js) */
