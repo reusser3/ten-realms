@@ -21,7 +21,7 @@ const Homes = (() => {
   /* A building. near(true) shows the sharp version as soon as it is there. */
   function building(r, t, l, then) {
     const R = data.realms[r], b = R.build[t], d = b.m[l - 1], g = new T.Group(), id = R.key + '-' + t + l; let low = null, hi = null, on = false, dead = false; const show = () => { if (low) low.visible = !(on && hi); if (hi) hi.visible = on; };
-    want(r, R.key + '-s', id + '-s', d.l, d.s, b.colors, b.size * BIG).then(q => { if (dead) return; g.add(low = mesh(q)); show(); then && then(); }).catch(() => {});
+    want(r, d.file || R.key + '-s', id + '-s', d.l, d.s, b.colors, b.size * BIG).then(q => { if (dead) return; g.add(low = mesh(q)); show(); then && then(); }).catch(() => {});
     g.userData = { h: d.h * BIG, near(v) { if (v == on || dead) return; on = v; if (v && !hi) want(r, id, id, d.b, d.s, b.colors, b.size * BIG).then(q => { if (dead || hi) return; g.add(hi = mesh(q)); show(); then && then(); }).catch(() => {}); show(); then && then(); }, free() { dead = true; } }; return g;
   }
   /* The inside of a building, at full size. Furniture you cannot walk through comes as a small map (free()). */
@@ -53,5 +53,7 @@ const Homes = (() => {
   /* A small thing that is the same in every realm */
   const shared = () => data.shared;
   function thing(n) { const g = new T.Group(), q = data.shared[n]; want(-1, q.f || n, n, q.b, q.s, q.colors, q.size).then(s => g.add(mesh(s))).catch(() => {}); return flat(g); }
-  return { load, shared, thing, night, mat, building, room, flora, plants: r => data.realms[r].plants, name: (r, t) => data.realms[r].build[t].name, has: r => !!data.realms[r] };
+  /* Where a pet stands in its house, in island units from the middle of the house */
+  const petSpot = (r, l) => { const s = data.realms[r].build.pet.spots[l - 1]; return [s[0] * BIG, s[1] * BIG, s[2] * BIG]; };
+  return { load, petSpot, shared, thing, night, mat, building, room, flora, plants: r => data.realms[r].plants, name: (r, t) => data.realms[r].build[t].name, has: r => !!data.realms[r] };
 })();
