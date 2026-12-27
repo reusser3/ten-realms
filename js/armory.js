@@ -24,7 +24,7 @@ const Armory = (() => {
     const free = q.free, taken = q.taken, shut = (u, w) => block.some(f => f(u, w)); q.taken = (u, w) => shut(u, w) || taken(u, w); q.free = (u, w) => free(u, w) && !shut(u, w) && ![0, 1.57, 3.14, 4.71].some(a => shut(u + Math.cos(a) * .07, w + Math.sin(a) * .07));
   }
   /* Outside on a home island your weapon comes out when a critter is near */
-  const outside = () => pos.x < 500 && !aboard && !rest && view != 'ride' && !!Critters.foe, armed = () => inYard() || outside();
+  const outside = () => pos.x < 500 && !aboard && !rest && view != 'ride' && (!!Critters.foe || Fights.out), armed = () => inYard() || outside();
   const inYard = () => pos.x > 500 && !!roomNow && roomNow.yardOf >= 0;
 
   /* ---------- What everyone holds ---------- */
@@ -39,9 +39,9 @@ const Armory = (() => {
   function pick(far) { far0 = far; usedAt = -9; const w = Arms.now(far); if (said !== w.id) { said = w.id; } bar(true); acts(); }
   /* Fighting a critter. Close up weapons reach a bit further than they look, so it also works well with thumbs. */
   function fight() {
-    if (view != 'play' || last < busy) return; const w = Arms.now(far0), D = Arms.time(w), range = w.far ? 2.6 + .28 * w.stats[2] : .42 + .03 * w.stats[2], q = Critters.aim(w.far ? range + .8 : range + .5), c = q?.c; busy = last + D * .86; target.on = false; if (c) pos.a = Math.atan2(c.x - pos.x, c.z - pos.z); tell(); swing();
-    setTimeout(() => { if (pos.x > 500 || aboard || view == 'start') return; const n = w.stats[0]; if (!w.far) { if (c && Math.hypot(c.x - pos.x, c.z - pos.z) - c.rad < range) { if (c.y > .32) pop(V(c.x, Critters.middle(c).y + .2, c.z), 'Out of reach', ''); else Critters.hit(c, n, w); } return; }
-      const f = figs.me?.g, v = f && Arms.muzzle(f); if (!v) return; const long = q && q.d > range, to = c && !long ? () => Critters.middle(c) : V(pos.x + Math.sin(pos.a) * range, ground(pos.x + Math.sin(pos.a) * range, pos.z + Math.cos(pos.a) * range) + .1, pos.z + Math.cos(pos.a) * range); Arms.fly(me, w, v, to, .16 + .05 * Math.min(range, q ? q.d : 3), CH, () => { if (c && !long) Critters.hit(c, n, w); else if (long) pop(to.clone(), 'Too far. Get closer', ''); }); }, D * Arms.when(w) * 1000);
+    if (view != 'play' || last < busy) return; const w = Arms.now(far0), D = Arms.time(w), range = w.far ? 2.6 + .28 * w.stats[2] : .42 + .03 * w.stats[2], t = Fights.aim(w.far ? range + .8 : range + .4), q0 = Critters.aim(w.far ? range + .8 : range + .5), q = t && (!q0 || t.d < q0.d) ? t : q0, c = q?.c; busy = last + D * .86; target.on = false; if (q?.f) pos.a = Math.atan2(q.f.x - pos.x, q.f.z - pos.z); if (c) pos.a = Math.atan2(c.x - pos.x, c.z - pos.z); tell(); swing();
+    setTimeout(() => { if (pos.x > 500 || aboard || view == 'start') return; const n = w.stats[0]; if (!w.far) { if (q?.f) { if (Math.hypot(q.f.x - pos.x, q.f.z - pos.z) - .16 < range + .1) Fights.hit(q); return; } if (c && Math.hypot(c.x - pos.x, c.z - pos.z) - c.rad < range) { if (c.y > .32) pop(V(c.x, Critters.middle(c).y + .2, c.z), 'Out of reach', ''); else Critters.hit(c, n, w); } return; }
+      const f = figs.me?.g, v = f && Arms.muzzle(f); if (!v) return; const long = q && q.d > range, to = q?.f && !long ? () => Fights.middle(q) : c && !long ? () => Critters.middle(c) : V(pos.x + Math.sin(pos.a) * range, ground(pos.x + Math.sin(pos.a) * range, pos.z + Math.cos(pos.a) * range) + .1, pos.z + Math.cos(pos.a) * range); Arms.fly(me, w, v, to, .16 + .05 * Math.min(range, q ? q.d : 3), CH, () => { if (q?.f && !long) Fights.hit(q); else if (c && !long) Critters.hit(c, n, w); else if (long) pop(to.clone(), 'Too far. Get closer', ''); }); }, D * Arms.when(w) * 1000);
   }
   function use() {
     if (outside()) return fight(); if (!inYard() || view != 'play' || last < busy) return; const w = Arms.now(far0), D = Arms.time(w), X = pos.x - roomNow.x, range = w.far ? 5.5 + w.stats[2] : .82 + .045 * w.stats[2]; busy = last + D * .86; if (!(my.met & 8192)) { my.met |= 8192; save(); }

@@ -30,7 +30,7 @@ function onRoom(c){peers=c.peers;myPeer=peers.find(p=>p.sameTab)?.peer||myPeer;a
   else if(m&&!m.g&&inLobby&&!match&&typeof m.id=='string'&&Array.isArray(m.p)&&m.p.includes(myPeer)&&!seen.has(m.id))begin({id:m.id,seed:num(m.seed,1)|0,p:m.p.filter(x=>typeof x=='string').slice(0,10)},false);
   const k='g'+p.peer;if(q.g&&tiles[q.g.k]&&gseen[k]!==q.g.n){if(k in gseen)tiles[q.g.k].rest=Date.now()+REST;gseen[k]=q.g.n}else if(!q.g)gseen[k]=0;
   const b='b'+p.peer;if(q.ram&&num(q.ram.n)){if(b in gseen&&gseen[b]!==q.ram.n&&q.ram.to===me)Foes.rammed(p,num(q.ram.d));gseen[b]=q.ram.n}else gseen[b]=0;
-  Visit.hear(p)}
+  Visit.hear(p);Fights.hear(p)}
  if(match)scores();else if(inLobby&&lobbyKey!==waiting().map(p=>p.peer).join())inLobby=='hexrush'?lobby():inLobby=='beacon'?Beacon.lobby():FoeGames.lobby(inLobby)}
 const gseen={};
 async function connect(){const st=$('status');const slow=setTimeout(()=>{if(loaded)return;st.textContent='Still connecting. You can wait, or ';const b=el('button','try it without saving');b.onclick=()=>{offline=true;st.textContent='Practice mode: nothing is saved or shared.';drawRealms()};st.append(b)},10000);

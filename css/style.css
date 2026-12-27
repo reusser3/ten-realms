@@ -136,3 +136,7 @@ body.yard #hearts{bottom:calc(230px + env(safe-area-inset-bottom))}
 
 /* Trading */
 .deal{background:#fff3cf;border-radius:12px;padding:8px 12px}.deal p{margin:3px 0}.stepper{display:flex;align-items:center;gap:6px;flex:none}.stepper button{width:44px;min-height:44px;padding:0;font-size:22px}.stepper input{width:64px;min-height:44px;text-align:center;font-size:16px;border:2px solid #a9cbd5;border-radius:10px;background:#fff;box-sizing:border-box}
+#bweap[aria-pressed=true]{background:var(--go)}
+/* Seven buttons at the side have to stay clear of Jump and Run. On a short screen they stand in two columns. */
+#side{gap:5px}#side button{min-height:44px;height:44px;padding:0 12px}
+@media (pointer:coarse) and (max-height:800px){#call{top:252px!important}#goal,#toast{max-width:min(56vw,222px)}#side{grid-template-columns:auto auto;direction:rtl}#side button{direction:ltr;padding:0 9px;font-size:13px}}

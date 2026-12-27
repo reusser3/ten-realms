@@ -45,6 +45,7 @@ function acts(){$('brun').hidden=$('bjump').hidden=!thumbs||far||aboard||!!rest|
  const cr=Foes.crabNear();if(cr){t2=t1;a2=a1;t1=cr.can?'Strike!':'Get ready';dis=!cr.can;a1=Foes.strike;h=''}
  /* A critter close by: your weapon comes out. The Strike button comes first when it is near or fighting. */
  const cf=Armory.outside()&&Critters.foe;if(cf&&(!t1||Critters.fighting||Math.hypot(cf.x-pos.x,cf.z-pos.z)<1.5)){t2=t1;a2=a1;t1=Armory.far?'Shoot':'Strike';a1=Armory.use;dis=false;if(!t2)h=''}
+ /* Your weapon is out and nothing else is near to hit: Strike joins the buttons */if(Fights.out&&Armory.outside()&&a1!==Armory.use){const n=t1&&!Fights.aim(3);if(n){t2=Armory.far?'Shoot':'Strike';a2=Armory.use}else{t2=t1;a2=a1;t1=Armory.far?'Shoot':'Strike';a1=Armory.use;dis=false}}
  $('hint').textContent=h;$('hint').hidden=!h;$('act1').hidden=!t1;if($('act1').textContent!=t1)$('act1').textContent=t1;$('act1').disabled=dis;$('act2').hidden=!t2;if($('act2').textContent!=t2)$('act2').textContent=t2;$('bmap').hidden=b>=0;$('bmap').textContent=far?'Back':'Map'}
 function gather(t){const left=hold()-held();if(t.rest>Date.now()||my.credits<cost()||left<1)return;const n=Math.min(left,gain(t));my.credits-=cost();my.hold[t.i]+=n;t.rest=Date.now()+REST;say({g:{k:t.id,n:++gathers}});save();toast('+'+n+' '+resName(t.i)+' in the hold');Ranks.add('gather',2);acts()}
 function jump(x,z){pos.x=x;pos.z=z;hop.on=hop.up=false;hop.y=ground(x,z);target.on=false;pos.a=x>500?Math.PI:0;tell()}
