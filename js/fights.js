@@ -20,7 +20,7 @@ const Fights = (() => {
     const name = nameOf(q.r); if (!Foes.hurtMe(power(w), () => { const c = Math.min(COST, Math.floor(my.credits)); my.credits -= c; return name + ' knocked you out. You woke up at home' + (c ? ' and lost ' + c + ' credits.' : '.'); })) return; const ko = Foes.koAt === last; say({ hh: [q.r, Net.now(), ko ? 0 : my.hl] }); if (!ok1 && !ko) { ok1 = true; toast(name + ' hit you! Tap Weapon to hit back, or go home. You are safe there and at the Lantern market.'); }
   }
   let ok1 = false;
-  function set(v) { out = v; btn.setAttribute('aria-pressed', out); btn.textContent = out ? 'Put away' : 'Weapon'; Armory.bar?.(true); acts(); }
+  function set(v) { out = v; btn.setAttribute('aria-pressed', out); Looks.name('bweap', out ? 'Put away' : 'Weapon'); Armory.bar?.(true); acts(); }
   btn.onclick = () => set(!out);
   function frame() { const f = foot() && view == 'play'; btn.classList.toggle('off', !f && !out || !foot()); if (out && !foot()) set(false); }
   return { aim, middle, hit, hear, frame, set, power, get out() { return out; } };

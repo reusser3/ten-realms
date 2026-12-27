@@ -33,15 +33,15 @@ const Homes = (() => {
   }
   /* The inside of a building, at full size. Furniture you cannot walk through comes as a small map (free()). */
   function room(r, t, l, then) {
-    const R = data.realms[r], q = R.rooms[t], d = q.m[l - 1], g = new T.Group(), id = R.key + '-in-' + t + l, bits = Uint8Array.from(atob(d.g), c => c.charCodeAt(0)); let dead = false;
-    want(r, id, id, d.b, d.s, q.colors, 2, d.z).then(s => { if (dead) return; g.add(mesh(s)); then && then(); }).catch(() => {});
+    const R = data.realms[r], q = R.rooms[t], d = q.m[l - 1], g = new T.Group(), id = R.key + '-in-' + t + l, bits = Uint8Array.from(atob(d.g), c => c.charCodeAt(0)), out = {}; let dead = false;
+    want(r, id, id, d.b, d.s, q.colors, 2, d.z).then(s => { if (dead) return; const m = mesh(s); g.add(m); /* js/island/displays.js takes old furniture out */ out.strip?.(m); then && then(); }).catch(() => {});
     const P = []; for (let i = 0; i < q.o.length; i += 2) P.push([q.o[i] * 2, q.o[i + 1] * 2]); let front = 0; for (const p of P) front = Math.max(front, p[1]);
     const taken = (x, z) => { const i = Math.floor(x * 10 + 32), j = Math.floor(z * 10 + 32); return i < 0 || j < 0 || i > 63 || j > 63 || bits[j * 8 + (i >> 3)] >> (i & 7) & 1; };
     const inside = (x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [e, f] = P[j]; if (b > z != f > z && x < (e - a) * (z - b) / (f - b) + a) c = !c; } return c; };
-    const free = (x, z) => { for (let i = 0; i < 8; i++) { const a = i * .785, u = x + Math.cos(a) * .07, w = z + Math.sin(a) * .07; if (!inside(u, w) || taken(u, w)) return false; } return !taken(x, z); };
+    const free = (x, z) => { for (let i = 0; i < 8; i++) { const a = i * .785, u = x + Math.cos(a) * .07, w = z + Math.sin(a) * .07; if (!inside(u, w) || out.taken(u, w)) return false; } return !out.taken(x, z); };
     const two = (a, ...more) => a && [a[0] * 2, a[1] * 2, ...more];
-    return { g, front, free, taken, inside, yard: t == 'yard', outline: P, gable: q.gable || 0, throne: q.throne && { x: 0, z: q.throne[1] * 2, y: (.036 * l + .14) * 2 }, bed: q.bed && { x: q.bed[0] * 2, z: q.bed[1] * 2, a: q.bed[2] }, closet: q.closet && { x: q.closet[0] * 2, z: q.closet[1] * 2, a: q.closet[2] },
-      stands: t == 'market' ? q.stands.map(([x, z]) => [x * 2, .166, z * 2]) : t == 'port' ? [0, 1, 2, 3].map(k => [(k - 1.5) * .84, .41, -.95, 1]) : [], keeper: Shops.has(t), stop() { dead = true; } };
+    return Object.assign(out, { g, front, free, taken, inside, yard: t == 'yard', outline: P, gable: q.gable || 0, throne: q.throne && { x: 0, z: q.throne[1] * 2, y: (.036 * l + .14) * 2 }, bed: q.bed && { x: q.bed[0] * 2, z: q.bed[1] * 2, a: q.bed[2] }, closet: q.closet && { x: q.closet[0] * 2, z: q.closet[1] * 2, a: q.closet[2] },
+      stands: t == 'market' ? q.stands.map(([x, z]) => [x * 2, .166, z * 2]) : t == 'port' ? [0, 1, 2, 3].map(k => [(k - 1.5) * .84, .41, -.95, 1]) : [], keeper: Shops.has(t), stop() { dead = true; } });
   }
   /* Everything that grows on a home island, plus the lamps along its roads. Drawn in groups of the same kind. */
   function flora(l, list) {
