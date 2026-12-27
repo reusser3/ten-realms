@@ -1,11 +1,11 @@
-/* Square designs for the little map in the top right corner. They use the real islands of the game: shapes from data/look-map.json (../look_pictures/map.js),
-   photographs from data/look-above-* and look-lean-* (../look_pictures/above.js and pack_above.py).
-   MiniMaps.draw(canvas, style, state): style 0 is how it is now, 1 From above, 2 Little houses, 3 Signs. It draws again by itself once a photograph has arrived.
+/* Square designs for the little map in the top right corner. They use the real islands of the game: shapes from data/square-map.json (../look_pictures/map.js),
+   photographs from data/square-map-<realm>.json (../look_pictures/above.js and pack_above.py).
+   MiniMaps.draw(canvas, style, state): style 0 is how it is now, 1 From above, 2 Little houses, 3 Signs. MiniMaps.onphoto is called when a photograph has arrived.
    state: { r: realm, sea: on the ship, night, t: seconds, c: color of the realm, m: its metal } */
 const MiniMaps = (() => {
   const TAU = Math.PI * 2, S = Math.sin, C = Math.cos, WILD = ['#4f8a45', '#9a9c98', '#e0c05a', '#9ad7ee', '#a88468'], WN = ['Timber', 'Quarry', 'Farm', 'Crystal', 'Iron'], RC = ['#8a4fc0', '#c9653f', '#b5302a', '#2f7d3b', '#d9a441', '#4f6f9f', '#3a3f5a', '#d8501f', '#4f9fe0', '#1f9a94'];
   const SIZE = [[132, 132], [164, 164], [164, 164], [164, 164]], SMALL = [[104, 104], [124, 124], [124, 124], [124, 124]];
-  let D = null; const load = () => D ? Promise.resolve(D) : fetch('data/look-map.json').then(r => r.json()).then(d => D = d);
+  let D = null; const load = () => D ? Promise.resolve(D) : fetch('data/square-map.json').then(r => r.json()).then(d => D = d);
   const mix = (a, b, k) => { const p = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
   /* A little walk or sail, so the map is seen at work */
   function you(st) {
@@ -43,7 +43,8 @@ const MiniMaps = (() => {
   }
   /* ---------- The square maps ---------- */
   const KEY = ['mushroom', 'greek', 'china', 'jungle', 'desert', 'viking', 'pirate', 'volcano', 'sky', 'sea'], pics = {}, HERE = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13], SIGN = ['hall', 'market', 'work', 'yard', 'fish', 'butcher', 'bakery', 'garden', 'decor', 'mon', , , 'pet', 'port'];
-  function photo(n, again) { let q = pics[n]; if (!q) { q = pics[n] = new Image(); q.wait = []; q.onload = () => { q.ok = true; q.wait.splice(0).forEach(f => f()); }; q.src = `data/look-${n}.webp`; } if (!q.ok && !q.wait.length) q.wait.push(again); else if (!q.ok && q.wait.length < 12) q.wait.push(again); return q.ok ? q : null; }
+  /* A photograph, or null while it is on its way. Whoever draws gets told by MiniMaps.onphoto. If it fails, it is asked for again after 4 seconds. */
+  function photo(n) { const k = n.split('-')[1]; let q = pics[k]; if (!q || q.bad && performance.now() > q.bad) { q = pics[k] = {}; fetch(`data/square-map-${k}.json`).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(d => Promise.all(Object.entries(d).map(([v, b]) => new Promise((ok, no) => { const I = new Image(); I.onload = () => { q[v + '-' + k] = I; ok(); }; I.onerror = no; I.src = 'data:image/webp;base64,' + b; })))).then(() => MiniMaps.onphoto && MiniMaps.onphoto()).catch(() => { q.bad = performance.now() + 4000; }); } return q[n] || null; }
   /* Signs, drawn in a field of 16 x 16 */
   const P2 = {
     hall: ['#e0a21a', 'M2 5l3.2 2.6L8 3l2.8 4.6L14 5l-1.4 8H3.4z'], market: ['#c2417c', 'M5.6 2.8L2 5l1.6 3 1.4-.7V13h6V7.3l1.4.7L14 5l-3.6-2.2C9.7 4.4 6.3 4.4 5.6 2.8z'], work: ['#6d5a4c', 'M3 3h8l2 2.6-2 1.2H9.3V14H6.7V6.8H3z'],
@@ -75,11 +76,12 @@ const MiniMaps = (() => {
     }
   }
   function square(g, w, h, me0, st, kind) {
+    /* the drawing stands in until the photograph is there, so the map is never empty */ if (kind && !photo(kind + '-' + (st.sea ? 'world' : KEY[st.r]))) kind = '';
     const me = { ...me0, span: st.sea ? 52 : 16 }, R = w / 2, k = R / me.span, lift = kind == 'lean' ? st.sea ? .4 : .75 : 0, P = (x, z) => [R + (x - me.x) * k, R + (z - me.z) * k], P1 = (x, z) => P(x, z - lift), m = 9, q = st.small ? .85 : 1, l = D.lands[1 + st.r], rim = (x, y) => { const X = Math.max(m, Math.min(w - m, x)), Y = Math.max(m, Math.min(h - m, y)); return [X, Y, X != x || Y != y]; };
     g.save(); g.beginPath(); g.rect(1.5, 1.5, w - 3, h - 3); g.clip(); g.fillStyle = '#0190b4'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high';
     const waves = () => { if (!st.sea) return; g.lineWidth = 1.2; g.lineCap = 'round'; g.strokeStyle = '#c8f2f266'; const n = 13, x0 = Math.floor((me.x - me.span) / n), z0 = Math.floor((me.z - me.span) / n); for (let i = x0; i < x0 + 10; i++) for (let j = z0; j < z0 + 10; j++) { const u = S(i * 12.9 + j * 78.2) * 43758.5, f = u - Math.floor(u), x = (i + f) * n, z = (j + f * 7 % 1) * n; if (D.lands.some(o => Math.hypot(o.x - x, o.z - z) < o.R + 7)) continue; const [X, Y] = P(x, z), b = st.still ? 0 : S(st.t * .8 + f * 9) * 1.2; g.beginPath(); g.moveTo(X - 6, Y + b); g.quadraticCurveTo(X - 3, Y - 3 + b, X, Y + b); g.quadraticCurveTo(X + 3, Y - 3 + b, X + 6, Y + b); g.stroke(); } };
     if (!kind) { waves(); drawing(g, P, me, st, k); } else {
-      const put = (n, x, z, half) => { const I = photo(n, st.again); if (!I) return; const f = I.width / (2 * half), a = P(x - half, z - half); let sx = (me.x - me.span - x + half) * f, sy = (me.z - me.span - z + half) * f, s = 2 * me.span * f; g.drawImage(I, sx, sy, s, s, 0, 0, w, h); };
+      const put = (n, x, z, half) => { const I = photo(n); const f = I.width / (2 * half), a = P(x - half, z - half); let sx = (me.x - me.span - x + half) * f, sy = (me.z - me.span - z + half) * f, s = 2 * me.span * f; g.drawImage(I, sx, sy, s, s, 0, 0, w, h); };
       if (st.sea) { put(`${kind}-world`, 0, 0, 220); waves(); for (const o of D.lands) if (shut(o, st) && Math.abs(o.x - me.x) < me.span + 14 && Math.abs(o.z - me.z) < me.span + 14) { const [x, y] = P(o.x, o.z), n = o.R * k; for (let i = 0; i < 14; i++) { const a = i * 2.4, r = n * .27 * Math.sqrt(i); dot(g, x + C(a) * r, y + S(a) * r, n * .42, ['#4a4560', '#5d5674', '#6d6786'][i % 3], null); } text(g, '?', x, y + 1, 15, '#fff'); } } else put(`${kind}-${KEY[st.r]}`, l.x, l.z, 32);
     }
     if (st.night) { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#8791dc'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'lighter'; const L = st.sea ? D.lands.filter(o => o.k == 'home' || o.k == 'trade').map(o => [o.x, o.z, 9]) : HERE.map(i => [l.x + D.plots[i][0] * l.S, l.z + D.plots[i][1] * l.S + 1, i ? 2.6 : 4]); for (const [x, z, r] of L) { const [X, Y] = P(x, z), G = g.createRadialGradient(X, Y, 0, X, Y, r * k); G.addColorStop(0, '#ffb84a8c'); G.addColorStop(1, '#ffb84a00'); g.fillStyle = G; g.fillRect(X - r * k, Y - r * k, 2 * r * k, 2 * r * k); } g.globalCompositeOperation = 'source-over'; }
@@ -104,7 +106,7 @@ const MiniMaps = (() => {
   ];
   function draw(cv, style, st, small) {
     if (!D) return false; const [w, h] = (small ? SMALL : SIZE)[style], k = Math.min(3, (st.dpr || devicePixelRatio || 1) * (st.zoom || 1)); if (cv.width != Math.round(w * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); } cv.style.width = w + 'px'; cv.style.height = h + 'px';
-    const g = cv.getContext('2d'), z = style ? 1 : w / SIZE[0][0]; g.setTransform(k * z, 0, 0, k * z, 0, 0); g.clearRect(0, 0, w / z, h / z); DRAW[style](g, w / z, h / z, you(st), { ...st, small, again: () => draw(cv, style, st, small) }); return true;
+    const g = cv.getContext('2d'), z = style ? 1 : w / SIZE[0][0]; g.setTransform(k * z, 0, 0, k * z, 0, 0); g.clearRect(0, 0, w / z, h / z); DRAW[style](g, w / z, h / z, you(st), { ...st, small }); return true;
   }
   return { load, draw, SIZE, SMALL, names: ['Now', 'From above', 'Little houses', 'Signs'] };
 })();

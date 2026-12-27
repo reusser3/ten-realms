@@ -1,5 +1,5 @@
-/* node map.js 8811: writes page/data/look-map.json, the shapes of all islands as the game makes them (js/map.js), for the mini map designs. */
+/* node map.js 8811: writes page/data/square-map.json, the shapes of all islands as the game makes them (js/map.js), for the mini map designs. */
 const G=require('./game'),fs=require('fs');(async()=>{const port=+process.argv[2]||8811,s=await G.serve(G.GAME,port),{b,p}=await G.open();
 await p.route('**/js/config.js',r=>r.fulfill({contentType:'text/javascript',body:'const CONFIG={databaseURL:""};'}));await p.goto('http://localhost:'+port+'/');await p.waitForFunction(()=>typeof LANDS!='undefined'&&typeof edge=='function',0,{timeout:60000});
 const d=await p.evaluate(()=>({lands:LANDS.map(l=>({k:l.kind,i:l.i,x:+l.x.toFixed(2),z:+l.z.toFixed(2),R:+l.R.toFixed(2),S:l.S,need:l.need,p:l.kind=='trade'?0:Array.from({length:72},(_,i)=>+edge(l,i/72*TAU-Math.PI).toFixed(2))})),plots:PLOTS.map(p=>[p.x,p.z]),roads:ROADS,dock:DOCK,tiles:tiles.map(t=>[+t.x.toFixed(1),+t.z.toFixed(1)]),ground:REALMS.map(r=>'#'+r.ground.toString(16).padStart(6,'0')),names:REALMS.map(r=>r.n)}));
-const o=require('path').join(__dirname,'../page/data/look-map.json');fs.writeFileSync(o,JSON.stringify(d));console.log(fs.statSync(o).size,d.lands.length);await b.close();s.close()})();
+const o=require('path').join(__dirname,'../page/data/square-map.json');fs.writeFileSync(o,JSON.stringify(d));console.log(fs.statSync(o).size,d.lands.length);await b.close();s.close()})();
