@@ -57,8 +57,8 @@ const Henchmen = (() => {
   /* ---------- Loading ---------- */
   const got = {}, geos = {}, data = {}; let index = null;
   const once = (k, f) => got[k] = got[k] || f().catch(e => { delete got[k]; throw e; });
-  const script = f => once(f, () => new Promise((ok, no) => { const s = document.createElement('script'); s.src = base + f; s.onload = ok; s.onerror = () => no(Error('Could not load ' + f)); document.head.append(s); }));
-  const file = async (f, how) => { const r = await fetch(bin + f); if (!r.ok) throw Error('Could not load ' + f); return r[how](); };
+  const script = f => once(f, () => new Promise((ok, no) => { const s = document.createElement('script'); s.src = base + f + (typeof VER == 'string' ? VER : ''); s.onload = ok; s.onerror = () => no(Error('Could not load ' + f)); document.head.append(s); }));
+  const file = async (f, how) => { const r = await fetch(bin + f + (typeof VER == 'string' ? VER : '')); if (!r.ok) throw Error('Could not load ' + f); return r[how](); };
   const LIN = Float32Array.from({ length: 256 }, (_, i) => (i / 255) ** 2.2);
   async function body(id) {
     const m = index[id], b = await file(id + '.bin', 'arrayBuffer'), n = m.v, g = new T.BufferGeometry(); let o = 0; const take = (A, k) => { const a = new A(b, o, k); o += a.byteLength; return a; }, set = (name, a, k, norm) => g.setAttribute(name, new T.BufferAttribute(a, k, norm));

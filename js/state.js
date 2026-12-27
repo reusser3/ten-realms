@@ -41,5 +41,8 @@ function autosave(){if(!moved()||paused)return;const d=Date.now()-savedAt;if(d>(
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&moved())save()});addEventListener('pagehide',()=>{if(moved())save()});
 /* After a long sleep this page may be out of date, so load the newest save before playing on. */
 function comeBack(){if(paused)return;paused=true;view='paused';toast('Getting you back in…');const go=()=>fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(()=>location.reload()).catch(()=>setTimeout(go,3000));go()}
+/* A game that stays open does not notice an update by itself. When you come back to it, and every 10 minutes, look if a newer one is online. */
+let updateAt=0;const newer=async()=>{if(document.hidden||paused||!my||Date.now()-updateAt<6e4)return;updateAt=Date.now();try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),t=Date.parse(r.headers.get('last-modified'));if(r.ok&&t-Number(VER.slice(3))>2000)toast('There is an update for the game.',[['Update now',async()=>{await save();location.reload()}],['Later',()=>{updateAt=Date.now()+18e5}]])}catch(e){}};
+document.addEventListener('visibilitychange',newer);setInterval(newer,6e5);
 /* The same realm was opened on another device or tab. Stop here so two copies never save over each other. */
 function stepAside(){if(paused)return;paused=true;match=null;$('rush').hidden=true;panel('Your realm is open somewhere else',p=>p.append(el('p','Everything is saved. You can carry on here at any time.')),[['Play here',()=>location.reload(),'go']]);$('panel').querySelector('.foot').lastChild.remove();$('side').hidden=true;view='paused';say({r:null,lobby:null,match:null})}

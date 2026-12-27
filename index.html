@@ -3,7 +3,7 @@
 <title>Ten Realms</title>
 <meta name="description" content="Ten Realms is a multiplayer 3D board game world. Players pick one of ten themed realms, sail between islands together, win credits in mini games, gather resources, and build up their own island from nothing. No dice. It looks like a handmade tabletop model.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<link rel="stylesheet" href="css/style.css">
+<script>document.write('<link rel="stylesheet" href="css/style.css?v=' + (Date.parse(document.lastModified) || Date.now()) + '">')</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 </head><body>
 <canvas id="c" aria-label="The Ten Realms map"></canvas>
@@ -39,60 +39,66 @@
 <script src="vendor/three.min.js"></script>
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-database-compat.js"></script>
-<script src="js/config.js"></script>
-<script src="js/net.js"></script>
-<script src="js/data.js"></script>
-<script src="js/island/kit.js"></script>
-<script src="js/map.js"></script>
-<script src="js/island/ship.js"></script>
-<script src="js/island/people.js"></script>
-<script src="js/island/realms.js"></script>
-<script src="js/island/arms.js"></script>
-<script src="js/island/homes.js"></script>
-<script src="js/island/shells.js"></script>
-<script src="js/island/seeds.js"></script>
-<script src="js/things.js"></script>
-<script src="js/shops.js"></script>
-<script src="js/emotes.js"></script>
-<script src="js/chat.js"></script>
-<script src="js/ranks.js"></script>
-<script src="js/monument.js"></script>
-<script src="js/state.js"></script>
-<script src="js/island/setting.js"></script>
-<script src="js/island/arena.js"></script>
-<script src="js/island/beasts.js"></script>
-<script src="js/henchmen/henchmen.js"></script>
-<script src="js/world.js"></script>
-<script src="js/day.js"></script>
-<script src="js/view.js"></script>
-<script src="js/tops.js"></script>
-<script src="js/player.js"></script>
-<script src="js/path.js"></script>
-<script src="js/critters.js"></script>
-<script src="js/food.js"></script>
-<script src="js/foes.js"></script>
-<script src="js/finds.js"></script>
-<script src="js/quest.js"></script>
-<script src="js/lift.js"></script>
-<script src="js/pieces.js"></script>
-<script src="js/daily.js"></script>
-<script src="js/wreck.js"></script>
-<script src="js/fishing.js"></script>
-<script src="js/pets.js"></script>
-<script src="js/training.js"></script>
-<script src="js/ways.js"></script>
-<script src="js/trade.js"></script>
-<script src="js/visit.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/armory.js"></script>
-<script src="js/fights.js"></script>
-<script src="js/minigames/games.js"></script>
-<script src="js/minigames/hex-rush.js"></script>
-<script src="js/minigames/foe-games.js"></script>
-<script src="js/minigames/beacon.js"></script>
-<script src="js/minigames/big-games.js"></script>
-<script src="js/minimap.js"></script>
-<script src="js/sound.js"></script>
-<script src="js/owner.js"></script>
-<script src="js/main.js"></script>
+<script>
+/* VER is when this page was published. Every script carries it, so an update never mixes with old files a browser kept. New scripts go in this list, in the order they load. */
+const VER = '?v=' + (Date.parse(document.lastModified) || Date.now());
+for (const f of `
+config
+net
+data
+island/kit
+map
+island/ship
+island/people
+island/realms
+island/arms
+island/homes
+island/shells
+island/seeds
+things
+shops
+emotes
+chat
+ranks
+monument
+state
+island/setting
+island/arena
+island/beasts
+henchmen/henchmen
+world
+day
+view
+tops
+player
+path
+critters
+food
+foes
+finds
+quest
+lift
+pieces
+daily
+wreck
+fishing
+pets
+training
+ways
+trade
+visit
+ui
+armory
+fights
+minigames/games
+minigames/hex-rush
+minigames/foe-games
+minigames/beacon
+minigames/big-games
+minimap
+sound
+owner
+main
+`.trim().split('\n')) document.write('<script src="js/' + f + '.js' + VER + '"><\/script>');
+</script>
 </body></html>
