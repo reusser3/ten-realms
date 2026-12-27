@@ -11,6 +11,7 @@ const Daily = (() => {
     fish: [0, 'Catch 2 fish', 2], drill: [0, 'Finish a training drill', 1, () => has('yard')], pet: [0, 'Take care of your pet', 1, () => !!my.pet],
     wood: [0, 'Gather 10 timber', 10], chest: [0, 'Open 2 small treasure chests', 2], critter: [0, 'Beat 3 critters', 3], wheat: [0, 'Bring 5 wheat home', 5], round: [0, 'Sail around the Arena', 1], sleep: [0, 'Sleep through a night', 1, () => !!my.plots[0]],
     win: [1, 'Win a mini game', 1], clean: [1, 'Beat a medium critter without getting hit', 1], sea: [1, 'Beat 2 henchmen at sea', 2, () => levels(my) >= 2], aims: [1, 'Hit 10 targets in the training yard', 10, () => has('yard')], trade: [1, 'Trade a special good', 1, () => active() >= 2],
+    order: [1, 'Fill an order at one of your shops', 1, () => ['fish', 'butcher', 'bakery'].some(has)],
     three: [2, 'Play a mini game with 3 or more people', 1, () => active() >= 3], night: [2, 'Beat a tough critter at night', 1], levi: [2, 'Hit the Leviathan 10 times', 10], isles: [2, 'Visit 3 islands in one trip', 3], wreck: [2, 'Bring 5 things up from a wreck', 5]
   };
   const ids = Object.keys(Q), read = o => { const q = o?.dq, ok = q && Array.isArray(q.q) && q.q.length == 3 && q.q.every((id, i) => Q[id]?.[0] === i); return { dq: ok ? { d: num(q.d), q: [...q.q], n: [0, 1, 2].map(i => Math.max(0, num(q.n?.[i]))), k: num(q.k) & 7, s: q.s ? 1 : 0, c: q.c ? 1 : 0 } : null }; };

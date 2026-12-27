@@ -143,7 +143,7 @@ const Critters = (() => {
   function calmDown(c) { c.st = 'idle'; c.slow = c.dizzy = c.burn = c.tossT = 0; c.hp = c.max; c.t = 2; c.n = 0; c.y = 0; c.shake = c.lift = c.sink = 0; c.big = c.sq = 1; c.shT = 0; c.wx = c.hx; c.wz = c.hz; clearZones(c); }
   function anger(c) { if (c.st != 'idle') return; c.began = last; c.st = 'fight'; c.cd = .8; c.n = 0; const b = 1 << 17 + c.d.lv; if (!(my.met & b)) { my.met |= b; save(); toast(c.k.hi); } }
   function hit(c, n, w) {
-    if (c.back || c.st == 'down') return; const y = ground(c.x, c.z) + c.y + c.g.userData.h * c.s, o = open(c), v = +(n * o).toFixed(2); anger(c); if (v < .5) { Armory.pop(V(c.x, y + .1, c.z), 'Blocked!', ''); spark(c.x, c.z, c.y + .15, ['#ffffff', '#c8d4e0'], 6, 1, .07); return; }
+    if (c.back || c.st == 'down') return; const y = ground(c.x, c.z) + c.y + c.g.userData.h * c.s, o = open(c), v = +(n * o * Shops.strong).toFixed(2); anger(c); if (v < .5) { Armory.pop(V(c.x, y + .1, c.z), 'Blocked!', ''); spark(c.x, c.z, c.y + .15, ['#ffffff', '#c8d4e0'], 6, 1, .07); return; }
     c.hp -= v; c.flash = 1; Armory.pop(V(c.x, y + .1, c.z), String(Math.max(1, Math.round(v))), 'gold'); if (!w.far) spark(c.x, c.z, c.y + .15, ['#ffe08a', '#ffffff'], 9, 1, .08); if (c.k.shell) c.shT = c.k.shell; if (c.st != 'tell' && c.st != 'run') { const a = Math.atan2(c.x - pos.x, c.z - pos.z), X = c.x + S(a) * .1, Z = c.z + Math.cos(a) * .1; if (free(X, Z, .07)) { c.x = X; c.z = Z; } }
     if (c.hp > 0 && c.k.split && !c.mini && c.hp <= c.max / 2) return split(c); if (c.hp <= 0) beaten(c);
   }
