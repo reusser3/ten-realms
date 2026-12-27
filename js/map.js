@@ -20,7 +20,8 @@ const NEEDS=[0,0,0,6,3],FAR_NEEDS=[9,11,13,15,18];
  land('arena',0,0,0,13,1);
  REALMS.forEach((_,i)=>land('home',i,122,i*TAU/10-TAU/4,13.4,1.6));
  for(let j=0;j<5;j++)spots(land('wild',j,57,TAU/20+j*TAU/5-TAU/4,6.4,1.9,{need:NEEDS[j]}),1);
- for(let j=0;j<5;j++)spots(land('wild',(j+2)%5,182,TAU*.15+j*TAU/5-TAU/4,6,1.9,{need:FAR_NEEDS[j]}),4)}
+ for(let j=0;j<5;j++)spots(land('wild',(j+2)%5,182,TAU*.15+j*TAU/5-TAU/4,6,1.9,{need:FAR_NEEDS[j]}),4);
+ /* The Lantern market (js/trade.js): round decks with five jetties */land('trade',0,57,-TAU/10,1.36,4.6)}
 const homeOf=r=>LANDS[1+r],arena=LANDS[0];
 const toWorld=(l,x,z)=>[l.x+x*l.S,l.z+z*l.S];
 /* Shore distance from the middle in direction a, in island units. At the dock it is always the same. */
@@ -32,14 +33,14 @@ let stageLift=()=>0;
 /* Low hills in the open parts of an island, never under buildings or roads */
 function rolling(l,x,z,s){const e=Kit.ease,n=e(.5,.74,Kit.fbm(x*.27+l.k*3.1,z*.27+l.k));if(!n||s>-2)return 0;let m=1-e(-4,-2,s);if(l.kind=='home'){for(const p of PLOTS)m*=e(p.r+.5,p.r+1.9,Math.hypot(x-p.x,z-p.z));m*=e(3.2,4.4,Math.hypot(x-HILL.x,z-HILL.z));if(m>.001)m*=e(.5,1.7,roadAt(x,z))}else m*=e(.9,1.8,Math.hypot(x,z));return n*m*(l.kind=='home'?.85:.6)}
 /* The exact height in island units */
-function shapeOf(l,x,z){const d=Math.hypot(x,z),e=Kit.ease;if(l.kind=='arena'){const r=d/edge(l,Math.atan2(z,x));return r<.97?ARENA_Y+(d<STAGE_R?stageLift(x,z):0):-1.2}
+function shapeOf(l,x,z){const d=Math.hypot(x,z),e=Kit.ease;if(l.kind=='trade'){if(d<1.01)return.1;if(d>1.34)return-1.2;for(let k=0;k<5;k++){const a=TAU/4+k*TAU/5,c=Math.cos(a),s=Math.sin(a);if(x*c+z*s>0&&Math.abs(x*s-z*c)<.06)return.1}return-1.2}if(l.kind=='arena'){const r=d/edge(l,Math.atan2(z,x));return r<.97?ARENA_Y+(d<STAGE_R?stageLift(x,z):0):-1.2}
  const s=d-edge(l,Math.atan2(z,x));if(s>1.1)return-1.2;const sky=l.kind=='home'&&l.i==SKY;if(sky&&s>-.35)return-1.2;
  let y=(sky?1.9:-1.2+1.32*(1-e(-.6,1,s))+.38*(1-e(-1.9,-1.2,s)))+rolling(l,x,z,s);if(l.kind!='home')return y;
  const h=Math.hypot(x-HILL.x,z-HILL.z);if(h<7){const hill=1-e(HILL.r,HILL.r+.75,h),ramp=(1-Math.min(1,Math.max(0,(h-2.3)/2.5)))*(1-e(.55,.95,Math.abs(x)));y+=.85*Math.max(hill,z>HILL.z?ramp:0)}
  if(l.i==VOLCANO){const c=Math.hypot(x-CONE.x,z-CONE.z);y+=CONE.top*Math.pow(Math.max(0,1-c/CONE.r),1.2)-(c<.8?(.8-c)*2.4:0)}return y}
 /* Heights are worked out once on a fine grid, so asking for one is quick */
 const GRID=.2;
-function localHeight(l,x,z){if(l.kind=='arena')return shapeOf(l,x,z);const M=l.R0*1.24,n=l.gn=l.gn||Math.ceil(M*2/GRID)+1;if(!l.hs){const H=l.hs=new Float32Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++)H[j*n+i]=shapeOf(l,i*GRID-M,j*GRID-M)}
+function localHeight(l,x,z){if(l.kind=='arena'||l.kind=='trade')return shapeOf(l,x,z);const M=l.R0*1.24,n=l.gn=l.gn||Math.ceil(M*2/GRID)+1;if(!l.hs){const H=l.hs=new Float32Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++)H[j*n+i]=shapeOf(l,i*GRID-M,j*GRID-M)}
  const u=(x+M)/GRID,v=(z+M)/GRID,i=Math.floor(u),j=Math.floor(v);if(i<0||j<0||i>=n-1||j>=n-1)return-1.2;const H=l.hs,k=j*n+i,p=u-i,q=v-j,a=H[k],b=H[k+1],c=H[k+n],d=H[k+n+1];
  /* the cliff of a sky island stays sharp */if(l.i==SKY&&l.kind=='home'&&Math.min(a,b,c,d)<0)return shapeOf(l,x,z);return(a*(1-p)+b*p)*(1-q)+(c*(1-p)+d*p)*q}
 const landHeight=(l,x,z)=>localHeight(l,(x-l.x)/l.S,(z-l.z)/l.S)*l.S;

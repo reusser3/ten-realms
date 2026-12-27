@@ -74,9 +74,11 @@ const Net = (() => {
         get: async () => snap(ref.key, (await ref.get()).val()),
         // A short hold, so two people cannot claim one realm at the same moment.
         acquire: async ({ holder, ttlMs }) => {
-          const r = await world().child('locks/' + ref.key).transaction(l => l && l.until > Date.now() && l.holder !== holder ? undefined : { holder, until: Date.now() + ttlMs });
+          const r = await world().child('locks/' + ref.key).transaction(l => l && l.until > Date.now() + offset && l.holder !== holder ? undefined : { holder, until: Date.now() + offset + ttlMs });
           return { acquired: r.committed };
-        }
+        },
+        // Lets go of it early. Only the one who holds it can.
+        release: holder => world().child('locks/' + ref.key).transaction(l => !l ? l : l.holder === holder ? { holder, until: 0 } : undefined).catch(() => {})
       };
     },
     collection: path => ({

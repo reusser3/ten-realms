@@ -12,7 +12,7 @@ let dpr=Math.min(2,window.devicePixelRatio||1);
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(dpr);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 /* One island: ground, plants, dock, and the things to gather. */
 const WILDLAND=[['#6d9a44','#7fae50','#dcc48d','#8b7355'],['#a3a27a','#b4b088','#d2c49c','#8d8778'],['#a5ac4c','#bdbb58','#dcc48d','#8b7355'],['#8f86b0','#a197c2','#cdbfd8','#6f668f'],['#8a7f6a','#9a8b70','#c2a888','#6f5a4c']];
-function buildLand(l){if(l.kind=='arena')return buildArena(l);const K=Kit,home=l.kind=='home',O=(x,z,r)=>l.solid.push([...toWorld(l,x,z),r*l.S]);let seed=l.k*97+13;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,at=(x,z)=>localHeight(l,x,z),pal=(home?Realms.LAND[l.i]:WILDLAND[l.i]).map(K.col),sky=home&&l.i==SKY;
+function buildLand(l){if(l.kind=='arena')return buildArena(l);if(l.kind=='trade')return Trade.build(l);const K=Kit,home=l.kind=='home',O=(x,z,r)=>l.solid.push([...toWorld(l,x,z),r*l.S]);let seed=l.k*97+13;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,at=(x,z)=>localHeight(l,x,z),pal=(home?Realms.LAND[l.i]:WILDLAND[l.i]).map(K.col),sky=home&&l.i==SKY;
  /* The ground comes in a light and a fine version. The fine one is made when somebody comes close. */
  const path=home?(x,z)=>1-K.ease(.26,.42,roadAt(x,z)-(Math.hypot(x-.2,z-4.4)<1.6?1.2:0)+.12*(K.vn(x*3,z*3)-.5)):()=>0,soil=(A,N)=>{K.nature=true;const g=K.make(()=>ground3d(l,pal,path,at,sky,A,N));K.nature=false;g.position.set(l.x,0,l.z);g.scale.setScalar(l.S);scene.add(g);return g};
  l.low=soil(home?104:84,home?26:20);l.fine=()=>soil(home?230:150,home?84:50);
@@ -38,7 +38,7 @@ function buildLand(l){if(l.kind=='arena')return buildArena(l);const K=Kit,home=l
  if(l.kind=='wild')for(const t of tiles)if(t.land==l){const o=spotShape(l.i).clone();o.position.set(t.x,landHeight(l,t.x,t.z),t.z);o.scale.setScalar(l.S);o.rotation.y=t.id*1.7;scene.add(o);t.mesh=o}
  if(l.need)storm(l);return g}
 /* What is far away is drawn light, what is close is drawn sharp. Checked a few times a second. */
-let looked=-9;function detail(t){if(t-looked<.25)return;looked=t;const room=pos.x>500&&!far,map0=far||view=='start';if(room)return;const x=my?pos.x:0,z=my?pos.z:0;for(const l of LANDS){if(l.kind=='arena')continue;const d=map0?1e3:Math.hypot(l.x-x,l.z-z)-l.R,near=d<16&&!l.shut;if(near&&!l.high)l.high=l.fine();if(l.high)l.high.visible=near;l.low.visible=!near&&!l.shut;
+let looked=-9;function detail(t){if(t-looked<.25)return;looked=t;const room=pos.x>500&&!far,map0=far||view=='start';if(room)return;const x=my?pos.x:0,z=my?pos.z:0;for(const l of LANDS){if(l.kind=='arena'||l.kind=='trade')continue;const d=map0?1e3:Math.hypot(l.x-x,l.z-z)-l.R,near=d<16&&!l.shut;if(near&&!l.high)l.high=l.fine();if(l.high)l.high.visible=near;l.low.visible=!near&&!l.shut;
   if(l.things){const v=!l.shut&&(map0||d<(aboard?130:75));l.things.visible=v;if(l.fan)l.fan.visible=v;for(const x of tiles)if(x.land==l)x.mesh.visible=v}
   if(l.flora){l.flora.g.visible=map0||d<120;if(l.flora.g.visible)l.flora.update(map0?'map':d<4&&!aboard?'walk':d<40&&aboard?'sail':'map',x,z);for(let j=0;j<PLOTS.length;j++){const b=built[l.i*20+j];if(b?.g?.userData.near)b.g.userData.near(!map0&&Math.hypot(b.g.position.x-x,b.g.position.z-z)<(aboard?24:j?9:15))}}}}
 /* Light water around an island, with a line of foam at the beach */
