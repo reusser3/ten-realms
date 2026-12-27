@@ -14,7 +14,7 @@ const BigGames = (() => {
   let loading = null, X = null, V = null, G = null, game = null, foe = true, level = 1, role = 'one', curses = {}, acc = 0, hudT = 0, sayT = 0, wait = 0, near = null, moved = false, built = {}, hudKey = '', M = null, T = null, seat = 0;
   const key = g => g.kind0 ? 'c' + String.fromCharCode(97 + ('PS'.indexOf(g.no[0]))) + String(g.no).slice(1).split('').map(c => String.fromCharCode(97 + +c)).join('') : 'v' + g.id;
   const stars = (g, l) => num(my.mg?.[key(g)]?.[l]), people = g => g.kind == 'solo' ? 'alone' : g.kind == 'duel' ? '1 against 1' : g.kind == 'team' ? g.size + ' against ' + g.size : g.kind == 'one' ? '1 against ' + g.size : g.size + ' players';
-  const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = () => { s.remove(); no(Error(src)); }; document.head.append(s); });
+  const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + VER; s.async = false; s.onload = ok; s.onerror = () => { s.remove(); no(Error(src)); }; document.head.append(s); });
   /* Loads the rules of all games and puts them on the list */
   function load() {
     return loading = loading || (async () => {
