@@ -59,17 +59,18 @@
 - The Lantern market is a safe place: nobody can be hit there.
 - Shipwrecks (`js/wreck.js`): every day another one of three (merchant 60 credits, dragon 90, ghost 150 and 3 scales), at the same place for everyone, shown by bubbles and gulls. Players dive from their ship in a scene of its own, each for their own loot, each thing once a day (`my.wr`). Out of air: they float up and lose what is in the bag, no XP. Better diving gear comes with Ian's port. Wrecks give no treasure maps yet.
 - Fishing (`js/fishing.js`): easy and medium fish at the end of every dock, tough ones from the ship around a home island. Fish of another realm are caught there. Shadows show the fish, nothing is luck. Three rods: the first is free, the others cost 300 credits from rank 15 and 1,200 from rank 35 (`my.rod`). A caught fish is food, can be sold for 3, 8 or 20 credits, and hangs on the fish wall in the Realm House (`my.fw`).
+- Pets (`js/pets.js`): every player has the one wild animal of their own realm. An egg appears near the dock after 3 buildings (`my.pet`). Care on 3 different days hatches it; then feed it, get close without scaring it, and play with it, on 3 different days; then the player names it. Skipping days costs nothing and it never runs away. It grows up in 15 hours of play (teen at 5), only while its player plays, and 1.5 times as fast after its favorite food. Riding: at every age, only on the own island; faster when it is older, a bit slower when hungry (90 minutes of play after a meal). Those with wings glide down after a jump. From teen on it learns one trick in a timing game (3 good rounds). Five free colors. Visitors can pet it. Where it walks follows from the shared clock, so everyone sees the same. Rain-soaked mushrooms, jungle fruit, winter berries, coconuts and fire peppers grow on 3 spots of the islands whose pet loves them.
 - Music follows the place: every realm, the open sea, the Arena, the night and the Leviathan have their own tune. Ethan picked every tune and sound (`assets/audio`); do not swap them without asking. Footsteps, night crickets, wind and a Leviathan roar are left out on purpose. Volume is per device, under Family.
 - A weapon is in your hands in the workshop, in the training yard (`js/armory.js`), near critters on your own island, in Arena games made for it, and everywhere else on land when you take it out. In the Arena every weapon is equally strong and equally fast, so it stays fair.
 - Bows, slingshots, staffs, horns and the like are used with both hands. Guns, launchers and thrown weapons with one.
 - Fog lies on the water under the Sky islands, which float.
 
 ## Decided, not built yet
-- The plan, one step per pull request. Done: critters and eating, special goods and trading, daily quests, shipwrecks, fishing. Next, in this order: 1) pets, from the egg to riding, and then the pet quests; the models are ready in `assets/pets` (egg, baby, teen and grown), packed by `pack_pieces.py pets`; 2) the seven skills and the drills of the training yard, which never count in the Arena; 3) Ian's mini games together online; 4) the new Leviathan, only when Ethan says so. Until then the Leviathan stays as it is.
+- The plan, one step per pull request. Done: critters and eating, special goods and trading, daily quests, shipwrecks, fishing, pets. Next, in this order: 1) the pet houses, a building with the design that Ethan picks (`tools/studio/pets/zoo11.py`); 2) the seven skills and the drills of the training yard, which never count in the Arena (Ethan likes all 100 weapon ideas in the Training tab of the ideas page); 3) decorations that cost goods of other realms: nothing else needs those goods; 4) Ian's mini games together online; 5) the new Leviathan, only when Ethan says so. Until then the Leviathan stays as it is.
 - His decisions for every step are in `tools/studio/pets/README.md`. The pets, eggs, critters and fish are designed there in 3D already. Do not design new ones. Make them lighter with a script like `pack_critters.py`.
 - Not ready to build: cooking (waits for Ian's shops and Ethan's dishes; until then food heals raw) and treasure maps (wait for Ian's new gathering islands, because the riddles name things that stand there).
 - Every building has a purpose, as the market sells costumes and ships. The training yard still needs real ways to train. Leave open floor for this in the rooms.
-- Big upgrades should need goods from other realms once players can trade.
+- Goods from other realms are only for decorations for your own island. Buildings, ships and weapons never need them (Ethan's choice).
 - When a mini game starts, the great fangs (the bones around the outside of the Arena) make a dome. Once it is closed, the dome turns into clear hexagons, and then changes into the environment of that mini game, while the tiles of the floor flip over and become its ground. Ethan's idea; build it together with the mini games.
 - Agreed duels between players, and more mini games at the Arena. Mini games against foes (`npc`) get their own 50 henchmen, five for each realm. Those are other ones than the four henchmen in the world (pirates, anglerfish, sirens, crabs).
 
@@ -123,6 +124,7 @@
 | `js/daily.js` | The daily quests and the quest board |
 | `js/wreck.js` | Shipwrecks and diving |
 | `js/fishing.js` | Fishing, rods and the fish wall |
+| `js/pets.js` | Your pet: egg, taming, growing up, riding, its trick and its panel |
 | `js/pieces.js` | Loads the models that `tools/studio/pets/pack_pieces.py` packs |
 | `js/sound.js` | Music and sounds. `Sound.play('tap')` plays one; most start by themselves when credits, food, health or buildings change |
 | `js/owner.js` | The Reset button, only on Ethan's devices, for testing |

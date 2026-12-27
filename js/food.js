@@ -1,7 +1,7 @@
 /* Food is for eating: it gives health back. my.food holds how much a player has: the id of a critter (its food) or `bread`, which comes from the wheat of the Farm island.
    my.hl is your health on foot, from 1 to 6. */
 const Food = (() => {
-  const MAX = 6, HEAL = [2, 4, 6], CAP = 99, heals = id => id == 'bread' ? 1 : HEAL[Critters.all[id]?.lv] || Fishing.heals(id), nameIt = id => id == 'bread' ? 'Bread' : Critters.all[id]?.food || Fishing.all[id]?.name || '';
+  const MAX = 6, HEAL = [2, 4, 6], CAP = 99, heals = id => id == 'bread' ? 1 : HEAL[Critters.all[id]?.lv] || Fishing.heals(id) || Pet.heals(id), nameIt = id => id == 'bread' ? 'Bread' : Critters.all[id]?.food || Fishing.all[id]?.name || Pet.foodName(id) || '';
   /* Your health as a row of hearts, red for what you have */
   let was = MAX;
   const hearts = n => { const r = el('span', null, 'hearts'); r.setAttribute('role', 'img'); r.setAttribute('aria-label', 'Health ' + n + ' of ' + MAX); for (let i = 0; i < MAX; i++) r.append(el('i', null, i < n ? i >= was ? 'on new' : 'on' : i < was ? 'gone' : '')); was = n; return r; }, many = n => n + (n == 1 ? ' heart' : ' hearts');

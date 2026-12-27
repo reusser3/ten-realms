@@ -69,7 +69,7 @@ const Critters = (() => {
   /* ---------- Where they live ---------- */
   /* Open places on the island, away from roads, building spots and trees, that you can walk to */
   function places(l) {
-    const r = rng(l.id * 131 + 7), P = [], [dx, dz] = toWorld(l, .3, 5.2); for (const [gap, pad] of [[2.6, .8], [2.6, .45], [2, .3]]) for (let k = 0; k < 700 && P.length < 7; k++) { const a = r() * TAU, d = l.R0 * (.3 + .6 * r()), x = Math.cos(a) * d, z = Math.sin(a) * d; if (localHeight(l, x, z) < .42 || roadAt(x, z) < 1.15 || PLOTS.some(p => Math.hypot(p.x - x, p.z - z) < p.r + 1.1)) continue; const [X, Z] = toWorld(l, x, z); if (P.some(q => Math.hypot(q[0] - X, q[1] - Z) < gap * l.S) || !free(X, Z, pad) || Math.abs(ground(X + .4, Z) - ground(X, Z)) + Math.abs(ground(X, Z + .4) - ground(X, Z)) > .28 || !Paths.reach(l, X, Z, dx, dz)) continue; P.push([X, Z, roadAt(x, z)]); }
+    const r = rng(l.id * 131 + 7), P = [], [dx, dz] = toWorld(l, .3, 5.2); for (const [gap, pad] of [[2.6, .8], [2.6, .45], [2, .3]]) for (let k = 0; k < 700 && P.length < 7; k++) { const a = r() * TAU, d = l.R0 * (.3 + .6 * r()), x = Math.cos(a) * d, z = Math.sin(a) * d; if (localHeight(l, x, z) < .42 || roadAt(x, z) < 1.15 || PLOTS.some(p => Math.hypot(p.x - x, p.z - z) < p.r + 1.1)) continue; const [X, Z] = toWorld(l, x, z); if (Math.hypot(Pet.spots(l).home[0] - X, Pet.spots(l).home[1] - Z) < 3.4 || P.some(q => Math.hypot(q[0] - X, q[1] - Z) < gap * l.S) || !free(X, Z, pad) || Math.abs(ground(X + .4, Z) - ground(X, Z)) + Math.abs(ground(X, Z + .4) - ground(X, Z)) > .28 || !Paths.reach(l, X, Z, dx, dz)) continue; P.push([X, Z, roadAt(x, z)]); }
     return P;
   }
   const free = (x, z, pad = .1) => ground(x, z) > .06 && solidsAt(x, z).every(s => Math.hypot(s[0] - x, s[1] - z) > s[2] + pad);
@@ -181,7 +181,7 @@ const Critters = (() => {
   }
   function frame(dt, t) {
     slowT = Math.max(0, slowT - dt); if (fogT > 0) { fogT -= dt; $('splat').style.opacity = Math.min(1, fogT); if (fogT <= 0) $('splat').className = $('splat').textContent = ''; }
-    if (!my || view == 'start' || !data) return; const q = pos.x < 500 && !far ? nearLand(pos.x, pos.z) : null, home = q?.l.kind == 'home' && q.d < 16 && own === q.l.i; if (q?.l.kind == 'home' && q.d < 16 && own !== q.l.i) settleIn(q.l.i); const play = view == 'play' && !aboard && home && own === me && !rest && !Lift.on; /* as a guest you only look */ foe = null; let fd = 3.2; tick++;
+    if (!my || view == 'start' || !data) return; const q = pos.x < 500 && !far ? nearLand(pos.x, pos.z) : null, home = q?.l.kind == 'home' && q.d < 16 && own === q.l.i; if (q?.l.kind == 'home' && q.d < 16 && own !== q.l.i) settleIn(q.l.i); const play = view == 'play' && !aboard && home && own === me && !rest && !Lift.on && !Pet.riding; /* as a guest you only look */ foe = null; let fd = 3.2; tick++;
     for (const c of list) {
       if (c.dead) continue; if (c.back && !(c.st == 'down')) { if ((c.back -= dt) <= 0) { c.back = 0; c.minis = null; calmDown(c); c.x = c.hx; c.z = c.hz; } hide(c); continue; }
       const D = Math.hypot(c.x - pos.x, c.z - pos.z), on = home && (!c.night || Day.dark || c.st != 'idle'); if (!on || D > 20) { if (c.st != 'idle' && c.st != 'down') calmDown(c); if (c.st == 'down') { c.st = 'idle'; c.back = c.back || BACK; } hide(c); continue; }
