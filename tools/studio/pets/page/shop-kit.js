@@ -298,5 +298,5 @@ const Shells = (() => {
   return { get(r, t, q) { const k = r + t; return made[k] = made[k] || (t == 'yard' ? outside(r) : build(r, q)); } };
 })();
 
-return { store, REALMS, Kit, Realms, Folk, Ships, Homes, Shells, KEYS: ["mushroom", "greek", "china", "jungle", "desert", "viking", "pirate", "volcano", "sky", "sea"], start: () => Promise.all([Folk.load(), Ships.load(), Homes.load()]) };
+return { store, fetch, rng, TAU, REALMS, Kit, Realms, Folk, Ships, Homes, Shells, KEYS: ["mushroom", "greek", "china", "jungle", "desert", "viking", "pirate", "volcano", "sky", "sea"], start: () => Promise.all([Folk.load(), Ships.load(), Homes.load()]) };
 })();

@@ -113,7 +113,7 @@ const Displays = (() => {
   /* ---------- A whole room ---------- */
   function make(r, shop, style, ready = () => {}) {
     const g = new T.Group(), items = [], own = [], port = shop == 'port'; let wait = 2, dead = false; const done = () => { if (--wait == 0 && !dead) { pack(); ready(); } }, base = new T.Group();
-    const room = Homes.room(r, shop, 3, () => { const m = room.g.children[0]; if (style || !port) { m.geometry = clear(m.geometry, room.stands, port); own.push(m.geometry); } done(); }); const shell = Shells.get(r, shop, room); g.add(room.g, shell); g.add(base);
+    const room = Homes.room(r, shop, 3, () => { const m = room.g.children[0]; if (style) { m.geometry = clear(m.geometry, room.stands, port); own.push(m.geometry); } done(); }); const shell = Shells.get(r, shop, room); g.add(room.g, shell); g.add(base);
     if (port && style) { base.scale.setScalar(.88); base.position.set(-.2, 0, -.03); }
     const cs = port ? [] : style ? CLOTHES[style](r, base) : room.stands.map(([x, y, z]) => { const o = new T.Group(); o.position.set(x, y, z); o.rotation.y = x < 0 ? .45 : -.45; base.add(o); return { on: o, p: [0, 0, 0], a: 0, who: Folk.stand(''), kind: '', y: y + .36, h: 1.25 }; });
     const ss = !port ? [] : style ? SHIPS[style](r, base) : room.stands.map(([x, y, z]) => { const o = new T.Group(); o.position.set(x, y, z); base.add(o); return { on: o, p: [0, 0, 0], a: -.7, fit: [.74, .62, .95], kind: '', y: y + .26, h: .85 }; });
