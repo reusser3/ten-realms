@@ -51,6 +51,7 @@ const Homes = (() => {
     return { g, update, kinds };
   }
   /* A small thing that is the same in every realm */
-  function thing(n) { const g = new T.Group(), q = data.shared[n]; want(-1, n, n, q.b, q.s, q.colors, q.size).then(s => g.add(mesh(s))).catch(() => {}); return flat(g); }
-  return { load, thing, night, mat, building, room, flora, plants: r => data.realms[r].plants, name: (r, t) => data.realms[r].build[t].name, has: r => !!data.realms[r] };
+  const shared = () => data.shared;
+  function thing(n) { const g = new T.Group(), q = data.shared[n]; want(-1, q.f || n, n, q.b, q.s, q.colors, q.size).then(s => g.add(mesh(s))).catch(() => {}); return flat(g); }
+  return { load, shared, thing, night, mat, building, room, flora, plants: r => data.realms[r].plants, name: (r, t) => data.realms[r].build[t].name, has: r => !!data.realms[r] };
 })();

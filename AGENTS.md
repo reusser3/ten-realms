@@ -54,6 +54,7 @@
 - Weapons: every realm has ten, five for close up and five for far away (`js/island/arms.js`). Everyone has two free ones, one of each kind. The other eight are welded in the workshop, for 150, 400, 1,000 and 2,500 credits plus resources (`COST`, `NEED`). Only players of that realm can use them. Owned ones are in `my.arms`, the two in use are `my.wn` (close up) and `my.wf` (far away). Others get `wp` (the weapon in your hands) and `wu` (goes up with every use).
 - Chat: near you (a bubble over your head with Pip's voice, `bb`, heard within 14 on foot, 30 on ships, 8 in a room) or everyone (the last 8 messages of each player travel in their save, `my.ch`). Always show other players' text with `textContent`. Emotes are `em`: [name, when]. Twelve for everyone and one for each realm; walking stops them.
 - Monument (`mon`): a player builds it once, it has no levels and no inside, and it grows with their rank. The statue is their own character in stone (rank 10), bronze, silver, gold and crystal (50). Trophies: a mini game won on hard, the toughest critter of the realm, the Leviathan, and later the toughest fish (`Monument.trophy(2)`). One blessing a day for 20 minutes. Visitors leave a gift once a day. A gift is saved with the giver, never with the owner.
+- Trading: the Lantern market lies between the inner islands and the home islands, and everybody may land there. Players offer and ask for anything: goods, food, resources and credits, for everyone or for one player who is there too. Offers also work while the owner is away. Read the top of `js/trade.js` before you change it: it says how an offer can never be taken twice. Goods of other realms are in `my.gd`; nothing costs them yet.
 - Music follows the place: every realm, the open sea, the Arena, the night and the Leviathan have their own tune. Ethan picked every tune and sound (`assets/audio`); do not swap them without asking. Footsteps, night crickets, wind and a Leviathan roar are left out on purpose. Volume is per device, under Family.
 - Weapons are only in your hands in the workshop, in the training yard (`js/armory.js`), near critters on your own island, and in Arena games made for them. In the Arena every weapon is equally strong and equally fast, so it stays fair.
 - Bows, slingshots, staffs, horns and the like are used with both hands. Guns, launchers and thrown weapons with one.
@@ -65,8 +66,6 @@
 - Not ready to build: cooking, daily quests, treasure maps and shipwrecks.
 - Every building has a purpose, as the market sells costumes and ships. The training yard still needs real ways to train. Leave open floor for this in the rooms.
 - Big upgrades should need goods from other realms once players can trade.
-- The names of the ten special goods are approved. Their 3D shapes are in the studio (`tools/studio/goods.py`), waiting for Ethan, and go into the game with trading.
-- Trading happens on an island of its own, where everybody may land. He picked the Lantern market (`market` in `tools/studio/trade.py`). Players can offer and ask for anything: goods, food, resources and credits.
 - When a mini game starts, the great fangs (the bones around the outside of the Arena) make a dome. Once it is closed, the dome turns into clear hexagons, and then changes into the environment of that mini game, while the tiles of the floor flip over and become its ground. Ethan's idea; build it together with the mini games.
 - Agreed duels between players, and more mini games at the Arena. Mini games against foes (`npc`) get their own 50 henchmen, five for each realm. Those are other ones than the four henchmen in the world (pirates, anglerfish, sirens, crabs).
 
@@ -115,6 +114,7 @@
 | `js/emotes.js` | Emotes: bending arms, faces, and the wheel to choose one |
 | `js/ranks.js` | XP, ranks, what each rank opens, and the pillar of light |
 | `js/monument.js` | The monument: its shapes, statue, gifts, trophies, story and blessings. Packed by `tools/studio/pets/pack_monument.py` |
+| `js/trade.js` | The Lantern market and trading. Its shapes and the goods are packed by `tools/studio/pack_market.py`, after `pack_homes.py` |
 | `js/sound.js` | Music and sounds. `Sound.play('tap')` plays one; most start by themselves when credits, food, health or buildings change |
 | `js/owner.js` | The Reset button, only on Ethan's devices, for testing |
 | `js/minigames/` | The mini games. `games.js` is the list and the panel to choose one, `foe-games.js` has the games against henchmen |

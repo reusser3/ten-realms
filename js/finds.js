@@ -9,7 +9,7 @@ const Finds = (() => {
     return l.hide = P;
   }
   function look() {
-    here = at = null; if (!my || aboard || pos.x > 500 || far) return; const n = nearLand(pos.x, pos.z), l = n.l; if (l.kind == 'arena' || locked(l) || l.kind == 'home' && !guestOK(l.i)) return;
+    here = at = null; if (!my || aboard || pos.x > 500 || far) return; const n = nearLand(pos.x, pos.z), l = n.l; if (l.kind == 'arena' || l.kind == 'trade' || locked(l) || l.kind == 'home' && !guestOK(l.i)) return;
     const s = state(l), P = places(l); if (!P.length || Date.now() < s.t) return; here = l; at = P[s.n % P.length];
   }
   function frame(dt, t) {
