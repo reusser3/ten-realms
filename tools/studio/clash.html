@@ -64,7 +64,7 @@ const pos={x:0,z:3},players={},me=-1,my={wins:0,arms:[]},far=false,view='play';
 const toast=()=>{},flat=g=>{g.traverse(o=>o.castShadow=false);return g};
 let shadeTex=null;function blob(w,h){shadeTex=shadeTex||Kit.canvas((x,n)=>{const g=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);g.addColorStop(0,'#000a');g.addColorStop(.6,'#0006');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,n,n)},64,64);const m=new T.Mesh(new T.PlaneGeometry(w,h).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:shadeTex,transparent:true,depthWrite:false}));m.renderOrder=2;scene.add(m);return m}
 </script>
-<script src="js/minigames/clash/engine.js"></script>
+<script src="js/minigames/exact.js"></script><script src="js/minigames/clash/engine.js"></script>
 <script src="js/minigames/clash/all.js"></script><script src="js/minigames/clash/duel.js"></script><script src="js/minigames/clash/team.js"></script><script src="js/minigames/clash/one.js"></script><script src="js/minigames/clash/solo.js"></script>
 <script src="js/minigames/clash/stage.js"></script>
 <script src="clash-page.js"></script>

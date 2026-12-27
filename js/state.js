@@ -34,7 +34,7 @@ function absorb(){const wr=others().filter(p=>p.presence.w).map(p=>p.peer);const
 let saving=false,dirty=false;
 async function save(){if(!my||paused)return;my.sp=[+boat.x.toFixed(1),+boat.z.toFixed(1),+boat.a.toFixed(2)];my.ab=aboard;my.at=[+pos.x.toFixed(1),+pos.z.toFixed(1),+pos.a.toFixed(2)];my.t=Math.max(Date.now(),num(my.t)+1);savedAt=Date.now();players[me]=my;hud();ls.set(LK('save-'+me),JSON.stringify(my));if(guest){share();return}dirty=true;if(saving)return;saving=true;
  while(dirty){dirty=false;try{if(await db.doc('realms/r'+me).set(JSON.parse(JSON.stringify(my)))===false)return comeBack()}catch(e){await new Promise(r=>setTimeout(r,1500));try{await db.doc('realms/r'+me).set(JSON.parse(JSON.stringify(my)))}catch(e2){dirty=false;goGuest()}}}saving=false}
-const say=p=>{if(room)room.presence(p).catch(()=>{})};
+const say=(p,quick)=>{if(room)room.presence(p,quick).catch(()=>{})};
 /* Save where you stand: soon after you stop, every few seconds while you walk, and when the page is hidden or closed. */
 const moved=()=>my&&view!='ride'&&view!='game'&&(!my.at||Math.hypot(my.at[0]-pos.x,my.at[1]-pos.z)>.4);
 function autosave(){if(!moved()||paused)return;const d=Date.now()-savedAt;if(d>(pos.moving?6000:1500))save()}
