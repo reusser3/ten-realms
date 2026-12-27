@@ -160,7 +160,9 @@ Tab **Pet houses** on the ideas page (`page/houses.js`). One pet house per realm
 - Snail garden, Griffin temple, Dragon pavilion, Toucan treehouse, Scorpion den, Mammoth barn, Parrot perch, Rhino stable, Manta harbor, Seahorse palace. Every house has a paw sign.
 - `python3 pethouses.py [realm ...]` writes `beans/build-pet-<realm>.json`: `meshes` (three levels), `colors`, and `spots`, where the pet stands at each level (x, y, z, turn). Draw a pet at .1875 of its size there, like the people. A grown pet fits in every level.
 - Triangles: up to 26,000, 34,000 and 44,000 per level. Lower `LIMITS` if phones struggle.
-- Ideas that Ethan has NOT decided yet: level 1 is a home, level 2 has a food bowl that lasts three days, level 3 brings one special good from the realm each day. Prices: `COST` in `houses.js`. It takes the 11th building spot, the egg needs it, and it can't be a higher level than the Realm House.
+- **Decided by Ethan, Dec 26 2026:** level 1 is a home. Level 2 looks better and has a food bowl that lasts three days, even when the player is away. Level 3 looks grandest, the pet brings one special good from its realm each day (always known, no luck), and it can learn a second trick.
+- **Decided:** it gets its own new spot right next to the Realm House, on top of the 11 building spots (`PLOTS` in `js/map.js`). The player builds it on finding the egg, and the egg stays safe inside until it hatches.
+- Still waiting for Ethan: which of the 30 looks he keeps, the second tricks (`TRICK2` in `page/houses.js`), and the prices (`COST`).
 
 ## Build the ideas page from a fresh copy
 1. In `tools/studio`: run `bean.py` and all `realm_*.py` (they write `beans/`).
