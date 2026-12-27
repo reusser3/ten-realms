@@ -120,6 +120,7 @@
 | `js/visit.js` | Asking to land, letting in, inviting over and sending home |
 | `js/chat.js` | Talking close by (a bubble with a voice) and the community chat |
 | `js/emotes.js` | Emotes: bending arms, faces, and the wheel to choose one |
+| `js/minimap.js` | The little round map in the top right corner |
 | `js/ranks.js` | XP, ranks, what each rank opens, and the pillar of light |
 | `js/monument.js` | The monument: its shapes, statue, gifts, trophies, story and blessings. Packed by `tools/studio/pets/pack_monument.py` |
 | `js/trade.js` | The Lantern market and trading. Its shapes and the goods are packed by `tools/studio/pack_market.py`, after `pack_homes.py` |
