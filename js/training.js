@@ -1,6 +1,7 @@
 /* The training yard: seven skills, one for each kind of weapon. Ideas approved by Ethan (Training tab of the ideas page, tools/studio/pets).
-     Yard level 1   timing drills: ten marks to hit, every weapon has its own targets (W)
-     Yard level 2   waves of dummies, another kind for every skill (KIND)
+   Every level of the yard has ten ways to train; the list is in js/ways.js. In this file:
+     Yard level 1   timing drills: marks to hit, every weapon has its own targets (W). MODES are the other ways to play a drill
+     Yard level 2   waves of dummies, another kind for every skill
      Yard level 3   the master trial: a drill, three waves and a fast drill. It masters the skill, and unlocks the trick of your realm (TRICKS) for those weapons
    Skills only count against critters on your own island. Never in the Arena and never against other players: there every weapon and player is equal.
    Saved as my.sk: for each skill [level 0 to 10, points toward the next, 1 if mastered]. */
@@ -31,7 +32,7 @@ smith H glow rock #ff6a1f Hit the iron while it glows|baxe2 H pop rock #5a4648 S
 featherb Q fall leaf #ffffff Keep the feather in the air|vane L spin bird #e6b84a Stab where the rooster points|stormh H glow cloud #6f7a90 Strike with the thunder|rainbow Q pop orb #ff6ab0 Hit the colors of the rainbow|starsaber Q fall star #ffe58a Slice the falling stars|plane T drift ring #5aa9f0 Fly it through the hoops|chakram T still rock #cfd8e0 Bounce it off the floating rocks|harpbow S drift orb #ffd23a Every target is a note|balloong B drift ball #5aa9f0 Pop the drifting balloons|comet M walk dummy #cfe2f2 Call the comet early
 coralclub H pop clam #f0a4b4 Knock on the giant clams|swordf Q fly fish #ffa23a Dash through the school of fish|clawh H pop clam #c98fd0 Crack the shells open|eel Q glow orb #ffe95a Tap in time with the sparks|trid L charge wave #5fb8d8 Push back the waves|starfs T spin disc #f7d5dc Stick them on the spinning wheel|bubble B walk dummy #bfe8f0 Trap them in bubbles|manta S fly fish #3f7fc4 Shoot between the wing beats|puffer B still clam #e8c56a Hold until he is puffed up|pearl M glow clam #bff2ff Open the sleeping clams`.split(/[|\n]/)) { const [id, k, how, shape, c, ...t] = s.split(' '); W[id] = { k, how, shape, c, t: t.join(' ') }; }
   const kindOf = w => W[w.id]?.k || 'Q', now = () => Arms.now(Armory.far);
-  const read = o => ({ sk: IDS.map((_, i) => { const a = o?.sk?.[i], l = cl(num(a?.[0]) | 0, 0, MAX); return [l, cl(num(a?.[1]) | 0, 0, need(l)), a?.[2] ? 1 : 0]; }) });
+  const read = o => ({ sk: IDS.map((_, i) => { const a = o?.sk?.[i], l = cl(num(a?.[0]) | 0, 0, MAX); return [l, cl(num(a?.[1]) | 0, 0, need(l)), a?.[2] ? 1 : 0]; }), ...Ways.read(o) });
   const skill = k => my.sk[IDS.indexOf(k)], yardLevel = () => pos.x > 500 ? num((baseOf(pos.x) === me ? my : players[baseOf(pos.x)])?.plots?.[plotOf(pos.x)]?.l, 1) : 0;
   function learn(k, n) { const s = skill(k); if (s[0] >= MAX) return 0; let up = 0; s[1] += n; while (s[0] < MAX && s[1] >= need(s[0])) { s[1] -= need(s[0]); s[0]++; up++; } if (s[0] >= MAX) s[1] = 0; save(); return up; }
 
@@ -57,19 +58,23 @@ coralclub H pop clam #f0a4b4 Knock on the giant clams|swordf Q fly fish #ffa23a 
   const SIDE = -.36, TX = .2; /* in a drill you stand a bit to the left, so you can see the target */
   function put(x = 0) { const q = room(); pos.x = q.x + x; pos.z = AT; pos.a = PI; hop.on = hop.up = false; hop.y = 0; target.on = false; tell(); }
   function posts(on) { for (const a of Armory.aims) a.g.visible = on; }
+  /* Other ways to play a drill. n: how many marks, say: what to do */
+  const MODES = { speed: { say: 'It gets faster with every mark!' }, small: { say: 'The green part keeps shrinking!' }, slide: { say: 'The green part moves. Follow it!' }, blind: { say: 'The marker hides near the end. Feel the moment!' }, friend: { say: 'Blue is a friend. Leave those alone!' }, twice: { n: 8, say: 'Two green parts. Hit both!' }, bounce: { say: 'It goes back and forth. You have three passes.' }, gold: { n: 6, say: 'Only gold counts here. Take your time.' }, beat: { n: 10, say: 'Listen to the beat, then tap the same beat.' }, mix: { n: 15, say: 'Every mark is another drill!' } }, MIX = ['speed', 'small', 'slide', 'blind', 'friend', 'twice', 'bounce'];
   /* n marks; fast makes it harder; then() gets how many were hit and how many were perfect */
   function drill(opt = {}) {
-    const w = now(), d = W[w.id]; if (!Armory.inYard() || !d) return; if (view == 'panel') close(); put(SIDE); view = 'drill'; hide(true); box.hidden = false; posts(false);
-    D = { w, d, k: d.k, hold: SK[d.k][1] == 'hold', fast: opt.fast || 1, then: opt.then, res: [], n: 10, st: 'in', t: 0, at: 0, z: 60, seed: rng((Date.now() / 1000 | 0) + w.id.length), obj: null, held: false }; $('dname').textContent = w.name + ': ' + d.t; next();
+    const w = now(), d = W[w.id]; if (!Armory.inYard() || !d) return; if (view == 'panel') close(); put(SIDE); view = 'drill'; hide(true); box.hidden = false; posts(false); const mode = MODES[opt.mode] ? opt.mode : '';
+    D = { w, d, k: d.k, hold: SK[d.k][1] == 'hold', fast: opt.fast || 1, then: opt.then, mode, res: [], n: opt.n || MODES[mode]?.n || 10, st: 'in', t: 0, at: 0, z: 60, seed: rng((Date.now() / 1000 | 0) + w.id.length), obj: null, held: false }; $('dname').textContent = opt.name || w.name + ': ' + d.t; next();
   }
-  function next() { D.at = 0; D.held = false; D.st = 'go'; D.t = 0; D.z = D.hold ? 60 + D.seed() * 24 : 46 + D.seed() * 32; D.side = D.seed() < .5 ? -1 : 1; D.far = !!D.w.far; D.depth = D.far ? [3.2, 4.4, 5.6][D.res.length % 3] : .6; pos.a = Math.atan2(TX - SIDE, -D.depth); $('dzone').style.cssText = `left:${D.z - HALF}%;width:${HALF * 2}%`; $('dbest').style.cssText = `left:${D.z - GOLD}%;width:${GOLD * 2}%`; if (D.obj) scene.remove(D.obj); D.obj = model(D.d.shape, D.d.c); D.obj.scale.setScalar(D.far ? 1.9 : 1.15); scene.add(D.obj); dots(); btn(); place(); }
+  function next() { D.at = 0; D.held = false; D.st = 'go'; D.t = 0; D.z = D.hold ? 60 + D.seed() * 24 : 46 + D.seed() * 32; D.side = D.seed() < .5 ? -1 : 1; D.far = !!D.w.far; const i = D.res.length, m = D.m = D.mode == 'mix' ? MIX[(i * 3 + (i / 7 | 0)) % 7] : D.mode; if (m == 'beat') return beatNext(); D.h = m == 'small' ? Math.max(4, 13 - i) : HALF; D.g = m == 'small' ? Math.max(1.6, 4 - i * .25) : m == 'gold' ? 4.5 : GOLD; D.v = m == 'speed' ? .85 + .1 * i : m == 'gold' ? .8 : m == 'bounce' ? 1.25 : 1; D.z0 = D.z; D.back = 1; D.pass = 0; D.wait0 = 0; D.z2 = 0; D.half = null; D.keep = false; D.pal = m == 'friend' && [2, 5, 6, 9, 11, 14].includes(i); if (m == 'twice') { D.z = 34 + D.seed() * 8; D.z2 = 68 + D.seed() * 12; } if (m == 'slide') D.z0 = D.z = 62; D.depth = D.far ? [3.2, 4.4, 5.6][D.res.length % 3] : .6; pos.a = Math.atan2(TX - SIDE, -D.depth); zones(); if (D.obj) scene.remove(D.obj); D.obj = D.pal ? model('dummy', '#4a90d8') : model(D.d.shape, D.d.c); D.obj.scale.setScalar(D.far ? 1.9 : 1.15); scene.add(D.obj); dots(); btn(); place(); if (!i) sayIt(MODES[D.mode]?.say || ''); else if (D.mode == 'mix') sayIt(MODES[m].say); if (D.pal) sayIt('A friend! Leave them alone'); }
+  /* The green and gold parts of the bar. A friend is blue */
+  function zones() { const h = D.h, g = D.g; $('dzone').style.cssText = `left:${D.z - h}%;width:${h * 2}%` + (D.pal ? ';background:#4a90d8' : ''); $('dbest').style.cssText = D.pal ? 'display:none' : `left:${D.z - g}%;width:${g * 2}%`; $('dtwo').style.cssText = D.z2 ? `left:${D.z2 - h}%;width:${h * 2}%` : 'display:none'; }
   const dots = () => { const e = $('ddots'); e.textContent = ''; for (let i = 0; i < D.n; i++) { const b = el('i'); b.className = D.res[i] || ''; e.append(b); } }, btn = () => $('dhit').textContent = D.hold ? 'Hold, then let go' : D.k == 'M' ? 'Cast!' : D.k == 'T' ? 'Throw!' : 'Strike!', sayIt = t => $('dword').textContent = t;
   if (box) { const b = $('dhit'); b.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { } down(); }); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('contextmenu', e => e.preventDefault()); $('dstop').onclick = () => stop(); addEventListener('keydown', e => { if (view == 'drill' && !e.repeat && [' ', 'e', 'Enter'].includes(e.key)) { e.preventDefault(); down(); } }); addEventListener('keyup', e => { if (view == 'drill' && [' ', 'e', 'Enter'].includes(e.key)) { e.preventDefault(); up(); } }); }
-  function down() { if (!D || D.st != 'go') return; if (D.hold) { if (!D.held) { D.held = true; D.at = 0; } } else judge(); }
+  function down() { if (!D) return; if (D.m == 'beat') return beatTap(); if (D.st != 'go') return; if (D.hold) { if (!D.held) { D.held = true; if (!D.keep) D.at = 0; } } else judge(); }
   function up() { if (D && D.held && D.st == 'go') judge(); }
   function judge(late) {
-    const d = Math.abs(D.at - D.z), r = late ? 'm' : d <= GOLD ? 'p' : d <= HALF ? 'g' : 'm', w = D.w, L = Arms.time(w); D.res.push(r); D.held = false; D.st = 'hit'; D.t = 0; D.r = r; D.wait = Math.max(.62, L * .9); D.boom = false; if (!late) Armory.swing(); dots(); sayIt({ p: 'Perfect!', g: 'Good', m: late ? 'Too late' : D.at < D.z ? 'Too early' : 'Too late' }[r]);
-    const o = D, i = D.res.length, hit = () => { if (D !== o || o.res.length != i || o.boom || !o.obj) return; o.boom = true; const p = o.obj.position; if (r == 'm') return; Arms.burst(p.x, p.y + .2, p.z, [o.d.c, '#fff4c8', '#ffd23a'], r == 'p' ? 30 : 15, r == 'p' ? 2.2 : 1.4, o.far ? .2 : .11); Sound.play(r == 'p' ? 'xp' : 'pick', .8); o.gone = 0; };
+    const d = Math.abs(D.at - D.z), r0 = D.pal ? late ? 'p' : 'm' : late ? 'm' : d <= D.g ? 'p' : d <= D.h && D.mode != 'gold' ? 'g' : 'm', w = D.w, L = Arms.time(w); let r = r0; if (D.z2 && r != 'm') { /* the first of two */ D.half = r; D.z = D.z2; D.z2 = 0; zones(); $('ddots').children[D.res.length].className = r; Armory.swing(); D.held = false; D.keep = true; sayIt('And again!'); Sound.play('pick', .6); return; } if (D.half == 'g' && r == 'p') r = 'g'; D.half = null; D.keep = false; D.res.push(r); D.held = false; D.st = 'hit'; D.t = 0; D.r = r; D.wait = Math.max(.62, L * .9); D.boom = false; if (!late) Armory.swing(); dots(); sayIt(D.pal ? late ? 'Well done!' : 'Ouch! That was a friend' : { p: 'Perfect!', g: 'Good', m: late ? 'Too late' : D.at < D.z ? 'Too early' : 'Too late' }[r]);
+    if (D.pal && late) { D.gone = 0; D.leave = true; return; } D.leave = false; const o = D, i = D.res.length, hit = () => { if (D !== o || o.res.length != i || o.boom || !o.obj) return; o.boom = true; const p = o.obj.position; if (r == 'm') return; Arms.burst(p.x, p.y + .2, p.z, [o.d.c, '#fff4c8', '#ffd23a'], r == 'p' ? 30 : 15, r == 'p' ? 2.2 : 1.4, o.far ? .2 : .11); Sound.play(r == 'p' ? 'xp' : 'pick', .8); o.gone = 0; };
     if (late) return; setTimeout(() => { if (D !== o) return; if (!w.far) return hit(); const v = figs.me && Arms.muzzle(figs.me.g); if (!v) return hit(); const p = o.obj.position.clone(); p.y += r == 'm' ? .9 : .2; if (r == 'm') p.x += o.side * .7; Arms.fly(me, w, v, p, .2, 1, hit); }, L * Arms.when(w) * 1000);
   }
   /* Where the target is. u runs from -1 to 1, and is 0 at the perfect moment */
@@ -85,15 +90,29 @@ coralclub H pop clam #f0a4b4 Knock on the giant clams|swordf Q fly fish #ffa23a 
   }
   function drillTick(dt) {
     if (!D) return; if (!roomNow || pos.x < 500) return stop(); D.t += dt; const v = (34 + D.w.stats[1] * 9) * D.fast;
-    if (D.st == 'go') { if (D.hold) { if (D.held) { D.at += v * .8 * dt; if (D.at >= 100) { D.at = 100; judge(); } } } else { D.at += v * .8 * dt; if (D.at >= 100) { D.at = 100; judge(true); } } place(); }
-    else { if (D.boom && D.r != 'm') { const u = Math.min(1, (D.gone += dt) / .16); D.obj.scale.setScalar(Math.max(.001, (D.far ? 1.9 : 1.15) * (1 + .5 * u) * (1 - u))); } else if (D.r == 'm') D.obj.position.x += D.side * dt * 2.4; if (D.t > D.wait + (D.far ? .3 : 0)) { if (D.res.length >= D.n) return finish(); sayIt(''); next(); } }
+    if (D.m == 'beat') return beatTick(dt);
+    if (D.st == 'go') {
+      if (D.m == 'slide') { D.z = D.z0 + 17 * S(D.t * 2.1); zones(); }
+      const go = !D.hold || D.held; if (go) { D.at += v * .8 * D.v * D.back * dt; if (D.at >= 100 || D.at <= 0 && D.back < 0) { D.at = cl(D.at, 0, 100); if (D.m == 'bounce' && D.pass < 2) { D.pass++; D.back = -D.back; } else judge(!D.hold || D.m == 'bounce'); } else if (D.z2 && D.at > D.z + D.h) judge(true); }
+      else if (D.pal && (D.wait0 += dt) > 1.9) judge(true);
+      $('dmark').style.opacity = D.m == 'blind' && D.at > D.z - 30 ? 0 : 1; if (D && D.st == 'go') place(); }
+    else { if (D.boom && D.r != 'm') { const u = Math.min(1, (D.gone += dt) / .16); D.obj.scale.setScalar(Math.max(.001, (D.far ? 1.9 : 1.15) * (1 + .5 * u) * (1 - u))); } else if (D.r == 'm' || D.leave) D.obj.position.x += D.side * dt * 2.4; if (D.t > D.wait + (D.far ? .3 : 0)) { if (D.res.length >= D.n) return finish(); sayIt(''); next(); } }
     $('dmark').style.left = D.at + '%';
   }
-  function finish() { const o = D, hits = o.res.filter(r => r != 'm').length, perfect = o.res.filter(r => r == 'p').length; stop(true); if (o.then) return o.then(hits, perfect); const pts = hits + perfect; reward(o.k, pts, 8, hits + ' hits, ' + perfect + ' perfect', () => drill()); Daily.did('drill'); }
-  function stop(quiet) { if (!D) return; if (D.obj) scene.remove(D.obj); D = null; box.hidden = true; sayIt(''); posts(true); view = 'play'; hide(false); Armory.bar(true); acts(); if (!quiet) M = null; }
+  /* The beat: a row of beats sounds, then you tap the same row. Every gap between two taps is one mark */
+  const BEATS = [[.5, .5], [.7, .35, .35], [.35, .35, .7, .35, .35]];
+  function beatNext() { let k = 0, n = 0; while (k < 2 && n + BEATS[k].length <= D.res.length) n += BEATS[k++].length; D.row = BEATS[k]; D.st = 'hear'; D.t = -.7; D.on = 0; D.taps = []; const all = D.row.reduce((a, b) => a + b, 0); D.all = all; D.pal = false; D.h = 2.5; D.g = 1; D.z = 5; D.z2 = 0; zones(); $('dzone').style.display = $('dbest').style.display = 'none'; if (D.obj) scene.remove(D.obj); D.obj = model(D.d.shape, D.d.c); D.obj.scale.setScalar(D.far ? 1.9 : 1.15); scene.add(D.obj); D.obj.position.set(room().x + TX, 0, pos.z - D.depth); dots(); $('dhit').textContent = 'Tap the beat'; sayIt('Listen…'); $('dmark').style.opacity = 1; const T0 = $('dtrack'); T0.querySelectorAll('.pip').forEach(e => e.remove()); let x = 0; for (const g of [0, ...D.row]) { x += g; const e = el('i', '', 'pip'); e.style.left = 8 + 84 * x / all + '%'; T0.append(e); } }
+  function thump() { D.kick = .16; Sound.play('tap', 1); }
+  function beatTap() { if (D.st == 'hear') return sayIt('Wait, listen first'); if (D.st != 'tap') return; thump(); D.taps.push(D.t); if (D.taps.length == 1) { D.t = 0; D.taps = [0]; } Armory.swing(); const i = D.taps.length - 2; if (i >= 0) { const e = Math.abs(D.taps[i + 1] - D.taps[i] - D.row[i]), r = e < .07 ? 'p' : e < .16 ? 'g' : 'm'; D.res.push(r); dots(); sayIt({ p: 'Perfect!', g: 'Good', m: 'Off the beat' }[r]); if (i == D.row.length - 1) { D.st = 'done'; D.t = 0; } } }
+  function beatTick(dt) {
+    D.kick = Math.max(0, (D.kick || 0) - dt); D.obj.scale.setScalar((D.far ? 1.9 : 1.15) * (1 + D.kick * 1.6)); let x = 0; if (D.st == 'hear') { let at = 0; for (let i = 0; i < D.on; i++) at += D.row[i]; if (D.t >= at && D.on <= D.row.length) { D.on++; thump(); } x = Math.max(0, D.t) / D.all; if (D.t > D.all + .45) { D.st = 'tap'; D.t = 0; sayIt('Now you!'); } }
+    else if (D.st == 'tap') { x = D.taps.length ? D.t / D.all : 0; if (D.taps.length && D.t > D.all + 1.2) { while (D.taps.length <= D.row.length) { D.res.push('m'); D.taps.push(0); } dots(); sayIt('You missed a beat'); D.st = 'done'; D.t = 0; } } else { x = 1; if (D.t > .9) { if (D.res.length >= D.n) return finish(); beatNext(); } } $('dmark').style.left = 8 + 84 * Math.min(1, x) + '%';
+  }
+  function finish() { const o = D, hits = o.res.filter(r => r != 'm').length, perfect = o.res.filter(r => r == 'p').length; stop(true); if (o.then) return o.then(hits, perfect, o.n); const pts = hits + perfect; reward(o.k, pts, 8, hits + ' hits, ' + perfect + ' perfect', () => drill()); Daily.did('drill'); }
+  function stop(quiet) { if (!D) return; $('dtrack').querySelectorAll('.pip').forEach(e => e.remove()); $('dmark').style.opacity = 1; if (D.obj) scene.remove(D.obj); D = null; box.hidden = true; sayIt(''); posts(true); view = 'play'; hide(false); Armory.bar(true); acts(); if (!quiet) M = null; }
   /* The card after a round */
-  function reward(k, pts, xp, head, again) {
-    const up = learn(k, pts), s = skill(k); if (pts > 0) Ranks.add('train', xp); Sound.play(up ? 'level' : 'happy'); my.met |= 268435456; save(); panel(head, p => { p.append(el('p', '+' + pts + ' for ' + SK[k][0].toLowerCase() + '.' + (up ? ' You are level ' + s[0] + ' now!' : ''))); meter(p, k); p.append(el('p', gives(k))); }, [['Again', () => { close(); again(); }, 'go']]);
+  function reward(k, pts, xp, head, again, more) {
+    const up = learn(k, pts), s = skill(k); if (pts > 0) Ranks.add('train', xp); Sound.play(up ? 'level' : 'happy'); my.met |= 268435456; save(); panel(head, p => { p.append(el('p', '+' + pts + ' for ' + SK[k][0].toLowerCase() + '.' + (up ? ' You are level ' + s[0] + ' now!' : ''))); if (more) p.append(more); meter(p, k); p.append(el('p', gives(k))); }, [['Other ways', () => open(), ''], ['Again', () => { close(); again(); }, 'go']]);
   }
   const gives = k => skill(k)[0] ? SK[k][2](skill(k)[0]) : 'At level 1: ' + SK[k][2](1);
   function meter(p, k) { const s = skill(k), b = el('div', '', 'skbar'), i = el('i'); i.style.width = (s[0] >= MAX ? 100 : s[1] / need(s[0]) * 100) + '%'; b.append(i); p.append(el('p', 'Level ' + s[0] + (s[0] >= MAX ? ', the top' : ', ' + (need(s[0]) - s[1]) + ' more for level ' + (s[0] + 1)) + (s[2] ? '. Mastered' : '')), b); }
@@ -126,6 +145,7 @@ coralclub H pop clam #f0a4b4 Knock on the giant clams|swordf Q fly fish #ffa23a 
   }
   /* The Strike button while a wave is on */
   let busy = 0; function attack() {
+    if (Ways.on) return Ways.attack();
     if (view != 'play' || last < busy) return; const w = now(), L = Arms.time(w), k = Q.k, X = pos.x - roomNow.x, full = last - Q.last > L + .75; if (kindOf(w) != k) { toast('Finish these waves with the weapon you began with.'); return; } busy = last + L * .86; Q.last = last; target.on = false; const range = w.far ? 99 : .95 + .05 * w.stats[2];
     const c = Q.foes.filter(f => f.up && !f.dead).map(f => { const d = Math.hypot(f.x - X, f.z - pos.z), off = Math.abs(wrap(Math.atan2(f.x - X, f.z - pos.z) - pos.a)); return { f, d, s: d * (w.far ? .3 : 1) + off * .25 }; }).filter(q => q.d < range + .2).sort((a, b) => a.s - b.s)[0], f = c?.f; if (f && k != 'T') pos.a = Math.atan2(f.x - X, f.z - pos.z); if (k == 'T') pos.a = PI; tell(); Armory.swing(); const q0 = Q;
     setTimeout(() => {
@@ -135,7 +155,7 @@ coralclub H pop clam #f0a4b4 Knock on the giant clams|swordf Q fly fish #ffa23a 
     }, L * Arms.when(w) * 1000);
   }
   function strike(f, full) { const v = V(roomNow.x + f.x, .62 * f.sc, f.z); if (Q.k == 'H' && !full) return Armory.pop(v, 'Blocked! Swing from rest', ''); if (Q.k == 'M' && !lit(f)) return Armory.pop(v, 'Wait for the glow', ''); f.hp--; f.hit = last; f.wind = 0; Sound.play('pick', .6); if (f.hp > 0) { Armory.pop(v, 'Pushed back', 'gold'); return; } gone(f, true); Daily.did('aims'); }
-  function end(won) { const q = Q; if (!q) return; Q = null; for (const f of q.foes) if (!f.dead) scene.remove(f.g); if (won === null) { M = null; posts(true); return; } posts(true); if (q.then) return q.then(won); reward(q.k, won ? 15 + q.hearts * 3 : Math.round(q.beat * .8), won ? 15 : 5, won ? 'You beat all three waves!' : 'Good try! ' + q.beat + ' beaten', () => waves()); acts(); }
+  function end(won) { const q = Q; if (!q) return; Q = null; for (const f of q.foes) if (!f.dead) scene.remove(f.g); if (won === null) { M = null; posts(true); return; } posts(true); if (q.then) return q.then(won, q); reward(q.k, won ? 15 + q.hearts * 3 : Math.round(q.beat * .8), won ? 15 : 5, won ? 'You beat all three waves!' : 'Good try! ' + q.beat + ' beaten', () => waves()); acts(); }
 
   /* ---------- The master trial ---------- */
   let M = null;
@@ -143,17 +163,10 @@ coralclub H pop clam #f0a4b4 Knock on the giant clams|swordf Q fly fish #ffa23a 
     const k = kindOf(now()); M = { k }; const fail = t => { M = null; panel('Not yet', p => { p.append(el('p', t)); p.append(el('p', 'Nothing is lost. Try again when you like.')); }, [['Again', () => { close(); trial(); }, 'go']]); acts(); };
     toast('The master trial: a drill, three waves, and a fast drill.'); drill({ then: h => { if (h < 7) return fail('You hit ' + h + ' of 10. You need 7.'); toast(h + ' of 10! Now the waves.'); waves({ then: won => { if (!won) return fail('The dummies got you in the waves.'); toast('Almost there. One fast drill!'); setTimeout(() => { if (!M) return; drill({ fast: 1.35, then: h => h < 7 ? fail('You hit ' + h + ' of 10 in the fast drill. You need 7.') : master(k) }); }, 900); } }); } });
   }
-  function master(k) { M = null; const s = skill(k), first = !s[2]; s[2] = 1; learn(k, 30); if (first) Ranks.add('master', 60); Sound.play('level'); Arms.burst(pos.x, .9, pos.z, ['#ffd23a', '#ffffff', '#ff6a8a'], 40, 2.4, .16); const [n, d] = TRICKS[me]; panel('You are a master!', p => { p.append(el('p', SK[k][0] + ': you passed the master trial.')); p.append(el('p', (first ? 'New: ' : '') + n + '. With these weapons, ' + d + '.')); }); acts(); }
+  function master(k) { M = null; const s = skill(k), first = !s[2]; s[2] = 1; my.tw = my.tw.slice(0, 20) + '3' + my.tw.slice(21); learn(k, 30); if (first) Ranks.add('master', 60); Sound.play('level'); Arms.burst(pos.x, .9, pos.z, ['#ffd23a', '#ffffff', '#ff6a8a'], 40, 2.4, .16); const [n, d] = TRICKS[me]; panel('You are a master!', p => { p.append(el('p', SK[k][0] + ': you passed the master trial.')); p.append(el('p', (first ? 'New: ' : '') + n + '. With these weapons, ' + d + '.')); }); acts(); }
 
-  /* ---------- Choosing ---------- */
-  function open() {
-    const w = now(), k = kindOf(w), y = yardLevel(), s = skill(k); if (Q) { return panel('Stop these waves?', p => p.append(el('p', 'You keep what you learned.')), [['Stop', () => { close(); end(false); }, 'go']]); }
-    panel('Training: ' + SK[k][0].toLowerCase(), p => {
-      meter(p, k); p.append(el('p', gives(k))); item(p, 'Timing drill', W[w.id].t + '. Ten marks to hit.', 'Start', () => drill(), false, 1); item(p, 'Waves', y > 1 ? SK[k][3] : 'Opens with a training yard of level 2.', y > 1 ? 'Start' : '', () => waves(), false, 1);
-      item(p, 'Master trial', y < 3 ? 'Opens with a training yard of level 3.' : s[0] < 5 && !s[2] ? 'You need level 5 in this skill first.' : s[2] ? 'You passed it. ' + TRICKS[me][0] + ': ' + TRICKS[me][1] + '.' : 'A drill, three waves and a fast drill. It unlocks ' + TRICKS[me][0] + ': ' + TRICKS[me][1] + '.', y > 2 && (s[0] >= 5 || s[2]) ? 'Start' : '', () => { close(); trial(); }, false, 1);
-      p.append(el('h3', 'All your skills')); IDS.forEach((q, i) => item(p, SK[q][0], 'Level ' + my.sk[i][0] + (my.sk[i][2] ? ', mastered' : '') + '.')); p.append(el('p', 'Every kind of weapon has its own skill. Tap Change in the yard to train another one. Skills help against critters. At the Arena and against other players everyone is equal.'));
-    });
-  }
+  /* The list of ways to train is in js/ways.js */
+  const open = () => Ways.open();
 
   /* ---------- What a skill does in a fight with a critter ---------- */
   let combo = 0, lastHit = -9, flow = 0, third = 0;
@@ -164,6 +177,6 @@ coralclub H pop clam #f0a4b4 Knock on the giant clams|swordf Q fly fish #ffa23a 
     let fx = ''; if (s[2]) { const t3 = third % 3 == 0; if (me == 0) fx = 'slow'; else if (me == 1 && t3) m *= 1.75; else if (me == 3 && hop.on) m *= 1.6; else if (me == 4 && t3) fx = 'dizzy'; else if (me == 5 && t3) fx = 'shove'; else if (me == 6 && t3) m *= 2; else if (me == 7) fx = 'burn'; else if (me == 8 && t3) fx = 'toss'; else if (me == 9) fx = 'pull'; }
     Critters.hit(c, Math.max(1, +(n * m).toFixed(2)), w); if (fx) Critters.effect(c, fx); if (k == 'B' && l) for (const o of Critters.list) if (o !== c && !o.dead && !o.back && o.st != 'down' && o.g.visible && Math.hypot(o.x - c.x, o.z - c.z) < 1) Critters.hit(o, Math.max(1, +(n * .05 * l).toFixed(2)), w);
   }
-  function frame(dt, t) { if (!my) return; if (view == 'drill' && !D) { view = 'play'; } drillTick(dt); wavesTick(dt, t); }
-  return { read, frame, open, attack, hit, quick, far, miss, SK, IDS, W, TRICKS, drill, waves, trial, kindOf, get on() { return !!Q; }, get D() { return D; }, get Q() { return Q; }, get busy() { return !!D || !!Q; }, down, up, end, stop, learn };
+  function frame(dt, t) { if (!my) return; if (view == 'drill' && !D) { view = 'play'; } drillTick(dt); wavesTick(dt, t); Ways.frame(dt, t); }
+  return { read, frame, open, attack, hit, quick, far, miss, SK, IDS, W, TRICKS, drill, waves, trial, kindOf, model, posts, put, meter, gives, reward, skill, yardLevel, lift: v => busy = v, get on() { return !!Q || Ways.on; }, get D() { return D; }, get Q() { return Q; }, get busy() { return !!D || !!Q || Ways.on; }, down, up, end: won => { end(won); if (won === null) Ways.stop(true); }, stop, learn };
 })();
