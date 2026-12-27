@@ -38,7 +38,7 @@ const Sound = (() => {
 
   /* ---------- Where you are ---------- */
   function want() {
-    if (!my) return pick >= 0 ? TUNE[pick] : 'sail'; if (BigGames.on || Games.live() || Lift.on || !$('rush').hidden) return 'arena'; if (pos.x > 500) return TUNE[baseOf(pos.x)] || 'sail';
+    if (!my) return pick >= 0 ? TUNE[pick] : 'sail'; if (Wreck.on) return 'sea'; if (BigGames.on || Games.live() || Lift.on || !$('rush').hidden) return 'arena'; if (pos.x > 500) return TUNE[baseOf(pos.x)] || 'sail';
     const at = aboard ? boat : pos, n = nearLand(at.x, at.z); if (n.l.kind == 'arena' && n.d < (aboard ? 14 : 99)) return 'arena'; if (Foes.fight && Math.hypot(Foes.beast.x - at.x, Foes.beast.z - at.z) < 45) return 'levi'; if (Day.dark) return 'night';
     return n.l.kind == 'home' && n.d < (aboard ? 10 : 99) ? TUNE[n.l.i] : 'sail';
   }
@@ -51,7 +51,7 @@ const Sound = (() => {
   function weapon(w) { play(!w || !w.far || w.hold == 'throw' && w.id != 'zeus' ? 'swing' : /staff|mouth|face|lamp|throw/.test(w.hold) ? 'magic' : 'bow', .8); }
   function frame(dt) {
     if (!ac || (tick -= dt) > 0) return; tick = .12; if (my) notice(); if (!set.m) { if (song) music(''); } else { const w = want(); if (w != asked) { asked = w; askT = 0; } else if ((askT += .12) > 1 && w != tune) music(w); }
-    const wet = set.s && my && !BigGames.on && pos.x < 500 && (aboard || nearLand(pos.x, pos.z).d > -2.5) ? 1 : 0; if (wet && !waves) { waves = 1; get('s-waves').then(b => { waves = b ? loop0(b, fGain) : null; }); } else if (waves?.v) waves.v.gain.setTargetAtTime(wet * (aboard ? .5 : .28), ac.currentTime, .8);
+    const wet = set.s && my && !BigGames.on && !Wreck.on && pos.x < 500 && (aboard || nearLand(pos.x, pos.z).d > -2.5) ? 1 : 0; if (wet && !waves) { waves = 1; get('s-waves').then(b => { waves = b ? loop0(b, fGain) : null; }); } else if (waves?.v) waves.v.gain.setTargetAtTime(wet * (aboard ? .5 : .28), ac.currentTime, .8);
   }
   function choose(k, v) { set[k] = v; try { localStorage.setItem('ten-sound', JSON.stringify(set)); } catch (e) {} wake(); if (ac) { mGain.gain.value = MUS[set.m]; fGain.gain.value = FX[set.s]; } if (k == 'm') tune = ''; }
   return { play, speak, weapon, frame, choose, STEPS, set, get tune() { return tune; }, get ready() { return !!ac; }, get song() { return !!song; } };

@@ -201,5 +201,6 @@ const Critters = (() => {
   const nearest = () => { const q = list.filter(c => !c.back && !c.dead && (!c.night || Day.dark)).sort((a, b) => dist(a, pos) - dist(b, pos))[0]; return q ? [q.x, q.z] : null; };
   /* The toughest critter of a realm, for the monument */
   const boss = r => data.realms[r].list[2], shapeOf = r => get(r).then(b => ({ b, d: { slots: boss(r).pal.map(() => ''), ...boss(r) } })), nameOf0 = r => boss(r).name;
-  return { shapeOf, nameOf: nameOf0, load, frame, aim, hit, middle, nearest, get all() { return all; }, get list() { return list; }, get foe() { return foe; }, get fighting() { return !!foe && foe.st != 'idle'; }, get slow() { return slowT > 0; }, K, /* for testing */ start, anger, places };
+  const modelOf = id => get(all[id].r).then(b => model(b, all[id]));
+  return { shapeOf, modelOf, model, pose, nameOf: nameOf0, load, frame, aim, hit, middle, nearest, get all() { return all; }, get list() { return list; }, get foe() { return foe; }, get fighting() { return !!foe && foe.st != 'idle'; }, get slow() { return slowT > 0; }, K, /* for testing */ start, anger, places };
 })();
