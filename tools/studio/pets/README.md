@@ -172,9 +172,17 @@ Bubble trail (snail), Royal bow (griffin), Pearl juggle (dragon), Beak drum (tou
 - They are made for the grown pet and the bones of the full models. Check them on the lighter game models.
 - The grown seahorse is taller than a player, so it spins around a coral pole instead of hanging from the player's arm.
 
+## Menus and shop: three styles each, waiting for Ethan's picks (Dec 27 2026, do not build yet)
+Tab **Menus and shop** on the ideas page (`page/looks.js`, `page/looks.css`). Ethan asked for three new styles for the side menu, the top bar and the shop displays, with all clothes and ships. The price card was added because the old one was in the same screenshot.
+- **Menu**: Game pieces, Realm banner, One bag. **Top bar**: Treasure shelf, Realm ribbon, Floating treasures. **Clothes**: Collector's cases, Live show, Hall of heroes. **Ships**: Ships in bottles, Floating harbor, Harbor steps. **Price card**: Price board, Realm shelf, Showroom.
+- `page/displays.js` builds the displays inside the real market rooms (level 3) of the game, in the style of each realm. It takes out the old stands and counter, and uses the game's own costumes and ships. It only needs `Kit`, `Folk`, `Ships`, `Homes` and `Shells`, so it can move into the game. A room has 160,000 to 230,000 triangles.
+- `page/shop-kit.js` is a copy of the game code it needs, wrapped as `Shop`. Do not edit it: `pack_shop.py` writes it, and `page/data/shop-*.json`.
+- `look_pictures/` takes the pictures: `icons.js` (icons and small pictures of every costume and ship, from the game's models), `islands.js` (the ten islands by day and night), `rooms.js` (every display) and `pack.py`, which makes `page/data/look-*`.
+
 ## Build the ideas page from a fresh copy
 1. In `tools/studio`: run `bean.py` and all `realm_*.py` (they write `beans/`).
 2. In `tools/studio/pets`: `python3 make.py zoo1,zoo2,zoo3,zoo4,zoo5,zoo7,zoo8,zoo9,zoo10` and `python3 riders.py`.
 3. In `tools/studio/audio`: `python3 pack_page.py`.
 4. Pet houses: in `tools/studio` run `python3 pethouses.py`, then in `tools/studio/pets` run `python3 pack_houses.py`.
-4. Serve `tools/studio/pets/page/` from a web server.
+5. Menus and shop: run `python3 pack_shop.py`, then follow the top of `look_pictures/pack.py`.
+6. Serve `tools/studio/pets/page/` from a web server.
