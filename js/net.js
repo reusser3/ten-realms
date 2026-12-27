@@ -54,11 +54,11 @@ const Net = (() => {
     live.on('child_changed', s => { if (s.key === id) return; all[s.key] = map(s.val(), unpack); tell(); });
     live.on('child_removed', s => { if (s.key === id) return; delete all[s.key]; tell(); });
     return {
-      // Changes are grouped and sent about 8 times a second.
-      presence: async patch => {
+      // Changes are grouped and sent about 8 times a second. `quick` is for the buttons in a mini game: those go out right away.
+      presence: async (patch, quick) => {
         me = { ...me };
         for (const k in patch) { if (patch[k] === null) delete me[k]; else me[k] = patch[k]; wait[k] = pack(patch[k]); }
-        tell(); if (!timer) timer = setTimeout(send, 120);
+        tell(); if (quick) { clearTimeout(timer); send(); } else if (!timer) timer = setTimeout(send, 120);
       },
       onPeers: h => { handlers.push(h); setTimeout(() => tell(list()), 0); }
     };
