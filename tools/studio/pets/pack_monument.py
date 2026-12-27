@@ -23,6 +23,6 @@ if __name__=='__main__':
     R={};H=hashlib.md5()
     for (r,m,i),d in zip(J,D):
         x=sys.modules[m].PETS[i];r=R.setdefault(r,dict(blob=b'',list=[]));n=len(B(d['c'],np.uint8));raw=B(d['i'],'<u2').tobytes()+B(d['p'],'<i2').tobytes()+b''.join(B(d[c],np.uint8).tobytes() for c in 'ncbw');raw+=b'\0'*(-len(raw)%4)
-        r['list'].append(dict(id='fish' if m=='zoo7' else x[1].split('_')[-1] if m=='zoo9' else x[1],name=x[2],q=d['q'],at=[len(r['blob']),n,d['tris']],pal=d['pal'],bones=d['bones'],size=d['size']));r['blob']+=raw
+        r['list'].append(dict(id='fish' if m=='zoo7' else x[1].split('_')[-1] if m=='zoo9' else x[1],name=x[2],q=d['q'],at=[len(r['blob']),n,d['tris']],pal=d['pal'],slots=d['slots'],size=d['size']));r['blob']+=raw
     for k,r in R.items():open(os.path.join(OUT,k+'.bin'),'wb').write(r['blob']);H.update(r['blob'])
     json.dump({'realms':[dict(id=k,list=r['list']) for k,r in R.items()],'v':H.hexdigest()[:8]},open(os.path.join(OUT,'index.json'),'w'),separators=(',',':'));print(sum(os.path.getsize(os.path.join(OUT,f)) for f in os.listdir(OUT))//1024,'KB')

@@ -1,0 +1,88 @@
+/* The monument of a realm: built once, and it grows by itself with the rank of its owner. Models from tools/studio/pets (zoo8.py, zoo9.py), packed in assets/monument.
+   Rank 10 brings the statue, the beam and the first light. The statue is the owner's own character: stone, bronze (20), silver (30), gold (40), crystal (50).
+   Saved with a player: my.mo {p: pose, c: beam color}, my.tro (trophies: 1 cup, 2 fish, 4 critter, 8 scale), my.fi (firsts: kind -> time), my.gv (gifts given: realm -> time), my.gx (gifts seen: giver -> time), my.bs [blessing, until, day].
+   Gifts are read from the saves of the givers, so nobody ever writes in the save of another player. */
+const Monument = (() => {
+  const T = THREE, PI = Math.PI, DIR = 'assets/monument/', PRE = ['mushroom', 'greek', 'china', 'jungle', 'desert', 'viking', 'pirate', 'volcano', 'sky', 'sea'], DAYMS = 864e5, WEEK = 7 * DAYMS, K0 = .44;
+  /* Where everything stands around the statue: [x, z, turn, height] */
+  const PUT = [
+    { beam: '#4ff0d4', cup: 'golden acorn', light: 'glowing mushrooms', story: 'slices of a log', gift: 'little mushrooms', s: [[-1.42, .22, .7], [-1.08, -.92, .4], [.42, -1.36, 0], [1.40, -.55, -.5]], l: [[-.42, -1.36], [1.22, .72], [-1.75, -.42]], t: [[-.95, 1.10, .35], [1.72, .15, -.8]], g: [[0, 1.28], [.58, 1.18], [-1.62, .92], [.95, -1.18], [1.55, 1.10]] },
+    { beam: '#ffe08a', cup: 'golden amphora', light: 'bronze fire bowls', story: 'marble tablets', gift: 'olive wreaths', s: [[-1.45, -.35, .6], [-.78, -1.25, .3], [.78, -1.25, -.3], [1.45, -.35, -.6]], l: [[-1.18, .62], [1.18, .62]], t: [[-1.62, 1.05, .45], [1.62, 1.05, -.45]], g: [[0, 1.28], [-.50, 1.20], [.50, 1.20], [-.98, 1.36], [.98, 1.36]] },
+    { beam: '#ff6a52', cup: 'golden tea pot', light: 'paper lanterns', story: 'hanging scrolls', gift: 'lotus flowers', s: [[-1.32, -.62, .8], [-1.32, .08, .8], [1.32, .08, -.8], [1.32, -.62, -.8]], l: [[-1.38, 1.02], [.92, 1.28]], t: [[-.62, -1.45, 0], [.62, -1.45, 0]], g: [[0, 1.22], [-.48, 1.22], [.45, 1.30], [-.24, 1.62], [.24, 1.66]] },
+    { beam: '#7fd84a', cup: 'golden mask', light: 'bamboo torches', story: 'totem poles', gift: 'jungle flowers', s: [[-1.12, 1.02, .5], [-1.58, .42, .8], [1.58, .42, -.8], [1.12, 1.02, -.5]], l: [[-1.30, -.92], [1.30, -.92], [-.42, 1.38], [.42, 1.38]], t: [[-1.75, -.28, .5], [1.75, -.28, -.5]], g: [[-.80, 1.55], [.80, 1.55], [0, 1.62], [-1.72, 1.00], [1.72, 1.00]] },
+    { beam: '#ffc83d', cup: 'golden jackal jar', light: 'sun lamps', story: 'obelisks', gift: 'cactus pots', s: [[-1.35, .52, .8], [-1.35, -.15, .8], [1.35, -.15, -.8], [1.35, .52, -.8]], l: [[-1.12, -1.02], [1.12, -1.02]], t: [[-1.05, 1.28, .2], [1.05, 1.28, -.2]], g: [[-.42, 1.45], [.42, 1.45], [-1.78, 1.02], [1.78, 1.02], [0, 1.72]] },
+    { beam: '#7fc8ff', cup: 'golden horn', light: 'big campfire', story: 'rune stones', gift: 'winter wreaths', s: [[-1.48, .05, .8], [-1.12, .82, .5], [1.12, .82, -.5], [1.48, .05, -.8]], l: [[0, 1.45]], t: [[-1.30, -.82, .4], [1.30, -.82, -.4], [0, -1.45, 0]], g: [[-.55, 1.38], [.55, 1.38], [-1.72, .62], [1.72, .62], [-.72, 1.78]] },
+    { beam: '#ffb03a', cup: 'cup full of gold', light: 'ship lanterns', story: 'treasure maps', gift: 'shells and coins', s: [[-1.20, .92, .4], [-1.50, .28, .7], [-1.42, -.42, .7], [-.98, -1.02, .5]], l: [[.62, -1.32], [-.62, 1.32]], t: [[1.42, -.35, -.55], [1.55, .72, -.6]], g: [[0, 1.35], [.52, 1.32], [1.05, 1.25], [-1.72, .92], [1.12, -1.10]] },
+    { beam: '#ff6a1f', cup: 'golden gear', light: 'small volcanoes', story: 'slabs of black glass', gift: 'fire crystals', s: [[-1.45, .12, .7], [-1.02, 1.00, .4], [1.02, 1.00, -.4], [1.45, .12, -.7]], l: [[-1.05, -1.05], [1.05, -1.05], [0, -1.55]], t: [[-1.72, -.52, .6], [1.72, -.52, -.6]], g: [[0, 1.22], [-.48, 1.32], [.48, 1.32], [-1.62, .72], [1.62, .72]] },
+    { beam: '#8ab8ff', cup: 'cup with wings', light: 'star lamps', story: 'kites', gift: 'pinwheels', s: [[-1.42, .45, .6, .22], [-1.32, -.62, .5, .62], [1.32, -.62, -.5, .62], [1.42, .45, -.6, .22]], l: [[-.52, -1.42, 0, .55], [.52, -1.42, 0, .55]], t: [[-1.05, 1.15, .3, .05], [1.05, 1.15, -.3, .05]], g: [[0, 1.35], [-.48, 1.28], [.48, 1.28], [-1.68, .95], [1.68, .95]] },
+    { beam: '#c48af0', cup: 'golden trident', light: 'jellyfish lamps', story: 'giant shells', gift: 'starfish', s: [[-1.45, -.22, .7], [-.98, -1.12, .4], [.30, -1.45, 0], [1.22, -.92, -.4]], l: [[-1.30, .72], [1.52, -.12], [-.34, -1.48]], t: [[-.55, 1.32, .2], [1.30, .82, -.5]], g: [[.15, 1.32], [.62, 1.35], [-1.12, 1.25], [1.72, .42], [-1.78, .25]] }];
+  const POSE = [['hero', 'Hero', 1, .7], ['wave', 'Wave', 1, .1], ['cheer', 'Cheer', 14, .5], ['flex', 'Flex', 23, .5], ['bow', 'Bow', 36, 1], ['cloud', 'Cloud seat', 41, .5]], COLOR = ['', '#4ff0d4', '#ffc83d', '#ff6a52', '#8a6aff', '#7fd84a', '#ff8ad0'], STUFF = [[50, 'crystal', '#8fe8ff', .12, .78, .35], [40, 'gold', '#f2b52a', .3, 1, .1], [30, 'silver', '#cfdae6', .28, 1, .1], [20, 'bronze', '#b8743a', .42, 1, .1], [10, 'stone', '#b9b3a6', .9, 1, 0]];
+  const BLESS = [['gather', 'More to gather', 'One extra resource every time, for 20 minutes'], ['swift', 'Faster', 'Run and sail faster for 20 minutes'], ['wise', 'More XP', 'Half as much XP again, for 20 minutes']];
+  const FIRST = { gather: 'gathered a resource', build: 'put up a building', critter: 'beat a critter', henchman: 'beat a henchman', chest: 'found a treasure chest', land: 'discovered a new island', game: 'finished a mini game', win: 'won a mini game', leviathan: 'helped to beat the Leviathan', gift: 'gave or got a gift' };
+  let data = null; const files = {}, shapes = {}, info = {};
+
+  /* ---------- What is saved ---------- */
+  const times = (o, ok) => Object.fromEntries(Object.entries(o && typeof o == 'object' ? o : {}).filter(([k, v]) => ok(k) && num(v) > 0).slice(0, 20).map(([k, v]) => [k, num(v)])), digit = k => /^[0-9]$/.test(k);
+  const read = o => ({ mo: { p: POSE.some(p => p[0] == o?.mo?.p) ? o.mo.p : 'hero', c: COLOR[o?.mo?.c] ? o.mo.c : 0 }, tro: num(o?.tro) & 15, fi: times(o?.fi, k => FIRST[k]), gv: times(o?.gv, digit), gx: times(o?.gx, digit), bs: Array.isArray(o?.bs) && BLESS.some(b => b[0] == o.bs[0]) ? [o.bs[0], num(o.bs[1]), num(o.bs[2])] : null });
+  const today = () => Math.floor((Net.now() - new Date().getTimezoneOffset() * 6e4) / DAYMS), spot = o => { const i = Object.keys(o?.plots || {}).find(i => o.plots[i]?.t == 'mon'); return i == null ? -1 : +i; }, who = r => r === me ? my : players[r];
+  /* Gifts of this week, from the saves of everybody else */
+  const gifts = r => REALMS.map((_, i) => i).filter(i => i !== r && num(who(i)?.gv?.[r]) > Net.now() - WEEK), blessed = k => !!my?.bs && my.bs[0] == k && my.bs[1] > Net.now();
+  function first(kind) { if (!my || !FIRST[kind] || my.fi[kind]) return; my.fi[kind] = Net.now(); }
+  function trophy(n) { if (!my || my.tro & n) return; my.tro |= n; save(); toast('A new trophy for your monument: ' + { 1: 'the ' + PUT[me].cup, 2: 'the golden fish', 4: 'the golden critter', 8: 'the scale of the Leviathan' }[n] + '.'); }
+
+  /* ---------- Shapes ---------- */
+  async function load() { data = data || await fetch(DIR + 'index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error('monument'); return r.json(); }).catch(e => { data = null; throw e; }); for (const q of data.realms) for (const d of q.list) info[q.id + d.id] = d; }
+  const get = n => files[n] = files[n] || fetch(DIR + n + '.bin?v=' + data.v).then(r => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }).catch(e => { delete files[n]; throw e; });
+  function part(b, d, key, gold) {
+    const id = key + d.id + (gold ? 1 : 0); if (shapes[id]) return shapes[id]; const [at, n, t] = d.at, o1 = at + t * 6, o2 = o1 + n * 6, I = new Uint16Array(b, at, t * 3), P = new Int16Array(b, o1, n * 3), N = new Int8Array(b, o2, n * 3), C = new Uint8Array(b, o2 + n * 3, n), p = new Float32Array(n * 3), c = new Float32Array(n * 3), g = new Float32Array(n);
+    const pal = d.pal.map(h => { const q = Kit.col(h).clone(); if (gold) { const l = Math.min(1, (.3 * q.r + .59 * q.g + .11 * q.b) * 1.3), k = l < .02 ? .05 : .34 + .6 * Math.sqrt(l); q.setRGB(k, .47 * k, .03 * k + .05 * l * l); } return q; }), lit = d.slots.map(s => gold ? 0 : /^(Glow|Lava|Fire|Paper)/.test(s) ? 1 : 0); for (let i = 0; i < n * 3; i++) p[i] = P[i] / 32767 * d.q; for (let i = 0; i < n; i++) { pal[C[i]].toArray(c, i * 3); g[i] = lit[C[i]]; } return shapes[id] = { p, N, c, g, I, n, t };
+  }
+  /* Puts all pieces in one mesh, so a whole monument is drawn in one go */
+  function join(L) {
+    let n = 0, t = 0; for (const [s] of L) { n += s.n; t += s.t; } const P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3), G = new Float32Array(n), I = new Uint32Array(t * 3); let a = 0, b = 0;
+    for (const [s, x, y, z, turn, k] of L) { const c = Math.cos(turn), q = Math.sin(turn); for (let i = 0; i < s.n; i++) { const j = i * 3, o = (a + i) * 3, u = s.p[j] * k, w = s.p[j + 2] * k, nx = s.N[j] / 127, nz = s.N[j + 2] / 127; P[o] = x + u * c + w * q; P[o + 1] = y + s.p[j + 1] * k; P[o + 2] = z - u * q + w * c; N[o] = nx * c + nz * q; N[o + 1] = s.N[j + 1] / 127; N[o + 2] = nz * c - nx * q; } C.set(s.c, a * 3); G.set(s.g, a); for (let i = 0; i < s.t * 3; i++) I[b + i] = a + s.I[i]; a += s.n; b += s.t * 3; }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setAttribute('aG', new T.BufferAttribute(G, 1)); g.setIndex(new T.BufferAttribute(I, 1)); return g;
+  }
+  /* Everything that changes how the monument of realm r looks, as one line */
+  const height = k => k < 10 ? 0 : 5 + Math.floor(Math.min(50, k) / 5), key = r => { const o = who(r), k = Ranks.of(o), m = read(o); return [k < 10 ? 0 : k < 20 ? 1 : k < 25 ? 2 : k < 30 ? 3 : k < 40 ? 4 : k < 50 ? 5 : 6, height(k), m.tro, gifts(r).length, m.mo.p, m.mo.c, k < 10 ? '' : Folk.pack(Folk.clean(o?.look))].join('~'); };
+  let ramp = null; const cone = new T.CylinderGeometry(.13, .24, 1, 24, 1, true).translate(0, .5, 0);
+  function make(r, then) {
+    const g = new T.Group(), o = who(r), rk = Ranks.of(o), m = read(o), M = PUT[r], own = []; let dead = false, man = null; g.scale.setScalar(1);
+    const inner = new T.Group(); inner.scale.setScalar(K0); g.add(inner); g.userData = { h: 1.6, near() {}, free() { dead = true; own.forEach(q => q.dispose()); if (man) Folk.free(man); } };
+    if (rk >= 10) {
+      if (!ramp) ramp = Kit.canvas((x, n) => { const q = x.createLinearGradient(0, n, 0, 0); for (const [p, a] of [[0, 0], [.03, .95], [.35, .6], [1, 0]]) q.addColorStop(p, `rgba(255,255,255,${a})`); x.fillStyle = q; x.fillRect(0, 0, n, n); }, 128, 128);
+      for (const [k, a] of [[1, .3], [.5, .5]]) { const mt = new T.MeshBasicMaterial({ map: ramp, color: Kit.col(COLOR[m.mo.c] || M.beam), transparent: true, opacity: a, depthWrite: false, toneMapped: false, fog: false, side: T.DoubleSide }), q = new T.Mesh(cone, mt); q.scale.set(1.5 * k, height(rk) / K0 / 1.6, 1.5 * k); q.position.y = .6; q.renderOrder = 3; inner.add(q); own.push(mt); }
+      const [, kind, col, rough, see, glow] = STUFF.find(s => rk >= s[0]); man = Folk.person(r, Folk.pack(Folk.clean(o.look)), false, () => setTimeout(() => { if (dead) return; const mt = new T.MeshStandardMaterial({ color: Kit.col(col), roughness: rough, metalness: kind == 'stone' ? 0 : .18, skinning: true, transparent: see < 1, opacity: see, emissive: Kit.col(col), emissiveIntensity: glow }), p = POSE.find(p => p[0] == m.mo.p); own.push(mt); Emote.statue(man, p[0], p[3], mt); man.scale.setScalar(1.15 / .6); man.position.y = .635; inner.add(man); then?.(); }));
+    }
+    load().then(() => Promise.all([get(PRE[r]), get('shared'), m.tro & 4 ? Critters.shapeOf(r) : null])).then(([b, sh, cr]) => {
+      if (dead) return; const q = PRE[r], L = [], put = (id, a, k = 1, turn = a[2] || 0) => L.push([part(b, info[q + id], q), a[0], a[3] || 0, a[1], turn, k]), gold = (s, z, a) => { const k = Math.min(.62 / Math.max(z[3] - z[0], z[5] - z[2]), .6 / (z[4] - z[1])); L.push([s, a[0], (a[3] || 0) + .366 - z[1] * k, a[1], (a[2] || 0) + (z[5] - z[2] > (z[3] - z[0]) * 1.3 ? a[0] < 0 ? .9 : -.9 : 0), k]); };
+      put('base', [0, 0]); M.s.forEach((a, i) => { put('stand', a, 1.2); if (!(m.tro & 1 << i)) return; if (i == 0) put('cup', a, 1.2); else if (i == 3) L.push([part(sh, info.sharedscale, 'shared'), a[0], a[3] || 0, a[1], a[2] || 0, 1.2]); else if (i == 1) gold(part(b, info[q + 'fish'], q, true), info[q + 'fish'].size, a); else if (cr) gold(part(cr.b, cr.d, 'cr' + r, true), cr.d.size, a); });
+      if (rk >= 10) M.l.slice(0, rk < 25 ? 1 : 9).forEach(a => put('light', a)); M.t.slice(0, rk < 10 ? 1 : 9).forEach(a => put('story', a)); M.g.slice(0, gifts(r).length).forEach((a, i) => put('gift', [a[0], a[1], i * 1.3])); const geo = join(L), w = new T.Mesh(geo, Homes.mat); own.push(geo); w.castShadow = w.receiveShadow = true; inner.add(w); then?.();
+    }).catch(() => { if (!dead) setTimeout(() => { if (!dead && built[r * 20 + spot(who(r))]) { built[r * 20 + spot(who(r))].key = ''; refreshBase(r); } }, 8000); }); return g;
+  }
+
+  /* ---------- Every second: look if a monument changed, and thank for new gifts ---------- */
+  let tick = 0; const seen = {};
+  function frame() {
+    if (!my || last - tick < 1.5) return; tick = last; for (let r = 0; r < 10; r++) if (spot(who(r)) >= 0) { const k = key(r); if (seen[r] != null && seen[r] !== k) refreshBase(r); seen[r] = k; }
+    if (spot(my) >= 0 && view == 'play') for (const i of gifts(me)) { const t = num(who(i).gv[me]); if (t <= num(my.gx[i])) continue; my.gx[i] = t; Ranks.add('gift' + i, 15); first('gift'); toast(nameOf(i) + ' left a gift at your monument.'); }
+  }
+  function give(r) { if (r === me || spot(who(r)) < 0 || Net.now() - num(my.gv[r]) < DAYMS) return; my.gv[r] = Net.now(); first('gift'); Ranks.add('gift' + r, 15); save(); puff(pos.x, pos.z, 0xffc83d); Sound.play('happy'); toast('You left a gift for ' + nameOf(r) + '.'); refreshBase(r); }
+  function bless(k) { if (my.bs && my.bs[2] === today()) return; my.bs = [k, Net.now() + 12e5, today()]; save(); Sound.play('happy'); toast(BLESS.find(b => b[0] == k)[2] + '.'); open(me); }
+
+  /* ---------- The panel ---------- */
+  function open(r) {
+    const o = who(r), own = r === me, m = read(o), rk = Ranks.of(o), M = PUT[r], tough = Critters.nameOf(r);
+    panel(own ? 'Your monument' : 'The monument of ' + nameOf(r), p => {
+      const st = STUFF.find(s => rk >= s[0]), nx = [...STUFF].reverse().find(s => rk < s[0]); p.append(el('p', (st ? (own ? 'Your' : 'The') + ' statue is made of ' + st[1] + '. ' : own ? 'It grows with your rank. ' : '') + (nx ? 'From rank ' + nx[0] + ' ' + (st ? 'it is ' + nx[1] : (own ? 'you get' : 'it has') + ' a statue of ' + nx[1]) + '.' : '')));
+      if (own) {
+        if (st) { chips(p, 'Statue', POSE.map(q => rk >= q[2] ? q[1] : q[1] + ' (rank ' + q[2] + ')'), i => POSE[i][0] == m.mo.p, i => { if (rk < POSE[i][2]) return; my.mo = { ...my.mo, p: POSE[i][0] }; save(); refreshBase(me); open(me); }); const row = el('div', '', 'pick'), L = el('div', '', 'opts'); row.append(el('h3', 'Color of the light'), L); COLOR.forEach((c, i) => { const b = el('button', '', 'sw'); b.style.background = c || M.beam; b.setAttribute('aria-label', i ? 'Color ' + i : 'Color of your realm'); b.setAttribute('aria-pressed', i == m.mo.c); b.onclick = () => { my.mo = { ...my.mo, c: i }; save(); refreshBase(me); open(me); }; L.append(b); }); p.append(row); }
+        const used = m.bs && m.bs[2] === today(), left = used ? Math.ceil((m.bs[1] - Net.now()) / 6e4) : 0; p.append(el('h3', 'Blessing of the day')); if (used) p.append(el('p', left > 0 ? BLESS.find(b => b[0] == m.bs[0])[1] + ' for another ' + left + ' minutes.' : 'Come back tomorrow for the next one.')); else for (const [k, n, d] of BLESS) item(p, n, d, 'Choose', () => bless(k), false, 1);
+      } else { const soon = DAYMS - (Net.now() - num(my.gv[r])); item(p, 'Leave a gift', 'You both get a little XP. Once a day.', soon > 0 ? 'Done today' : 'Give', () => { give(r); close(); }, soon > 0, 1); }
+      p.append(el('h3', 'Trophies')); [['The ' + M.cup, 'Win a mini game on hard'], ['The golden fish', 'Catch the toughest fish of the realm. Fishing comes later'], ['The golden ' + tough.toLowerCase(), 'Beat the ' + tough.toLowerCase() + ', the toughest critter here'], ['The scale of the Leviathan', 'Beat the Leviathan together']].forEach(([n, d], i) => item(p, n, m.tro & 1 << i ? own ? 'You have it' : 'Won' : d, m.tro & 1 << i ? '✓' : '', () => {}, true));
+      const F = Object.entries(m.fi).sort((a, b) => a[1] - b[1]); p.append(el('h3', own ? 'Your story' : 'The story of ' + nameOf(r))); if (!F.length) p.append(el('p', 'Nothing is carved here yet.')); for (const [k, t] of F) { const q = el('p', ''); q.append(el('b', new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '  '), document.createTextNode((own ? 'You ' : nameOf(r) + ' ') + FIRST[k] + ' for the first time.')); p.append(q); }
+      const G = gifts(r); if (G.length) p.append(el('p', 'Gifts this week from ' + G.map(nameOf).join(', ') + '.')); const i = spot(my); if (own && i > 0) item(p, 'Take it down', 'You get back what it cost, and you can build it somewhere else. Nothing is lost.', 'Take down', () => { BUILD.mon.c[0].forEach((n, j) => my.res[j] += n); delete my.plots[i]; save(); refreshBase(me); close(); });
+    });
+  }
+  return { read, make, key, frame, open, first, trophy, blessed, spot, gifts, give, bless, get ready() { return !!data; } };
+})();

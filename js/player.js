@@ -9,7 +9,7 @@ function canStand(x,z){if(x>500){const r=baseOf(x),i=plotOf(x);return!!(r==pick|
 /* Keys and thumb stick, turned to match where the camera looks */
 const steer=()=>{let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+stick.x,z=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+stick.y;const y=eye.yaw,c=Math.cos(y),s=Math.sin(y);return{x:x*c+z*s,z:z*c-x*s}};
 /* Hold Shift, or tap the Run button on a phone */let running=false;
-const runs=()=>running||!!keys.shift,walkSpeed=()=>(Critters.slow?.4:1)*(pos.x>500?1.95:.92)*(runs()?pos.x>500?1.45:2.05:1);
+const runs=()=>running||!!keys.shift,walkSpeed=()=>(Critters.slow?.4:1)*(Monument.blessed('swift')?1.25:1)*(pos.x>500?1.95:.92)*(runs()?pos.x>500?1.45:2.05:1);
 const n0=(a,b)=>Math.hypot(a,b);
 /* Jumping. hop.y is how high your feet are above the world's zero, hop.v the speed upward. Others get `j`, a number that changes with every jump. */
 /* up means that you stand on something (Tops), and from is where the jump began. */
@@ -28,7 +28,7 @@ function walk(dt){let{x:dx,z:dz}=steer(),push=Math.min(1,Math.hypot(dx,dz));if(p
 /* Ships */
 const flies=r=>r==SKY,/* length used for landing and steering */boatSize=()=>{const[a,b]=myShip().box;return Math.max(2.2,Math.min(4.8,(b-a)*SHS*.85))};
 function deep(x,z,a=boat.a){const h=boatSize()*.5,c=Math.cos(a),s=Math.sin(a);for(const k of[-1,0,1]){const px=x+c*h*k,pz=z-s*h*k,d=Math.hypot(px,pz);if(d>SEA-1||d<WHIRL+1.5||height(px,pz)>-.5)return false;const l=nearLand(px,pz).l;if(l?.kind=='home'){const u=(px-l.x)/l.S,w=(pz-l.z)/l.S;if(Math.abs(u-DOCK.x)<.78&&w>DOCK.z0-.45&&w<DOCK.z1+.3)return false}}return true}
-const topSpeed=()=>9.6+1.05*swift();
+const topSpeed=()=>(9.6+1.05*swift())*(Monument.blessed('swift')?1.2:1);
 /* How far a ship keeps from the middle of an island, and where its middle is for steering */
 const keepOff=l=>l.kind=='arena'?WHIRL+3.5:l.R*1.14+(l.kind=='home'?3.6:2.4),steerZ=l=>l.z+(l.kind=='home'?1.2:0);
 /* Steer around islands: aim beside the first one in the way. */
@@ -87,7 +87,7 @@ function loop(ms){requestAnimationFrame(loop);const t=ms/1000;if(my&&last&&t-las
  FoeGames.draw(dt,t);Beacon.draw(dt,t);
  REALMS.forEach((_,r)=>{if(seenShips[r]||!players[r]?.name)return;const h=shipHome(r);drawShip(shipFor('s'+r,r,Ships.one(r,players[r].ship).id),h.x,h.z,h.a,t,0)});
  for(const id in figs)if(figs[id].seen!==frame){scene.remove(figs[id].g,figs[id].s);Folk.free(figs[id].g);delete figs[id]}for(const id in ships)if(ships[id].seen!==frame){scene.remove(ships[id].g,ships[id].s);delete ships[id]}
- moveSea(dt,t);Armory.frame(dt,t);look(dt,t);Day.frame(dt,t);Critters.frame(dt,t);Food.frame();Chat.frame();Ranks.frame();Foes.frame(dt,t);if(my)Finds.frame(dt,t);Visit.frame();Quest.frame(dt,t);
+ moveSea(dt,t);Armory.frame(dt,t);look(dt,t);Day.frame(dt,t);Critters.frame(dt,t);Food.frame();Chat.frame();Ranks.frame();Monument.frame();Foes.frame(dt,t);if(my)Finds.frame(dt,t);Visit.frame();Quest.frame(dt,t);
  marker.visible=target.on&&view=='play';marker.position.set(target.x,(aboard?0:Math.max(.02,ground(target.x,target.z)))+.05,target.z);marker.scale.setScalar((aboard?4:pos.x>500?.8:.45)*(1+.1*Math.sin(t*6))*(1+2*mapK));
  if(view=='play'&&frame%6==0)acts();cam.updateMatrixWorld();drawLabels();R.render(scene,cam);smooth(real)}
 /* Going up through the whirlpool, or leaping down again (js/lift.js) */
