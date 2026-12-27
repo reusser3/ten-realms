@@ -53,7 +53,6 @@ const Ranks = (() => {
 
   /* ---------- The panel ---------- */
   const pic = r => { const i = el('img', '', 'badge'); i.src = 'assets/rank/' + badge(r)[1] + '.png'; i.alt = badge(r)[2] + ' badge'; return i; };
-  function chip() { const s = el('span', '', 'rk'); s.append(el('b', 'Rank'), String(my.rk)); const i = el('i'); i.style.width = Math.round(my.xp / need(my.rk) * 100) + '%'; s.append(i); s.onclick = () => $('panel').hidden && open(); return s; }
   function row(p, k) { const L = opens(k), got = k <= my.rk, d = el('div', '', 'road' + (got ? ' got' : k == my.rk + 1 ? ' next' : '')); d.append(el('b', String(k))); const t = el('div'); for (const [s, soon] of L) { const q = el('p', s); if (soon) q.append(el('small', 'Coming soon. You get ' + gift(k) + ' credits until then')); t.append(q); } d.append(t); p.append(d); return d; }
   let whole = false;
   function open() {
@@ -63,5 +62,5 @@ const Ranks = (() => {
       p.append(el('h3', whole ? 'What every rank opens' : 'What comes next')); let first = null; for (let k = whole ? 2 : my.rk + 1; k <= (whole ? 50 : Math.min(50, my.rk + 5)); k++) { const d = row(p, k); if (k == my.rk + 1) first = d; } if (!whole) { p.append(el('h3', 'What gives XP')); const x = el('div', '', 'xplist'); for (const [s, n] of PAY) x.append(el('span', s), el('b', String(n))); p.append(x, el('p', 'The same thing over and over gives less, so mix it up. You lose some XP when your ship sinks or you run out of health, but you never drop a rank.')); } else if (first) setTimeout(() => first.scrollIntoView({ block: 'center' }), 0);
     }, [[whole ? 'Show less' : 'See all ranks', () => { whole = !whole; open(); }]]);
   }
-  return { need, badge, opens, forCostume, forShip, forWeapon, forEmote, of, add, lose, built, landed, read, frame: frame0, drawMe, drawOther, pic, chip, open, get waiting() { return queue.length; } };
+  return { need, badge, opens, forCostume, forShip, forWeapon, forEmote, of, add, lose, built, landed, read, frame: frame0, drawMe, drawOther, pic, open, get waiting() { return queue.length; } };
 })();

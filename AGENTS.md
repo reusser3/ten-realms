@@ -24,7 +24,7 @@
 - Timber, Quarry and Farm island are open from the start. Storms cover the others until you have enough building levels (`NEEDS` and `FAR_NEEDS` in `js/map.js`). A home island has 11 building spots along its roads (`PLOTS`, `ROADS`), plus the hill. They open with the level of the Realm House (`PLOT_NEEDS`), and a building cannot be a higher level than the hall.
 - The ten realms: Mushroom forest, Greek and Roman, Chinese temple, Jungle, Desert, Viking, Pirate cove, Volcano forge, Sky islands, Undersea. Each has its own buildings, plants, rooms, ship and costumes.
 - Characters are beans, sculpted in `tools/studio`. Every realm has five: a free starter and four costumes for 100, 250, 600 and 1,500 credits. A costume can only be worn by players of its own realm. More costumes will come later.
-- Players pick skin, hair, face and clothing colors at the start. The market of a realm shows its costumes on stands and sells them. It sells nothing else. The closet in the Realm House holds the costumes a player owns, and is where they change. The start page shows a picture of every realm (`assets/start`, taken in the game), who owns it, and a name field.
+- Players pick skin, hair, face and clothing colors at the start. The market of a realm shows its costumes in lit glass cases and sells them. It sells nothing else. The closet in the Realm House holds the costumes a player owns, and is where they change. The start page shows a picture of every realm (`assets/start`, taken in the game), who owns it, and a name field.
 - A look is `my.look`: `{sk, hc, h, f, o, c}` (skin, hair color, hair, face, costume, changed colors). Owned costumes are in `my.own`. Others get the look as one line of text (`lk`). `Folk.read` checks it. Only add hair and faces at the end of their lists.
 - Everyone starts with the free ship and an empty island. Plot 0 on the hill is only for the Realm House, the main house of a player. It has that name in every realm (`hall` in the code). Buildings have levels 1 to 3 and can be entered.
 - Gathering costs credits and fills the ship's hold. Resources count only after unloading at home.
@@ -36,7 +36,7 @@
 - The Leviathan passes by on a ring between the islands and dives under ships. Every 20 minutes it surfaces to fight for 5 minutes. Hits from everyone add up (`lv`). It gives 4 scales and 60 credits.
 - Henchmen belong to each player alone: drowned pirates, anglerfish hunters, siren wraiths (at sea) and crab brutes (on islands). They appear at 2, 3, 4 and 5 building levels, and give a scale. Attacks always show a red circle first. An anglerfish chases for 7 seconds, then gives up, swims home and waits a minute.
 - Every realm also has five mini game henchmen (50 in all). Each one stars in one Player vs NPC game, and does the same moves for every player. They are not the four henchmen of the open world. All 50 are intimidating and menacing: slow wind-ups, sudden strikes, threatening lines, eyes that burn before an attack. No jokes, and their bodies never squash or stretch. They are 4 to 8 times as tall as a player. No two share a face, and no two share a move.
-- Every realm has five ships: a free starter and four for 300, 800, 2,000 and 5,000 credits, sold on the counter of the port at the dock: the first two at level 1, one more with each level. Ships are bought, not upgraded. Each has its own toughness, speed, cargo and weapons (1 to 10). A better ship is how a player gets stronger at sea. Sky ships float above the water and Undersea ships are submarines.
+- Every realm has five ships: a free starter and four for 300, 800, 2,000 and 5,000 credits, sold in the port at the dock, where they float in a long basin: the first two at level 1, one more with each level. Ships are bought, not upgraded. Each has its own toughness, speed, cargo and weapons (1 to 10). A better ship is how a player gets stronger at sea. Sky ships float above the water and Undersea ships are submarines.
 - A saved ship is its id (`my.ship`). Owned ships are in `my.ships`, and damage is kept per ship in `my.dmg`. Others get the id (`sh`) and the hull (`hp`). Players switch ships at their own dock with the Ship button.
 - Damage to a ship stays until it is repaired at the own dock, for timber and credits. A ship that runs out of health sends its player home with half of the cargo lost and the ship patched up halfway.
 - Ships can knock into each other (`bump` in `js/player.js`). Only when both players are on board, and never close to a home island (`haven`). A tougher ship takes less damage and deals more. The one who rams says so (`ram`), and the one who is hit checks it (`Foes.rammed`).
@@ -71,6 +71,9 @@
 - A weapon is in your hands in the workshop, in the training yard (`js/armory.js`), near critters on your own island, in Arena games made for it, and everywhere else on land when you take it out. In the Arena every weapon is equally strong and equally fast, so it stays fair.
 - Bows, slingshots, staffs, horns and the like are used with both hands. Guns, launchers and thrown weapons with one.
 - Fog lies on the water under the Sky islands, which float.
+
+- Looks Ethan picked (`js/looks.js`, `js/island/displays.js`): on a computer the Realm banner (menu) and the Realm ribbon (top bar), on a phone One bag (menu) and Floating treasures (top bar). In the shops Collector's cases (costumes), the Floating harbor (ships) and the Showroom (one big name, arrows and one price button, no white card). The pictures in `assets/looks` are made from the game's own models on the branch `pet-ideas` (`tools/studio/pets/look_pictures`).
+- The mini map is the look "Little houses": a plain square with a photograph of the real island, leaning a bit. The game takes it by itself, and again when the island changes, so there are no picture files. A drawing stands in until it is there.
 
 ## Decided, not built yet
 - The plan, one step per pull request. Done: critters and eating, special goods and trading, daily quests, shipwrecks, fishing, pets, pet houses, the training yard. Ian's 85 mini games together online are done too. Next: the new Leviathan, only when Ethan says so. Until then the Leviathan stays as it is.
@@ -126,7 +129,9 @@
 | `js/visit.js` | Asking to land, letting in, inviting over and sending home |
 | `js/chat.js` | Talking close by (a bubble with a voice) and the community chat |
 | `js/emotes.js` | Emotes: bending arms, faces, and the wheel to choose one |
-| `js/minimap.js` | The little round map in the top right corner |
+| `js/minimap.js` | The square map in the top right corner, and the photographs of the islands on it |
+| `js/looks.js` | The top bar and the menu, for a computer and for a phone |
+| `js/island/displays.js` | Glass cases in the market and the basin with ships in the port |
 | `js/ranks.js` | XP, ranks, what each rank opens, and the pillar of light |
 | `js/monument.js` | The monument: its shapes, statue, gifts, trophies, story and blessings. Packed by `tools/studio/pets/pack_monument.py` |
 | `js/trade.js` | The Lantern market and trading. Its shapes and the goods are packed by `tools/studio/pack_market.py`, after `pack_homes.py` |

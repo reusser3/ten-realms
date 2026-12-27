@@ -103,5 +103,7 @@ const Things = (() => {
   const any = () => my && Object.keys(my.it).length > 0, button = () => here() && (any() || near()) ? any() ? 'Decorate' : 'Look at this' : '';
   /* The seeds that a rank opens, for js/ranks.js */
   const seedsAt = (rk, r) => [0, 1, 2, 3, 4].map(i => 'p' + (r * 5 + i)).filter(k => rankFor(k) == rk).map(nameIt);
-  return { LIST, read, isPlant, plant, nameIt, price, rankFor, levelFor, known, give, frame, solids, furnish, near, open, put, pick: pick0, button, any, here, seedsAt, tune, space, used, stage, light, GROW, get fine() { return fine; } };
+  /* What stands on the island of realm r, as it is drawn */
+  const shapesOn = r => Object.values(places['i' + r]?.m || {}).map(o => o.g);
+  return { LIST, read, shapesOn, isPlant, plant, nameIt, price, rankFor, levelFor, known, give, frame, solids, furnish, near, open, put, pick: pick0, button, any, here, seedsAt, tune, space, used, stage, light, GROW, get fine() { return fine; } };
 })();
