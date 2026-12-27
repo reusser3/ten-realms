@@ -19,7 +19,7 @@ const BUILD={
  hall:{n:'Realm House',c:[[6,0,0,0,0,0],[14,12,4,0,4,0],[26,24,10,8,12,3]],d:'Earns credits while you are away'},
  work:{n:'Workshop',c:[[6,4,0,0,0,0],[12,10,4,0,4,0],[22,18,5,6,10,0]],d:'Weld weapons here. +1 resource every time you gather, per level'},
  market:{n:'Market',c:[[6,2,3,0,0,0],[12,6,8,0,3,0],[20,12,14,6,6,0]],d:'Sells ships and costumes. Gathering costs 1 credit less, per level'},
- yard:{n:'Training yard',c:[[5,6,2,0,0,0],[10,14,5,0,6,0],[18,24,9,6,12,2]],d:'Practice with your weapons here. +3 credits from every mini game, per level'},
+ yard:{n:'Training yard',c:[[5,6,2,0,0,0],[10,14,5,0,6,0],[18,24,9,6,12,2]],d:'Train your weapon skills here. +3 credits from every mini game, per level'},
  mon:{n:'Monument',c:[[6,10,3,0,0,0],[12,20,6,6,6,0],[20,34,10,14,12,4]],d:'Your statue, trophies and story. It grows with your rank'},
  /* Has a spot of its own next to the Realm House, plot 12 */pet:{n:'Pet house',c:[[5,4,4,0,0,0],[12,10,10,0,4,0],[20,18,20,6,8,0]],d:'Your pet sleeps here'}};
 const BX=4000, REST=15000, calm=matchMedia('(prefers-reduced-motion:reduce)').matches;

@@ -8,7 +8,7 @@ const Daily = (() => {
   const active = () => Object.entries(players).filter(([, p]) => p?.name && Net.now() - num(p.t) < 7 * 864e5).length, has = t => Object.values(my.plots).some(b => b.t == t);
   /* id: [level, text, how many, can it be done now]. To add one: a line here, and Daily.did() where it happens. */
   const Q = {
-    fish: [0, 'Catch 2 fish', 2], pet: [0, 'Take care of your pet', 1, () => !!my.pet],
+    fish: [0, 'Catch 2 fish', 2], drill: [0, 'Finish a training drill', 1, () => has('yard')], pet: [0, 'Take care of your pet', 1, () => !!my.pet],
     wood: [0, 'Gather 10 timber', 10], chest: [0, 'Open 2 small treasure chests', 2], critter: [0, 'Beat 3 critters', 3], wheat: [0, 'Bring 5 wheat home', 5], round: [0, 'Sail around the Arena', 1], sleep: [0, 'Sleep through a night', 1, () => !!my.plots[0]],
     win: [1, 'Win a mini game', 1], clean: [1, 'Beat a medium critter without getting hit', 1], sea: [1, 'Beat 2 henchmen at sea', 2, () => levels(my) >= 2], aims: [1, 'Hit 10 targets in the training yard', 10, () => has('yard')], trade: [1, 'Trade a special good', 1, () => active() >= 2],
     three: [2, 'Play a mini game with 3 or more people', 1, () => active() >= 3], night: [2, 'Beat a tough critter at night', 1], levi: [2, 'Hit the Leviathan 10 times', 10], isles: [2, 'Visit 3 islands in one trip', 3], wreck: [2, 'Bring 5 things up from a wreck', 5]
