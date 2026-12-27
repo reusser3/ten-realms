@@ -33,16 +33,17 @@ const Trade = (() => {
   function post(g, w, to) {
     g = bag(g); w = bag(w); if (!online()) return toast('You need a connection to trade.'), false; if (my.of.length >= MAX || !can(g) || !Object.keys(g).length && !Object.keys(w).length) return false; move(g, -1); my.on++; my.of.push({ i: my.on, g, w, ...(to != null ? { to } : {}) }); save(); Sound.play('build'); toast(to != null ? 'You sent your offer to ' + nameOf(to) + '.' : 'Your offer hangs in the market. It also works while you are away.'); return true;
   }
+  const goods = o => [o.g, o.w].some(b => Object.keys(b).some(k => k[0] == 'g'));
   const accept = (r, i) => locked0(r, async S => {
     const o = read(S[r]).of.find(q => q.i === i), k = key(r, i); if (!o || takenIn(S, k)) return toast('Somebody was faster. This offer is gone.'); if (o.to != null && o.to !== me) return; if (!can(o.w)) return toast('You do not have enough for this.'); if (Object.entries(o.g).some(([f, n]) => f[0] == 'f' && have(f) + n > 99)) return toast('You cannot carry that much food.');
-    move(o.w, -1); move(o.g, 1); my.tk = { ...my.tk, [k]: Net.now() }; let ok = false; try { ok = await store(); } catch (e) {} if (ok === false) { move(o.g, -1); move(o.w, 1); const t = { ...my.tk }; delete t[k]; my.tk = t; save(); return toast('The trade did not go through. Nothing changed.'); } Sound.play('credits'); toast('You traded with ' + nameOf(r) + '. You got ' + text(o.g) + '.');
+    move(o.w, -1); move(o.g, 1); my.tk = { ...my.tk, [k]: Net.now() }; let ok = false; try { ok = await store(); } catch (e) {} if (ok === false) { move(o.g, -1); move(o.w, 1); const t = { ...my.tk }; delete t[k]; my.tk = t; save(); return toast('The trade did not go through. Nothing changed.'); } if (goods(o)) Daily.did('trade'); Sound.play('credits'); toast('You traded with ' + nameOf(r) + '. You got ' + text(o.g) + '.');
   });
   const back = (i, why) => locked0(me, async S => { const o = my.of.find(q => q.i === i); if (!o || takenIn(S, key(me, i))) return; my.of = my.of.filter(q => q !== o); move(o.g, 1); await store(); toast((why || 'You took your offer back.') + ' You have ' + text(o.g) + ' again.'); });
 
   /* ---------- What happened while you looked away ---------- */
   let tick = 0; const seen = {}, told = {};
   function settle() {
-    let n = false; for (const o of [...my.of]) { const k = key(me, o.i), b = REALMS.findIndex((_, r) => r !== me && num(players[r]?.tk?.[k]) > 0); if (b < 0) continue; my.of = my.of.filter(q => q !== o); move(o.w, 1); n = true; Sound.play('credits'); toast(nameOf(b) + ' took your offer. You got ' + text(o.w) + '.'); }
+    let n = false; for (const o of [...my.of]) { const k = key(me, o.i), b = REALMS.findIndex((_, r) => r !== me && num(players[r]?.tk?.[k]) > 0); if (b < 0) continue; my.of = my.of.filter(q => q !== o); move(o.w, 1); n = true; if (goods(o)) Daily.did('trade'); Sound.play('credits'); toast(nameOf(b) + ' took your offer. You got ' + text(o.w) + '.'); }
     for (const k in my.tk) { const [r, i] = k.split(':').map(Number), p = players[r]; if (p?.name && Net.now() - my.tk[k] > 15000 && !read(p).of.some(o => o.i === i)) { delete my.tk[k]; n = true; } } if (n) save();
   }
   /* An offer only for me comes with a question. A no goes back to who sent it (`tn`). */
@@ -55,7 +56,7 @@ const Trade = (() => {
   /* ---------- The stalls ---------- */
   const isOpen = () => !$('panel').hidden && $('panel').dataset.t == 'Lantern market'; let mine = 0;
   function open() {
-    if (!(my.met & 524288)) { my.met |= 524288; save(); }
+    if (!(my.met & 16777216)) { my.met |= 16777216; save(); }
     panel('Lantern market', p => {
       const L = offers(), own = L.filter(o => o.r === me), other = L.filter(o => o.r !== me).sort((a, b) => (b.to === me) - (a.to === me) || can(b.w) - can(a.w)); const G = GOODS.map((n, i) => i !== me && my.gd[i] ? my.gd[i] + ' ' + n.toLowerCase() : '').filter(Boolean);
       p.append(el('p', G.length ? 'From other realms you have ' + G.join(', ') + '.' : 'Trade anything with the other realms: goods, food, resources and credits.')); chips(p, 'Offers', ['From others (' + other.length + ')', 'Mine (' + own.length + ')'], i => mine == i, i => { mine = i; open(); });

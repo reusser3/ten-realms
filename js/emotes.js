@@ -86,7 +86,7 @@ const Emote = (() => {
   let now = null; const time = v => (Net.now() - v) / 1000;
   /* Checks what another player sent. Nothing unknown gets through. */
   const read = q => { const e = q?.em; if (!Array.isArray(e) || !KNOWN.has(e[0]) || typeof e[1] != 'number') return null; const t = time(e[1]); return t > -1 && (e[0] == 'sit' ? t < 3600 : t < LAST) ? [e[0], Math.max(0, t)] : null; };
-  function play(id, free) { if (!my || !KNOWN.has(id) || rest || Lift.on || view == 'game' || !free && !has(id)) return; now = [id, Net.now()]; if (!free) my.met |= 131072; say({ em: now }); target.on = false; }
+  function play(id, free) { if (!my || !KNOWN.has(id) || rest || Lift.on || view == 'game' || !free && !has(id)) return; now = [id, Net.now()]; if (!free) my.met |= 4194304; say({ em: now }); target.on = false; }
   function stop() { if (!now) return; now = null; say({ em: null }); }
   function drawMe(g) { if (now && (pos.moving || hop.on || rest || Lift.on || view == 'game' || now[0] != 'sit' && time(now[1]) >= LAST)) stop(); now ? wear(g, now[0], time(now[1])) : g.userData.em && drop(g.userData); }
   function drawOther(g, q, still) { const e = still ? read(q) : null; e ? wear(g, e[0], e[1]) : g.userData.em && drop(g.userData); }

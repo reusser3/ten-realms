@@ -20,7 +20,7 @@ const Ranks = (() => {
   const tired = {}; let restAt = 0, queue = [], drop = null;
   function add(kind, n) {
     if (!my || !(n > 0)) return; const t = Date.now(); if (restAt) for (const k in tired) tired[k] = Math.max(0, tired[k] - (t - restAt) / 6000); restAt = t; for (const k in tired) if (k != kind) tired[k] = Math.max(0, tired[k] - n / 2);
-    Monument.first(kind.startsWith('gift') ? 'gift' : kind); if (kind == 'game' && n >= 50) Monument.first('win'); if (Monument.blessed('wise')) n *= 1.5; const f = tired[kind] || 0, k = f < 100 ? 1 : Math.max(.25, 1 - (f - 100) / 260), got = Math.max(1, Math.round(n * k)); tired[kind] = f + n; my.xp += got; if (view != 'start' && pos.x === pos.x) drop = { t: '+' + got + ' XP' };
+    Monument.first(kind.startsWith('gift') ? 'gift' : kind); if (kind == 'game' && n >= 50) { Monument.first('win'); Daily.did('win'); } if (Monument.blessed('wise')) n *= 1.5; const f = tired[kind] || 0, k = f < 100 ? 1 : Math.max(.25, 1 - (f - 100) / 260), got = Math.max(1, Math.round(n * k)); tired[kind] = f + n; my.xp += got; if (view != 'start' && pos.x === pos.x) drop = { t: '+' + got + ' XP' };
     while (my.xp >= need(my.rk)) { my.xp -= need(my.rk); my.rk++; let c = 0; for (const [, soon] of opens(my.rk)) if (soon) c += gift(my.rk); my.credits += c; queue.push([my.rk, c]); } save(); hud();
   }
   function lose(k, why) { const n = Math.min(my.xp, Math.round(need(my.rk) * k)); if (n < 1) return ''; my.xp -= n; hud(); return ' You lost ' + n + ' XP.'; }
@@ -57,7 +57,7 @@ const Ranks = (() => {
   function row(p, k) { const L = opens(k), got = k <= my.rk, d = el('div', '', 'road' + (got ? ' got' : k == my.rk + 1 ? ' next' : '')); d.append(el('b', String(k))); const t = el('div'); for (const [s, soon] of L) { const q = el('p', s); if (soon) q.append(el('small', 'Coming soon. You get ' + gift(k) + ' credits until then')); t.append(q); } d.append(t); p.append(d); return d; }
   let whole = false;
   function open() {
-    if (!(my.met & 262144)) { my.met |= 262144; save(); }
+    if (!(my.met & 8388608)) { my.met |= 8388608; save(); }
     panel('Your rank', p => {
       const h = el('div', '', 'rankhead'), t = el('div'), bar = el('div', '', 'xpbar'), i = el('i'); i.style.width = my.xp / need(my.rk) * 100 + '%'; bar.append(i); t.append(el('b', 'Rank ' + my.rk), bar, el('p', (need(my.rk) - my.xp) + ' XP to rank ' + (my.rk + 1))); h.append(pic(my.rk), t); p.append(h);
       p.append(el('h3', whole ? 'What every rank opens' : 'What comes next')); let first = null; for (let k = whole ? 2 : my.rk + 1; k <= (whole ? 50 : Math.min(50, my.rk + 5)); k++) { const d = row(p, k); if (k == my.rk + 1) first = d; } if (!whole) { p.append(el('h3', 'What gives XP')); const x = el('div', '', 'xplist'); for (const [s, n] of PAY) x.append(el('span', s), el('b', String(n))); p.append(x, el('p', 'The same thing over and over gives less, so mix it up. You lose some XP when your ship sinks or you run out of health, but you never drop a rank.')); } else if (first) setTimeout(() => first.scrollIntoView({ block: 'center' }), 0);

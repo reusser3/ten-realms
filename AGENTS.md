@@ -9,7 +9,7 @@
 - Playing alone must always be able to earn credits, but less than playing together.
 - Open world: go anywhere, except onto the island of another player. For that they must say yes, every single time.
 - The world never ends. Track wins, rank and best scores.
-- Players can take out a weapon anywhere on land (the Weapon button) and hit each other (`js/fights.js`). A hit takes hearts. At zero the loser wakes up at home and loses 10 credits, but no XP. Everybody is safe on their own island, inside buildings, on their ship and during mini games. Ships can knock into each other at sea.
+- Players can take out a weapon anywhere on land (the Weapon button) and hit each other (`js/fights.js`). A hit takes hearts. At zero the loser wakes up at home and loses 10 credits, but no XP. Everybody is safe on their own island, at the Lantern market, inside buildings, on their ship and during mini games. Ships can knock into each other at sea.
 - The main enemy is the Leviathan, a huge black deep sea horror. Everyone fights it together now and then; solo players can fight its henchmen.
 - There are no seasons. Every hour has 50 minutes of day and then 10 minutes of night, at the same moment for everyone.
 
@@ -55,6 +55,8 @@
 - Chat: near you (a bubble over your head with Pip's voice, `bb`, heard within 14 on foot, 30 on ships, 8 in a room) or everyone (the last 8 messages of each player travel in their save, `my.ch`). Always show other players' text with `textContent`. Emotes are `em`: [name, when]. Twelve for everyone and one for each realm; walking stops them.
 - Monument (`mon`): a player builds it once, it has no levels and no inside, and it grows with their rank. The statue is their own character in stone (rank 10), bronze, silver, gold and crystal (50). Trophies: a mini game won on hard, the toughest critter of the realm, the Leviathan, and later the toughest fish (`Monument.trophy(2)`). One blessing a day for 20 minutes. Visitors leave a gift once a day. A gift is saved with the giver, never with the owner.
 - Trading: the Lantern market lies between the inner islands and the home islands, and everybody may land there. Players offer and ask for anything: goods, food, resources and credits, for everyone or for one player who is there too. Offers also work while the owner is away. Read the top of `js/trade.js` before you change it: it says how an offer can never be taken twice. Goods of other realms are in `my.gd`; nothing costs them yet.
+- Daily quests (`js/daily.js`): a board at every dock. Three a day, one easy, one medium and one big, different for every realm, new ones every real day. One swap a day, no streak. A silver chest with 50 credits waits when all three are done; it also gives a treasure map once maps exist. A quest is only offered when its player can do it. Other parts of the game only call `Daily.did('wood', 3)`.
+- The Lantern market is a safe place: nobody can be hit there.
 - Music follows the place: every realm, the open sea, the Arena, the night and the Leviathan have their own tune. Ethan picked every tune and sound (`assets/audio`); do not swap them without asking. Footsteps, night crickets, wind and a Leviathan roar are left out on purpose. Volume is per device, under Family.
 - A weapon is in your hands in the workshop, in the training yard (`js/armory.js`), near critters on your own island, in Arena games made for it, and everywhere else on land when you take it out. In the Arena every weapon is equally strong and equally fast, so it stays fair.
 - Bows, slingshots, staffs, horns and the like are used with both hands. Guns, launchers and thrown weapons with one.
@@ -63,7 +65,7 @@
 ## Decided, not built yet
 - The plan, one step per pull request. Ethan tries each step before the next one starts: 1) critters and eating (done, see "The world now"); 2) special goods and trading, face to face and at a trading post that also works while others are offline; 3) fishing; 4) pets, from the egg to riding; 5) the skills and drills of the training yard, which never count in the Arena; 6) the new Leviathan, only when Ethan says so. Until then the Leviathan stays as it is.
 - His decisions for every step are in `tools/studio/pets/README.md`. The pets, eggs, critters and fish are designed there in 3D already. Do not design new ones. Make them lighter with a script like `pack_critters.py`.
-- Not ready to build: cooking, daily quests, treasure maps and shipwrecks.
+- Not ready to build: cooking (waits for Ian's shops and Ethan's dishes; until then food heals raw) and treasure maps (wait for Ian's new gathering islands, because the riddles name things that stand there).
 - Every building has a purpose, as the market sells costumes and ships. The training yard still needs real ways to train. Leave open floor for this in the rooms.
 - Big upgrades should need goods from other realms once players can trade.
 - When a mini game starts, the great fangs (the bones around the outside of the Arena) make a dome. Once it is closed, the dome turns into clear hexagons, and then changes into the environment of that mini game, while the tiles of the floor flip over and become its ground. Ethan's idea; build it together with the mini games.
@@ -116,6 +118,8 @@
 | `js/monument.js` | The monument: its shapes, statue, gifts, trophies, story and blessings. Packed by `tools/studio/pets/pack_monument.py` |
 | `js/trade.js` | The Lantern market and trading. Its shapes and the goods are packed by `tools/studio/pack_market.py`, after `pack_homes.py` |
 | `js/fights.js` | Taking out a weapon and hitting other players |
+| `js/daily.js` | The daily quests and the quest board |
+| `js/pieces.js` | Loads the models that `tools/studio/pets/pack_pieces.py` packs |
 | `js/sound.js` | Music and sounds. `Sound.play('tap')` plays one; most start by themselves when credits, food, health or buildings change |
 | `js/owner.js` | The Reset button, only on Ethan's devices, for testing |
 | `js/minigames/` | The mini games. `games.js` is the list and the panel to choose one, `foe-games.js` has the games against henchmen |
