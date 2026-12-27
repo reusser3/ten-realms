@@ -24,7 +24,7 @@ const Armory = (() => {
     const free = q.free, taken = q.taken, shut = (u, w) => block.some(f => f(u, w)); q.taken = (u, w) => shut(u, w) || taken(u, w); q.free = (u, w) => free(u, w) && !shut(u, w) && ![0, 1.57, 3.14, 4.71].some(a => shut(u + Math.cos(a) * .07, w + Math.sin(a) * .07));
   }
   /* Outside on a home island your weapon comes out when a critter is near */
-  const outside = () => pos.x < 500 && !aboard && !rest && view != 'ride' && (!!Critters.foe || Fights.out), armed = () => inYard() || outside();
+  const outside = () => pos.x < 500 && !aboard && !rest && !Pet.riding && view != 'ride' && (!!Critters.foe || Fights.out), armed = () => inYard() || outside();
   const inYard = () => pos.x > 500 && !!roomNow && roomNow.yardOf >= 0;
 
   /* ---------- What everyone holds ---------- */

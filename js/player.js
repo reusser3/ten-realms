@@ -9,7 +9,7 @@ function canStand(x,z){if(x>500){const r=baseOf(x),i=plotOf(x);return!!(r==pick|
 /* Keys and thumb stick, turned to match where the camera looks */
 const steer=()=>{let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+stick.x,z=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+stick.y;const y=eye.yaw,c=Math.cos(y),s=Math.sin(y);return{x:x*c+z*s,z:z*c-x*s}};
 /* Hold Shift, or tap the Run button on a phone */let running=false;
-const runs=()=>running||!!keys.shift,walkSpeed=()=>(Critters.slow?.4:1)*(Monument.blessed('swift')?1.25:1)*(pos.x>500?1.95:.92)*(runs()?pos.x>500?1.45:2.05:1);
+const runs=()=>running||!!keys.shift,walkSpeed=()=>Pet.riding&&pos.x<500?.92*Pet.speed()*(Monument.blessed('swift')?1.25:1)*(runs()?1.2:1):(Critters.slow?.4:1)*(Monument.blessed('swift')?1.25:1)*(pos.x>500?1.95:.92)*(runs()?pos.x>500?1.45:2.05:1);
 const n0=(a,b)=>Math.hypot(a,b);
 /* Jumping. hop.y is how high your feet are above the world's zero, hop.v the speed upward. Others get `j`, a number that changes with every jump. */
 /* up means that you stand on something (Tops), and from is where the jump began. */
@@ -17,7 +17,7 @@ const hop={on:false,up:false,y:0,v:0,from:0,x:0,z:0},FALL=6.8,leap=x=>x>500?2.95
 function jump1(){if(view=='game')return Games.live()?.jump();if(hop.on||aboard||far||view!='play')return;if(rest)return getUp();hop.on=true;hop.from=hop.y;hop.v=leap(pos.x);say({j:++jumps%1000});if(!(my.met&2048)){my.met|=2048;save()}}
 function air(dt){const g0=ground(pos.x,pos.z);if(aboard||rest||Math.hypot(pos.x-hop.x,pos.z-hop.z)>1.5){hop.on=hop.up=false;hop.y=g0}hop.x=pos.x;hop.z=pos.z;if(aboard||rest)return;
  if(!hop.on){if(!hop.up){hop.y=g0;return}const g=Tops.under(pos.x,pos.z,hop.y,.12);if(g>hop.y-.09){hop.y=g;hop.up=g>g0+.03}else{/* walked off the edge */hop.on=true;hop.from=hop.y;hop.v=0}if(!hop.on)return}
- const k=sizeAt(pos.x)*2,g=Tops.under(pos.x,pos.z,hop.y+.01);hop.v-=FALL*dt*(k>1?1.05:1);hop.y+=hop.v*dt;if(hop.v<=0&&hop.y<=g){hop.on=false;hop.y=g;hop.up=g>g0+.03;if(!hop.up)settleDown();tell()}}
+ const k=sizeAt(pos.x)*2,g=Tops.under(pos.x,pos.z,hop.y+.01);hop.v-=FALL*dt*(k>1?1.05:1)*(Pet.glides&&hop.v<0?.3:1);hop.y+=hop.v*dt;if(hop.v<=0&&hop.y<=g){hop.on=false;hop.y=g;hop.up=g>g0+.03;if(!hop.up)settleDown();tell()}}
 /* You came down right beside something: step out of it */
 function settleDown(){const inR=pos.x>500,bad=(x,z)=>inR?!roomNow||!Tops.fits(roomNow,x-roomNow.x,z,0):solidsAt(x,z).some(s=>Math.hypot(s[0]-x,s[1]-z)<s[2])||ground(x,z)<=.03;if(!bad(pos.x,pos.z))return;for(let r=.05;r<1.2;r+=.05)for(let a=0;a<TAU;a+=.4){const x=pos.x+Math.cos(a)*r,z=pos.z+Math.sin(a)*r;if(!bad(x,z)){pos.x=x;pos.z=z;return}}}
 function walk(dt){let{x:dx,z:dz}=steer(),push=Math.min(1,Math.hypot(dx,dz));if(push>.08)target.on=false;else if(target.on){dx=target.x-pos.x;dz=target.z-pos.z;push=1;let w=pos.x>500?Paths.indoors(pos.x,pos.z,target.x,target.z):Math.hypot(dx,dz)>.3&&Paths.next(pos.x,pos.z,target.x,target.z);if(pos.x>500&&w&&Math.hypot(w[0]-pos.x,w[1]-pos.z)<.05){target.on=false;w=null;dx=dz=0}if(w&&Math.hypot(w[0]-pos.x,w[1]-pos.z)>.02){dx=w[0]-pos.x;dz=w[1]-pos.z}else if(Math.hypot(dx,dz)<.06){target.on=false;dx=dz=0}}else dx=dz=0;
@@ -87,7 +87,7 @@ function loop(ms){requestAnimationFrame(loop);const t=ms/1000;if(my&&last&&t-las
  FoeGames.draw(dt,t);Beacon.draw(dt,t);
  REALMS.forEach((_,r)=>{if(seenShips[r]||!players[r]?.name)return;const h=shipHome(r);drawShip(shipFor('s'+r,r,Ships.one(r,players[r].ship).id),h.x,h.z,h.a,t,0)});
  for(const id in figs)if(figs[id].seen!==frame){scene.remove(figs[id].g,figs[id].s);Folk.free(figs[id].g);delete figs[id]}for(const id in ships)if(ships[id].seen!==frame){scene.remove(ships[id].g,ships[id].s);delete ships[id]}
- moveSea(dt,t);Armory.frame(dt,t);look(dt,t);Day.frame(dt,t);Critters.frame(dt,t);Food.frame();Chat.frame();Ranks.frame();Monument.frame();Trade.frame(dt,t);Fights.frame();Daily.frame();Wreck.mark(t);Fishing.frame(dt,t);Foes.frame(dt,t);if(my)Finds.frame(dt,t);Visit.frame();Quest.frame(dt,t);
+ moveSea(dt,t);Armory.frame(dt,t);look(dt,t);Day.frame(dt,t);Critters.frame(dt,t);Food.frame();Chat.frame();Ranks.frame();Monument.frame();Trade.frame(dt,t);Fights.frame();Daily.frame();Wreck.mark(t);Fishing.frame(dt,t);Pet.frame(dt,t);Foes.frame(dt,t);if(my)Finds.frame(dt,t);Visit.frame();Quest.frame(dt,t);
  marker.visible=target.on&&view=='play';marker.position.set(target.x,(aboard?0:Math.max(.02,ground(target.x,target.z)))+.05,target.z);marker.scale.setScalar((aboard?4:pos.x>500?.8:.45)*(1+.1*Math.sin(t*6))*(1+2*mapK));
  if(view=='play'&&frame%6==0)acts();cam.updateMatrixWorld();drawLabels();R.render(scene,cam);smooth(real)}
 /* Going up through the whirlpool, or leaping down again (js/lift.js) */
