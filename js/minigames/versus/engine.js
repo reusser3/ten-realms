@@ -7,11 +7,14 @@
      bot(G, p)   what a computer player presses         time(G)        [won, text] when the time is up
      draw(G, d)  what to draw, see stage.js             hud(G)         short texts for the top of the screen
    Units: the stage is a circle of about 7, a player is .8 tall. y is up, z comes toward the viewer.
-   Nothing is left to luck: everything random comes from G.r(), so the same seed is the same challenge for everyone. */
+   Nothing is left to luck: everything random comes from G.r(), so the same seed is the same challenge for everyone.
+   Playing together: `seats` are the places of real players and `me` is the place of the player at this device. Rules may use G.human (place 0) but never G.me,
+   because G.me is another player on every device. Everything a player sees about themselves (cues, streak, stars, `hud`, `draw`) uses G.me. No Math.sin, cos, atan2 or hypot in rules, use Exact. */
+if (typeof module != 'undefined') global.Exact = require('../exact.js');
 const Versus = (() => {
-  const PI = Math.PI, TAU = PI * 2, HEX = .42, W = HEX * Math.sqrt(3), games = [], hyp = Math.hypot, cos = Math.cos, sin = Math.sin;
-  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(sin(a), cos(a)), mix = (a, b, k) => a + (b - a) * k, dist = (a, b) => hyp(a.x - b.x, a.z - b.z), near = (v, to, by) => v < to ? Math.min(to, v + by) : Math.max(to, v - by);
-  const lots = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const PI = Math.PI, TAU = PI * 2, HEX = .42, W = HEX * Math.sqrt(3), games = [], hyp = Exact.hypot, cos = Exact.cos, sin = Exact.sin;
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), wrap = a => Exact.atan2(sin(a), cos(a)), mix = (a, b, k) => a + (b - a) * k, dist = (a, b) => hyp(a.x - b.x, a.z - b.z), near = (v, to, by) => v < to ? Math.min(to, v + by) : Math.max(to, v - by);
+  const lots = s => { const f = () => { const s = f.s = f.s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; f.s = s; return f; }; /* f.s is where the row is now, so a game can be wound back (rewind.js) */
   const PAL = {
     mushroom: { a: '#4d6b34', b: '#5b7d3c', c: '#c8372f', low: '#22160e', hot: '#a06bff' }, greek: { a: '#cbbf9f', b: '#b9aa86', c: '#c4613a', low: '#28587a', hot: '#ffc23a' },
     china: { a: '#8a5a3a', b: '#774a2f', c: '#c8412c', low: '#173a33', hot: '#ffb52e' }, jungle: { a: '#587834', b: '#48682b', c: '#e2a33a', low: '#0f5560', hot: '#c8f04a' },
@@ -23,7 +26,7 @@ const Versus = (() => {
   const LEVELS = ['Easy', 'Normal', 'Hard'], INTRO = 3;
 
   /* ---------- Tiles ---------- */
-  const FIND = {}, GRID = []; for (let i = -11; i <= 11; i++) for (let j = -11; j <= 11; j++) { const x = W * (i + j / 2), z = HEX * 1.5 * j, d = hyp(x, z); if (d < 7.05) { const t = { i, j, x, z, d, a: Math.atan2(z, x), q: Math.max(Math.abs(i), Math.abs(j), Math.abs(i + j)), n: GRID.length }; GRID.push(t); FIND[i + ',' + j] = t; } }
+  const FIND = {}, GRID = []; for (let i = -11; i <= 11; i++) for (let j = -11; j <= 11; j++) { const x = W * (i + j / 2), z = HEX * 1.5 * j, d = hyp(x, z); if (d < 7.05) { const t = { i, j, x, z, d, a: Exact.atan2(z, x), q: Math.max(Math.abs(i), Math.abs(j), Math.abs(i + j)), n: GRID.length }; GRID.push(t); FIND[i + ',' + j] = t; } }
   { const r = lots(4242); GRID.forEach(t => t.r = r()); }
   const DIRS = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
   const cell = (x, z) => { const j = z / (HEX * 1.5), i = x / W - j / 2, k = -i - j; let a = Math.round(i), b = Math.round(j); const n = Math.round(k), da = Math.abs(a - i), db = Math.abs(b - j), dn = Math.abs(n - k); if (da > db && da > dn) a = -b - n; else if (db > dn) b = -a - n; return [a, b]; };
@@ -40,19 +43,19 @@ const Versus = (() => {
     G.end = (won, text) => { if (G.over) return; G.over = true; G.won = won; G.text = text; G.endT = G.t; G.shots = []; G.warns = []; for (const f of G.foes) if (!f.out || won) f.do(won ? 'lose' : 'win'); const star = G.foes[0]; star && star.say(won ? 'lose' : 'win'); };
 
     /* ---------- Players ---------- */
-    const [np, nf] = game.vs; for (let i = 0; i < np; i++) { const a = PI / 2 + (i ? (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.min(.5, 4.4 / np) : 0), R0 = game.start ?? 4.2; G.players.push({ i, x: cos(a) * R0, z: sin(a) * R0, y: 0, vx: 0, vz: 0, vy: 0, f: PI, hearts: G.hearts, inv: 0, hurt: 0, stun: 0, dash: 0, cool: 0, score: 0, hits: 0, out: false, bot: i > 0 || G.watch, in: { x: 0, z: 0, a: false, b: false }, was: {}, ground: true, lag: 0, act: 0, kx: 0, kz: 0, skill: [.93, .9, .92][L] - .025 * i }); }
-    for (const p of G.players) { p.x0 = p.x; p.z0 = p.z; }
+    const [np, nf] = game.vs; for (let i = 0; i < np; i++) { const a = PI / 2 + (i ? (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.min(.5, 4.4 / np) : 0), R0 = game.start ?? 4.2; G.players.push({ i, x: cos(a) * R0, z: sin(a) * R0, y: 0, vx: 0, vz: 0, vy: 0, f: PI, hearts: G.hearts, inv: 0, hurt: 0, stun: 0, dash: 0, cool: 0, score: 0, hits: 0, out: false, bot: G.watch || !(o.seats || [0]).includes(i), in: { x: 0, z: 0, a: false, b: false }, was: {}, ground: true, lag: 0, act: 0, kx: 0, kz: 0, skill: [.93, .9, .92][L] - .025 * i }); }
+    G.me = G.players[o.me ?? 0]; for (const p of G.players) { p.x0 = p.x; p.z0 = p.z; }
     G.home = p => { p.x = p.x0; p.z = p.z0; p.y = 0; p.vx = p.vz = p.vy = 0; };
     /* A player is hit: loses a heart, is thrown back and cannot be hit again for a moment */
-    G.hit = (p, x = 0, z = 0, n = 1) => { if (p.inv > 0 || p.out || G.over || G.t < 0) return false; p.hearts -= n; p.hits++; p.inv = 1.4; p.hurt = .45; p.stun = Math.max(p.stun, .3); const d = hyp(p.x - x, p.z - z) || 1; p.kx = (p.x - x) / d * 3.4; p.kz = (p.z - z) / d * 3.4; if (!p.i) { G.streak = 0; G.shake = .35; } G.pop(p.x, p.z, p.hearts > 0 ? '-1' : 'Out!', '#ff6a4d'); if (p.hearts <= 0) p.out = true; if (!G.alive().length) G.end(false, game.lost || 'Everyone is out.'); return true; };
+    G.hit = (p, x = 0, z = 0, n = 1) => { if (p.inv > 0 || p.out || G.over || G.t < 0) return false; p.hearts -= n; p.hits++; p.inv = 1.4; p.hurt = .45; p.stun = Math.max(p.stun, .3); const d = hyp(p.x - x, p.z - z) || 1; p.kx = (p.x - x) / d * 3.4; p.kz = (p.z - z) / d * 3.4; if (p === G.me) { G.streak = 0; G.shake = .35; } G.pop(p.x, p.z, p.hearts > 0 ? '-1' : 'Out!', '#ff6a4d'); if (p.hearts <= 0) p.out = true; if (!G.alive().length) G.end(false, game.lost || 'Everyone is out.'); return true; };
     /* A point for a player. Points in a row without being hit build a streak. */
-    G.score = (p, n = 1, text) => { p.score += n; if (!p.i && n > 0) { G.streak += n; G.best = Math.max(G.best, G.streak); } G.pop(p.x, p.z, text || (n > 0 ? '+' + n : '' + n), n > 0 ? '#ffe07a' : '#ff6a4d'); }; G.total = () => G.players.reduce((s, p) => s + p.score, 0);
+    G.score = (p, n = 1, text) => { p.score += n; if (p === G.me && n > 0) { G.streak += n; G.best = Math.max(G.best, G.streak); } G.pop(p.x, p.z, text || (n > 0 ? '+' + n : '' + n), n > 0 ? '#ffe07a' : '#ff6a4d'); }; G.total = () => G.players.reduce((s, p) => s + p.score, 0);
 
     /* ---------- Henchmen ---------- */
     G.foe = (o = {}) => { const f = { id: game.id, i: G.foes.length, x: 0, z: 0, y: 0, f: 0, s: .75, hp: 1, inv: 0, out: false, touch: 0, vx: 0, vz: 0, move: { name: 'enter', n: 0 }, ...o };
       f.do = (name, d) => { f.move = { name, d, n: f.move.n + 1 }; }; f.say = k => { f.line = { k, n: (f.line?.n || 0) + 1 }; };
       /* A move that lands: name, how long it takes, and what happens at that moment */
-      f.strike = (name, d, fn) => { f.do(name, d); G.after(d * .54, () => { if (!f.out && !G.over) fn(); }); }; f.turn = (x, z, dt, k = 8) => { if (hyp(x - f.x, z - f.z) > .05) f.f += wrap(Math.atan2(x - f.x, z - f.z) - f.f) * Math.min(1, dt * k); };
+      f.strike = (name, d, fn) => { f.do(name, d); G.after(d * .54, () => { if (!f.out && !G.over) fn(); }); }; f.turn = (x, z, dt, k = 8) => { if (hyp(x - f.x, z - f.z) > .05) f.f += wrap(Exact.atan2(x - f.x, z - f.z) - f.f) * Math.min(1, dt * k); };
       f.go = (x, z, v, dt) => { const d = hyp(x - f.x, z - f.z); if (d < .02) return true; const s = Math.min(d, v * dt); f.x += (x - f.x) / d * s; f.z += (z - f.z) / d * s; f.turn(x, z, dt); return d < v * dt * 1.5; };
       f.hurt = (n = 1) => { if (f.inv > 0 || f.out || G.over) return false; f.hp -= n; f.inv = f.wait ?? .8; if (f.hp <= 0) { f.out = true; f.do('lose'); f.goneT = G.t; } else f.do('hurt'); return true; }; G.foes.push(f); return f; };
 
@@ -74,7 +77,7 @@ const Versus = (() => {
       const i = p.in, still = p.stun > 0, v = (game.speed || 3.3) * (p.slow ?? 1) * (p.dash > 0 ? 2.5 : 1); let ix = still ? 0 : i.x, iz = still ? 0 : i.z; const n = hyp(ix, iz); if (n > 1) { ix /= n; iz /= n; } if (p.dash > 0) { ix = p.dx; iz = p.dz; }
       const k = Math.min(1, dt * (curse.ice || game.ice ? 2.6 : 14)); p.vx += (ix * v - p.vx) * k; p.vz += (iz * v - p.vz) * k; const drag = Math.max(0, 1 - dt * 5); p.kx *= drag; p.kz *= drag; let x = p.x + (p.vx + p.kx + (p.wx || 0)) * dt, z = p.z + (p.vz + p.kz + (p.wz || 0)) * dt;
       const solid = (a, b, c) => { const q = .22; let ex = x - a, ez = z - b, d = hyp(ex, ez); if (d < c + q && d > 1e-4) { x = a + ex / d * (c + q); z = b + ez / d * (c + q); } }; for (const w of G.walls) solid(w.x, w.z, w.r); const t0 = G.at(p.x, p.z), from = Math.max(p.y, t0 ? t0.h : 0); const T = G.at(x, z); if (T) for (const q of [T, ...G.nb(T)]) if (q.h > from + .38) solid(q.x, q.z, .38);
-      if (!game.edge) { const d = hyp(x, z); if (d > G.R) { x *= G.R / d; z *= G.R / d; } } p.x = x; p.z = z; if (n > .15 && p.dash <= 0 && !still) p.f += wrap(Math.atan2(ix, iz) - p.f) * Math.min(1, dt * 16);
+      if (!game.edge) { const d = hyp(x, z); if (d > G.R) { x *= G.R / d; z *= G.R / d; } } p.x = x; p.z = z; if (n > .15 && p.dash <= 0 && !still) p.f += wrap(Exact.atan2(ix, iz) - p.f) * Math.min(1, dt * 16);
       const g = G.floor(p.x, p.z); if (p.ground && g < p.y - .42) p.ground = false; if (p.ground) { p.y += (g - p.y) * Math.min(1, dt * 18); } else { p.vy -= 16 * dt; p.y += p.vy * dt; if (p.y <= g && g > -.7 && p.vy <= 0 && p.y > g - .6) { p.y = g; p.vy = 0; p.ground = true; game.land && game.land(G, p); } if (p.y < -1.1) G.fell(p); }
       if (p.ground && g > -.5) { p.sx = p.x; p.sz = p.z; }
     }
@@ -99,7 +102,7 @@ const Versus = (() => {
       if (!G.last && G.t > G.len - 10) { G.last = true; G.banner = { a: 'Last stand!', b: 'Ten seconds. Everything speeds up.', t: G.t }; game.onLast && game.onLast(G); }
       for (const q of G.timers) if (q.t <= G.t) { q.done = true; if (!G.over) q.f(); } G.timers = G.timers.filter(q => !q.done);
       for (const p of G.players) { p.inv = Math.max(0, p.inv - dt); p.hurt = Math.max(0, p.hurt - dt); p.stun = Math.max(0, p.stun - dt); p.dash = Math.max(0, p.dash - dt); p.cool = Math.max(0, p.cool - dt); p.act = Math.max(0, p.act - dt); if (p.out) { p.in.x = p.in.z = 0; continue; }
-        if (p.bot) { p.in.a = p.in.b = false; p.in.tap = null; game.bot(G, p, dt); } else Object.assign(p.in, G.input); const can = p.stun <= 0; p.tap = can && p.in.a && !p.was.a; p.tap2 = can && p.in.b && !p.was.b; p.was = { a: p.in.a, b: p.in.b };
+        if (p.bot) { p.in.a = p.in.b = false; p.in.tap = null; game.bot(G, p, dt); } else Object.assign(p.in, G.feed ? G.feed[p.i] : G.input); const can = p.stun <= 0; p.tap = can && p.in.a && !p.was.a; p.tap2 = can && p.in.b && !p.was.b; p.was = { a: p.in.a, b: p.in.b };
         /* A flick of the stick in one of four directions: 0 right, 1 down, 2 left, 3 up */
         { const m = hyp(p.in.x, p.in.z); p.flick = null; if (m > .55 && !p.held) { p.held = true; p.flick = Math.abs(p.in.x) > Math.abs(p.in.z) ? (p.in.x > 0 ? 0 : 2) : (p.in.z > 0 ? 1 : 3); } else if (m < .3) p.held = false; }
         if (game.free) continue; if (game.jump && p.tap && p.ground) { p.vy = game.jump === true ? 4.9 : game.jump; p.ground = false; p.tap = false; }
@@ -113,7 +116,7 @@ const Versus = (() => {
     if (game.floor) for (const t of tiles) { const e = game.floor(t, G); t.h = e[0]; t.c = e[1]; t.h0 = t.h; t.c0 = t.c; } else for (const t of tiles) { t.c = t.r < .5 ? pal.a : pal.b; t.h0 = 0; t.c0 = t.c; }
     G.nf = nf; game.init(G);
     /* 1 star for winning, 2 with at most one hit, 3 without a hit. Games without hearts say it themselves. */
-    G.stars = () => !G.won ? 0 : G.human.out || np > 1 && !G.human.score && G.total() > 2 ? 1 : game.stars ? game.stars(G) : G.human.hits < 1 ? 3 : G.human.hits < 2 ? 2 : 1;
+    G.stars = () => !G.won ? 0 : G.me.out || np > 1 && !G.me.score && G.total() > 2 ? 1 : game.stars ? game.stars(G) : G.me.hits < 1 ? 3 : G.me.hits < 2 ? 2 : 1;
     return G;
   }
   const add = (realm, list) => list.forEach(g => { g.realm = realm; games.push(g); });

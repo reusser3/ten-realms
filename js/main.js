@@ -26,12 +26,13 @@ async function enter(){const r=pick,n=$('nm').value.trim().slice(0,14);$('enter'
 function onRoom(c){peers=c.peers;myPeer=peers.find(p=>p.sameTab)?.peer||myPeer;absorb();if(view=='start')drawRealms();if(!my||paused)return;if(peers.some(p=>!p.sameTab&&p.presence.r===me&&num(p.presence.sv)>SV))return stepAside();
  for(const p of c.joined)if(!p.sameTab&&REALMS[p.presence.r])toast(nameOf(p.presence.r)+' is here.');
  for(const p of others()){const q=p.presence;const m=q.match;
-  if(m&&inLobby&&!match&&typeof m.id=='string'&&Array.isArray(m.p)&&m.p.includes(myPeer)&&!seen.has(m.id)&&(m.g=='beacon'||FoeGames.GAMES[m.g])&&!Games.live())(m.g=='beacon'?Beacon:FoeGames).begin({g:String(m.g),id:m.id,seed:num(m.seed,1)|0,l:num(m.l)|0,at:num(m.at),p:m.p.filter(x=>typeof x=='string').slice(0,10)},false);
+  if(m&&inLobby&&!match&&typeof m.id=='string'&&Array.isArray(m.p)&&m.p.includes(myPeer)&&!seen.has(m.id)&&BigGames.has(m.g)&&!Games.live())BigGames.join(m);
+  else if(m&&inLobby&&!match&&typeof m.id=='string'&&Array.isArray(m.p)&&m.p.includes(myPeer)&&!seen.has(m.id)&&(m.g=='beacon'||FoeGames.GAMES[m.g])&&!Games.live())(m.g=='beacon'?Beacon:FoeGames).begin({g:String(m.g),id:m.id,seed:num(m.seed,1)|0,l:num(m.l)|0,at:num(m.at),p:m.p.filter(x=>typeof x=='string').slice(0,10)},false);
   else if(m&&!m.g&&inLobby&&!match&&typeof m.id=='string'&&Array.isArray(m.p)&&m.p.includes(myPeer)&&!seen.has(m.id))begin({id:m.id,seed:num(m.seed,1)|0,p:m.p.filter(x=>typeof x=='string').slice(0,10)},false);
   const k='g'+p.peer;if(q.g&&tiles[q.g.k]&&gseen[k]!==q.g.n){if(k in gseen)tiles[q.g.k].rest=Date.now()+REST;gseen[k]=q.g.n}else if(!q.g)gseen[k]=0;
   const b='b'+p.peer;if(q.ram&&num(q.ram.n)){if(b in gseen&&gseen[b]!==q.ram.n&&q.ram.to===me)Foes.rammed(p,num(q.ram.d));gseen[b]=q.ram.n}else gseen[b]=0;
-  Visit.hear(p);Fights.hear(p)}
- if(match)scores();else if(inLobby&&lobbyKey!==waiting().map(p=>p.peer).join())inLobby=='hexrush'?lobby():inLobby=='beacon'?Beacon.lobby():FoeGames.lobby(inLobby)}
+  Visit.hear(p);Fights.hear(p);Games.hear(p)}
+ if(match)scores();else if(inLobby&&lobbyKey!==waiting().map(p=>p.peer).join())inLobby=='hexrush'?lobby():inLobby=='beacon'?Beacon.lobby():BigGames.has(inLobby)?BigGames.lobby():FoeGames.lobby(inLobby)}
 const gseen={};
 async function connect(){const st=$('status');const slow=setTimeout(()=>{if(loaded)return;st.textContent='Still connecting. You can wait, or ';const b=el('button','try it without saving');b.onclick=()=>{offline=true;st.textContent='Practice mode: nothing is saved or shared.';drawRealms()};st.append(b)},10000);
  const off=()=>{clearTimeout(slow);if(loaded)return;offline=true;st.textContent='The shared world could not be reached. You can still try it alone.';drawRealms()};
