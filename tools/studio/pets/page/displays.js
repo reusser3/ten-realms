@@ -1,5 +1,5 @@
 /* Three ways to show the costumes and ships in a market, for all ten realms. Uses the game's own rooms, characters and ships (shop-kit.js).
-   Displays.make(realm, clothes, ships) builds a room. clothes and ships are 0 (as it is now), 1 Collector's cases, 2 Live show or 3 Hall of heroes. */
+   Displays.make(realm, shop, style) builds a room: shop is 'market' (four costumes) or 'port' (four ships), style 0 is how it is now and 1 to 3 are the new ones. */
 const Displays = (() => {
   const { Kit: K, Realms, Folk, Ships, Homes, Shells } = Shop, T = THREE, PI = Math.PI;
   const RARE = ['#5fbf6a', '#3f9df0', '#a566f0', '#ffb52e'];
@@ -67,29 +67,30 @@ const Displays = (() => {
 
   /* ---------- Taking the old stands and counter out of a room ---------- */
   /* A room is made of loose pieces. The old stands and counter go, and small things that would stand inside the new displays. */
-  function clear(geo, stands, fits, ships) {
+  function clear(geo, stands, port) {
     const p = geo.attributes.position, I = geo.index.array, n = p.count, ids = new Map(), up = new Int32Array(n), of = new Int32Array(n), find = i => { while (up[i] != i) i = up[i] = up[up[i]]; return i; };
     for (let i = 0; i < n; i++) { const k = Math.round(p.getX(i) * 2500) + '_' + Math.round(p.getY(i) * 2500) + '_' + Math.round(p.getZ(i) * 2500); if (!ids.has(k)) ids.set(k, i); of[i] = ids.get(k); up[i] = i; }
     for (let i = 0; i < I.length; i += 3) { const a = find(of[I[i]]); up[find(of[I[i + 1]])] = a; up[find(of[I[i + 2]])] = a; }
     const B = {}; for (let i = 0; i < n; i++) { const b = B[of[i] = find(of[i])] = B[of[i]] || [9, 9, 9, -9, -9, -9]; [p.getX(i), p.getY(i), p.getZ(i)].forEach((v, j) => { b[j] = Math.min(b[j], v); b[j + 3] = Math.max(b[j + 3], v); }); }
-    for (const b of Object.values(B)) { const x = (b[0] + b[3]) / 2, z = (b[2] + b[5]) / 2, w = b[3] - b[0], d = b[5] - b[2]; b.gone = b[4] > .02 && (fits && (stands.some(s => !s[3] && Math.hypot(x - s[0], z - s[2]) < .08 && b[4] < .2 && w < .9) || Math.max(w, d) < .95 && b[4] < 1.7 && SIDE.some(s => Math.hypot(x - s[0], z - s[1]) < .62)) || ships && (b[4] < .45 && Math.abs(x) < .1 && w > 3 && w < 3.6 && d < .8 || b[1] > .3 && b[4] < .62 && Math.abs(x) < 1.8 && z > -1.35 && z < -.55 && w < 1.2)); }
+    for (const b of Object.values(B)) { const x = (b[0] + b[3]) / 2, z = (b[2] + b[5]) / 2, w = b[3] - b[0], d = b[5] - b[2]; b.gone = b[4] > .02 && (port ? b[4] < 1.35 && Math.max(w, d) < 3.7 && z < -.28 && z > -1.62 && x < 1.62 && b[0] > -2.16 :
+      stands.some(s => Math.hypot(x - s[0], z - s[2]) < .08 && b[4] < .2 && w < .9) || Math.max(w, d) < .95 && b[4] < 1.7 && SIDE.some(s => Math.hypot(x - s[0], z - s[1]) < .62) || b[4] < .45 && Math.abs(x) < .1 && w > 3 && w < 3.6 && d < .8 || b[1] > .3 && b[4] < .62 && Math.abs(x) < 1.8 && z > -1.35 && z < -.55 && w < 1.2); }
     const out = []; for (let i = 0; i < I.length; i += 3) if (!B[of[I[i]]].gone) out.push(I[i], I[i + 1], I[i + 2]); const g = geo.clone(); g.setIndex(out); return g;
   }
 
   /* ---------- The displays. Each gives a list of [x, y, z, turn] for what stands on it. ---------- */
-  const SIDE = [[-2.12, .98, 1.02], [-2.08, -.32, .86], [2.08, -.32, -.86], [2.12, .98, -1.02]];
+  const SIDE = [[-1.88, 0, .7], [-.72, -.72, .24], [.72, -.72, -.24], [1.88, 0, -.7]];
   const stars = (n, c, y, z, s = .02) => { for (let i = 0; i < n; i++) K.add(new T.OctahedronGeometry(s), [c, 1.25], (i - (n - 1) / 2) * s * 2.9, y, z, o => o.scale.z = .5); };
   const CLOTHES = {
     1(r, G) { const th = TH[r], w = .86, d = .6, h = 1.06, b = .2; return SIDE.map(([x, z, a], k) => { const c = K.make(() => { soft(w + .12, .1, d + .12, th.b, 0, 0, 0, .03); soft(w + .04, b - .08, d + .04, th.a, 0, .08, 0, .02); soft(.34, .075, .02, th.m, 0, .095, d / 2 + .03, .008); stars(k + 1, RARE[k], .135, d / 2 + .052, .017);
           box(w, h, .04, th.a, 0, b, -d / 2); K.add(new T.PlaneGeometry(w - .06, h - .04), th.c, 0, b + h / 2, -d / 2 + .024); for (let i = 0; i < 13; i++) { const q = (i - 6) * .23; K.rod([0, b + .5, -d / 2 + .03], [Math.sin(q) * .42, Math.min(b + h - .05, b + .5 + Math.cos(q) * .56), -d / 2 + .03], .005, th.m); } for (const s of [-1, 1]) { box(.03, h, d, th.a, s * w / 2, b, 0); at(s * (w / 2 - .005), b - .1, d / 2 - .01, () => POST[r](h + .1), 0, 1); }
           box(w - .1, .02, .05, ['#ffe9b0', 2], 0, b + h - .05, d / 2 - .1); soft(w + .06, .06, d + .06, th.a, 0, b + h - .01, 0, .02); at(0, b + h + .05, 0, () => CREST[r](w, d)); K.cyl(.27, .29, .035, th.l, 0, b, 0, 28); ring(.28, .01, RARE[k], b + .035); });
-        const p = new T.Mesh(new T.PlaneGeometry(w - .1, h - .06), glassMat), q = sheen(w - .1, h - .06); p.position.set(0, b + h / 2, d / 2 - .02); q.position.set(0, b + h / 2, d / 2 - .015); const l = beam(.36, .07, h - .06, '#ffdf9a', .5); l.position.y = b; const g = new T.Group(); g.add(c, l, p, q); g.position.set(x, 0, z); g.rotation.y = a; g.scale.setScalar(.9); G.add(g); return { on: g, p: [0, b + .035, 0], a: 0, who: look(['e8c39a', '5a2f1a', 9, 4], ''), kind: '', y: .55, h: 1.6 }; }); },
+        const p = new T.Mesh(new T.PlaneGeometry(w - .1, h - .06), glassMat), q = sheen(w - .1, h - .06); p.position.set(0, b + h / 2, d / 2 - .02); q.position.set(0, b + h / 2, d / 2 - .015); const l = beam(.36, .07, h - .06, '#ffdf9a', .5); l.position.y = b; const g = new T.Group(); g.add(c, l, p, q); g.position.set(x, 0, z); g.rotation.y = a; g.scale.setScalar(1); G.add(g); return { on: g, p: [0, b + .035, 0], a: 0, who: look(['e8c39a', '5a2f1a', 9, 4], ''), kind: '', y: .55, h: 1.6 }; }); },
     2(r, G) { const th = TH[r]; return SIDE.map(([x, z, a], k) => { const g = new T.Group(), c = K.make(() => { K.cyl(.56, .6, .08, th.b, 0, 0, 0, 40); K.cyl(.47, .49, .1, th.a, 0, .08, 0, 40); ring(.475, .013, [RARE[k], 1.7], .175); K.cyl(.41, .41, .012, th.l, 0, .18, 0, 40); for (let i = 0; i < 14; i++) { const q = i * PI / 7; K.ball(.018, ['#ffe08a', 1.8], Math.cos(q) * .585, .055, Math.sin(q) * .585); }
           at(0, .02, -.04, () => { curtain(.56, .5, 1.22, th.c, PI / 2, PI); K.add(new T.TorusGeometry(.565, .02, 8, 40, PI), th.m, 0, 1.24, 0, o => { o.rotation.x = -PI / 2; o.scale.y = .9; }); for (let i = 0; i < 9; i++) { const q = PI + i * PI / 8; K.ball(.055, th.l, Math.cos(q) * .55, 1.19, Math.sin(q) * .5, 1.5, .8, .6); } }); for (const s of [-1, 1]) at(s * .6, 0, .02, () => POST[r](1.28)); at(0, 1.3, -.22, () => CREST[r](.74, .3)); stars(k + 1, RARE[k], .125, .5, .02); });
-        const l = beam(.4, .1, 1.1, '#fff0c0', .35); l.position.y = .19; const turn = new T.Group(); turn.position.y = .19; g.add(c, l, turn); g.position.set(x, 0, z); g.rotation.y = a; g.scale.setScalar(.9); G.add(g); return { on: turn, p: [0, 0, 0], a: 0, who: look(VILLAGE[(r * 3 + k) % 8], ''), kind: 'live', y: .52, h: 1.62 }; }); },
+        const l = beam(.4, .1, 1.1, '#fff0c0', .35); l.position.y = .19; const turn = new T.Group(); turn.position.y = .19; g.add(c, l, turn); g.position.set(x, 0, z); g.rotation.y = a; g.scale.setScalar(1); G.add(g); return { on: turn, p: [0, 0, 0], a: 0, who: look(VILLAGE[(r * 3 + k) % 8], ''), kind: 'live', y: .52, h: 1.62 }; }); },
     3(r, G) { const th = TH[r], H = [.16, .28, .4, .54]; return SIDE.map(([x, z, a], k) => { const h = H[k], g = new T.Group(), c = K.make(() => { K.cyl(.46, .5, .07, th.b, 0, 0, 0, 8); K.cyl(.37, .41, h - .1, th.a, 0, .07, 0, 8); K.cyl(.43, .4, .05, th.m, 0, h - .05, 0, 8); ring(.36, .012, [RARE[k], 1.9], h + .004); stars(k + 1, RARE[k], .07 + (h - .1) / 2 + .01, .385, k ? .028 : .024);
           at(0, 0, -.42, () => { const t = 1.52 + k * .06; K.cyl(.022, .026, t, th.m, -.38, 0, 0, 10); K.cyl(.022, .026, t, th.m, .38, 0, 0, 10); K.rod([-.46, t, 0], [.46, t, 0], .024, th.m); for (const s of [-1, 1]) K.ball(.04, th.m, s * .47, t, 0); const s = new T.Shape(), w = .33, y0 = t - .02, y1 = .3; s.moveTo(-w, y0); s.lineTo(w, y0); s.lineTo(w, y1); s.lineTo(0, y1 - .16); s.lineTo(-w, y1); const u = new T.ExtrudeGeometry(s, { depth: .012, bevelEnabled: false }); K.add(u, th.c); for (const q of [-1, 1]) box(.022, t - .42, .02, RARE[k], q * (w - .035), .36, .008); box(.62, .03, .022, RARE[k], 0, t - .09, .008); at(0, t + .02, 0, () => CREST[r](.62, .2)); }); });
-        const l = beam(.35, .44, 1.0, RARE[k], .2 + k * .07); l.position.y = h; g.add(c, l); g.position.set(x, 0, z); g.rotation.y = a; g.scale.setScalar(.9); G.add(g); return { on: g, p: [0, h, 0], a: 0, who: look(YOU, ''), kind: 'hero', y: h + .32, h: 1.7 }; }); }
+        const l = beam(.35, .44, 1.0, RARE[k], .2 + k * .07); l.position.y = h; g.add(c, l); g.position.set(x, 0, z); g.rotation.y = a; g.scale.setScalar(1); G.add(g); return { on: g, p: [0, h, 0], a: 0, who: look(YOU, ''), kind: 'hero', y: h + .32, h: 1.7 }; }); }
   };
   const SX = [-1.53, -.51, .51, 1.53];
   const SHIPS = {
@@ -110,15 +111,16 @@ const Displays = (() => {
   };
 
   /* ---------- A whole room ---------- */
-  function make(r, clothes, ships, ready = () => {}) {
-    const g = new T.Group(), items = [], own = []; let wait = 2, dead = false; const done = () => { if (--wait == 0 && !dead) { pack(); ready(); } }, base = new T.Group();
-    const room = Homes.room(r, 'market', 3, () => { const m = room.g.children[0]; if (clothes || ships) { m.geometry = clear(m.geometry, room.stands, clothes, ships); own.push(m.geometry); } done(); }); const shell = Shells.get(r, 'market', room); g.add(room.g, shell); g.add(base);
+  function make(r, shop, style, ready = () => {}) {
+    const g = new T.Group(), items = [], own = [], port = shop == 'port'; let wait = 2, dead = false; const done = () => { if (--wait == 0 && !dead) { pack(); ready(); } }, base = new T.Group();
+    const room = Homes.room(r, shop, 3, () => { const m = room.g.children[0]; if (style || !port) { m.geometry = clear(m.geometry, room.stands, port); own.push(m.geometry); } done(); }); const shell = Shells.get(r, shop, room); g.add(room.g, shell); g.add(base);
+    if (port && style) { base.scale.setScalar(.88); base.position.set(-.2, 0, -.03); }
+    const cs = port ? [] : style ? CLOTHES[style](r, base) : room.stands.map(([x, y, z]) => { const o = new T.Group(); o.position.set(x, y, z); o.rotation.y = x < 0 ? .45 : -.45; base.add(o); return { on: o, p: [0, 0, 0], a: 0, who: Folk.stand(''), kind: '', y: y + .36, h: 1.25 }; });
+    const ss = !port ? [] : style ? SHIPS[style](r, base) : room.stands.map(([x, y, z]) => { const o = new T.Group(); o.position.set(x, y, z); base.add(o); return { on: o, p: [0, 0, 0], a: -.7, fit: [.74, .62, .95], kind: '', y: y + .26, h: .85 }; });
     const F = Folk.fits(r).slice(1), S = Ships.list(r).slice(1);
-    const cs = clothes ? CLOTHES[clothes](r, base) : room.stands.filter(s => !s[3]).map(([x, y, z]) => { const o = new T.Group(); o.position.set(x, y, z); o.rotation.y = x < 0 ? .45 : -.45; base.add(o); return { on: o, p: [0, 0, 0], a: 0, who: Folk.stand(''), kind: '', y: y + .36, h: 1.25 }; });
-    const ss = ships ? SHIPS[ships](r, base) : room.stands.filter(s => s[3]).map(([x, y, z]) => { const o = new T.Group(); o.position.set(x, y, z); base.add(o); return { on: o, p: [0, 0, 0], a: -.7, fit: [.74, .62, .95], kind: '', y: y + .26, h: .85 }; });
-    const add = (k, kind, f, d) => { wait++; const ship = kind == 'ship'; let o; o = ship ? Ships.make(r, f.id, false, done) : Folk.person(r, d.who.replace(/\|\|$/, '|' + f.id + '|'), false, done); if (ship) { const z = o.userData.size, s = Math.min(d.fit[0] / z.L, d.fit[1] / z.h, d.fit[2] / (z.wide * 2)); o.scale.setScalar(s); d.s = s; const q = new T.Group(); q.add(o); o.position.x = -z.mid * s; o = q; } o.position.set(...d.p); o.rotation.y = d.a; d.on.add(o); items.push({ k, kind, f, d, o, i: items.length, yaw: ship ? 0 : clothes ? SIDE[k][2] : d.on.rotation.y }); };
+    const add = (k, kind, f, d) => { wait++; const ship = kind == 'ship'; let o; o = ship ? Ships.make(r, f.id, false, done) : Folk.person(r, d.who.replace(/\|\|$/, '|' + f.id + '|'), false, done); if (ship) { const z = o.userData.size, s = Math.min(d.fit[0] / z.L, d.fit[1] / z.h, d.fit[2] / (z.wide * 2)); o.scale.setScalar(s); d.s = s; const q = new T.Group(); q.add(o); o.position.x = -z.mid * s; o = q; } o.position.set(...d.p); o.rotation.y = d.a; d.on.add(o); items.push({ k, kind, f, d, o, i: items.length, yaw: ship ? 0 : style ? SIDE[k][2] : d.on.rotation.y }); };
     cs.forEach((d, k) => add(k, 'fit', F[k], d)); ss.forEach((d, k) => add(k, 'ship', S[k], d));
-    wait++; const you = Folk.person(r, look(YOU, 'starter'), false, done); you.position.set(.15, 0, 1.35); you.rotation.y = PI - .25; g.add(you);
+    wait++; const you = Folk.person(r, look(YOU, 'starter'), false, done); you.position.set(.12, 0, 1.2); you.rotation.y = PI - .2; g.add(you);
     function pack() { g.updateMatrixWorld(true); const v = new T.Vector3(), b = new T.Box3(); for (const q of items) { b.setFromObject(q.o); b.getCenter(v); q.mid = v.toArray(); q.size = b.getSize(new T.Vector3()).toArray(); q.top = b.max.y; } }
     done();
     function tick(t, sel = -1) { time.value = t; for (const q of items) { const d = q.d, o = q.o, k = q.i; if (q.kind == 'fit') { const p = o; pose(p, d.kind, t, k); if (d.kind == 'live') d.on.rotation.y = sel == q.i ? Math.sin(t * .5) * .9 : Math.sin(t * .35 + k) * .3; } else { o.rotation.set(0, d.a, 0); o.position.y = d.p[1]; if (d.kind == 'float') { o.position.y += .018 * Math.sin(t * 1.5 + k * 1.7) - .015; o.rotation.z = .035 * Math.sin(t * 1.2 + k * 2); o.rotation.x = .03 * Math.sin(t * .9 + k); } if (d.kind == 'fly') { o.position.y += .05 * Math.sin(t * .9 + k * 1.4) + .04; o.rotation.z = .03 * Math.sin(t * .8 + k); } if (d.kind == 'dive') { o.position.y += .045 * Math.sin(t * .8 + k * 1.6) + .03; o.rotation.z = .04 * Math.sin(t * .7 + k); } if (sel == q.i && d.kind != '' ) o.rotation.y = d.a + Math.sin(t * .5) * .5; } } }
@@ -126,12 +128,11 @@ const Displays = (() => {
     /* The door side of the room is left out when the camera stands outside */
     const see = c => shell.userData.wood.visible = room.inside(c.x, c.z); return { g, items, tick, drop, see, you, room };
   }
-  /* Where a camera stands: 'left' and 'right' show two costumes each, 'ships' the counter, an item shows that item. Gives [from, to, fov]. */
+  /* Where a camera stands: 'market' and 'port' show the whole shop, an item shows that item. Gives [from, to, fov]. */
   function aim(what) {
-    if (what == 'left' || what == 'right') { const s = what == 'left' ? 1 : -1; return [[-s * .05, .72, 1.62], [-s * 2.05, .5, .28], 44]; }
-    if (what == 'ships') return [[0, 1.12, 1.75], [0, .66, -1.1], 44];
-    const [x, y, z] = what.mid; if (what.kind == 'ship') return [[x * .62, y + .21, z + 1.75], [x, y + .03, z], 46];
-    const a = what.yaw; return [[x + Math.sin(a) * 1.75, y + .2, z + Math.cos(a) * 1.75], [x, y + .03, z], 46];
+    if (what == 'market') return [[0, 1.3, 3.15], [0, .6, -.5], 53]; if (what == 'port') return [[-.06, 1.05, 1.72], [-.06, .74, -1.0], 54];
+    const [x, y, z] = what.mid; if (what.kind == 'ship') return [[x * .72, y + .2, z + 1.6], [x, y + .03, z], 46];
+    const a = what.yaw; return [[x + Math.sin(a) * 1.9, y + .2, z + Math.cos(a) * 1.9], [x, y + .03, z], 46];
   }
-  return { make, aim, RARE, TH, POST, CREST, names: ['Now', 'Collector’s cases', 'Live show', 'Hall of heroes'] };
+  return { make, aim, RARE, TH, POST, CREST, names: { market: ['Now', 'Collector’s cases', 'Live show', 'Hall of heroes'], port: ['Now', 'Ships in bottles', 'Floating harbor', 'Harbor steps'] } };
 })();

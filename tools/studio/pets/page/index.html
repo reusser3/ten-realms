@@ -80,7 +80,7 @@ summary{font-weight:800;cursor:pointer;padding:12px 0;min-height:44px}#more{marg
 </style>
 <main id="homes" hidden><div id="hstage"><div id="hview"><canvas id="hcv" aria-label="Pet house in 3D. Drag to turn it."></canvas><div id="hcap"><h1 id="hn"></h1><div id="ha" aria-live="polite"></div></div><div id="hload"></div></div><div id="htools"></div></div><div id="hlist"></div><div id="hsend" hidden><div class="row"><b id="hcnt"></b><button id="hcopy">Copy what I kept</button></div><textarea id="hout" readonly hidden aria-label="What you kept"></textarea></div></main>
 <link rel="stylesheet" href="looks.css">
-<main id="looks" hidden><div id="lstage"><div id="lhead"><h1>Menus and shop</h1><p>Three styles for each. Try them here, then tap Keep below.</p></div><div id="lbox"><div class="mk"></div></div><div id="ltools"></div></div><div id="llist"></div><div id="lsend" hidden><div class="row"><b id="lcnt"></b><button id="lcopy">Copy what I kept</button></div><textarea id="lout" readonly hidden aria-label="What you kept"></textarea></div></main>
+<main id="looks" hidden><div id="lstage"><div id="lhead"><h1>Menus and shop</h1><p>Your picks are in. New: the mini map, the market and the port. Try them here, then tap Keep below.</p></div><div id="lbox"><div class="mk"></div></div><div id="ltools"></div></div><div id="llist"></div><div id="lsend" hidden><div class="row"><b id="lcnt"></b><button id="lcopy">Copy what I kept</button></div><textarea id="lout" readonly hidden aria-label="What you kept"></textarea></div></main>
 <div id="training" hidden>
 
 <style>
@@ -780,7 +780,7 @@ load('viking-runeh');show();requestAnimationFrame(tick);
 <script src="houses.js"></script>
 <script src="shop-kit.js"></script>
 <script src="displays.js"></script>
-<script src="looks.js"></script>
+<script src="minimaps.js"></script><script src="looks.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),RL=JSON.parse($('petlist').textContent),TH=JSON.parse($('petpics').textContent),BY={};
