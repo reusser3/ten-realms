@@ -65,7 +65,7 @@
 - Fog lies on the water under the Sky islands, which float.
 
 ## Decided, not built yet
-- The plan, one step per pull request. Ethan tries each step before the next one starts: 1) critters and eating (done, see "The world now"); 2) special goods and trading, face to face and at a trading post that also works while others are offline; 3) fishing; 4) pets, from the egg to riding; 5) the skills and drills of the training yard, which never count in the Arena; 6) the new Leviathan, only when Ethan says so. Until then the Leviathan stays as it is.
+- The plan, one step per pull request. Done: critters and eating, special goods and trading, daily quests, shipwrecks, fishing. Next, in this order: 1) pets, from the egg to riding, and then the pet quests; the models are ready in `assets/pets` (egg, baby, teen and grown), packed by `pack_pieces.py pets`; 2) the seven skills and the drills of the training yard, which never count in the Arena; 3) Ian's mini games together online; 4) the new Leviathan, only when Ethan says so. Until then the Leviathan stays as it is.
 - His decisions for every step are in `tools/studio/pets/README.md`. The pets, eggs, critters and fish are designed there in 3D already. Do not design new ones. Make them lighter with a script like `pack_critters.py`.
 - Not ready to build: cooking (waits for Ian's shops and Ethan's dishes; until then food heals raw) and treasure maps (wait for Ian's new gathering islands, because the riddles name things that stand there).
 - Every building has a purpose, as the market sells costumes and ships. The training yard still needs real ways to train. Leave open floor for this in the rooms.
