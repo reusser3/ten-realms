@@ -4,9 +4,9 @@ const SEA=208, WHIRL=17, LANDS=[], tiles=[];
 /* BIG is how much bigger buildings stand than they were sculpted. */
 const BIG=1.25;
 /* Where buildings go on a home island: x, z, size. Plot 0 is the hill, only for the Realm House. Doors point south (+z). */
-const HILL={x:0,z:-4,r:2.6},PLOTS=[[0,-4.1,1.75],[-3.4,5.2,.85],[4.2,5,.85],[-4.4,1.6,.85],[5,1.4,.85],[-7.4,4.2,.85],[8,4,.85],[-2.4,8.1,.85],[3.8,8.1,.85],[8.6,-.6,.85],[-8.4,-.2,.85],[7.2,-5.4,.85]].map(([x,z,r])=>({x,z,r}));
+const HILL={x:0,z:-4,r:2.6},PLOTS=[[0,-4.1,1.75],[-3.4,5.2,.85],[4.2,5,.85],[-4.4,1.6,.85],[5,1.4,.85],[-7.4,4.2,.85],[8,4,.85],[-2.4,8.1,.85],[3.8,8.1,.85],[8.6,-.6,.85],[-8.4,-.2,.85],[7.2,-5.4,.85],[4.35,-3.9,.85]].map(([x,z,r])=>({x,z,r}));
 /* The hall opens the other plots, a few with every level. */
-const PLOT_NEEDS=[0,1,1,1,2,2,2,2,3,3,3,3];
+const /* the spot of the pet house opens with the egg */PET=12,PLOT_NEEDS=[0,1,1,1,2,2,2,2,3,3,3,3,9];
 /* Roads from the dock to the hill and past every door */
 const ROADS=[[[.55,12.6],[.45,9.5],[.2,4.6],[0,-1.5]],[[.2,4.6],[-3.3,6.5],[-7.4,5.5]],[[.2,3.4],[-4.4,2.9],[-8.4,1.1]],[[.2,4.6],[4.2,6.3],[8,5.3]],[[.2,3.4],[5,2.7],[8.6,.7]],[[6.7,1.8],[6.4,-2.4],[7.2,-4.1]],[[.45,9.5],[-2.4,9.4]],[[.45,9.5],[3.8,9.4]]];
 const roadAt=(x,z)=>{let d=9;for(const r of ROADS)for(let i=1;i<r.length;i++){const[a,b]=r[i-1],u=r[i][0]-a,v=r[i][1]-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)));d=Math.min(d,Math.hypot(x-a-u*t,z-b-v*t))}return d};
