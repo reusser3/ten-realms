@@ -79,11 +79,14 @@ const Emote = (() => {
     emote(e.G, id, t, e.F, Math.max(.01, Math.min(1, t / .22, id == 'sit' ? 1 : (LAST - t) / .25)));
   }
 
+  /* A character frozen in a pose, made of one material: for a monument */
+  function statue(g, id, t, mat) { const u = g.userData, e = rig(g); u.em = e; e.id = id; e.G.traverse(o => { if (o.isMesh) { o.material = mat; o.castShadow = true; o.renderOrder = mat.transparent ? 2 : 0; } }); u.mesh.parent.add(e.G); u.mesh.visible = false; emote(e.G, id, t, null, 1); }
+
   /* ---------- Who does what ---------- */
   let now = null; const time = v => (Net.now() - v) / 1000;
   /* Checks what another player sent. Nothing unknown gets through. */
   const read = q => { const e = q?.em; if (!Array.isArray(e) || !KNOWN.has(e[0]) || typeof e[1] != 'number') return null; const t = time(e[1]); return t > -1 && (e[0] == 'sit' ? t < 3600 : t < LAST) ? [e[0], Math.max(0, t)] : null; };
-  function play(id, free) { if (!my || !KNOWN.has(id) || rest || Lift.on || view == 'game' || !free && !has(id)) return; now = [id, Net.now()]; say({ em: now }); target.on = false; }
+  function play(id, free) { if (!my || !KNOWN.has(id) || rest || Lift.on || view == 'game' || !free && !has(id)) return; now = [id, Net.now()]; if (!free) my.met |= 131072; say({ em: now }); target.on = false; }
   function stop() { if (!now) return; now = null; say({ em: null }); }
   function drawMe(g) { if (now && (pos.moving || hop.on || rest || Lift.on || view == 'game' || now[0] != 'sit' && time(now[1]) >= LAST)) stop(); now ? wear(g, now[0], time(now[1])) : g.userData.em && drop(g.userData); }
   function drawOther(g, q, still) { const e = still ? read(q) : null; e ? wear(g, e[0], e[1]) : g.userData.em && drop(g.userData); }
@@ -99,5 +102,5 @@ const Emote = (() => {
   btn.addEventListener('pointerdown', e => { e.preventDefault(); if (!box.hidden) return shut(); slid = false; open(); try { btn.setPointerCapture(e.pointerId); } catch (x) {} btn.dataset.x = e.clientX; btn.dataset.y = e.clientY; });
   btn.addEventListener('pointermove', e => { if (box.hidden || !e.buttons && e.pointerType == 'mouse') return; if (Math.hypot(e.clientX - btn.dataset.x, e.clientY - btn.dataset.y) > 16) slid = true; if (slid) aim(e); });
   btn.addEventListener('pointerup', () => { if (box.hidden || !slid) return; const q = items[hot]; shut(); if (q) play(q.id); }); btn.addEventListener('pointercancel', shut); box.addEventListener('pointerdown', e => { if (e.target === box) shut(); });
-  return { play, stop, wear, drop, drawMe, drawOther, open, shut, mine, name, has, ALL, OWN, get on() { return !!now; } };
+  return { play, stop, statue, wear, drop, drawMe, drawOther, open, shut, mine, name, has, ALL, OWN, get on() { return !!now; } };
 })();

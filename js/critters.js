@@ -151,7 +151,7 @@ const Critters = (() => {
   function hide(c) { c.g.visible = c.sh.visible = false; }
   function beaten(c) { clearZones(c); c.st = 'down'; c.t = .95; c.y = 0; c.sink = c.shake = c.lift = 0; c.big = c.sq = 1; c.spinA = 0; if (c.of) { const o = c.of; o.minis = o.minis.filter(m => m !== c); if (o.minis.length) return; o.back = BACK; prize(o, c); } else prize(c, c); }
   function prize(c, at) {
-    const n = GOOD[c.d.lv]; Ranks.add('critter', [5, 12, 25][c.d.lv]); gonefor(c); Food.get(c.id); my.res[2] += n; if (c.loot) { my.credits += c.loot; c.loot = 0; } my.beat = num(my.beat) + 1; if (!(my.met & 16384)) my.met |= 16384; save(); const y = ground(at.x, at.z); Armory.pop(V(at.x, y + .42, at.z), '+1 ' + c.d.food, 'gold'); setTimeout(() => Armory.pop(V(at.x, y + .34, at.z), '+' + n + ' ' + RES[2].toLowerCase(), 'gold'), 450);
+    const n = GOOD[c.d.lv]; Ranks.add('critter', [5, 12, 25][c.d.lv]); if (c.d.lv == 2 && c.d.r === me) Monument.trophy(4); gonefor(c); Food.get(c.id); my.res[2] += n; if (c.loot) { my.credits += c.loot; c.loot = 0; } my.beat = num(my.beat) + 1; if (!(my.met & 16384)) my.met |= 16384; save(); const y = ground(at.x, at.z); Armory.pop(V(at.x, y + .42, at.z), '+1 ' + c.d.food, 'gold'); setTimeout(() => Armory.pop(V(at.x, y + .34, at.z), '+' + n + ' ' + RES[2].toLowerCase(), 'gold'), 450);
   }
   function brain(c, dt, D, play) {
     const q = c.k; c.t -= dt; c.go = Math.max(0, c.go - dt * 4); c.flash = Math.max(0, c.flash - dt * 5); if (c.shT > 0) c.shT -= dt;
@@ -199,5 +199,7 @@ const Critters = (() => {
   const middle = c => V(c.x, ground(c.x, c.z) + c.y + c.g.userData.h * c.s * .5, c.z);
   /* The place of the closest one, for the guide */
   const nearest = () => { const q = list.filter(c => !c.back && !c.dead && (!c.night || Day.dark)).sort((a, b) => dist(a, pos) - dist(b, pos))[0]; return q ? [q.x, q.z] : null; };
-  return { load, frame, aim, hit, middle, nearest, get all() { return all; }, get list() { return list; }, get foe() { return foe; }, get fighting() { return !!foe && foe.st != 'idle'; }, get slow() { return slowT > 0; }, K, /* for testing */ start, anger, places };
+  /* The toughest critter of a realm, for the monument */
+  const boss = r => data.realms[r].list[2], shapeOf = r => get(r).then(b => ({ b, d: { slots: boss(r).pal.map(() => ''), ...boss(r) } })), nameOf0 = r => boss(r).name;
+  return { shapeOf, nameOf: nameOf0, load, frame, aim, hit, middle, nearest, get all() { return all; }, get list() { return list; }, get foe() { return foe; }, get fighting() { return !!foe && foe.st != 'idle'; }, get slow() { return slowT > 0; }, K, /* for testing */ start, anger, places };
 })();
