@@ -174,8 +174,8 @@ Bubble trail (snail), Royal bow (griffin), Pearl juggle (dragon), Beak drum (tou
 
 ## Menus and shop (Dec 27 2026, not in the game yet)
 Tab **Menus and shop** on the ideas page (`page/looks.js`, `page/looks.css`).
-- **Picked by Ethan.** Computer: Realm banner (menu) and Realm ribbon (top bar). Phone: One bag (menu) and Floating treasures (top bar). On both: Collector's cases (clothes), Floating harbor (ships) and Showroom (price card).
-- **Waiting for a pick: the mini map.** Ethan liked none of the first four (compass, treasure map, shield, globe) and wants a very simple square with more detail inside. New ones in `page/square-map.js`: From above, Little houses, Signs.
+- **Picked by Ethan.** Computer: Realm banner (menu) and Realm ribbon (top bar). Phone: One bag (menu) and Floating treasures (top bar). On both: Collector's cases (clothes), Floating harbor (ships), Showroom (price card) and Little houses (mini map).
+- **The mini map.** Ethan liked none of the first four (compass, treasure map, shield, globe) and wants a very simple square with more detail inside. Of the three new ones in `page/square-map.js` (From above, Little houses, Signs) Ethan picked Little houses, `kind` 'lean' in `square()`.
 - The first two mini maps are photographs of the real islands (`look_pictures/above.js`, packed by `pack_above.py`). In the game no files are needed: the game can take the same picture itself, once when an island changes, with the camera of `above.js`. Buildings stand 1.5 times as big in it, so they can be told apart. The leaning one stretches the picture, so the ground keeps its true size.
 - The market sells only clothes now and the port only ships, so each has its own room. The market in the game still shows the empty ship counter; the new displays take it out.
 - `page/displays.js` builds the displays inside the real market and port rooms (level 3) of the game, in the style of each realm. It takes out the old stands and counter, and uses the game's own costumes and ships. It only needs `Kit`, `Folk`, `Ships`, `Homes` and `Shells`, so it can move into the game. A room has 160,000 to 230,000 triangles.

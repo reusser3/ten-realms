@@ -15,10 +15,10 @@ const Looks = (() => {
     card: ['Price card', [['Price board', 'A wooden board with a rarity ribbon. A lock shows how far away you are, instead of a faded Buy button.'], ['Realm shelf', 'All four in one row with pictures, so you can jump straight to the one you want.'], ['Showroom', 'No card at all. A big name, arrows on both sides and one price button. You see the most of the costume or ship.']]]
   };
   /* What Ethan picked on 27 December 2026 */
-  const PICK = { computer: { menu: 2, bar: 2, fit: 1, ship: 2, card: 3 }, phone: { menu: 3, bar: 3, fit: 1, ship: 2, card: 3 } };
+  const PICK = { computer: { menu: 2, bar: 2, map: 2, fit: 1, ship: 2, card: 3 }, phone: { menu: 3, bar: 3, map: 2, fit: 1, ship: 2, card: 3 } };
   let A = { menu: 2, bar: 2, map: 1, sea: 0, fit: 1, ship: 1, card: 1, realm: 'china', place: 'island', dev: innerWidth < 700 ? 'phone' : 'computer', sky: 'day', rich: 0, gal: 1, keep: {} };
   try { const o = JSON.parse(localStorage.getItem('realm-looks') || '{}'); for (const k in A) if (typeof o[k] == typeof A[k] && k != 'dev') A[k] = o[k]; } catch (e) { }
-  Object.assign(A, PICK[A.dev]); if (!KEYS.includes(A.realm)) A.realm = 'china'; for (const k in PARTS) if (!(A[k] in [0, ...PARTS[k][1]])) A[k] = 1; A.sea = +!!A.sea; if (![1, 2, 3].includes(A.gal)) A.gal = 1; if (!A.keep) A.keep = {}; if (!SHOPS.includes(A.place)) A.place = 'island'; if (A.sky != 'night') A.sky = 'day';
+  Object.assign(A, PICK[A.dev]); if (!KEYS.includes(A.realm)) A.realm = 'china'; for (const k in PARTS) if (!(A[k] in [0, ...PARTS[k][1]])) A[k] = 1; A.sea = +!!A.sea; if (![1, 2, 3].includes(A.gal)) A.gal = 1; if (!A.keep) A.keep = {}; A.place = 'island'; /* always start outside, where the menu, the bar and the mini map are */ if (A.sky != 'night') A.sky = 'day';
   const save = () => { try { localStorage.setItem('realm-looks', JSON.stringify(A)); } catch (e) { } };
   let I = {}, thumbs = {}, live = false, inited = false, open3 = true, sel = -1, bought = new Set(), W = 1280, H = 720, sc = 1;
   const ri = () => KEYS.indexOf(A.realm), pic = k => I[k] ? `<img alt="" src="data:image/webp;base64,${I[k]}">` : '<img alt="">', icon = k => pic(['ship', 'family', 'emote', 'weapon', 'good'].includes(k) ? k + '-' + A.realm : k), num = n => n.toLocaleString('en-US');
