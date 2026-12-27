@@ -155,8 +155,16 @@ Playable samples: tab **Adventures** on the ideas page (`page/quests.js`, models
 - Better diving gear at Ian's port: goggles, a bigger bag, more air.
 - Not picked: a big chest that needs two divers, more air for Undersea players.
 
+## Pet houses: 30 designs, waiting for Ethan's picks (Dec 26 2026)
+Tab **Pet houses** on the ideas page (`page/houses.js`). One pet house per realm, three levels each, in `tools/studio/pethouses.py`. They use the same pieces, scale and mesh format as the game's other buildings (door to +z, ground at y=0, inside a circle of .70).
+- Snail garden, Griffin temple, Dragon pavilion, Toucan treehouse, Scorpion den, Mammoth barn, Parrot perch, Rhino stable, Manta harbor, Seahorse palace. Every house has a paw sign.
+- `python3 pethouses.py [realm ...]` writes `beans/build-pet-<realm>.json`: `meshes` (three levels), `colors`, and `spots`, where the pet stands at each level (x, y, z, turn). Draw a pet at .1875 of its size there, like the people. A grown pet fits in every level.
+- Triangles: up to 26,000, 34,000 and 44,000 per level. Lower `LIMITS` if phones struggle.
+- Ideas that Ethan has NOT decided yet: level 1 is a home, level 2 has a food bowl that lasts three days, level 3 brings one special good from the realm each day. Prices: `COST` in `houses.js`. It takes the 11th building spot, the egg needs it, and it can't be a higher level than the Realm House.
+
 ## Build the ideas page from a fresh copy
 1. In `tools/studio`: run `bean.py` and all `realm_*.py` (they write `beans/`).
 2. In `tools/studio/pets`: `python3 make.py zoo1,zoo2,zoo3,zoo4,zoo5,zoo7,zoo8,zoo9,zoo10` and `python3 riders.py`.
 3. In `tools/studio/audio`: `python3 pack_page.py`.
+4. Pet houses: in `tools/studio` run `python3 pethouses.py`, then in `tools/studio/pets` run `python3 pack_houses.py`.
 4. Serve `tools/studio/pets/page/` from a web server.
