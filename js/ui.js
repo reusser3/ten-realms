@@ -43,6 +43,7 @@ function acts(){$('brun').hidden=$('bjump').hidden=!thumbs||far||aboard||!!rest|
    else if(mine&&dz>DOCK.z0){h='Your ship is somewhere else.';t1='Bring it here';a1=()=>{Object.assign(boat,shipHome(me),{v:0});tell();save();acts()}}
    else h=mine?'':landName(l)}}
  if(!aboard&&Finds.near()){t2=t1;a2=a1;t1='Open the chest';a1=Finds.open;dis=false}
+ if(Wreck.near()){t2=t1;a2=a1;t1='Dive to the '+Wreck.NAME[Wreck.kind()].toLowerCase();a1=Wreck.start;dis=false;if(!h)h='Bubbles come up from a wreck down there.'}
  const cr=Foes.crabNear();if(cr){t2=t1;a2=a1;t1=cr.can?'Strike!':'Get ready';dis=!cr.can;a1=Foes.strike;h=''}
  /* A critter close by: your weapon comes out. The Strike button comes first when it is near or fighting. */
  const cf=Armory.outside()&&Critters.foe;if(cf&&(!t1||Critters.fighting||Math.hypot(cf.x-pos.x,cf.z-pos.z)<1.5)){t2=t1;a2=a1;t1=Armory.far?'Shoot':'Strike';a1=Armory.use;dis=false;if(!t2)h=''}

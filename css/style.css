@@ -140,3 +140,7 @@ body.yard #hearts{bottom:calc(230px + env(safe-area-inset-bottom))}
 /* Seven buttons at the side have to stay clear of Jump and Run. On a short screen they stand in two columns. */
 #side{gap:5px}#side button{min-height:44px;height:44px;padding:0 12px}
 @media (pointer:coarse) and (max-height:800px){#call{top:252px!important}#goal,#toast{max-width:min(56vw,222px)}#side{grid-template-columns:auto auto;direction:rtl}#side button{direction:ltr;padding:0 9px;font-size:13px}}
+
+/* Diving */
+#dive{position:fixed;inset:0;z-index:4;touch-action:none}#diveair{position:absolute;left:12px;right:128px;top:calc(12px + env(safe-area-inset-top));height:26px;border-radius:13px;background:#07303dcc;overflow:hidden}#diveair i{display:block;height:100%;background:#7fe3ff}#diveair.low i{background:var(--go)}#diveair span{position:absolute;left:12px;top:0;line-height:26px;font-weight:800;font-size:14px;color:#06222c}
+#diveup{position:absolute;right:10px;top:calc(8px + env(safe-area-inset-top));min-height:44px;background:#083e52d9;color:#fff;font-size:14px;padding:6px 12px}#divebag{position:absolute;left:12px;top:calc(46px + env(safe-area-inset-top));color:#fff;font-weight:800;font-size:15px;background:#07303dcc;border-radius:10px;padding:5px 11px}#divesay{position:absolute;left:12px;right:12px;bottom:calc(24px + env(safe-area-inset-bottom));margin:auto;width:fit-content;max-width:420px;background:#fff;color:#12303b;font-weight:700;border-radius:14px;padding:9px 14px;text-align:center;pointer-events:none}
