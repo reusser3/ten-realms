@@ -9,7 +9,7 @@ const Chat = (() => {
 
   /* ---------- Close by ---------- */
   const near = q => { const x = num(q.x), z = num(q.z), d = Math.hypot(x - pos.x, z - pos.z); return (x > 500) == (pos.x > 500) && d < (x > 500 ? 8 : aboard || q.ab === true ? 30 : 14); };
-  function sayNear(t) { const n = Net.now(); bubble = { t, to: last + wait(t) }; say({ bb: [n, t] }); setTimeout(() => { if (bubble?.t === t && last >= bubble.to - .5) say({ bb: null }); }, 9000); Sound.speak(t, .9).then(d => { if (bubble?.t === t) bubble.to = Math.max(bubble.to, last + wait('', d)); }); }
+  function sayNear(t) { const n = Net.now(); bubble = { t, to: last + wait(t) }; say({ bb: [n, t] }); setTimeout(() => { if (bubble?.t === t && last >= bubble.to - .5) say({ bb: null }); }, 9000); Pet.hears(t); Sound.speak(t, .9).then(d => { if (bubble?.t === t) bubble.to = Math.max(bubble.to, last + wait('', d)); }); }
   function mouth(id, t, x, y, z) { label('say' + id, t, x, y, z, 'say'); }
   function drawMe(x, y, z) { if (bubble && last > bubble.to) bubble = null; if (bubble && !far) mouth('me', bubble.t, x, y, z); }
   function drawOther(p, x, y, z) {

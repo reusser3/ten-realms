@@ -21,12 +21,15 @@
 
 <div id="shade"></div><div id="labels"></div><div id="fps"></div><div id="dread"></div><div id="hearts" hidden></div><div id="boss" hidden><b></b><div><i></i></div></div><div id="splat"></div><button id="beat" hidden>Eat</button><button id="bjump" hidden>Jump</button><button id="brun" aria-pressed="false" hidden>Run</button><div id="sleep"></div><div id="stick" hidden><i></i></div><div id="goal" role="status" hidden><span></span><button aria-label="Turn off the guide">×</button></div><div id="call" role="status" hidden><b></b><button class="go">Join</button><button aria-label="Not now">×</button></div><div id="load"><div class="big">Ten Realms</div><p>Setting up the table…</p></div>
 <div id="hud" hidden></div>
-<div id="side" hidden><button id="bmap">Map</button><button id="bship">Ship</button><button id="bfood" class="off">Food</button><button id="bfam">Family</button><button id="bchat">Chat</button><button id="bemo">Emote</button><button id="bweap" class="off" aria-pressed="false">Weapon</button><button id="breset" hidden>Reset</button></div>
+<div id="side" hidden><button id="mini" aria-label="Mini map. Opens the big map"><canvas></canvas></button><button id="bmap">Map</button><button id="bship">Ship</button><button id="bfood" class="off">Food</button><button id="bfam">Family</button><button id="bchat">Chat</button><button id="bemo">Emote</button><button id="bweap" class="off" aria-pressed="false">Weapon</button><button id="breset" hidden>Reset</button></div>
 <div id="acts" hidden><div id="arms" hidden></div><div id="hint"></div><button id="act1" class="go"></button><button id="act2"></button></div>
 <div id="bgp" hidden><div id="bgban" hidden><b></b><span></span></div><button id="bgcam">Near</button><button id="bgb" hidden></button><button id="bga" hidden></button><div id="bgbar" aria-hidden="true"><i></i></div></div>
 <div id="mg" hidden><div class="top" id="mgtop"></div><div id="mgcue" role="status"></div><div id="mgsay" hidden></div><button id="mgquit">Leave</button></div>
 <div id="wheel" hidden></div>
 <div id="fishing" hidden><div id="fbox"><b id="fname"></b><span id="ftip" role="status"></span></div><div id="ftools"><button id="fstop">Stop</button><button id="frods">Rods</button></div><div id="fmeter" hidden><div id="ftrack"><i id="fzone"></i><i id="fpoint"></i></div><div id="fbar"><i id="fprog"></i></div></div><div id="fcard" hidden><b id="fcname"></b><p id="fctext"></p><button id="fcagain" class="go">Fish again</button><button id="fcsell"></button><button id="fcstop">Stop</button></div></div>
+<div id="drill" hidden><p id="dname"></p><p id="dword" role="status"></p><div id="ddots" aria-hidden="true"></div><div id="dtrack" aria-hidden="true"><i id="dzone"></i><i id="dtwo"></i><i id="dbest"></i><i id="dmark"></i></div><button id="dhit" class="go"></button><button id="dstop">Stop</button></div>
+<div id="ways" hidden><b></b><span></span><div><i></i></div></div>
+<div id="ptrain" hidden><p id="ptext" role="status"></p><div id="ptrack" aria-hidden="true"><i id="pzone"></i><i id="pdot"></i></div><button id="pnow" class="go">Now!</button><button id="pstop">Stop</button></div>
 <div id="dive" hidden><div id="diveair" role="img" aria-label="Air"><i></i><span>Air</span></div><div id="divebag"></div><div id="divesay" role="status"></div><button id="diveup">Back to ship</button></div>
 <div id="toast" role="status"></div>
 
@@ -47,6 +50,9 @@
 <script src="js/island/arms.js"></script>
 <script src="js/island/homes.js"></script>
 <script src="js/island/shells.js"></script>
+<script src="js/island/seeds.js"></script>
+<script src="js/things.js"></script>
+<script src="js/shops.js"></script>
 <script src="js/emotes.js"></script>
 <script src="js/chat.js"></script>
 <script src="js/ranks.js"></script>
@@ -72,6 +78,9 @@
 <script src="js/daily.js"></script>
 <script src="js/wreck.js"></script>
 <script src="js/fishing.js"></script>
+<script src="js/pets.js"></script>
+<script src="js/training.js"></script>
+<script src="js/ways.js"></script>
 <script src="js/trade.js"></script>
 <script src="js/visit.js"></script>
 <script src="js/ui.js"></script>
@@ -82,6 +91,7 @@
 <script src="js/minigames/foe-games.js"></script>
 <script src="js/minigames/beacon.js"></script>
 <script src="js/minigames/big-games.js"></script>
+<script src="js/minimap.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/owner.js"></script>
 <script src="js/main.js"></script>

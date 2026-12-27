@@ -69,7 +69,7 @@ const Critters = (() => {
   /* ---------- Where they live ---------- */
   /* Open places on the island, away from roads, building spots and trees, that you can walk to */
   function places(l) {
-    const r = rng(l.id * 131 + 7), P = [], [dx, dz] = toWorld(l, .3, 5.2); for (const [gap, pad] of [[2.6, .8], [2.6, .45], [2, .3]]) for (let k = 0; k < 700 && P.length < 7; k++) { const a = r() * TAU, d = l.R0 * (.3 + .6 * r()), x = Math.cos(a) * d, z = Math.sin(a) * d; if (localHeight(l, x, z) < .42 || roadAt(x, z) < 1.15 || PLOTS.some(p => Math.hypot(p.x - x, p.z - z) < p.r + 1.1)) continue; const [X, Z] = toWorld(l, x, z); if (P.some(q => Math.hypot(q[0] - X, q[1] - Z) < gap * l.S) || !free(X, Z, pad) || Math.abs(ground(X + .4, Z) - ground(X, Z)) + Math.abs(ground(X, Z + .4) - ground(X, Z)) > .28 || !Paths.reach(l, X, Z, dx, dz)) continue; P.push([X, Z, roadAt(x, z)]); }
+    const r = rng(l.id * 131 + 7), P = [], [dx, dz] = toWorld(l, .3, 5.2); for (const [gap, pad] of [[2.6, .8], [2.6, .45], [2, .3]]) for (let k = 0; k < 700 && P.length < 7; k++) { const a = r() * TAU, d = l.R0 * (.3 + .6 * r()), x = Math.cos(a) * d, z = Math.sin(a) * d; if (localHeight(l, x, z) < .42 || roadAt(x, z) < 1.15 || PLOTS.some(p => Math.hypot(p.x - x, p.z - z) < p.r + 1.1)) continue; const [X, Z] = toWorld(l, x, z); if (Math.hypot(Pet.spots(l).home[0] - X, Pet.spots(l).home[1] - Z) < 3.4 || P.some(q => Math.hypot(q[0] - X, q[1] - Z) < gap * l.S) || !free(X, Z, pad) || Math.abs(ground(X + .4, Z) - ground(X, Z)) + Math.abs(ground(X, Z + .4) - ground(X, Z)) > .28 || !Paths.reach(l, X, Z, dx, dz)) continue; P.push([X, Z, roadAt(x, z)]); }
     return P;
   }
   const free = (x, z, pad = .1) => ground(x, z) > .06 && solidsAt(x, z).every(s => Math.hypot(s[0] - x, s[1] - z) > s[2] + pad);
@@ -105,12 +105,13 @@ const Critters = (() => {
 
   /* ---------- What they do ---------- */
   /* A step toward a place, around walls and water. Gives back false when it is stuck. */
-  function step(c, x, z, v, dt) { const d = Math.hypot(x - c.x, z - c.z); if (d < .03) return true; const a = Math.atan2(x - c.x, z - c.z), n = Math.min(d, v * dt); for (const o of [0, .6, -.6, 1.2, -1.2]) { const X = c.x + S(a + o) * n, Z = c.z + Math.cos(a + o) * n; if (free(X, Z, .07) && Math.abs(ground(X, Z) - ground(c.x, c.z)) < .03 + n * 2) { c.x = X; c.z = Z; c.a = turnTo(c.a, a + o, Math.min(1, dt * 9)); c.go = Math.min(1, v * 1.6); return true; } } c.go = 0; return false; }
+  function step(c, x, z, v, dt) { if (c.slow > 0) v *= .45; const d = Math.hypot(x - c.x, z - c.z); if (d < .03) return true; const a = Math.atan2(x - c.x, z - c.z), n = Math.min(d, v * dt); for (const o of [0, .6, -.6, 1.2, -1.2]) { const X = c.x + S(a + o) * n, Z = c.z + Math.cos(a + o) * n; if (free(X, Z, .07) && Math.abs(ground(X, Z) - ground(c.x, c.z)) < .03 + n * 2) { c.x = X; c.z = Z; c.a = turnTo(c.a, a + o, Math.min(1, dt * 9)); c.go = Math.min(1, v * 1.6); return true; } } c.go = 0; return false; }
   /* How far it can go in a direction before something is in the way */
   function reach(c, a, n) { let d = 0; while (d < n && free(c.x + S(a) * (d + .1), c.z + Math.cos(a) * (d + .1), .05)) d += .1; return Math.max(.3, d); }
   const spark = (x, z, y, col, n = 10, v = 1, s = .09) => Arms.burst(x, ground(x, z) + y, z, col, n, v, s);
   const face = (c, dt, k = 8) => c.a = turnTo(c.a, Math.atan2(pos.x - c.x, pos.z - c.z), Math.min(1, dt * k)), toYou = c => Math.atan2(pos.x - c.x, pos.z - c.z);
   function start(c) {
+    if (c.dizzy) { c.dizzy = 0; c.st = 'fight'; c.cd = 1.4; Armory.pop(middle(c), 'It missed!', ''); return; }
     const q = c.k, hit = q.hit || 1, a = toYou(c); c.st = 'tell'; c.t = c.T = q.T; c.hitYet = false;
     if (q.a == 'charge') c.z0 = zone({ c, x: c.x, z: c.z, a, len: reach(c, a, q.len), w: Math.max(.24, c.rad * 1.7), life: q.T, hold: 1 });
     else if (q.a == 'leap') { const D = Math.min(Math.hypot(pos.x - c.x, pos.z - c.z), 2.2), e = Math.min(D, reach(c, a, D)); c.x0 = c.x; c.z0x = c.z; c.lx = c.x + S(a) * e; c.lz = c.z + Math.cos(a) * e; if (D - e > .3) { c.lx = pos.x; c.lz = pos.z; } zone({ c, x: c.lx, z: c.lz, r: q.r, life: q.T, hit }); }
@@ -139,12 +140,18 @@ const Critters = (() => {
   function ball(c, x, z, life, col) { const m = new T.Mesh(new T.SphereGeometry(.06, 10, 8), new T.MeshStandardMaterial({ color: col, roughness: .4 })); scene.add(m); bombs.push({ m, x0: c.x, z0: c.z, y0: ground(c.x, c.z) + c.y + .16, x, z, y: ground(x, z), t: 0, life: Math.max(.2, life) }); }
   /* Is it open to hits right now? 1 is fully open. */
   const open = c => c.shT > 0 ? 0 : c.k.guard && c.st != 'rest' ? c.k.guard : 1;
-  function calmDown(c) { c.st = 'idle'; c.hp = c.max; c.t = 2; c.n = 0; c.y = 0; c.shake = c.lift = c.sink = 0; c.big = c.sq = 1; c.shT = 0; c.wx = c.hx; c.wz = c.hz; clearZones(c); }
+  function calmDown(c) { c.st = 'idle'; c.slow = c.dizzy = c.burn = c.tossT = 0; c.hp = c.max; c.t = 2; c.n = 0; c.y = 0; c.shake = c.lift = c.sink = 0; c.big = c.sq = 1; c.shT = 0; c.wx = c.hx; c.wz = c.hz; clearZones(c); }
   function anger(c) { if (c.st != 'idle') return; c.began = last; c.st = 'fight'; c.cd = .8; c.n = 0; const b = 1 << 17 + c.d.lv; if (!(my.met & b)) { my.met |= b; save(); toast(c.k.hi); } }
   function hit(c, n, w) {
-    if (c.back || c.st == 'down') return; const y = ground(c.x, c.z) + c.y + c.g.userData.h * c.s, o = open(c), v = Math.round(n * o); anger(c); if (v < 1) { Armory.pop(V(c.x, y + .1, c.z), 'Blocked!', ''); spark(c.x, c.z, c.y + .15, ['#ffffff', '#c8d4e0'], 6, 1, .07); return; }
-    c.hp -= v; c.flash = 1; Armory.pop(V(c.x, y + .1, c.z), String(v), 'gold'); if (!w.far) spark(c.x, c.z, c.y + .15, ['#ffe08a', '#ffffff'], 9, 1, .08); if (c.k.shell) c.shT = c.k.shell; if (c.st != 'tell' && c.st != 'run') { const a = Math.atan2(c.x - pos.x, c.z - pos.z), X = c.x + S(a) * .1, Z = c.z + Math.cos(a) * .1; if (free(X, Z, .07)) { c.x = X; c.z = Z; } }
+    if (c.back || c.st == 'down') return; const y = ground(c.x, c.z) + c.y + c.g.userData.h * c.s, o = open(c), v = +(n * o * Shops.strong).toFixed(2); anger(c); if (v < .5) { Armory.pop(V(c.x, y + .1, c.z), 'Blocked!', ''); spark(c.x, c.z, c.y + .15, ['#ffffff', '#c8d4e0'], 6, 1, .07); return; }
+    c.hp -= v; c.flash = 1; Armory.pop(V(c.x, y + .1, c.z), String(Math.max(1, Math.round(v))), 'gold'); if (!w.far) spark(c.x, c.z, c.y + .15, ['#ffe08a', '#ffffff'], 9, 1, .08); if (c.k.shell) c.shT = c.k.shell; if (c.st != 'tell' && c.st != 'run') { const a = Math.atan2(c.x - pos.x, c.z - pos.z), X = c.x + S(a) * .1, Z = c.z + Math.cos(a) * .1; if (free(X, Z, .07)) { c.x = X; c.z = Z; } }
     if (c.hp > 0 && c.k.split && !c.mini && c.hp <= c.max / 2) return split(c); if (c.hp <= 0) beaten(c);
+  }
+  /* What the trick of a mastered skill does to it (js/training.js) */
+  function effect(c, fx) {
+    if (c.back || c.dead || c.st == 'down') return; const a = Math.atan2(c.x - pos.x, c.z - pos.z), push = n => { if (c.st == 'tell' || c.st == 'run') return; for (let i = 0; i < 8; i++) { const X = c.x + S(a) * n / 8, Z = c.z + Math.cos(a) * n / 8; if (!free(X, Z, .07) || Math.hypot(X - pos.x, Z - pos.z) < c.rad + .2) break; c.x = X; c.z = Z; } };
+    if (fx == 'slow') { c.slow = 2.5; spark(c.x, c.z, c.y + .2, ['#a7d86a', '#7a43c4'], 8, .6, .1); } else if (fx == 'dizzy') { c.dizzy = 1; spark(c.x, c.z, c.y + .25, '#efcb84', 14, 1, .1); } else if (fx == 'shove') { push(.8); spark(c.x, c.z, .05, '#ffffff', 12, 1, .1); } else if (fx == 'pull') push(-.4);
+    else if (fx == 'burn') { c.burn = 3; c.burnT = .8; } else if (fx == 'toss' && c.st != 'tell' && c.st != 'run') { c.st = 'rest'; c.t = 1.1; c.tossT = .7; spark(c.x, c.z, .05, ['#ffffff', '#cfe2f2'], 14, 1.2, .1); }
   }
   /* The cloud puff turns into two small ones. The food comes when both are beaten. */
   function split(c) { clearZones(c); spark(c.x, c.z, .15, '#ffffff', 18, 1.2, .14); hide(c); c.back = 1e9; const both = [-1, 1].map(s => { const b = add(c.buf, c.d, c.hx, c.hz, false, true); b.x = c.x + s * .22; b.z = c.z; if (!free(b.x, b.z)) b.x = c.x; b.st = 'fight'; b.cd = 1 + s * .4; b.of = c; return b; }); c.minis = both; }
@@ -154,7 +161,7 @@ const Critters = (() => {
     const n = GOOD[c.d.lv]; Ranks.add('critter', [5, 12, 25][c.d.lv]); if (c.d.lv == 2 && c.d.r === me) Monument.trophy(4); Daily.did('critter'); if (c.d.lv == 1 && Daily.hurtAt < (c.began ?? 1e9)) Daily.did('clean'); if (c.d.lv == 2 && Day.dark) Daily.did('night'); gonefor(c); Food.get(c.id); my.res[2] += n; if (c.loot) { my.credits += c.loot; c.loot = 0; } my.beat = num(my.beat) + 1; if (!(my.met & 16384)) my.met |= 16384; save(); const y = ground(at.x, at.z); Armory.pop(V(at.x, y + .42, at.z), '+1 ' + c.d.food, 'gold'); setTimeout(() => Armory.pop(V(at.x, y + .34, at.z), '+' + n + ' ' + RES[2].toLowerCase(), 'gold'), 450);
   }
   function brain(c, dt, D, play) {
-    const q = c.k; c.t -= dt; c.go = Math.max(0, c.go - dt * 4); c.flash = Math.max(0, c.flash - dt * 5); if (c.shT > 0) c.shT -= dt;
+    const q = c.k; c.t -= dt; c.go = Math.max(0, c.go - dt * 4); c.flash = Math.max(0, c.flash - dt * 5); if (c.shT > 0) c.shT -= dt; if (c.slow > 0) c.slow -= dt; if (c.burn > 0 && c.st != 'down' && (c.burnT -= dt) <= 0) { c.burn--; c.burnT = .8; c.hp--; c.flash = .6; spark(c.x, c.z, c.y + .15, ['#ff6a1f', '#ffd23a'], 6, .8, .09); if (c.hp <= 0) return beaten(c); }
     if (c.st == 'down') { if (c.t <= 0) { spark(c.x, c.z, .1, ['#ffffff', '#ffe08a'], 16, 1.1, .1); if (c.mini) { gone(c); c.dead = true; } else { hide(c); c.st = 'idle'; if (!c.back) c.back = BACK; } } return; }
     if (c.st == 'idle') {
       c.alt += ((q.alt ? .22 : 0) - c.alt) * Math.min(1, dt * 2); c.y = c.alt; if (c.t <= 0) { c.t = 2.5 + Math.random() * 3; const a = Math.random() * TAU, r = .3 + Math.random() * .9; c.wx = c.hx + S(a) * r; c.wz = c.hz + Math.cos(a) * r; } const far0 = Math.hypot(c.x - c.hx, c.z - c.hz) > 1.6; if (Math.hypot(c.wx - c.x, c.wz - c.z) > .08 && !step(c, c.wx, c.wz, far0 ? .7 : .24, dt)) { c.wx = c.x; c.wz = c.z; if (far0) { c.x = c.hx; c.z = c.hz; } }
@@ -162,7 +169,7 @@ const Critters = (() => {
     }
     if (!play && (aboard || pos.x > 500 || far) || Math.hypot(pos.x - c.hx, pos.z - c.hz) > LEASH + 2 || Math.hypot(c.x - c.hx, c.z - c.hz) > LEASH) { if (c.mini) { const o = c.of; if (o.minis) for (const m of o.minis) { gone(m); m.dead = true; clearZones(m); } o.minis = null; o.back = 0; calmDown(o); o.x = o.hx; o.z = o.hz; return; } return calmDown(c); }
     if (q.touch && D < c.rad + .12 && !high()) bite(c, 1); if (c.st == 'tell' || c.st == 'run') return act(c, dt);
-    if (c.st == 'rest') { c.alt += (0 - c.alt) * Math.min(1, dt * 6); c.y = c.alt; if (c.t <= 0) { c.st = 'fight'; c.cd = [1.1, .9, .75][c.d.lv]; if (q.shield) c.shT = 1.9; } return; }
+    if (c.st == 'rest') { c.alt += (0 - c.alt) * Math.min(1, dt * 6); c.y = c.alt; if (c.tossT > 0) { c.tossT -= dt; c.y += S(Math.max(0, c.tossT) / .7 * PI) * .45; } if (c.t <= 0) { c.st = 'fight'; c.cd = [1.1, .9, .75][c.d.lv]; if (q.shield) c.shT = 1.9; } return; }
     /* Getting into place for the next attack */
     c.cd -= dt; c.alt += ((q.alt || 0) - c.alt) * Math.min(1, dt * 3); c.y = c.alt; if (c.shT > 0) { c.go = 0; return; } const a = Math.atan2(c.x - pos.x, c.z - pos.z);
     if (q.mv == 'flee' && c.cd > 0) { if (D < 2.4) step(c, pos.x + S(a + .5) * 3, pos.z + Math.cos(a + .5) * 3, q.sp, dt); else face(c, dt); }
@@ -181,7 +188,7 @@ const Critters = (() => {
   }
   function frame(dt, t) {
     slowT = Math.max(0, slowT - dt); if (fogT > 0) { fogT -= dt; $('splat').style.opacity = Math.min(1, fogT); if (fogT <= 0) $('splat').className = $('splat').textContent = ''; }
-    if (!my || view == 'start' || !data) return; const q = pos.x < 500 && !far ? nearLand(pos.x, pos.z) : null, home = q?.l.kind == 'home' && q.d < 16 && own === q.l.i; if (q?.l.kind == 'home' && q.d < 16 && own !== q.l.i) settleIn(q.l.i); const play = view == 'play' && !aboard && home && own === me && !rest && !Lift.on; /* as a guest you only look */ foe = null; let fd = 3.2; tick++;
+    if (!my || view == 'start' || !data) return; const q = pos.x < 500 && !far ? nearLand(pos.x, pos.z) : null, home = q?.l.kind == 'home' && q.d < 16 && own === q.l.i; if (q?.l.kind == 'home' && q.d < 16 && own !== q.l.i) settleIn(q.l.i); const play = view == 'play' && !aboard && home && own === me && !rest && !Lift.on && !Pet.riding; /* as a guest you only look */ foe = null; let fd = 3.2; tick++;
     for (const c of list) {
       if (c.dead) continue; if (c.back && !(c.st == 'down')) { if ((c.back -= dt) <= 0) { c.back = 0; c.minis = null; calmDown(c); c.x = c.hx; c.z = c.hz; } hide(c); continue; }
       const D = Math.hypot(c.x - pos.x, c.z - pos.z), on = home && (!c.night || Day.dark || c.st != 'idle'); if (!on || D > 20) { if (c.st != 'idle' && c.st != 'down') calmDown(c); if (c.st == 'down') { c.st = 'idle'; c.back = c.back || BACK; } hide(c); continue; }
@@ -202,5 +209,5 @@ const Critters = (() => {
   /* The toughest critter of a realm, for the monument */
   const boss = r => data.realms[r].list[2], shapeOf = r => get(r).then(b => ({ b, d: { slots: boss(r).pal.map(() => ''), ...boss(r) } })), nameOf0 = r => boss(r).name;
   const modelOf = id => get(all[id].r).then(b => model(b, all[id]));
-  return { shapeOf, modelOf, model, pose, nameOf: nameOf0, load, frame, aim, hit, middle, nearest, get all() { return all; }, get list() { return list; }, get foe() { return foe; }, get fighting() { return !!foe && foe.st != 'idle'; }, get slow() { return slowT > 0; }, K, /* for testing */ start, anger, places };
+  return { shapeOf, modelOf, model, pose, nameOf: nameOf0, load, frame, aim, hit, effect, middle, nearest, get all() { return all; }, get list() { return list; }, get foe() { return foe; }, get fighting() { return !!foe && foe.st != 'idle'; }, get slow() { return slowT > 0; }, K, /* for testing */ start, anger, places };
 })();

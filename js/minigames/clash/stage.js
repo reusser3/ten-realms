@@ -43,17 +43,18 @@ const ClashStage = (() => {
 
   /* ---------- People ---------- */
   const HAIR = [0, 5, 6, 8, 1, 7, 2, 3, 4, 5];
-  function person(i, r) { const mine = !i && typeof my != 'undefined' && my, look1 = mine ? Folk.pack(my.look) : '', k = i + '/' + r + look1; if (!team[k]) { const g = Folk.person(r, look1 || Folk.pack({ ...Folk.fresh(), sk: Folk.SKINS[(r * 3 + i) % 6], hc: Folk.HAIRC[(r * 2 + i) % 9], h: HAIR[i % 10], f: (i * 3 + r) % 5 }), false); g.scale.setScalar(BEAN); scene.add(g); team[k] = g; } return team[k]; }
-  /* arms: the two weapons of the player, by id. Computer players take turns with the weapons of their realm. */
-  function set(g, arms) {
+  /* g.folk says how real players look: at each place { r: realm, lk: look, arms, n: name }, see big-games.js. Computer players make up their own look. */
+  function person(i, r, f) { const look1 = f ? f.lk : '', k = i + '/' + r + look1; if (!team[k]) { const g = Folk.person(r, look1 || Folk.pack({ ...Folk.fresh(), sk: Folk.SKINS[(r * 3 + i) % 6], hc: Folk.HAIRC[(r * 2 + i) % 9], h: HAIR[i % 10], f: (i * 3 + r) % 5 }), false); g.scale.setScalar(BEAN); scene.add(g); team[k] = g; } return team[k]; }
+  /* Computer players take turns with the weapons of their realm. */
+  function set(g) {
     for (const m of Object.values(team)) { m.visible = false; Arms.drop(m); } for (const b of bolts.values()) scene.remove(b); bolts.clear(); for (const o of drops) o && scene.remove(o.g); drops.length = 0; for (const s of Object.values(signs)) if (now - (s.seen || 0) > 20) { s.list.forEach(o => scene.remove(o)); s.m.map.dispose(); s.m.dispose(); for (const k in signs) if (signs[k] == s) delete signs[k]; }
-    G = g; if (!g) return; crew = g.players.map(p => { const L = Arms.list(p.realm), k = (p.i * 2 + p.realm) % 5; p.arm = p.i || !arms ? [L[k], L[5 + (k + 2) % 5]] : [Arms.one(p.realm, arms[0]) || L[0], Arms.one(p.realm, arms[1]) || L[5]]; return person(p.i, p.realm); }); for (const t of g.tiles) { t.vh = t.h; t.vc = new T.Color(); t.vg = 0; }
+    G = g; if (!g) return; crew = g.players.map(p => { const L = Arms.list(p.realm), k = (p.i * 2 + p.realm) % 5; const f = g.folk?.[p.i]; p.arm = !f ? [L[k], L[5 + (k + 2) % 5]] : [Arms.one(p.realm, f.arms?.[0]) || L[0], Arms.one(p.realm, f.arms?.[1]) || L[5]]; return person(p.i, p.realm, f); }); for (const t of g.tiles) { t.vh = t.h; t.vc = new T.Color(); t.vg = 0; }
     const low = g.pal.low; Colosseum.stage(p => p.d > 7.05 ? [0, p.r < .5 ? '#303a5c' : '#262e4c'] : [-1.2, low]); eye.cut = true; look = { zoom: 1, yaw: 0, tilt: 0 };
   }
 
   /* ---------- One frame ---------- */
   function draw(dt, t) {
-    now = t; const g = G; for (const k in pools) pools[k].n = 0; for (const k in signs) signs[k].n = 0; nd = 0; lampL.intensity = 0; if (!g) return finish(dt); const game = g.game, rise = g.t + V.INTRO, k12 = 1 - Math.exp(-dt * 13), h0 = g.human;
+    now = t; const g = G; for (const k in pools) pools[k].n = 0; for (const k in signs) signs[k].n = 0; nd = 0; lampL.intensity = 0; if (!g) return finish(dt); const game = g.game, rise = g.t + V.INTRO, k12 = 1 - Math.exp(-dt * 13), h0 = g.me;
     for (const x of g.tiles) x.paint = null; game.draw && game.draw(g, shapes); for (let i = nd; i < drops.length; i++) if (drops[i]) drops[i].g.visible = false;
     for (const f of g.fx) Arms.burst(f.x, FLOOR + f.y, f.z, f.c, calm ? Math.min(4, f.n) : f.n, 2, .13); g.fx = [];
     for (const w of g.warns) { const u = w.t / w.life, y = Math.max(-.2, g.floor(w.x, w.z)) + .07; shapes.disc(w.x, y, w.z, w.r, '#ff2a18'); shapes.disc(w.x, y + .01, w.z, w.r * u, '#ff2a18'); shapes.ring(w.x, y, w.z, w.r, ['#ff4a2a', 1.4], .05); if (w.rock) shapes.gem(w.x, .5 + 7 * (1 - u), w.z, .6, '#8a8f98', .7, u * 5); }
@@ -66,9 +67,9 @@ const ClashStage = (() => {
     g.players.forEach((p, i) => { const m = crew[i], u = m.userData, seen = p === h0 || g.over || g.sees(h0, p), here = !p.out && !(p.back > 0) && seen; p.show = p.show ?? 1; p.show += ((here ? 1 : 0) - p.show) * Math.min(1, dt * (seen ? 9 : 14)); m.visible = p.show > .06; if (!m.visible) { p.ox = p.x; p.oz = p.z; return; }
       const wave = g.over && !p.out && (game.kind == 'all' ? p === g.best : game.kind == 'solo' ? g.won : p.team === g.w), hop = wave && !calm ? Math.abs(Math.sin(t * 7 + i)) * .35 : 0, sp = Math.hypot(p.x - (p.ox ?? p.x), p.z - (p.oz ?? p.z)) / Math.max(dt, .001); p.ox = p.x; p.oz = p.z; p.sp = V.mix(p.sp || 0, Math.min(sp, 6), .3); const run = p.ground !== false && p.sp > .5 && !p.frozen, w = run ? Math.sin(t * (9 + p.sp * 2.4) + i) * .85 : 0, y = Math.max(p.y, -3) + hop, B = BEAN * small * p.show * p.size * (g.dark > .5 ? 1 : 1);
       const blink = p.inv > .25 && !g.over && p.dash <= 0 && Math.sin(t * 26 + i * 2) > .55 && p.hurt <= 0; m.visible = !blink; m.position.set(p.x, FLOOR + y + (run ? Math.abs(Math.sin(t * 13)) * .04 : 0), p.z); m.rotation.set(p.hurt > 0 ? -.45 * p.hurt * 2 : p.dash > 0 ? .5 : 0, wave ? Math.atan2(cam.position.x - p.x, cam.position.z - p.z) : p.f, p.stun > 0 && !p.frozen ? Math.sin(t * 34) * .16 : 0, 'YXZ'); m.scale.setScalar(B); u.L[0].rotation.x = p.y > g.floor(p.x, p.z) + .15 ? -.6 : w; u.L[1].rotation.x = p.y > g.floor(p.x, p.z) + .15 ? .5 : -w; u.A[0].rotation.set(-w * .8, 0, 0); u.A[1].rotation.set(w * .8, 0, 0);
-      const W = p.arm[p.far ? 1 : 0]; Arms.hold(m, p.realm, W.id, i == 0); Arms.pose(m, t, p.frozen ? 0 : dt, { since: g.t - p.used, D: (p.far ? V.LEAVE : V.LAND) / Arms.when(W), ready: true });
+      const W = p.arm[p.far ? 1 : 0]; Arms.hold(m, p.realm, W.id, p === h0); Arms.pose(m, t, p.frozen ? 0 : dt, { since: g.t - p.used, D: (p.far ? V.LEAVE : V.LAND) / Arms.when(W), ready: true });
       const fl = g.floor(p.x, p.z); if (fl > -.9) { shadow(p.x, fl + .05, p.z, .85 * small * p.size * Math.max(.45, 1 - (y - fl) * .35)); if (p === h0) { shapes.ring(p.x, fl + .09, p.z, .44 * p.size, ['#ffc83d', .5], .05); if (sides) shapes.ring(p.x, fl + .07, p.z, .54 * p.size, [p.c, .3], .05); if (g.t < 1.5) shapes.sign(p.x, y + 1.75 * p.size, p.z, 'You', '#3a2205', .55, '#ffc83d'); } else shapes.ring(p.x, fl + .08, p.z, .42 * p.size, [p.c, .3], sides ? .07 : .05); if (p === h0 && game.kind != 'solo' && !g.over) { const [a, c] = [Math.sin(p.f), Math.cos(p.f)]; shapes.cone(p.x + a * .55 * p.size, fl + .09, p.z + c * .55 * p.size, .09, ['#ffc83d', 1.2], .2, PI / 2 * c, -PI / 2 * a); } }
-      if (p.block > 0) { const [a, c] = [Math.sin(p.f), Math.cos(p.f)]; shapes.hoop(p.x + a * .5, y + .5, p.z + c * .5, .42, ['#bfe6ff', 1.6], .05, p.f); shapes.hoop(p.x + a * .52, y + .5, p.z + c * .52, .24, ['#bfe6ff', 1.2], .04, p.f); }
+      const f = g.folk?.[p.i]; if (f?.n && p !== h0) shapes.sign(p.x, y + (g.t < 1.5 ? 1.75 : 1.62) * p.size, p.z, f.n, '#ffffff', g.t < 1.5 ? .5 : .38, '#12344c'); if (p.block > 0) { const [a, c] = [Math.sin(p.f), Math.cos(p.f)]; shapes.hoop(p.x + a * .5, y + .5, p.z + c * .5, .42, ['#bfe6ff', 1.6], .05, p.f); shapes.hoop(p.x + a * .52, y + .5, p.z + c * .52, .24, ['#bfe6ff', 1.2], .04, p.f); }
       if (p.stun > .35 && !p.frozen) for (let k = 0; k < 3; k++) shapes.ball(p.x + Math.cos(t * 6 + k * 2.1) * .3, y + 1.2 * p.size, p.z + Math.sin(t * 6 + k * 2.1) * .3, .05, ['#ffe07a', 1.8]);
       if (!g.over && p.max > 1 && (game.hit == 'hearts' || p.hearts < p.max) && p !== g.one && game.kind != 'solo' && g.t > 0) shapes.bar(p.x, y + 1.32 * p.size, p.z, p.hearts / p.max, p === h0 ? '#ffc83d' : p.c, .62); });
     for (; b < blobs.length; b++) blobs[b].visible = false; if (g.dark > .3) { lampL.position.set(h0.x, FLOOR + h0.y + 1.7, h0.z); lampL.color.copy(C('#ffe2b0')); lampL.intensity = 2.6; lampL.distance = 6; } Arms.frame(dt, t); camera(dt); finish(dt);
@@ -78,7 +79,7 @@ const ClashStage = (() => {
   /* ---------- Cameras ---------- */
   const EP = new T.Vector3(), EL = new T.Vector3();
   function camera(dt) {
-    const g = G, p = g.human, asp = cam.aspect, wide = asp < .8; let y = 0, tilt, d, k = 5, clip = .05;
+    const g = G, p = g.me, asp = cam.aspect, wide = asp < .8; let y = 0, tilt, d, k = 5, clip = .05;
     if (behind && !g.game.free && !g.game.stand && !p.out) { yaw = 0; EL.set(p.x * .88, FLOOR + .5, p.z * .88 - .5); tilt = .72; d = wide ? 11.5 : 9; k = 8; clip = 2; }
     else if (g.game.view) { const v = g.game.view; EL.set(0, FLOOR + v[2], v[3]); tilt = v[0]; d = Math.max(v[1], v[1] * .43 / (.4245 * asp)); clip = 1; }
     else { EL.set(0, FLOOR + .1, wide ? .55 : .3); tilt = wide ? .98 : .84; d = Math.max(15, 6.75 / (.4245 * asp)); clip = 1; }

@@ -38,14 +38,14 @@ const Sound = (() => {
 
   /* ---------- Where you are ---------- */
   function want() {
-    if (!my) return pick >= 0 ? TUNE[pick] : 'sail'; if (Wreck.on) return 'sea'; if (BigGames.on || Games.live() || Lift.on || !$('rush').hidden) return 'arena'; if (pos.x > 500) return TUNE[baseOf(pos.x)] || 'sail';
+    if (!my) return pick >= 0 ? TUNE[pick] : 'sail'; if (Wreck.on) return 'sea'; if (BigGames.on || Games.live() || Lift.on || !$('rush').hidden) return 'arena'; if (Things.tune()) return Things.tune(); if (pos.x > 500) return TUNE[baseOf(pos.x)] || 'sail';
     const at = aboard ? boat : pos, n = nearLand(at.x, at.z); if (n.l.kind == 'arena' && n.d < (aboard ? 14 : 99)) return 'arena'; if (Foes.fight && Math.hypot(Foes.beast.x - at.x, Foes.beast.z - at.z) < 45) return 'levi'; if (Day.dark) return 'night';
     return n.l.kind == 'home' && n.d < (aboard ? 10 : 99) ? TUNE[n.l.i] : 'sail';
   }
   /* What changed since the last look, and the sound that goes with it */
   function notice() {
-    const now = { me, c: my.credits, f: Object.values(my.food).reduce((a, b) => a + b, 0), hl: my.hl, d: num(my.dmg[my.ship]), ship: my.ship, h: [...my.hold], b: num(my.beat), a: my.arms.length, p: JSON.stringify(Object.values(my.plots).map(q => q.l)), n: Object.keys(my.plots).length, l: levels(my), war: !!Foes.fight, bh: BigGames.on ? BigGames.G.human.hearts : null, us: BigGames.on ? BigGames.G.human.used : null, go: my.own.length }, o = old; old = now; if (!o || o.me != me) return;
-    if (now.hl < o.hl || now.ship == o.ship && now.d > o.d || o.bh != null && now.bh != null && now.bh < o.bh) play('hurt'); if (o.us != null && now.us > o.us) weapon(BigGames.G.human.arm?.[BigGames.G.human.far ? 1 : 0]); if (now.b > o.b) play('poof'); else if (now.f < o.f && now.hl > o.hl) play('eat'); const i = now.h.findIndex((v, k) => v > o.h[k]); if (i >= 0) play(['chop', 'mine', 'pick', 'mine', 'mine', 'pick'][i]); if (now.n > o.n) play('build'); else if (now.l > o.l || now.a > o.a) play('upgrade'); else if (now.c > o.c) play('credits', .7); if (now.war && !o.war) play('horn', .8);
+    const now = { me, c: my.credits, f: Object.values(my.food).reduce((a, b) => a + b, 0), hl: my.hl, d: num(my.dmg[my.ship]), ship: my.ship, h: [...my.hold], b: num(my.beat), a: my.arms.length, p: JSON.stringify(Object.values(my.plots).map(q => q.l)), n: Object.keys(my.plots).length, l: levels(my), war: !!Foes.fight, bh: BigGames.on ? BigGames.G.me.hearts : null, us: BigGames.on ? BigGames.G.me.used : null, go: my.own.length }, o = old; old = now; if (!o || o.me != me) return;
+    if (now.hl < o.hl || now.ship == o.ship && now.d > o.d || o.bh != null && now.bh != null && now.bh < o.bh) play('hurt'); if (o.us != null && now.us != null && now.us > o.us) weapon(BigGames.G.me.arm?.[BigGames.G.me.far ? 1 : 0]); if (now.b > o.b) play('poof'); else if (now.f < o.f && now.hl > o.hl) play('eat'); const i = now.h.findIndex((v, k) => v > o.h[k]); if (i >= 0) play(['chop', 'mine', 'pick', 'mine', 'mine', 'pick'][i]); if (now.n > o.n) play('build'); else if (now.l > o.l || now.a > o.a) play('upgrade'); else if (now.c > o.c) play('credits', .7); if (now.war && !o.war) play('horn', .8);
   }
   /* The sound of a weapon: a swing, a bow shot or magic */
   function weapon(w) { play(!w || !w.far || w.hold == 'throw' && w.id != 'zeus' ? 'swing' : /staff|mouth|face|lamp|throw/.test(w.hold) ? 'magic' : 'bow', .8); }
