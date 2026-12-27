@@ -65,7 +65,7 @@ const Trade = (() => {
     }, [['New offer', () => { ed = { g: {}, w: {}, to: null, side: 0, grp: 0 }; edit(); }, 'go']]);
   }
   let ed = null;
-  const groups = () => [['c', 'r0', 'r1', 'r3', 'r4', 'r5'], GOODS.map((_, i) => 'g' + i), ['fbread', ...Object.values(Critters.all).sort((a, b) => a.lv - b.lv || a.r - b.r).map(c => 'f' + c.id)]];
+  const groups = () => [['c', 'r0', 'r1', 'r3', 'r4', 'r5'], GOODS.map((_, i) => 'g' + i), ['fbread', ...Object.values(Critters.all).sort((a, b) => a.lv - b.lv || a.r - b.r).map(c => 'f' + c.id), ...Object.keys(Fishing.all).map(k => 'f' + k)]];
   function edit() {
     panel('New offer', p => {
       const side = ed.side ? ed.w : ed.g, G = groups()[ed.grp].filter(k => ed.side || have(k) > 0), full = Object.keys(side).length >= KINDS; const sum = el('div', '', 'deal'); for (const [t, o] of [['You give', ed.g], ['You want', ed.w]]) { const q = el('p'); q.append(el('b', t + ': '), document.createTextNode(text(o))); sum.append(q); } p.append(sum);
