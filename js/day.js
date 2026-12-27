@@ -34,7 +34,7 @@ const Day = (() => {
     asleep += dt; if (!healed && asleep > 2) { healed = true; Foes.heal(); if (!dark) toast('That was a good rest. You are healthy again.'); }
     if ((tick -= dt) > 0) return; tick = .5; if (dark && asleep > 2.5 && !awake().length) { my.nt = hour(); say({ nt: my.nt }); save(); veil = 1.8; } else acts();
   }
-  function wake() { veil = Math.max(veil, 1.4); asleep = 0; Foes.heal(); setTimeout(() => { if (rest?.k == 'bed') getUp(); toast('Good morning! You slept well and are healthy again.'); }, 1300); }
+  function wake() { Daily.did('sleep'); veil = Math.max(veil, 1.4); asleep = 0; Foes.heal(); setTimeout(() => { if (rest?.k == 'bed') getUp(); toast('Good morning! You slept well and are healthy again.'); }, 1300); }
   /* What the button says while you lie in bed */
   const note = () => { if (!dark) return 'Having a rest'; const w = awake(); return w.length ? 'Waiting for ' + w.map(p => nameOf(p.presence.r)).slice(0, 4).join(', ') + ' to go to bed' : 'Good night'; };
   document.addEventListener('visibilitychange', () => { if (my) say({ idle: document.hidden || null }); });

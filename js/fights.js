@@ -1,11 +1,11 @@
 /* A weapon in your hands wherever you want, and hitting other players with it (Ethan's rules).
    A hit takes hearts. At zero you wake up at home and lose 10 credits, but no XP and nothing from your hold. Nobody gets those credits.
-   You are safe on your own island, inside buildings, on a ship and during a mini game or while a panel is open.
+   You are safe on your own island, at the Lantern market, inside buildings, on a ship and during a mini game or while a panel is open.
    The one who hits says so (`hit`: [realm, when]). The one who is hit checks it: close enough, a real weapon, not safe. They answer with `hh`: [who hit, when, hearts left]. */
 const Fights = (() => {
   const COST = 10; let out = false, sent = 0; const heard = {}, told = {}, btn = $('bweap');
   const foot = () => !!my && pos.x < 500 && !aboard && !rest && !Lift.on && !far;
-  const safeAt = (r, x, z) => { if (x > 500) return true; const n = nearLand(x, z); return n.l.kind == 'home' && n.l.i === r && n.d < 1; };
+  const safeAt = (r, x, z) => { if (x > 500) return true; const n = nearLand(x, z); return n.l.kind == 'trade' && n.d < 1.5 || n.l.kind == 'home' && n.l.i === r && n.d < 1; };
   /* The best player to hit from here: near, and in front of you */
   function aim(reach) { let b = null, bs = 1e9; if (!out) return b; for (const p of others()) { const q = p.presence, f = figs[p.peer]; if (q.ab === true || q.ry != null || !f || !f.g.visible || safeAt(q.r, f.x, f.z)) continue; const d = Math.max(0, Math.hypot(f.x - pos.x, f.z - pos.z) - .16), s = d + Math.abs(wrap(Math.atan2(f.x - pos.x, f.z - pos.z) - pos.a)) * .25; if (d < reach && s < bs) { bs = s; b = { p, f, d }; } } return b; }
   const middle = t => new THREE.Vector3(t.f.g.position.x, t.f.g.position.y + .3 * t.f.k * 1.4, t.f.g.position.z), power = w => w.stats[0] > 6 ? 2 : 1;
@@ -17,7 +17,7 @@ const Fights = (() => {
   }
   function struck(p) {
     const q = p.presence, w = Arms.one(q.r, Arms.id0(q.wp)), f = figs[p.peer]; if (!w || !foot() || view != 'play' || !f || safeAt(me, pos.x, pos.z)) return; const d = Math.hypot(num(q.x) - pos.x, num(q.z) - pos.z); if (d > (w.far ? 8 : 2.2)) return;
-    const name = nameOf(q.r); if (!Foes.hurtMe(power(w), () => { const c = Math.min(COST, Math.floor(my.credits)); my.credits -= c; return name + ' knocked you out. You woke up at home' + (c ? ' and lost ' + c + ' credits.' : '.'); })) return; const ko = Foes.koAt === last; say({ hh: [q.r, Net.now(), ko ? 0 : my.hl] }); if (!ok1 && !ko) { ok1 = true; toast(name + ' hit you! Tap Weapon to hit back, or go home. You are safe there.'); }
+    const name = nameOf(q.r); if (!Foes.hurtMe(power(w), () => { const c = Math.min(COST, Math.floor(my.credits)); my.credits -= c; return name + ' knocked you out. You woke up at home' + (c ? ' and lost ' + c + ' credits.' : '.'); })) return; const ko = Foes.koAt === last; say({ hh: [q.r, Net.now(), ko ? 0 : my.hl] }); if (!ok1 && !ko) { ok1 = true; toast(name + ' hit you! Tap Weapon to hit back, or go home. You are safe there and at the Lantern market.'); }
   }
   let ok1 = false;
   function set(v) { out = v; btn.setAttribute('aria-pressed', out); btn.textContent = out ? 'Put away' : 'Weapon'; Armory.bar?.(true); acts(); }

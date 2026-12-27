@@ -5,7 +5,7 @@ const DAY={back:'#2b180d',light:3};
 function initWorld(){const K=Kit;R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.87;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
  scene=new T.Scene();scene.background=K.col(DAY.back);scene.fog=new T.Fog(K.col(DAY.back),60,150);cam=new T.PerspectiveCamera(32,1,.1,4400);
  sun=new T.DirectionalLight(K.col('#ffe2b8'),DAY.light);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const c=sun.shadow.camera;c.left=c.bottom=-15;c.right=c.top=15;c.near=5;c.far=90;sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;sun.shadow.radius=3;scene.add(sun,sun.target,sky0=new T.HemisphereLight(K.col('#c4ad98'),K.col('#6b4a30'),.9));
- for(const l of LANDS)isles.push(buildLand(l));buildSea();Setting.build();REALMS.forEach((_,i)=>refreshBase(i));
+ for(const l of LANDS)isles.push(buildLand(l));buildSea();Setting.build();REALMS.forEach((_,i)=>refreshBase(i));Daily.build();
  marker=new T.Mesh(new T.RingGeometry(.16,.21,28).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.9,depthTest:false}));marker.renderOrder=6;marker.visible=false;scene.add(marker);
  size();addEventListener('resize',size)}
 let dpr=Math.min(2,window.devicePixelRatio||1);
@@ -20,7 +20,7 @@ function buildLand(l){if(l.kind=='arena')return buildArena(l);if(l.kind=='trade'
  const g=new T.Group();
  if(home){const B=K.box,n=Math.round((DOCK.z1-DOCK.z0)/.225),dock=K.make(()=>{for(let i=0;i<n;i++)B(DOCK.w*2,.07,.2,Realms.DOCKS[l.i][i%2],DOCK.x,dockY(l)-.07,DOCK.z0+.1+i*.225);for(let i=0;i<5;i++)for(const s of[-1,1])K.cyl(.05,.055,dockY(l)+.75,Realms.DOCKS[l.i][0],DOCK.x+s*(DOCK.w-.03),-.45,DOCK.z0+.25+i*.92,7)});dock.position.set(l.x,0,l.z);dock.scale.setScalar(l.S);scene.add(dock);l.dock=dock;
   /* What grows here: a few big things in fixed places, the rest spread over the open ground, and lamps along the roads */
-  const list=[],put=(k,x,z,s,r)=>{const[X,Z]=toWorld(l,x,z);list.push({k,x:X,z:Z,y:landHeight(l,X,Z)-.01,s,r});return list[list.length-1]},P=Homes.plants(l.i);if(l.i==VOLCANO)O(CONE.x,CONE.z,CONE.r*.8);
+  const list=[],put=(k,x,z,s,r)=>{const[X,Z]=toWorld(l,x,z);list.push({k,x:X,z:Z,y:landHeight(l,X,Z)-.01,s,r});return list[list.length-1]},P=Homes.plants(l.i);O(...Daily.SPOT,.3);l.solid[l.solid.length-1][3]=1;if(l.i==VOLCANO)O(CONE.x,CONE.z,CONE.r*.8);
   P.forEach((p,k)=>{if(Array.isArray(p.where))for(const[x,z,s]of p.where){const X=x*2.45,Z=z*2.35;O(X,Z,p.block*s*1.5);const S0=l.solid[l.solid.length-1];S0[3]=p.block<.4?1:0;S0[4]=put(k,X,Z,s*1.5,rnd()*.6-.3)}});
   const lamp=P.findIndex(p=>p.id=='lamp');for(const r of ROADS)for(let i=1,d=.9,side=1;i<r.length;i++){const[a,b]=r[i-1],u=r[i][0]-a,v=r[i][1]-b,n=Math.hypot(u,v);for(;d<n;d+=2.3,side=-side){const x=a+u*d/n-v/n*.62*side,z=b+v*d/n+u/n*.62*side;if(z>11.4||roadAt(x,z)<.5||Math.hypot(x-.2,z-4.4)<1.1||Math.hypot(x,z+4)<2.4||PLOTS.some(p=>Math.hypot(p.x-x,p.z-z)<p.r+.1))continue;O(x,z,.07);l.solid[l.solid.length-1][4]=put(lamp,x,z,BIG*.7,0)}d-=n}
   P.forEach((p,k)=>{if(typeof p.where!='number')return;const n=Math.round(p.where*2.6);spot(n,(x,z)=>{const s=(p.lo+rnd()*(p.hi-p.lo))*BIG;const o=put(k,x,z,s,rnd()*TAU);if(p.block>.06){O(x,z,p.block*s);l.solid[l.solid.length-1].push(1,o)}},2,12.6,p.block*1.2+.12)});
