@@ -174,15 +174,16 @@ Bubble trail (snail), Royal bow (griffin), Pearl juggle (dragon), Beak drum (tou
 
 ## Menus and shop (Dec 27 2026, not in the game yet)
 Tab **Menus and shop** on the ideas page (`page/looks.js`, `page/looks.css`).
-- **Picked by Ethan.** Computer: Realm banner (menu) and Realm ribbon (top bar). Phone: One bag (menu) and Floating treasures (top bar).
-- **Waiting for picks.** Mini map (`page/minimaps.js`): Captain's compass, Treasure map, Realm shield, Glass globe. Clothes in the market: Collector's cases, Live show, Hall of heroes. Ships in the port: Ships in bottles, Floating harbor, Harbor steps. Price card: Price board, Realm shelf, Showroom.
+- **Picked by Ethan.** Computer: Realm banner (menu) and Realm ribbon (top bar). Phone: One bag (menu) and Floating treasures (top bar). On both: Collector's cases (clothes), Floating harbor (ships) and Showroom (price card).
+- **Waiting for a pick: the mini map.** Ethan liked none of the first four (compass, treasure map, shield, globe) and wants a very simple square with more detail inside. New ones in `page/minimaps.js`: From above, Little houses, Signs.
+- The first two mini maps are photographs of the real islands (`look_pictures/above.js`, packed by `pack_above.py`). In the game no files are needed: the game can take the same picture itself, once when an island changes, with the camera of `above.js`. Buildings stand 1.5 times as big in it, so they can be told apart. The leaning one stretches the picture, so the ground keeps its true size.
 - The market sells only clothes now and the port only ships, so each has its own room. The market in the game still shows the empty ship counter; the new displays take it out.
 - `page/displays.js` builds the displays inside the real market and port rooms (level 3) of the game, in the style of each realm. It takes out the old stands and counter, and uses the game's own costumes and ships. It only needs `Kit`, `Folk`, `Ships`, `Homes` and `Shells`, so it can move into the game. A room has 160,000 to 230,000 triangles.
 - `page/shop-kit.js` is a copy of the game code it needs, wrapped as `Shop`. Do not edit it: `pack_shop.py` writes it, and `page/data/shop-*.json`.
 - `look_pictures/` takes the pictures: `icons.js` (icons and small pictures of every costume and ship, from the game's models), `islands.js` (the ten islands by day and night), `rooms.js` (every display) and `pack.py`, which makes `page/data/look-*`.
 
 ## 60 training games, waiting for Ethan's picks (Dec 27 2026, not in the game yet)
-Ethan found the thirty ways to train too much alike: every level needs 10 games close up and 10 far away, and each must be completely different. Tab **60 training games** (`page/train.js`, `page/train.css`).
+Ethan found the thirty ways to train too much alike: every level needs 10 games close up and 10 far away, and each must be completely different. Tab **60 training games** (`page/train.js`, `page/train.css`). He said they look much better, but has not picked any yet.
 - `page/yard.js` is the yard, the input and what games can use. `page/yard-close.js` and `page/yard-far.js` have the games, 30 each. How to write one stands at the top of `yard.js`.
 - They play in the yard of all ten realms, with every weapon. No luck: `F.r()` gives everybody the same numbers. Three stars from 88 points of 100.
 - `page/yard-kit.js` is a copy of the game code for weapons and targets. Do not edit it: `pack_shop.py` writes it, and `page/data/yard-*.json`.
