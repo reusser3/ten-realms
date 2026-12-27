@@ -9,7 +9,7 @@
    Nobody ever writes in the save of somebody else. */
 const Trade = (() => {
   const MAX = 5, KINDS = 6, TOP = 9999, N = { 0: 'timber', 1: 'stone', 3: 'crystal', 4: 'iron', 5: 'scales' }, l0 = LANDS.find(l => l.kind == 'trade');
-  const known = k => typeof k == 'string' && (k == 'c' || /^r[01345]$/.test(k) || /^g[0-9]$/.test(k) || k[0] == 'f' && Food.heals(k.slice(1)) > 0);
+  const known = k => typeof k == 'string' && (k == 'c' || /^r[01345]$/.test(k) || /^g[0-9]$/.test(k) || k[0] == 'f' && (k == 'fwheat' || Food.heals(k.slice(1)) > 0));
   const nameIt = k => k == 'c' ? 'credits' : k[0] == 'r' ? N[k[1]] : k[0] == 'g' ? GOODS[k[1]].toLowerCase() : Food.nameIt(k.slice(1)).toLowerCase(), text = o => Object.entries(o).map(([k, n]) => n.toLocaleString('en-US') + ' ' + (k == 'c' && n == 1 ? 'credit' : nameIt(k))).join(', ') || 'nothing';
 
   /* ---------- Bags ---------- */
@@ -65,7 +65,7 @@ const Trade = (() => {
     }, [['New offer', () => { ed = { g: {}, w: {}, to: null, side: 0, grp: 0 }; edit(); }, 'go']]);
   }
   let ed = null;
-  const groups = () => [['c', 'r0', 'r1', 'r3', 'r4', 'r5'], GOODS.map((_, i) => 'g' + i), ['fbread', ...Object.values(Critters.all).sort((a, b) => a.lv - b.lv || a.r - b.r).map(c => 'f' + c.id), ...Object.keys(Fishing.all).map(k => 'f' + k)]];
+  const groups = () => [['c', 'r0', 'r1', 'r3', 'r4', 'r5'], GOODS.map((_, i) => 'g' + i), ['fwheat', 'fbread', 'frolls', 'fcake', ...Object.values(Critters.all).sort((a, b) => a.lv - b.lv || a.r - b.r).map(c => 'f' + c.id), ...Object.keys(Fishing.all).map(k => 'f' + k)]];
   function edit() {
     panel('New offer', p => {
       const side = ed.side ? ed.w : ed.g, G = groups()[ed.grp].filter(k => ed.side || have(k) > 0), full = Object.keys(side).length >= KINDS; const sum = el('div', '', 'deal'); for (const [t, o] of [['You give', ed.g], ['You want', ed.w]]) { const q = el('p'); q.append(el('b', t + ': '), document.createTextNode(text(o))); sum.append(q); } p.append(sum);
