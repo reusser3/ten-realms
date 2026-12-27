@@ -155,14 +155,22 @@ Playable samples: tab **Adventures** on the ideas page (`page/quests.js`, models
 - Better diving gear at Ian's port: goggles, a bigger bag, more air.
 - Not picked: a big chest that needs two divers, more air for Undersea players.
 
-## Pet houses: 30 designs, waiting for Ethan's picks (Dec 26 2026)
+## Pet houses: 30 designs, all approved (Dec 26 2026)
 Tab **Pet houses** on the ideas page (`page/houses.js`). One pet house per realm, three levels each, in `tools/studio/pethouses.py`. They use the same pieces, scale and mesh format as the game's other buildings (door to +z, ground at y=0, inside a circle of .70).
 - Snail garden, Griffin temple, Dragon pavilion, Toucan treehouse, Scorpion den, Mammoth barn, Parrot perch, Rhino stable, Manta harbor, Seahorse palace. Every house has a paw sign.
 - `python3 pethouses.py [realm ...]` writes `beans/build-pet-<realm>.json`: `meshes` (three levels), `colors`, and `spots`, where the pet stands at each level (x, y, z, turn). Draw a pet at .1875 of its size there, like the people. A grown pet fits in every level.
 - Triangles: up to 26,000, 34,000 and 44,000 per level. Lower `LIMITS` if phones struggle.
 - **Decided by Ethan, Dec 26 2026:** level 1 is a home. Level 2 looks better and has a food bowl that lasts three days, even when the player is away. Level 3 looks grandest, the pet brings one special good from its realm each day (always known, no luck), and it can learn a second trick.
 - **Decided:** it gets its own new spot right next to the Realm House, on top of the 11 building spots (`PLOTS` in `js/map.js`). The player builds it on finding the egg, and the egg stays safe inside until it hatches.
-- Still waiting for Ethan: which of the 30 looks he keeps, the second tricks (`TRICK2` in `page/houses.js`), and the prices (`COST`).
+- **Decided:** all 30 looks are kept, so they are ready to build.
+- **Decided, prices:** level 1 costs 5 timber, 4 stone, 4 food. Level 2 costs 12 timber, 10 stone, 10 food, 4 iron. Level 3 costs 20 timber, 18 stone, 20 food, 6 crystal, 8 iron.
+
+### Second tricks (learned at level 3)
+Ethan said yes to all ten ideas. The animations are in `page/tricks2.js` and he is checking how they look.
+Bubble trail (snail), Royal bow (griffin), Pearl juggle (dragon), Beak drum (toucan), Claw clap (scorpion), Trunk lift (mammoth), Treasure toss (parrot), Smoke rings (rhino), Cloud writing (manta), Tail twirl (seahorse).
+- Each frame: `Tricks2.reset(pet)`, `Pets.pose(...)`, then `Tricks2.play(pet, id, u, F, player)`, with `u` from 0 to 1 over `Tricks2.SEC[id]` seconds. `F = Tricks2.props(id)` holds the pearl, coin, rings and so on. Pet, `F` and player share one parent. The player may be left out, except that Trunk lift needs one to lift.
+- They are made for the grown pet and the bones of the full models. Check them on the lighter game models.
+- The grown seahorse is taller than a player, so it spins around a coral pole instead of hanging from the player's arm.
 
 ## Build the ideas page from a fresh copy
 1. In `tools/studio`: run `bean.py` and all `realm_*.py` (they write `beans/`).
