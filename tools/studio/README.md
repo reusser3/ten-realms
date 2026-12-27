@@ -8,6 +8,8 @@ Where Ethan checks how things look before they go into the game.
 - `build.py`: the pieces buildings are made of. `build_*.py`: the five buildings of a realm, at three levels.
 - `weapons.py`: the pieces weapons are made of, and how they are held. `weapons_*.py`: the ten weapons of a realm, five close up and five far away. `vieww.py`: a picture of all ten (needs the picture page of the other viewers).
 - `goods.py`: the ten special goods as small piles, with what the studio says about them. Writes `beans/goods.json`. Run it after `weapons.py` is in the same folder.
+- `trade.py`: three ideas for the trading island. Writes `beans/trade.json`.
+- The start page in the studio uses pictures of the ten realms from the real game (`start/<realm>.jpg`, in `assets/start`).
 - `plants.py`: trees, rocks and leaves. `plants_*.py`: what grows on the island of a realm. Run it after `build_*.py` of the same realm, because it adds a picture of the plants to that file.
 - `rooms.py`: the pieces the insides are made of. `rooms_*.py`: the five rooms of a realm, at three levels. `rooms_kit.py`: where everything stands along the walls. A new realm only gives its own walls, throne, statue and so on. `shrink.py`: makes the design files smaller before they go to the studio page, which may hold 256 MB. `rooms_shape.py`: the shape of a room, which must be the shape of the building outside (`SHAPE` in `rooms_*.py`). Every room in the json has a `plan`: the outline of its floor, and where the throne, bed, closet and stands are.
 - `pack_homes.py`: packs the buildings, plants and rooms into `assets/homes` for the game, and works out where you can walk in every room. Run it after changing one of them.
@@ -23,6 +25,13 @@ Where Ethan checks how things look before they go into the game.
 - Every realm starts with five characters. The most basic one is free and is what a new player begins with. The other four cost credits, more for each cooler one. More costumes come later.
 - The market shows the costumes on stands and sells them for credits. The closet in the great hall holds the costumes a player owns, to try on and wear.
 - Our own designs only.
+
+## Mini game henchmen
+The 50 henchmen are sculpted in `tools/studio/henchmen`: `monster.py` is the sculpting tool, `rigs.py` has skeletons with a first layer of muscle, `kit.py` has shared parts such as spikes and jaws, and there is one file per realm with its five henchmen.
+- `python3 build.py` makes all of them, `python3 build.py kilnguard` or `python3 build.py volcano` only those. It needs numpy and numba, and writes `assets/henchmen`.
+- Every henchman is one closed skin over a skeleton. Muscles melt into each other, and scales, fur, bark or cracks are carved in. Teeth, claws, horns and eyes are set into it.
+- Every face is made by hand. Do not copy one from another henchman.
+- Review them at `mini-henchmen.html`, next to a player for scale.
 
 ## Where we are
 | Area | Status |

@@ -9,7 +9,7 @@ const Finds = (() => {
     return l.hide = P;
   }
   function look() {
-    here = at = null; if (!my || aboard || pos.x > 500 || far) return; const n = nearLand(pos.x, pos.z), l = n.l; if (l.kind == 'arena' || locked(l) || l.kind == 'home' && !guestOK(l.i)) return;
+    here = at = null; if (!my || aboard || pos.x > 500 || far) return; const n = nearLand(pos.x, pos.z), l = n.l; if (l.kind == 'arena' || l.kind == 'trade' || locked(l) || l.kind == 'home' && !guestOK(l.i)) return;
     const s = state(l), P = places(l); if (!P.length || Date.now() < s.t) return; here = l; at = P[s.n % P.length];
   }
   function frame(dt, t) {
@@ -17,6 +17,6 @@ const Finds = (() => {
     const d = at ? Math.hypot(at[0] - pos.x, at[1] - pos.z) : 99; mesh.visible = d < 16; if (!mesh.visible) return; mesh.position.set(at[0], ground(...at), at[1]); mesh.rotation.y = here.id * 1.3; mesh.scale.setScalar(1 + .04 * Math.sin(t * 3)); if (d < 3.5) label('chest', 'Treasure', at[0], mesh.position.y + .5, at[1], 'gold');
   }
   const near = () => at && Math.hypot(at[0] - pos.x, at[1] - pos.z) < .85;
-  function open() { if (!near()) return; const l = here, s = state(l); s.n++; s.t = Date.now() + BACK; ls.set(key(l), JSON.stringify(s)); puff(at[0], at[1], 0xffc83d); at = here = null; earn(PAY, 'You found a treasure chest. Another one is hidden here a bit later.'); acts(); }
+  function open() { if (!near()) return; const l = here, s = state(l); s.n++; s.t = Date.now() + BACK; ls.set(key(l), JSON.stringify(s)); puff(at[0], at[1], 0xffc83d); at = here = null; Ranks.add('chest', 10); Daily.did('chest'); earn(PAY, 'You found a treasure chest. Another one is hidden here a bit later.'); acts(); }
   return { frame, near, open, places };
 })();

@@ -8,6 +8,8 @@ const Folk = (() => {
   const SKINS = ['fbdcc2', 'f0b58c', 'd99a6c', 'a96b42', '7a4a2e', '4f2f1e', 'b9d48a', 'c9b4ea'], HAIRC = ['1f1712', '5a2f1a', '8a5230', 'c8722e', 'e8c56a', 'c9c9cc', 'c8372f', 'd86a9a', '8a5ac0', '3f7ac0', '3f8a4a'], CLOTH = ['f1e2c2', 'ffffff', 'd63a2c', 'e2933a', 'f2c84a', '5f8a45', '2f9c94', '3f6fb0', '6a3fb0', 'd86a9a', '7a5a3a', '2c2a30'];
   const COST = [0, 100, 250, 600, 1500], TIER = ['Starter', 'Common', 'Rare', 'Epic', 'Legendary'];
   const FACE = { Eyes: '17120f', Shine: 'ffffff', Shine2: '8f7a70', Mouth: '7a2f28', Teeth: 'ffffff', Freckles: 'b0704a', Cheeks: 'f0917e' }, BRIGHT = { Glow: 1.5, Lava: 1.35, Core: 1.4, Fire: 1.3, Bolt: 1.25, Spark: 1.5 };
+  /* What moves in a face during an emote: 1 the eyes, 2 the brows, 3 the mouth (js/emotes.js) */
+  const FMOVE = { Eyes: 1, Shine: 1, Shine2: 1, Hair: 2, Mouth: 3 };
   let data = null;
   async function load() { data = await fetch(DIR + 'index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error('characters'); return r.json(); }); get('shared-s').catch(() => {}); }
   /* Files are fetched once. A failed one is tried again a few times. */
@@ -27,13 +29,13 @@ const Folk = (() => {
   }
   /* One mesh for the whole character, so it is drawn in one go. Arms and legs bend with bones. */
   function shape(r, l, P) {
-    const f = fit(r, l.o), C = { ...FACE, Skin: l.sk, Hair: l.hc }; for (const k in f.colors) C[k] = f.colors[k].slice(1); Object.assign(C, Object.fromEntries(Object.entries(l.c[f.id] || {}).filter(([k]) => k in f.colors)));
-    let n = 0, t = 0; for (const p of P) { n += p[2]; t += p[3]; } const X = new Float32Array(n * 3), M = new Int8Array(n * 3), K = new Float32Array(n * 3), B = new Uint8Array(n * 4), W = new Uint8Array(n * 4), I = new Uint32Array(t * 3); let a = 0, b = 0;
+    const face0 = l.f >= 0 ? data.shared.face[FACES[l.f]].s : 0, f = fit(r, l.o), C = { ...FACE, Skin: l.sk, Hair: l.hc }; for (const k in f.colors) C[k] = f.colors[k].slice(1); Object.assign(C, Object.fromEntries(Object.entries(l.c[f.id] || {}).filter(([k]) => k in f.colors)));
+    let n = 0, t = 0; for (const p of P) { n += p[2]; t += p[3]; } const X = new Float32Array(n * 3), M = new Int8Array(n * 3), K = new Float32Array(n * 3), B = new Uint8Array(n * 4), F = new Uint8Array(n), W = new Uint8Array(n * 4), I = new Uint32Array(t * 3); let a = 0, b = 0;
     for (const [slots, at, v, tri, file] of P) {
       const buf = files[file].b, o1 = at + tri * 6, o2 = o1 + v * 6, o3 = o2 + v * 3, ix = new Uint16Array(buf, at, tri * 3), x = new Int16Array(buf, o1, v * 3), s = new Uint8Array(buf, o3, v), w = new Uint8Array(buf, o3 + v, v), bn = new Uint8Array(buf, o3 + v * 2, v), pal = slots.map(k => { const c = Kit.col('#' + (C[k] || '888888')).multiplyScalar(BRIGHT[k] || 1); return [c.r, c.g, c.b]; });
-      for (let i = 0; i < v * 3; i++) X[a * 3 + i] = x[i] / 32767 * 1.6; M.set(new Int8Array(buf, o2, v * 3), a * 3); for (let i = 0; i < v; i++) { const q = (a + i) * 4; K.set(pal[s[i]], (a + i) * 3); B[q] = bn[i]; W[q] = w[i]; W[q + 1] = 255 - w[i]; } for (let i = 0; i < tri * 3; i++) I[b + i] = a + ix[i]; a += v; b += tri * 3;
+      for (let i = 0; i < v * 3; i++) X[a * 3 + i] = x[i] / 32767 * 1.6; M.set(new Int8Array(buf, o2, v * 3), a * 3); for (let i = 0; i < v; i++) { const q = (a + i) * 4; K.set(pal[s[i]], (a + i) * 3); B[q] = bn[i]; if (slots === face0) F[a + i] = FMOVE[slots[s[i]]] || 0; W[q] = w[i]; W[q + 1] = 255 - w[i]; } for (let i = 0; i < tri * 3; i++) I[b + i] = a + ix[i]; a += v; b += tri * 3;
     }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(X, 3)); g.setAttribute('normal', new T.BufferAttribute(M, 3, true)); g.setAttribute('color', new T.BufferAttribute(K, 3)); g.setAttribute('skinIndex', new T.BufferAttribute(B, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(W, 4, true)); g.setIndex(new T.BufferAttribute(I, 1)); return g;
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(X, 3)); g.setAttribute('normal', new T.BufferAttribute(M, 3, true)); g.setAttribute('color', new T.BufferAttribute(K, 3)); g.setAttribute('skinIndex', new T.BufferAttribute(B, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(W, 4, true)); g.setIndex(new T.BufferAttribute(I, 1)); g.userData = { face: F, hands: !!f.hands, skin: C.Skin }; return g;
   }
   /* Makes a character. It appears as soon as its files are there: first the light version, then the sharp one if `fine`. */
   function person(r, key, fine, then) {
@@ -43,7 +45,7 @@ const Folk = (() => {
     const want = lv => { const N = [...new Set(parts(r, l, lv > 1).map(p => p[4]))]; if (N.every(n => files[n]?.b)) show(lv); else Promise.all(N.map(get)).then(() => show(lv)).catch(() => {}); };
     if (fine) want(2); want(1); return g;
   }
-  const free = g => { const u = g.userData; u.dead = true; u.mesh?.geometry.dispose(); u.mat?.dispose(); u.sk?.dispose(); };
+  const free = g => { const u = g.userData; u.dead = true; if (u.em) Emote.drop(u); u.mesh?.geometry.dispose(); u.mat?.dispose(); u.sk?.dispose(); };
   /* Parts of a costume that can change color: [slot, name, original color] */
   const slots = (r, id) => Object.entries(fit(r, id).colors).filter(([k]) => data.parts[k]).map(([k, h]) => [k, data.parts[k], h.slice(1)]);
   return { load, HAIR, FACES, SKINS, HAIRC, CLOTH, COST, TIER, fits, fit, fresh, clean, owned, pack, read, stand, person, free, slots };

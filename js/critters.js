@@ -1,4 +1,4 @@
-/* Critters: three kinds on every home island, more at night. They belong to each player alone, like henchmen.
+/* Critters: three kinds on every home island, more at night. They belong to each player alone, like henchmen. You see the ones of the island you are on. Only the player of that realm can fight them; for a guest they are peaceful.
    They are peaceful until you come close or hit them. Every attack shows a red shape on the ground first: step out of it, or be in the air when it goes off.
    A beaten critter gives its food (js/food.js) and some of the special good of the realm, and comes back later.
    The shapes come from tools/studio/pets and are packed in assets/critters by pack_critters.py. */
@@ -73,13 +73,15 @@ const Critters = (() => {
     return P;
   }
   const free = (x, z, pad = .1) => ground(x, z) > .06 && solidsAt(x, z).every(s => Math.hypot(s[0] - x, s[1] - z) > s[2] + pad);
-  async function settleIn() {
-    own = me; for (const c of list) gone(c); list = []; const r = me, l = homeOf(r); let b; try { b = await get(r); } catch (e) { own = -1; return; } if (r !== me) return;
+  /* When a beaten critter comes back, by realm and place. Kept on this device, so sailing away or reloading does not bring it back sooner. */
+  const beat = (() => { try { return JSON.parse(ls.get('ten-critters')) || {}; } catch (e) { return {}; } })(), gonefor = c => { const o = c.of || c; beat[o.at] = Date.now() + BACK * 1000; for (const k in beat) if (!(beat[k] > Date.now())) delete beat[k]; ls.set('ten-critters', JSON.stringify(beat)); };
+  async function settleIn(r) {
+    own = r; clearZones(); for (const c of list) gone(c); list = []; const l = homeOf(r); let b; try { b = await get(r); } catch (e) { if (own === r) own = -1; return; } if (r !== own || list.length) return;
     /* The first three are always there, the others only at night */
-    places(l).forEach(([x, z], n) => add(b, data.realms[r].list[[0, 1, 2, 0, 1, 0, 2][n]], x, z, n > 2));
+    places(l).forEach(([x, z], n) => add(b, data.realms[r].list[[0, 1, 2, 0, 1, 0, 2][n]], x, z, n > 2, false, me + '-' + r + '-' + n));
   }
-  function add(b, d, x, z, night, mini) {
-    const g = model(b, d), s = SIZE[d.lv] * (mini ? .68 : 1), c = { buf: b, id: d.id, d, k: K[d.id], g, s, mini, night, hx: x, hz: z, x, z, y: 0, alt: 0, a: x * 7 % TAU, hp: mini ? 4 : HP[d.lv], max: mini ? 4 : HP[d.lv], st: 'idle', t: 1 + x % 2, go: 0, cd: 0, wx: x, wz: z, flash: 0, back: 0, sq: 1, shT: 0, spinA: 0, key: 'cr' + list.length + (mini ? 'm' + tick : ''), sh: blob(.62 * s, .62 * s), rad: Math.max(.09, (d.size[3] - d.size[0]) * .36 * s) }; g.userData.fly = !!c.k.alt; g.scale.setScalar(s); g.visible = c.sh.visible = false; scene.add(g); list.push(c); return c;
+  function add(b, d, x, z, night, mini, at) {
+    const g = model(b, d), s = SIZE[d.lv] * (mini ? .68 : 1), left = at && beat[at] ? (beat[at] - Date.now()) / 1000 : 0, c = { at, buf: b, id: d.id, d, k: K[d.id], g, s, mini, night, hx: x, hz: z, x, z, y: 0, alt: 0, a: x * 7 % TAU, hp: mini ? 4 : HP[d.lv], max: mini ? 4 : HP[d.lv], st: 'idle', t: 1 + x % 2, go: 0, cd: 0, wx: x, wz: z, flash: 0, back: left > 0 ? Math.min(BACK, left) : 0, sq: 1, shT: 0, spinA: 0, key: 'cr' + list.length + (mini ? 'm' + tick : ''), sh: blob(.62 * s, .62 * s), rad: Math.max(.09, (d.size[3] - d.size[0]) * .36 * s) }; g.userData.fly = !!c.k.alt; g.scale.setScalar(s); g.visible = c.sh.visible = false; scene.add(g); list.push(c); return c;
   }
   function gone(c) { scene.remove(c.g); c.g.userData.m.material.dispose(); bin(c.sh); }
 
@@ -138,7 +140,7 @@ const Critters = (() => {
   /* Is it open to hits right now? 1 is fully open. */
   const open = c => c.shT > 0 ? 0 : c.k.guard && c.st != 'rest' ? c.k.guard : 1;
   function calmDown(c) { c.st = 'idle'; c.hp = c.max; c.t = 2; c.n = 0; c.y = 0; c.shake = c.lift = c.sink = 0; c.big = c.sq = 1; c.shT = 0; c.wx = c.hx; c.wz = c.hz; clearZones(c); }
-  function anger(c) { if (c.st != 'idle') return; c.st = 'fight'; c.cd = .8; c.n = 0; const b = 1 << 17 + c.d.lv; if (!(my.met & b)) { my.met |= b; save(); toast(c.k.hi, [['Got it', () => {}]]); } }
+  function anger(c) { if (c.st != 'idle') return; c.began = last; c.st = 'fight'; c.cd = .8; c.n = 0; const b = 1 << 17 + c.d.lv; if (!(my.met & b)) { my.met |= b; save(); toast(c.k.hi); } }
   function hit(c, n, w) {
     if (c.back || c.st == 'down') return; const y = ground(c.x, c.z) + c.y + c.g.userData.h * c.s, o = open(c), v = Math.round(n * o); anger(c); if (v < 1) { Armory.pop(V(c.x, y + .1, c.z), 'Blocked!', ''); spark(c.x, c.z, c.y + .15, ['#ffffff', '#c8d4e0'], 6, 1, .07); return; }
     c.hp -= v; c.flash = 1; Armory.pop(V(c.x, y + .1, c.z), String(v), 'gold'); if (!w.far) spark(c.x, c.z, c.y + .15, ['#ffe08a', '#ffffff'], 9, 1, .08); if (c.k.shell) c.shT = c.k.shell; if (c.st != 'tell' && c.st != 'run') { const a = Math.atan2(c.x - pos.x, c.z - pos.z), X = c.x + S(a) * .1, Z = c.z + Math.cos(a) * .1; if (free(X, Z, .07)) { c.x = X; c.z = Z; } }
@@ -149,7 +151,7 @@ const Critters = (() => {
   function hide(c) { c.g.visible = c.sh.visible = false; }
   function beaten(c) { clearZones(c); c.st = 'down'; c.t = .95; c.y = 0; c.sink = c.shake = c.lift = 0; c.big = c.sq = 1; c.spinA = 0; if (c.of) { const o = c.of; o.minis = o.minis.filter(m => m !== c); if (o.minis.length) return; o.back = BACK; prize(o, c); } else prize(c, c); }
   function prize(c, at) {
-    const n = GOOD[c.d.lv]; Food.get(c.id); my.res[2] += n; if (c.loot) { my.credits += c.loot; c.loot = 0; } my.beat = num(my.beat) + 1; if (!(my.met & 16384)) my.met |= 16384; save(); const y = ground(at.x, at.z); Armory.pop(V(at.x, y + .42, at.z), '+1 ' + c.d.food, 'gold'); setTimeout(() => Armory.pop(V(at.x, y + .34, at.z), '+' + n + ' ' + RES[2].toLowerCase(), 'gold'), 450);
+    const n = GOOD[c.d.lv]; Ranks.add('critter', [5, 12, 25][c.d.lv]); if (c.d.lv == 2 && c.d.r === me) Monument.trophy(4); Daily.did('critter'); if (c.d.lv == 1 && Daily.hurtAt < (c.began ?? 1e9)) Daily.did('clean'); if (c.d.lv == 2 && Day.dark) Daily.did('night'); gonefor(c); Food.get(c.id); my.res[2] += n; if (c.loot) { my.credits += c.loot; c.loot = 0; } my.beat = num(my.beat) + 1; if (!(my.met & 16384)) my.met |= 16384; save(); const y = ground(at.x, at.z); Armory.pop(V(at.x, y + .42, at.z), '+1 ' + c.d.food, 'gold'); setTimeout(() => Armory.pop(V(at.x, y + .34, at.z), '+' + n + ' ' + RES[2].toLowerCase(), 'gold'), 450);
   }
   function brain(c, dt, D, play) {
     const q = c.k; c.t -= dt; c.go = Math.max(0, c.go - dt * 4); c.flash = Math.max(0, c.flash - dt * 5); if (c.shT > 0) c.shT -= dt;
@@ -179,10 +181,10 @@ const Critters = (() => {
   }
   function frame(dt, t) {
     slowT = Math.max(0, slowT - dt); if (fogT > 0) { fogT -= dt; $('splat').style.opacity = Math.min(1, fogT); if (fogT <= 0) $('splat').className = $('splat').textContent = ''; }
-    if (!my || view == 'start' || !data) return; const l = homeOf(me), home = pos.x < 500 && !far && Math.hypot(pos.x - l.x, pos.z - l.z) < l.R + 16; if (home && own != me) settleIn(); const alive = !!my.plots[0], play = view == 'play' && !aboard && home && !rest && !Lift.on; foe = null; let fd = 3.2; tick++;
+    if (!my || view == 'start' || !data) return; const q = pos.x < 500 && !far ? nearLand(pos.x, pos.z) : null, home = q?.l.kind == 'home' && q.d < 16 && own === q.l.i; if (q?.l.kind == 'home' && q.d < 16 && own !== q.l.i) settleIn(q.l.i); const play = view == 'play' && !aboard && home && own === me && !rest && !Lift.on; /* as a guest you only look */ foe = null; let fd = 3.2; tick++;
     for (const c of list) {
       if (c.dead) continue; if (c.back && !(c.st == 'down')) { if ((c.back -= dt) <= 0) { c.back = 0; c.minis = null; calmDown(c); c.x = c.hx; c.z = c.hz; } hide(c); continue; }
-      const D = Math.hypot(c.x - pos.x, c.z - pos.z), on = alive && home && (!c.night || Day.dark || c.st != 'idle'); if (!on || D > 17) { if (c.st != 'idle' && c.st != 'down') calmDown(c); if (c.st == 'down') { c.st = 'idle'; c.back = c.back || BACK; } hide(c); continue; }
+      const D = Math.hypot(c.x - pos.x, c.z - pos.z), on = home && (!c.night || Day.dark || c.st != 'idle'); if (!on || D > 20) { if (c.st != 'idle' && c.st != 'down') calmDown(c); if (c.st == 'down') { c.st = 'idle'; c.back = c.back || BACK; } hide(c); continue; }
       if (view == 'play' || c.st == 'down') brain(c, dt, D, play); if (c.dead || c.back && c.st != 'down') continue; c.g.visible = c.sh.visible = true; draw(c, dt, t); const war = c.st != 'idle' && c.st != 'down'; if (play && c.st != 'down' && D - (war ? 1 : 0) < fd) { fd = D - (war ? 1 : 0); foe = c; }
       if (D < 3.4 && view == 'play' && c.st != 'down') label(c.key, c.d.name + (war ? '  ' + Math.ceil(c.hp) + ' of ' + c.max : ''), c.x, ground(c.x, c.z) + c.y + c.g.userData.h * c.s * (c.big || 1) + .1, c.z, war ? 'foe' : '');
     }
@@ -197,5 +199,8 @@ const Critters = (() => {
   const middle = c => V(c.x, ground(c.x, c.z) + c.y + c.g.userData.h * c.s * .5, c.z);
   /* The place of the closest one, for the guide */
   const nearest = () => { const q = list.filter(c => !c.back && !c.dead && (!c.night || Day.dark)).sort((a, b) => dist(a, pos) - dist(b, pos))[0]; return q ? [q.x, q.z] : null; };
-  return { load, frame, aim, hit, middle, nearest, get all() { return all; }, get list() { return list; }, get foe() { return foe; }, get fighting() { return !!foe && foe.st != 'idle'; }, get slow() { return slowT > 0; }, K, /* for testing */ start, anger, places };
+  /* The toughest critter of a realm, for the monument */
+  const boss = r => data.realms[r].list[2], shapeOf = r => get(r).then(b => ({ b, d: { slots: boss(r).pal.map(() => ''), ...boss(r) } })), nameOf0 = r => boss(r).name;
+  const modelOf = id => get(all[id].r).then(b => model(b, all[id]));
+  return { shapeOf, modelOf, model, pose, nameOf: nameOf0, load, frame, aim, hit, middle, nearest, get all() { return all; }, get list() { return list; }, get foe() { return foe; }, get fighting() { return !!foe && foe.st != 'idle'; }, get slow() { return slowT > 0; }, K, /* for testing */ start, anger, places };
 })();
