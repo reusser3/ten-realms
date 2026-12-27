@@ -182,6 +182,15 @@ Tab **Menus and shop** on the ideas page (`page/looks.js`, `page/looks.css`).
 - `page/shop-kit.js` is a copy of the game code it needs, wrapped as `Shop`. Do not edit it: `pack_shop.py` writes it, and `page/data/shop-*.json`.
 - `look_pictures/` takes the pictures: `icons.js` (icons and small pictures of every costume and ship, from the game's models), `islands.js` (the ten islands by day and night), `rooms.js` (every display) and `pack.py`, which makes `page/data/look-*`.
 
+## White menus (27 December 2026)
+
+Ethan: "everything in the game that has these white menus need to change. lets go through them". The tab White menus shows all 37 kinds of menus in nine groups, each as it is now and in three looks: Realm banner, Storybook and Showroom. Ethan keeps one look per group. Nothing is in the game yet.
+
+- `look_pictures/menus.js` opens every menu in the real game and saves its words, plus a picture of everything in it. `pack_menus.py` puts those files in `page/data`.
+- `page/white-menus.js` has the groups (`GROUPS`) and `dress`, which turns a menu of the game into a look. `page/white-menus.css` has the looks (`.w1`, `.w2`, `.w3`).
+- To build it in the game: nearly all of these menus are made by `panel()` and `item()` in `js/ui.js`, so changing those two and the styles changes all of them. `item()` needs one more thing: a picture. Costs become small pictures with a number, "Close" becomes a × in the corner, and "For sale from rank 17" becomes a lock.
+- The card after catching a fish is a white box of its own (`#fcard`).
+
 ## 60 training games, waiting for Ethan's picks (Dec 27 2026, not in the game yet)
 Ethan found the thirty ways to train too much alike: every level needs 10 games close up and 10 far away, and each must be completely different. Tab **60 training games** (`page/train.js`, `page/train.css`). He said they look much better, but has not picked any yet.
 - `page/yard.js` is the yard, the input and what games can use. `page/yard-close.js` and `page/yard-far.js` have the games, 30 each. How to write one stands at the top of `yard.js`.
