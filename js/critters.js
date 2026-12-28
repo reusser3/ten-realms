@@ -143,7 +143,7 @@ const Critters = (() => {
   function calmDown(c) { c.st = 'idle'; c.slow = c.dizzy = c.burn = c.tossT = 0; c.hp = c.max; c.t = 2; c.n = 0; c.y = 0; c.shake = c.lift = c.sink = 0; c.big = c.sq = 1; c.shT = 0; c.wx = c.hx; c.wz = c.hz; clearZones(c); }
   function anger(c) { if (c.st != 'idle') return; c.began = last; c.st = 'fight'; c.cd = .8; c.n = 0; const b = 1 << 17 + c.d.lv; if (!(my.met & b)) { my.met |= b; save(); toast(c.k.hi); } }
   function hit(c, n, w) {
-    if (c.back || c.st == 'down') return; const y = ground(c.x, c.z) + c.y + c.g.userData.h * c.s, o = open(c), v = +(n * o * Shops.strong).toFixed(2); anger(c); if (v < .5) { Armory.pop(V(c.x, y + .1, c.z), 'Blocked!', ''); spark(c.x, c.z, c.y + .15, ['#ffffff', '#c8d4e0'], 6, 1, .07); return; }
+    if (c.back || c.st == 'down') return; const y = ground(c.x, c.z) + c.y + c.g.userData.h * c.s, o = w?.pet ? Math.max(.5, open(c)) : open(c), v = +(n * o * Shops.strong).toFixed(2); anger(c); if (v < .5) { Armory.pop(V(c.x, y + .1, c.z), 'Blocked!', ''); spark(c.x, c.z, c.y + .15, ['#ffffff', '#c8d4e0'], 6, 1, .07); return; }
     c.hp -= v; c.flash = 1; Armory.pop(V(c.x, y + .1, c.z), String(Math.max(1, Math.round(v))), 'gold'); if (!w.far) spark(c.x, c.z, c.y + .15, ['#ffe08a', '#ffffff'], 9, 1, .08); if (c.k.shell) c.shT = c.k.shell; if (c.st != 'tell' && c.st != 'run') { const a = Math.atan2(c.x - pos.x, c.z - pos.z), X = c.x + S(a) * .1, Z = c.z + Math.cos(a) * .1; if (free(X, Z, .07)) { c.x = X; c.z = Z; } }
     if (c.hp > 0 && c.k.split && !c.mini && c.hp <= c.max / 2) return split(c); if (c.hp <= 0) beaten(c);
   }
@@ -188,11 +188,11 @@ const Critters = (() => {
   }
   function frame(dt, t) {
     slowT = Math.max(0, slowT - dt); if (fogT > 0) { fogT -= dt; $('splat').style.opacity = Math.min(1, fogT); if (fogT <= 0) $('splat').className = $('splat').textContent = ''; }
-    if (!my || view == 'start' || !data) return; const q = pos.x < 500 && !far ? nearLand(pos.x, pos.z) : null, home = q?.l.kind == 'home' && q.d < 16 && own === q.l.i; if (q?.l.kind == 'home' && q.d < 16 && own !== q.l.i) settleIn(q.l.i); const play = view == 'play' && !aboard && home && own === me && !rest && !Lift.on && !Pet.riding; /* as a guest you only look */ foe = null; let fd = 3.2; tick++;
+    if (!my || view == 'start' || !data) return; const q = pos.x < 500 && !far ? nearLand(pos.x, pos.z) : null, home = q?.l.kind == 'home' && q.d < 16 && own === q.l.i; if (q?.l.kind == 'home' && q.d < 16 && own !== q.l.i) settleIn(q.l.i); const play = view == 'play' && !aboard && home && own === me && !rest && !Lift.on, armed = play && !Pet.riding; /* as a guest you only look. While you ride they leave you alone, until your pet attacks them */ foe = null; let fd = 3.2; tick++;
     for (const c of list) {
       if (c.dead) continue; if (c.back && !(c.st == 'down')) { if ((c.back -= dt) <= 0) { c.back = 0; c.minis = null; calmDown(c); c.x = c.hx; c.z = c.hz; } hide(c); continue; }
       const D = Math.hypot(c.x - pos.x, c.z - pos.z), on = home && (!c.night || Day.dark || c.st != 'idle'); if (!on || D > 20) { if (c.st != 'idle' && c.st != 'down') calmDown(c); if (c.st == 'down') { c.st = 'idle'; c.back = c.back || BACK; } hide(c); continue; }
-      if (view == 'play' || c.st == 'down') brain(c, dt, D, play); if (c.dead || c.back && c.st != 'down') continue; c.g.visible = c.sh.visible = true; draw(c, dt, t); const war = c.st != 'idle' && c.st != 'down'; if (play && c.st != 'down' && D - (war ? 1 : 0) < fd) { fd = D - (war ? 1 : 0); foe = c; }
+      if (view == 'play' || c.st == 'down') brain(c, dt, D, armed || play && c.st != 'idle'); if (c.dead || c.back && c.st != 'down') continue; c.g.visible = c.sh.visible = true; draw(c, dt, t); const war = c.st != 'idle' && c.st != 'down'; if (armed && c.st != 'down' && D - (war ? 1 : 0) < fd) { fd = D - (war ? 1 : 0); foe = c; }
       if (D < 3.4 && view == 'play' && c.st != 'down') label(c.key, c.d.name + (war ? '  ' + Math.ceil(c.hp) + ' of ' + c.max : ''), c.x, ground(c.x, c.z) + c.y + c.g.userData.h * c.s * (c.big || 1) + .1, c.z, war ? 'foe' : '');
     }
     if (list.some(c => c.dead)) list = list.filter(c => !c.dead);
