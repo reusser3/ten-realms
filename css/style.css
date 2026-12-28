@@ -95,6 +95,8 @@ button:disabled{opacity:.5;cursor:default}
 .yard #brun{bottom:calc(214px + env(safe-area-inset-bottom))}.yard #bjump{bottom:calc(290px + env(safe-area-inset-bottom))}
 
 /* Eating, and snow or ink on the screen */
+/* The special attack of your pet */
+#bpow{position:fixed;z-index:4;right:92px;bottom:calc(258px + env(safe-area-inset-bottom));width:74px;height:74px;border-radius:50%;padding:0;background:var(--go);color:#fff;font-size:16px;border:3px solid #fff;touch-action:none}#bpow:disabled{background:#4a5a62;opacity:1;font-size:24px}@media(pointer:fine){#bpow{right:18px;bottom:110px;width:auto;min-width:74px;height:54px;border-radius:27px;padding:0 20px}}
 #beat{position:fixed;z-index:4;right:92px;bottom:calc(182px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;padding:0;background:#2f8a5a;color:#fff;font-size:16px;border:3px solid #fff8}.yard #beat{bottom:calc(214px + env(safe-area-inset-bottom))}@media(pointer:fine){#beat{right:18px}}
 #splat{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none}#splat i{position:absolute;border-radius:46% 54% 60% 40%/55% 45% 55% 45%;transform:translate(-50%,-50%)}#splat.ink i{background:radial-gradient(#150f26 55%,#150f26d0 66%,#150f2600 72%)}#splat.snow i{background:radial-gradient(#fff 40%,#fffffff0 55%,#fff0 71%)}
 body.yard #hearts{bottom:calc(230px + env(safe-area-inset-bottom))}
@@ -179,7 +181,7 @@ body.yard #hearts{bottom:calc(230px + env(safe-area-inset-bottom))}
 #panel .stars{color:#b9ccd2;letter-spacing:2px;font-size:17px}#panel .stars b{color:#e8a400}
 #arms.swap button:nth-child(n+3){display:none}
 /* A phone that lies flat: Jump, Run and Eat stand in one row, below the bag */
-@media(max-height:480px){body:not(.foe) :is(#bjump,#brun,#beat){bottom:calc(16px + env(safe-area-inset-bottom))}body:not(.foe) #brun{right:88px}body:not(.foe) #beat{right:162px}}
+@media(max-height:480px){body:not(.foe) :is(#bjump,#brun,#beat){bottom:calc(16px + env(safe-area-inset-bottom))}body:not(.foe) #brun{right:88px}body:not(.foe) #beat{right:162px}body:not(.foe) #bpow{right:236px;bottom:calc(16px + env(safe-area-inset-bottom));width:66px;height:66px}}
 /* Shops: price tags on what is for sale, and the showroom for one of them (shopPanel in js/ui.js) */
 #labels .tag{display:flex;align-items:center;gap:4px;border-radius:15px;padding:0 11px 0 5px;font:400 17px/28px "Lilita One",Nunito,sans-serif;background:#2b170bee;box-shadow:0 0 0 2px var(--r),0 3px 6px #0006}#labels .r0{--r:#5fbf6a}#labels .r1{--r:#3f9df0}#labels .r2{--r:#a566f0}#labels .r3{--r:#ffb52e}#labels .tag::before{content:"";width:24px;height:24px;background:url(../assets/looks/credits.webp) center/contain}#labels .lock::before,#labels .port::before{background-image:url(../assets/looks/lock.webp)}#labels .own{padding-left:11px}#labels .own::before{display:none}
 #panel.show{inset:0;transform:none;width:auto;max-height:none;padding:0;border-radius:0;background:none;color:#fff;pointer-events:none;overflow:hidden}#panel.show button{pointer-events:auto}
