@@ -60,7 +60,7 @@ const Ranks = (() => {
     panel('Your rank', p => {
       const h = el('div', '', 'rankhead'), t = el('div'), bar = el('div', '', 'xpbar'), i = el('i'); i.style.width = my.xp / need(my.rk) * 100 + '%'; bar.append(i); t.append(el('b', 'Rank ' + my.rk), bar, el('p', (need(my.rk) - my.xp) + ' XP to rank ' + (my.rk + 1))); h.append(pic(my.rk), t); p.append(h);
       p.append(el('h3', whole ? 'What every rank opens' : 'What comes next')); let first = null; for (let k = whole ? 2 : my.rk + 1; k <= (whole ? 50 : Math.min(50, my.rk + 5)); k++) { const d = row(p, k); if (k == my.rk + 1) first = d; } if (!whole) { p.append(el('h3', 'What gives XP')); const x = el('div', '', 'xplist'); for (const [s, n] of PAY) x.append(el('span', s), el('b', String(n))); p.append(x, el('p', 'The same thing over and over gives less, so mix it up. You lose some XP when your ship sinks or you run out of health, but you never drop a rank.')); } else if (first) setTimeout(() => first.scrollIntoView({ block: 'center' }), 0);
-    }, [[whole ? 'Show less' : 'See all ranks', () => { whole = !whole; open(); }]]);
+    }, [[whole ? 'Show less' : 'See all ranks', () => { whole = !whole; open(); }]], 'rank');
   }
-  return { need, badge, opens, forCostume, forShip, forWeapon, forEmote, of, add, lose, built, landed, read, frame: frame0, drawMe, drawOther, pic, open, get waiting() { return queue.length; } };
+  return { need, badge, opens, PAY, gift, forCostume, forShip, forWeapon, forEmote, of, add, lose, built, landed, read, frame: frame0, drawMe, drawOther, pic, open, get waiting() { return queue.length; } };
 })();

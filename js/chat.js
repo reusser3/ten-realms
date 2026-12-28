@@ -38,7 +38,7 @@ const Chat = (() => {
       chips(p, 'Who hears it', ['Near me', 'Everyone'], i => all == !!i, i => { all = !!i; open(); }); if (all) { const b = el('div'); b.id = 'chatlog'; p.append(b); } else p.append(el('p', some.length ? 'Close enough to hear you: ' + some.join(', ') + '.' : 'Nobody is close enough to hear you now.'));
       const f = el('form', '', 'row'), i = el('input'), s = el('button', 'Send', 'go'); i.id = 'chattext'; i.maxLength = MAX; i.placeholder = 'Say something'; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Message'); i.value = draft; i.oninput = () => draft = i.value; f.onsubmit = e => { e.preventDefault(); send(i.value); }; f.append(i, s); p.append(f);
       const q = el('div', '', 'opts quick'); for (const t of QUICK) { const b = el('button', t); b.onclick = () => send(t); q.append(b); } p.append(q);
-    }); if (all) { read(list()); rows(); } if (!thumbs) $('chattext').focus();
+    }, [], ['chat', all]); if (all) { read(list()); rows(); } if (!thumbs) $('chattext').focus();
   }
   $('bchat').onclick = () => $('panel').hidden ? open() : close(); addEventListener('keydown', e => { if (e.target.tagName != 'INPUT' && view == 'play' && my && !e.repeat && e.key.toLowerCase() == 't') { e.preventDefault(); open(); } });
   return { open, clean, frame, drawMe, drawOther, sayNear, sayAll, list, get bubble() { return bubble?.t; } };

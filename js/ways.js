@@ -144,17 +144,17 @@ const Ways = (() => {
 
   /* ---------- Choosing ---------- */
   function open(at0) {
-    if (F || Training.Q) return panel('Stop this training?', p => p.append(el('p', 'You keep what you learned before.')), [['Stop', () => { close(); if (F) { stop(); } else Training.end(false); }, 'go']]);
+    if (F || Training.Q) return panel('Stop this training?', p => p.append(el('p', 'You keep what you learned before.')), [['Stop', () => { close(); if (F) { stop(); } else Training.end(false); }, 'go']], 'stop');
     const w = Arms.now(Armory.far), k = Training.kindOf(w), y = Training.yardLevel(), s = Training.skill(k), SK = Training.SK; tab = Math.min(2, at0 ?? tab);
     panel('Training: ' + SK[k][0].toLowerCase(), p => {
       Training.meter(p, k); p.append(el('p', Training.gives(k))); chips(p, 'Ways to train', [0, 1, 2].map(i => 'Level ' + (i + 1) + (y > i ? '' : ' (closed)')), i => i == tab, i => { open(i); });
       if (y <= tab) p.append(el('p', 'These ten open with a training yard of level ' + (tab + 1) + '.'));
       for (let i = tab * 10; i < tab * 10 + 10; i++) {
         const [kind, , n, d] = LIST[i], trick = Training.TRICKS[me]; let text = kind == 'waves' ? SK[k][3] : kind == 'trial' ? s[2] ? 'You passed it. ' + trick[0] + ': ' + trick[1] + '.' : 'A drill, three waves and a fast drill. It unlocks ' + trick[0] + ': ' + trick[1] + '.' + (s[0] < 5 ? ' You need level 5 in this skill first.' : '') : i == 0 ? Training.W[w.id].t + '. ' + d : d, ok = y > tab && (kind != 'trial' || s[0] >= 5 || s[2]);
-        item(p, n, text, ok ? 'Start' : '', () => go(i), false, 1); if (y > tab && kind != 'trial') { const b = el('p', '', 'stars'), q = star(i); b.append(el('b', '★'.repeat(q)), '★'.repeat(3 - q)); b.setAttribute('aria-label', q + ' of 3 stars'); p.lastChild.firstChild.append(b); }
+        item(p, n, text, ok ? 'Start' : '', () => go(i), false, 1); tag(p, i, { ok, open: y > tab, trial: kind == 'trial', stars: star(i) }); if (y > tab && kind != 'trial') { const b = el('p', '', 'stars'), q = star(i); b.append(el('b', '★'.repeat(q)), '★'.repeat(3 - q)); b.setAttribute('aria-label', q + ' of 3 stars'); p.lastChild.firstChild.append(b); }
       }
       p.append(el('h3', 'All your skills')); Training.IDS.forEach((q, i) => item(p, SK[q][0], 'Level ' + my.sk[i][0] + (my.sk[i][2] ? ', mastered' : '') + '.')); p.append(el('p', 'You have stars in ' + tried() + ' of 30 ways. Every kind of weapon has its own skill. Tap Change in the yard to train another one. Skills help against critters. At the Arena and against other players everyone is equal.'));
-    });
+    }, [], ['training', { k, tab, w }]);
   }
   return { read, open, go, frame, attack, stop, end, tried, LIST, G, get on() { return !!F; }, get F() { return F; }, get swap() { return swap(); } };
 })();

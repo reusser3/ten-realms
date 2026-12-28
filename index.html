@@ -3,7 +3,7 @@
 <title>Ten Realms</title>
 <meta name="description" content="Ten Realms is a multiplayer 3D board game world. Players pick one of ten themed realms, sail between islands together, win credits in mini games, gather resources, and build up their own island from nothing. No dice. It looks like a handmade tabletop model.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<script>document.write('<link rel="stylesheet" href="css/style.css?v=' + (Date.parse(document.lastModified) || Date.now()) + '">')</script>
+<script>for (const f of ['style', 'menus']) document.write('<link rel="stylesheet" href="css/' + f + '.css?v=' + (Date.parse(document.lastModified) || Date.now()) + '">')</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 </head><body>
 <canvas id="c" aria-label="The Ten Realms map"></canvas>
@@ -34,6 +34,7 @@
 <div id="toast" role="status"></div>
 
 <section id="panel" class="sheet" hidden></section>
+<section id="mview" hidden></section>
 <section id="rush" hidden><div class="top" id="rscores"></div><div class="big" id="rcount"></div><svg id="rsvg" viewBox="-250 -225 500 450"></svg><div>Tap gems fast. Leave the spiked mines alone.</div><button id="rquit">Leave</button></section>
 
 <script src="vendor/three.min.js"></script>
@@ -100,6 +101,9 @@ minigames/hex-rush
 minigames/foe-games
 minigames/beacon
 minigames/big-games
+menu-keys
+menu-models
+menus
 minimap
 sound
 owner

@@ -17,12 +17,12 @@ const Games = (() => {
       if (kinds.length > 1) chips(p, 'Kind', ['All ' + list.length, ...kinds.map(k => KINDS[k])], i => (kinds[i - 1] || '') == kind, i => { kind = kinds[i - 1] || ''; choose(); });
       const fill = () => { const w = text.trim().toLowerCase(), hit = list.filter(g => (!kind || g.kind == kind) && (g.n + ' ' + g.d).toLowerCase().includes(w)).sort((a, b) => waiting(b.id).length - waiting(a.id).length || a.n.localeCompare(b.n)); rows.textContent = ''; for (const g of hit) item(rows, g.n, KINDS[g.kind] + '. ' + g.d + (g.best?.() ? ' ' + g.best() + '.' : '') + (waiting(g.id).length ? ' Waiting there now: ' + waiting(g.id).map(p => nameOf(p.presence.r)).join(', ') + '.' : ''), 'Play', () => start(g), false, 1); if (!hit.length) rows.append(el('p', 'No mini game matches that.')); };
       find.oninput = () => { text = find.value; fill(); }; fill(); p.append(rows);
-    });
+    }, [], 'games');
   }
   /* Esc is the way out of every mini game and every training: it presses the button to leave that is on the screen. No other key may do that */
   const OUT = ['mgquit', 'rquit', 'dstop', 'pstop', 'fstop', 'fcstop']; if (!thumbs) for (const id of OUT.slice(0, 2)) $(id).textContent = 'Leave (Esc)';
   addEventListener('keydown', e => { if (e.key != 'Escape' || e.repeat || !my) return; const b = OUT.map($).find(b => b.getClientRects().length); if (b) { e.preventDefault(); b.click(); } else if (view == 'panel' && (Games.choosing || inLobby)) { e.preventDefault(); close(); } else if (view == 'play' && Training.on) Training.open(); /* asks if you want to stop */ });
   /* Somebody waits at a game: a small message for everyone else, once every three minutes for each player */
   const told = {}; function hear(p) { const id = p.presence.lobby, r = p.presence.r, g = typeof id == 'string' && list.find(g => g.id == id), t = Date.now(); if (!g) { if (id && BigGames.load && !told.load) { told.load = 1; BigGames.load().catch(() => { told.load = 0; }); } return; } if (view != 'play' || inLobby || t - (told[r] || 0) < 180000) return; told[r] = t; toast(nameOf(r) + ' waits at the Arena to play ' + g.n + '.'); }
-  return { add, open, hear, list, KINDS, choosing: false, /* the game that is being played on the stage right now */ live: () => BigGames.on ? BigGames : FoeGames.on ? FoeGames : Beacon.on ? Beacon : null, button: () => list.length == 1 ? 'Play ' + list[0].n : 'Choose a mini game' };
+  return { add, play: start, open, hear, list, KINDS, choosing: false, /* the game that is being played on the stage right now */ live: () => BigGames.on ? BigGames : FoeGames.on ? FoeGames : Beacon.on ? Beacon : null, button: () => list.length == 1 ? 'Play ' + list[0].n : 'Choose a mini game' };
 })();
