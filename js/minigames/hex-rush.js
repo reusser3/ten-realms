@@ -22,6 +22,8 @@ function rushLoop(){if(!match)return;const n=performance.now()-match.start;if(n<
  else{if(!match.end){match.end=true;for(const c in match.on)match.on[c].e.remove();match.on={};$('rcount').textContent='Time!';say({s:match.score,d:match.id})}
   const wait=rivals().filter(({o})=>o&&o.presence.m==match.id&&o.presence.d!=match.id);if(!wait.length&&n>LEN+700||n>LEN+8000)return finish();$('rcount').textContent=wait.length?'Waiting for the other scores':'Time!'}
  requestAnimationFrame(rushLoop)}
+/* Leaving early pays nothing. Others do not wait for you */
+$('rquit').onclick=()=>{if(!match)return;say({match:null,m:null,s:0,d:match.id});match=null;$('rush').hidden=true;Games.choosing=true;close()};
 function finish(){const m=match,rv=rivals().filter(({o})=>o&&o.presence.m==m.id).map(({o})=>({n:nameOf(o.presence.r),s:num(o.presence.s)})),bonus=lvl('yard')*3;let pay,title;
  const fam=Math.max(0,...Object.entries(players).filter(([i])=>i!=me).map(([,p])=>num(p?.best)));
  if(rv.length){const win=rv.every(r=>m.score>=r.s);pay=(win?30:15)+bonus;title=win?(rv.some(r=>r.s==m.score)?'A tie for first!':'You win!'):'Good try!';if(win)my.wins++}else{pay=8+bonus;title='Nice run';if(m.score>my.best){pay+=8;title='New personal best!'}if(m.score>fam&&fam){pay+=8;title='You beat the family best!'}}

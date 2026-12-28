@@ -46,6 +46,7 @@ button:disabled{opacity:.5;cursor:default}
 #panel li{margin:6px 0}
 #rush{position:fixed;inset:0;z-index:8;background:var(--deep);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;touch-action:none}
 #rush svg{width:min(94vw,62vh,560px);height:auto;overflow:visible;touch-action:none}
+#rquit{background:#ffffff1f;color:#fff}
 #rush .top{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #rush .top span{background:#ffffff1f;border-radius:10px;padding:5px 12px;font-weight:800}
 #rush .top .me{background:var(--go)}
