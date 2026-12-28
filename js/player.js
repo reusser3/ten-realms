@@ -91,7 +91,7 @@ function loop(ms){requestAnimationFrame(loop);const t=ms/1000;if(my&&last&&t-las
  for(const id in figs)if(figs[id].seen!==frame){scene.remove(figs[id].g,figs[id].s);Folk.free(figs[id].g);delete figs[id]}for(const id in ships)if(ships[id].seen!==frame){scene.remove(ships[id].g,ships[id].s);delete ships[id]}
  moveSea(dt,t);Armory.frame(dt,t);look(dt,t);Day.frame(dt,t);Critters.frame(dt,t);Training.frame(dt,t);Food.frame();Chat.frame();Ranks.frame();Monument.frame();Trade.frame(dt,t);Fights.frame();Daily.frame();Wreck.mark(t);Fishing.frame(dt,t);Pet.frame(dt,t);Power.frame(dt);Things.frame(dt,t);Foes.frame(dt,t);if(my)Finds.frame(dt,t);Visit.frame();Quest.frame(dt,t);Minimap.frame();if(frame%8==0)Looks.frame();
  marker.visible=target.on&&view=='play';marker.position.set(target.x,(aboard?0:Math.max(.02,ground(target.x,target.z)))+.05,target.z);marker.scale.setScalar((aboard?4:pos.x>500?.8:.45)*(1+.1*Math.sin(t*6))*(1+2*mapK));
- if(view=='play'&&frame%6==0)acts();cam.updateMatrixWorld();drawLabels();R.render(scene,cam);smooth(real)}
+ if(view=='play'&&frame%6==0)acts();cam.updateMatrixWorld();drawLabels();if(!Menus.still){R.render(scene,cam);Menus.photo()};smooth(real)}
 /* Going up through the whirlpool, or leaping down again (js/lift.js) */
 let rode=null;function ride(dt){Lift.frame(dt);const g=Lift.now;if(!g)return;if(view!='ride')return Lift.skip();pos.x=g.x;pos.z=g.z;pos.a=g.rot;pos.moving=false;hop.on=hop.up=false;if(g.splash){g.splash=null;puff(g.x,g.z,0xeafcff);puff(g.x,g.z,0x7de8ff)}const y=g.open||g.leap||g.y<ARENA_Y-1?+g.y.toFixed(1):null;if(y!==rode){rode=y;say({ry:y})}tell()}
 /* Who is on the way now. The stage stays shut for others while you stand in the middle of it. */

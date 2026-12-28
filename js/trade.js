@@ -60,9 +60,9 @@ const Trade = (() => {
     panel('Lantern market', p => {
       const L = offers(), own = L.filter(o => o.r === me), other = L.filter(o => o.r !== me).sort((a, b) => (b.to === me) - (a.to === me) || can(b.w) - can(a.w)); const G = GOODS.map((n, i) => i !== me && my.gd[i] ? my.gd[i] + ' ' + n.toLowerCase() : '').filter(Boolean);
       p.append(el('p', G.length ? 'From other realms you have ' + G.join(', ') + '.' : 'Trade anything with the other realms: goods, food, resources and credits.')); chips(p, 'Offers', ['From others (' + other.length + ')', 'Mine (' + own.length + ')'], i => mine == i, i => { mine = i; open(); });
-      if (!mine) { if (!other.length) p.append(el('p', 'There are no offers from others now. Hang up your own.')); for (const o of other) { const ok = can(o.w); item(p, nameOf(o.r) + (o.to === me ? ', only for you' : ''), 'You get ' + text(o.g) + ' for ' + text(o.w) + '.' + (ok ? '' : ' You do not have enough.'), busy ? 'Wait…' : 'Trade', () => accept(o.r, o.i), !ok || busy, 1); } }
-      else { if (!own.length) p.append(el('p', 'You have no offers.')); for (const o of own) item(p, o.to != null ? 'For ' + nameOf(o.to) : 'For everyone', 'You give ' + text(o.g) + ' and want ' + text(o.w) + '.', busy ? 'Wait…' : 'Take back', () => back(o.i), busy); }
-    }, [['New offer', () => { ed = { g: {}, w: {}, to: null, side: 0, grp: 0 }; edit(); }, 'go']]);
+      if (!mine) { if (!other.length) p.append(el('p', 'There are no offers from others now. Hang up your own.')); for (const o of other) { const ok = can(o.w); item(p, nameOf(o.r) + (o.to === me ? ', only for you' : ''), 'You get ' + text(o.g) + ' for ' + text(o.w) + '.' + (ok ? '' : ' You do not have enough.'), busy ? 'Wait…' : 'Trade', () => accept(o.r, o.i), !ok || busy, 1); tag(p, o.r, { o, ok }); } }
+      else { if (!own.length) p.append(el('p', 'You have no offers.')); for (const o of own) item(p, o.to != null ? 'For ' + nameOf(o.to) : 'For everyone', 'You give ' + text(o.g) + ' and want ' + text(o.w) + '.', busy ? 'Wait…' : 'Take back', () => back(o.i), busy); tag(p, me, { o, ok: 1 }); }
+    }, [['New offer', () => { ed = { g: {}, w: {}, to: null, side: 0, grp: 0 }; edit(); }, 'go']], ['trade', mine]);
   }
   let ed = null;
   const groups = () => [['c', 'r0', 'r1', 'r3', 'r4', 'r5'], GOODS.map((_, i) => 'g' + i), ['fwheat', 'fbread', 'frolls', 'fcake', ...Object.values(Critters.all).sort((a, b) => a.lv - b.lv || a.r - b.r).map(c => 'f' + c.id), ...Object.keys(Fishing.all).map(k => 'f' + k)]];
@@ -73,10 +73,10 @@ const Trade = (() => {
       chips(p, 'Fill in', ['What you give', 'What you want'], i => ed.side == i, i => { ed.side = i; edit(); }); chips(p, 'Kind', ['Credits and resources', 'Goods', 'Food'], i => ed.grp == i, i => { ed.grp = i; edit(); });
       if (!G.length) p.append(el('p', 'You have none of these.')); for (const k of G) {
         const top = ed.side ? TOP : have(k), n = side[k] || 0, set = v => { v = Math.max(0, Math.min(top, Math.floor(v) || 0)); if (v) side[k] = v; else delete side[k]; }, st = k == 'c' ? 5 : 1, d = el('div', '', 'item step'), a = el('div'), t = nameIt(k), box = el('span', '', 'stepper'), i = el('input'), m = el('button', '−'), q = el('button', '+'); a.append(el('div', t[0].toUpperCase() + t.slice(1)), el('p', (ed.side ? '' : 'You have ' + top.toLocaleString('en-US')) + (k[0] == 'g' && ed.side ? 'From the ' + REALMS[k[1]].n : k[0] == 'f' && ed.side ? 'Gives ' + Food.heals(k.slice(1)) + (Food.heals(k.slice(1)) == 1 ? ' heart' : ' hearts') : '')));
-        i.type = 'text'; i.inputMode = 'numeric'; i.value = n; i.setAttribute('aria-label', 'How many ' + t); i.onfocus = () => i.select(); i.onchange = () => { set(+i.value.replace(/\D/g, '')); edit(); }; m.setAttribute('aria-label', 'Less ' + t); q.setAttribute('aria-label', 'More ' + t); m.disabled = !n; q.disabled = n >= top || !n && full; m.onclick = () => { set(n - st); edit(); }; q.onclick = () => { set(n + st); edit(); }; box.append(m, i, q); d.append(a, box); p.append(d);
+        i.type = 'text'; i.inputMode = 'numeric'; i.value = n; i.setAttribute('aria-label', 'How many ' + t); i.onfocus = () => i.select(); i.onchange = () => { set(+i.value.replace(/\D/g, '')); edit(); }; m.setAttribute('aria-label', 'Less ' + t); q.setAttribute('aria-label', 'More ' + t); m.disabled = !n; q.disabled = n >= top || !n && full; m.onclick = () => { set(n - st); edit(); }; q.onclick = () => { set(n + st); edit(); }; box.append(m, i, q); d.append(a, box); p.append(d); tag(p, k);
       }
       if (my.of.length >= MAX) p.append(el('p', 'You already have ' + MAX + ' offers. Take one back first.'));
-    }, [[ed.to != null ? 'Send to ' + nameOf(ed.to) : 'Hang it up', () => { if (!Object.keys(ed.g).length && !Object.keys(ed.w).length) return toast('Fill in what you give and what you want.'); if (post(ed.g, ed.w, ed.to)) { mine = 1; open(); } }, 'go'], ['All offers', open]]);
+    }, [[ed.to != null ? 'Send to ' + nameOf(ed.to) : 'Hang it up', () => { if (!Object.keys(ed.g).length && !Object.keys(ed.w).length) return toast('Fill in what you give and what you want.'); if (post(ed.g, ed.w, ed.to)) { mine = 1; open(); } }, 'go'], ['All offers', open]], ['offer', ed]);
   }
 
   /* ---------- The island ---------- */
@@ -89,5 +89,5 @@ const Trade = (() => {
     const O = (x, z, r, low) => l.solid.push([l.x + x * l.S, l.z + z * l.S, r * l.S, ...(low ? [1] : [])]); O(0, 0, .34); for (let k = 0; k < 10; k++) { const a = Math.PI / 2 + (k + .5) * Math.PI / 5, c = Math.cos(a), s = Math.sin(a); for (const u of [-.09, 0, .09]) O(c * .775 - s * u, s * .775 + c * u, .055, 1); O(c * .93, s * .93, .02, 1); } O(.36, .36, .06, 1); O(.43, .30, .05, 1); O(-.42, .30, .06, 1); return g;
   }
   function frame(dt, t) { if (!hi) return; const near = !far && view != 'start' && my && pos.x < 500 && Math.hypot(pos.x - l0.x, pos.z - l0.z) < 34; hi.visible = near; lo.visible = !near; const n = Homes.night.value; glow.material.opacity = .15 + .85 * n; glow.scale.setScalar((.8 + (near ? .6 : 3.4) * n) * (calm ? 1 : 1 + .03 * Math.sin(t * 2.3))); if (!my || last - tick < .7) return; tick = last; if (view != 'start') { settle(); hear(); } }
-  return { read, bag, build, frame, open, edit, post, accept, back, offers, have, add, here, text, get busy() { return busy; } };
+  return { read, bag, nameIt, build, frame, open, edit, post, accept, back, offers, have, add, here, text, get busy() { return busy; } };
 })();

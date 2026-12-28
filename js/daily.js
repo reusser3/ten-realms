@@ -38,9 +38,9 @@ const Daily = (() => {
   function open() {
     if (!my.dq || my.dq.d !== today()) roll(); if (!(my.met & 2097152)) { my.met |= 2097152; save(); } const q = my.dq, here = near();
     panel('Quests of today', p => {
-      q.q.forEach((id, i) => { const [, t, n] = Q[id], ok = q.k & 1 << i, can = !q.s && !ok && pool(i).length > 1; item(p, t, LV[i][0] + ': ' + LV[i][1] + ' credits and ' + LV[i][2] + ' XP. ' + (ok ? 'Done!' : n > 1 ? q.n[i] + ' of ' + n + ' so far.' : ''), ok ? '✓' : can ? 'Swap' : '', () => swap(i), ok); const b = el('div', '', 'xpbar'), f = el('i'); f.style.width = (ok ? 100 : q.n[i] / n * 100) + '%'; b.append(f); p.append(b); });
-      item(p, 'Silver chest', q.c ? 'Opened today.' : q.k == 7 ? here ? 'All three done! It holds ' + CHEST + ' credits.' : 'All three done! It stands next to your quest board.' : 'Do all three quests to open it. It holds ' + CHEST + ' credits.', q.k == 7 && !q.c && here ? 'Open it' : '', claim, false, 1); p.append(el('p', (q.s ? '' : 'You can swap one quest a day. ') + 'New quests in ' + left() + '. Skipping a day costs nothing.'));
-    });
+      q.q.forEach((id, i) => { const [, t, n] = Q[id], ok = q.k & 1 << i, can = !q.s && !ok && pool(i).length > 1; item(p, t, LV[i][0] + ': ' + LV[i][1] + ' credits and ' + LV[i][2] + ' XP. ' + (ok ? 'Done!' : n > 1 ? q.n[i] + ' of ' + n + ' so far.' : ''), ok ? '✓' : can ? 'Swap' : '', () => swap(i), ok); tag(p, id, { ok, of: n, n: q.n[i], lv: LV[i] }); const b = el('div', '', 'xpbar'), f = el('i'); f.style.width = (ok ? 100 : q.n[i] / n * 100) + '%'; b.append(f); p.append(b); });
+      item(p, 'Silver chest', q.c ? 'Opened today.' : q.k == 7 ? here ? 'All three done! It holds ' + CHEST + ' credits.' : 'All three done! It stands next to your quest board.' : 'Do all three quests to open it. It holds ' + CHEST + ' credits.', q.k == 7 && !q.c && here ? 'Open it' : '', claim, false, 1); tag(p, 'chest', { n: [0, 1, 2].filter(i => q.k & 1 << i).length, done: q.k == 7, got: q.c, left: left(), c: CHEST }); p.append(el('p', (q.s ? '' : 'You can swap one quest a day. ') + 'New quests in ' + left() + '. Skipping a day costs nothing.'));
+    }, [], 'quests');
   }
   function frame() {
     if (!my || view == 'start') return; if ((tick -= 1) < 0) { tick = 30; if (!my.dq || my.dq.d !== today()) roll(); } round(); const q = my.dq; if (!q) return; const [x, z] = at(), show = q.k == 7 && (!q.c || last - opened < 4), y = landHeight(homeOf(me), x, z);

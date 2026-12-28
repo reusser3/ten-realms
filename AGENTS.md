@@ -76,6 +76,7 @@
 - Fog lies on the water under the Sky islands, which float.
 
 - Looks Ethan picked (`js/looks.js`, `js/island/displays.js`): on a computer the Realm banner (menu) and the Realm ribbon (top bar), on a phone One bag (menu) and Floating treasures (top bar). In the shops Collector's cases (costumes), the Floating harbor (ships) and the Showroom (one big name, arrows and one price button, no white card). The pictures in `assets/looks` are made from the game's own models on the branch `pet-ideas` (`tools/studio/pets/look_pictures`).
+- Menus: every menu is drawn by `js/menus.js` in the look Showroom, picked by Ethan. His rules: the × is always in the same corner, nobody has to scroll to get out, every menu looks different and shows 3D models of what it is about, and it is easy to read. W A S D and the arrows reach every choice, E, Enter or Space chooses, Esc closes. The pet in a menu moves. The buttons of the mini games show the real game, and the chosen one plays as a short film.
 - The mini map is the look "Little houses": a plain square with a photograph of the real island, leaning a bit. The game takes it by itself, and again when the island changes, so there are no picture files. A drawing stands in until it is there.
 
 ## Decided, not built yet
@@ -134,6 +135,10 @@
 | `js/chat.js` | Talking close by (a bubble with a voice) and the community chat |
 | `js/emotes.js` | Emotes: bending arms, faces, and the wheel to choose one |
 | `js/minimap.js` | The square map in the top right corner, and the photographs of the islands on it |
+| `js/menus.js`, `css/menus.css` | How every menu looks. A panel is still filled with `panel()` and `item()`, but that box is never seen: this file reads it and draws the layout named in the last argument of `panel()`. How to add one is at the top |
+| `js/menu-models.js` | The 3D models in the menus: `data-m="b-yard-2"` and the like, listed at the top |
+| `js/menu-keys.js` | Going through a menu with the keys |
+| `assets/previews/` | A picture and a short film of every mini game while it is played. Made on the branch `pet-ideas` (`tools/studio/pets/look_pictures`). A game without one shows its henchman or the map |
 | `js/looks.js` | The top bar and the menu, for a computer and for a phone |
 | `js/island/displays.js` | Glass cases in the market and the basin with ships in the port |
 | `js/ranks.js` | XP, ranks, what each rank opens, and the pillar of light |
@@ -170,6 +175,7 @@
 - A color brighter than 1 in `Kit` (`['#ffcf6a', 1.7]`) is a lamp or fire and shines at night.
 - Shadows are drawn only when needed. Call `shade()` after changing something that stands still. Moving things use `flat()` and `blob()`.
 - Esc leaves a mini game or a training (`OUT` in `js/minigames/games.js`), and E never does: it is a key to play with. Give a new game a button to leave and put its id in that list.
+- A new menu: call `panel(title, fill, foot, 'name')`, put `tag(p, 'what it is', {...})` behind each row, and add `L.name` in `js/menus.js`. Without a name it gets the plain layout. Put text from players only through `H`, which keeps it plain text. Check 390x664, 375x553, 844x390 and 1280x800.
 - Every mini game puts itself on the list with `Games.add({ id, n, kind, d, stage, open })`; see `js/minigames/games.js`. With one game the stage opens it right away, with more there is a list to search. A game that is played on the stage itself is found with `Games.live()`. They can use `panel`, `item`, `say`, `others`, `my`, `save` and `toast`, as `js/minigames/hex-rush.js` does.
 
 ## How to work
