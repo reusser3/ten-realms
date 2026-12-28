@@ -164,6 +164,7 @@
 - `rest` says if you sit or lie (`settle`, `getUp`). Others get `ps` (1 sits, 2 lies) and `py` (how high).
 - A color brighter than 1 in `Kit` (`['#ffcf6a', 1.7]`) is a lamp or fire and shines at night.
 - Shadows are drawn only when needed. Call `shade()` after changing something that stands still. Moving things use `flat()` and `blob()`.
+- Esc leaves a mini game or a training (`OUT` in `js/minigames/games.js`), and E never does: it is a key to play with. Give a new game a button to leave and put its id in that list.
 - Every mini game puts itself on the list with `Games.add({ id, n, kind, d, stage, open })`; see `js/minigames/games.js`. With one game the stage opens it right away, with more there is a list to search. A game that is played on the stage itself is found with `Games.live()`. They can use `panel`, `item`, `say`, `others`, `my`, `save` and `toast`, as `js/minigames/hex-rush.js` does.
 
 ## How to work
