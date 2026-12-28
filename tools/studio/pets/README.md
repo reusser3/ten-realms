@@ -182,14 +182,29 @@ Tab **Menus and shop** on the ideas page (`page/looks.js`, `page/looks.css`).
 - `page/shop-kit.js` is a copy of the game code it needs, wrapped as `Shop`. Do not edit it: `pack_shop.py` writes it, and `page/data/shop-*.json`.
 - `look_pictures/` takes the pictures: `icons.js` (icons and small pictures of every costume and ship, from the game's models), `islands.js` (the ten islands by day and night), `rooms.js` (every display) and `pack.py`, which makes `page/data/look-*`.
 
-## White menus (27 December 2026)
+## White menus: Showroom (27 December 2026, waiting for Ethan's yes, not in the game yet)
 
-Ethan: "everything in the game that has these white menus need to change. lets go through them". The tab White menus shows all 37 kinds of menus in nine groups, each as it is now and in three looks: Realm banner, Storybook and Showroom. Ethan keeps one look per group. Nothing is in the game yet.
+Ethan first: "everything in the game that has these white menus need to change. lets go through them". Then, after three looks: "The best is showroom for the white menus but they could be better. Improve them and make sure all dont require you to scroll to the bottom to exit out and make sure theyre all organized. They should be very easy to read and viewers should be able to see clearly what the info is related to. They should all be different and include 3d models where appropriate no AI slop. Make it visually pleasing". The other two looks are gone.
 
-- `look_pictures/menus.js` opens every menu in the real game and saves its words, plus a picture of everything in it. `pack_menus.py` puts those files in `page/data`.
-- `page/white-menus.js` has the groups (`GROUPS`) and `dress`, which turns a menu of the game into a look. `page/white-menus.css` has the looks (`.w1`, `.w2`, `.w3`).
-- To build it in the game: nearly all of these menus are made by `panel()` and `item()` in `js/ui.js`, so changing those two and the styles changes all of them. `item()` needs one more thing: a picture. Costs become small pictures with a number, "Close" becomes a × in the corner, and "For sale from rank 17" becomes a lock.
-- The card after catching a fish is a white box of its own (`#fcard`).
+The tab White menus shows all 37 menus, each with a layout of its own, on a computer and a phone, in all ten realms, next to how it was. Ethan marks each one as good or writes what should change.
+
+Rules for every menu:
+- The × is always in the top right corner, and nothing ever scrolls. Long lists have pages or tabs.
+- One green button for what you came to do. Other choices are white. Red only takes something away.
+- A price is a small picture with a number and what you have. A lock says what opens it. Hearts show health.
+- The words belong to the thing they stand next to: a name under its model, a price tag on its shelf.
+- The place behind a menu is the place where you are: the shop, the yard, the dock.
+
+Files:
+- `page/showroom.js` has the 37 layouts (`L`), `page/showroom.css` how they look, `page/turntable.js` turns the models on one canvas. `page/white-menus.js` is the tab around them.
+- `look_pictures/menus.js` opens every menu in the real game and saves its words, pictures and models. `look_pictures/menu_scenes.js` photographs the places. `pack_menus.py` and `pack_menu_models.mjs` put them in `page/data`.
+- `look_pictures/menu_shots.js` draws every menu and looks for mistakes. Run it for a computer and a phone after changing a layout. `python3 pack_menus.py --shots <folder>` turns its pictures (computer, china) into the overview.
+
+To build it in the game:
+- `panel()` in `js/ui.js` makes these menus from text. Give it a layout per menu instead of changing the text; the layouts in `showroom.js` read the same rows (`read`), so the prices and choices stay those of the game. Names and messages of other players must go in with `textContent`.
+- The models are in the game already, so use those, not the files in `page/data`. For the place behind the menu use the game camera, a bit darker and blurred, not photos.
+- The card after catching a fish is a box of its own (`#fcard`). Controls shows Esc as the key that closes a menu or leaves a mini game, as Ethan asked.
+- The training menu here shows the first weapon skill and yard level 1; levels 2 and 3 are shown locked.
 
 ## 60 training games, waiting for Ethan's picks (Dec 27 2026, not in the game yet)
 Ethan found the thirty ways to train too much alike: every level needs 10 games close up and 10 far away, and each must be completely different. Tab **60 training games** (`page/train.js`, `page/train.css`). He said they look much better, but has not picked any yet.
