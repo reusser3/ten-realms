@@ -1,8 +1,8 @@
 /* Your pet: one wild animal for every realm, from the egg to riding. Decided by Ethan (tools/studio/pets/README.md); the models are packed in assets/pets by pack_pieces.py pets.
-     Egg      lies on your island after 3 buildings. Look after it on 3 different days and it hatches
-     Baby     wild at first. Three things on three different days: feed it, get close without scaring it, play with it. Then you give it a name
+     Egg      lies on your island after 3 buildings. Look after it on 3 different game days (one hour each, Day.number) and it hatches
+     Baby     wild at first. Three things on three different real days: feed it, get close without scaring it, play with it. Then you give it a name
      Tame     it grows up in 15 hours of play and can be ridden at every age, but only at home. A hungry pet is a bit slower, and never runs away
-   Skipping days never costs anything. Saved as my.pet: { s: 0 egg, 1 wild, 2 tame. n: how many days are done in this part. d: the day of the last one. g: seconds it has been growing. h: seconds until it is hungry.
+   Skipping days never costs anything. Saved as my.pet: { s: 0 egg, 1 wild, 2 tame. n: how many days are done in this part. d: the day of the last one (a game day for the egg, a real day after that). g: seconds it has been growing. h: seconds until it is hungry.
    f: 1 if the last meal was its favorite food. c: color. k: name. t: how often the trick was practiced }.
    Pet house (Ethan, Dec 26 2026): plot 12, next to the Realm House, three levels. The egg moves in as soon as it stands, and is only looked after there. Level 2 has a bowl for three days of food, also while its player is away.
    Level 3: a present every day (one special good) and a second trick. In my.pet: b: until when the bowl is full. p: the day of the last present. u: how often the second trick was practiced.
@@ -30,7 +30,7 @@ const Pet = (() => {
   function read(o) { const q = o?.pet; if (!q || typeof q != 'object') return { pet: null }; const i = (v, a, b) => cl(num(v) | 0, a, b); return { pet: { s: i(q.s, 0, 2), n: i(q.n, 0, 3), d: num(q.d) | 0, g: i(q.g, 0, GROWN), h: i(q.h, 0, MEAL), f: q.f ? 1 : 0, c: i(q.c, 0, 4), k: named(typeof q.k == 'string' ? q.k : ''), t: i(q.t, 0, LEARN), u: i(q.u, 0, LEARN), p: num(q.p) | 0, b: cl(num(q.b), 0, Net.now() + 3.1 * DAY) } }; }
   const lvOf = r => { const b = (r === me ? my : players[r])?.plots?.[PET]; return b?.t == 'pet' ? cl(num(b.l, 1) | 0, 1, 3) : 0; };
   const who = r => read(r === me ? my : players[r]).pet, age = q => q.s < 1 ? 'egg' : q.g < TEEN ? 'baby' : q.g < GROWN ? 'teen' : 'grown', AGE = { baby: 'Baby', teen: 'Teen', grown: 'Full grown' };
-  const enough = () => Object.keys(my.plots).length >= 3, waits = () => !!my && !my.pet && enough(), fresh = () => my.pet && my.pet.s < 2 && my.pet.d !== Daily.today(), call = q => q.k || 'The ' + K[me][1], hungry = q => q.s > 1 && q.h <= 0;
+  const enough = () => Object.keys(my.plots).length >= 3, waits = () => !!my && !my.pet && enough(), fresh = () => my.pet && (my.pet.s ? my.pet.s < 2 && my.pet.d !== Daily.today() : my.pet.d < Day.number()), call = q => q.k || 'The ' + K[me][1], hungry = q => q.s > 1 && q.h <= 0;
 
   /* ---------- Models ---------- */
   let data = null, loading = null; const files = {};
@@ -119,12 +119,12 @@ const Pet = (() => {
 
   /* ---------- What you do with it ---------- */
   const top = () => new T.Vector3(cur.x, ground(cur.x, cur.z) + (cur.up || 0) + cur.G.userData.d.size[4] * PS + .12, cur.z), burst = (c, n = 14, v = .8) => { const p = top(); Arms.burst(p.x, p.y - .1, p.z, c, n, v, .09); }, love = () => { burst(['#ff6a8a', '#ffb0c4'], 12, .7); cur.wob = last; };
-  function find() { my.pet = read({ pet: { s: 0 } }).pet; save(); /* shows the building spot of the pet house */ refreshBase(me); Sound.play('happy'); panel('You found an egg!', p => { p.append(el('p', 'Something wild is growing in there. Look after the egg on three different days, and it will hatch. It needs a safe place first: a pet house. You can build it right here, or at the door of your ' + Realms.HALL[me] + '.')); p.append(el('p', 'If you skip a day it only takes a little longer. Nothing can go wrong.')); }, homeless() ? [['Build a pet house', housePanel, 'go']] : []); acts(); }
+  function find() { my.pet = read({ pet: { s: 0 } }).pet; save(); /* shows the building spot of the pet house */ refreshBase(me); Sound.play('happy'); panel('You found an egg!', p => { p.append(el('p', 'Something wild is growing in there. Look after the egg on three different days in the game, and it will hatch. A new day starts every hour, after the night. It needs a safe place first: a pet house. You can build it right here, or at the door of your ' + Realms.HALL[me] + '.')); p.append(el('p', 'If you skip a day it only takes a little longer. Nothing can go wrong.')); }, homeless() ? [['Build a pet house', housePanel, 'go']] : []); acts(); }
   function care() {
     if (!cur || !fresh() || last - cur.wob < .7) return; const q = my.pet, k = K[me]; cur.wob = last; taps++; burst(k[4], 18, .7); if (me == 3 || me == 6) Sound.speak(me == 3 ? 'la la la la' : 'hello little one'); else Sound.play(me == 7 ? 'magic' : 'pick', .8); if (me == 1) cur.a += TAU / 3; if (taps < 3) return acts();
-    taps = 0; done(); if (q.n >= DAYS) { cur.hatch = last; toast('The egg is moving…'); } else toast(k[3] + ' ' + (DAYS - q.n) + ' more day' + (DAYS - q.n == 1 ? '' : 's') + ' to go. See you tomorrow!'); acts();
+    taps = 0; done(); if (q.n >= DAYS) { cur.hatch = last; toast('The egg is moving…'); } else toast(k[3] + ' ' + (DAYS - q.n) + ' more day' + (DAYS - q.n == 1 ? '' : 's') + ' to go. It needs you again in the morning, after the next night.'); acts();
   }
-  function done() { my.pet.n++; my.pet.d = Daily.today(); save(); Ranks.add('pet', 10); Daily.did('pet'); }
+  function done() { my.pet.n++; my.pet.d = my.pet.s ? Daily.today() : Day.number(); save(); Ranks.add('pet', 10); Daily.did('pet'); }
   function hatch() { const q = my.pet; Object.assign(q, { s: 1, n: 0, d: 0, g: 0 }); save(); burst(['#ffffff', '#ffe08a', ...K[me][4]], 34, 1.5); Sound.play('hatch'); toast('A baby ' + K[me][1] + '! It does not trust you yet. Try to feed it something.'); acts(); }
   const bowl = q => Math.max(0, q.b - Net.now()), days = ms => { const h = Math.round(ms / 36e5); return h < 48 ? h + ' hour' + (h == 1 ? '' : 's') : Math.round(h / 24) + ' days'; };
   function feed() {
@@ -219,7 +219,7 @@ const Pet = (() => {
   function buttons(r) {
     if (aboard || pos.x > 500 || !cur || cur.r !== r) return null; const D = dist(cur.x, cur.z, pos.x, pos.z), q = who(r); if (r !== me) return q && q.s > 1 && D < reach() ? { h: 'The pet of ' + nameOf(r), t: 'Pet ' + (q.k || 'the ' + K[r][1]), a: () => stroke(r) } : null; if (riding) return null;
     if (!q) return waits() && D < NEAR ? { h: 'Something lies in the grass here', t: 'Take a closer look', a: find } : null; if (D > (q.s == 1 && q.n == 1 && fresh() ? 3 : reach())) return null;
-    if (!q.s && !lvOf(me)) return { h: 'It needs a safe place. It will stand next to your ' + Realms.HALL[me] + '.', t: 'Build a pet house', a: housePanel }; if (cur.hatch) return { h: 'Something is happening!' }; if (q.s < 2 && !fresh()) return { h: q.s ? 'The ' + K[me][1] + ' needs some rest. Come back tomorrow.' : 'The egg is fine for today. Come back tomorrow.' }; if (!q.s) return { h: 'Day ' + (q.n + 1) + ' of ' + DAYS + ', ' + taps + ' of 3 done', t: K[me][2], a: care };
+    if (!q.s && !lvOf(me)) return { h: 'It needs a safe place. It will stand next to your ' + Realms.HALL[me] + '.', t: 'Build a pet house', a: housePanel }; if (cur.hatch) return { h: 'Something is happening!' }; if (q.s < 2 && !fresh()) return { h: q.s ? 'The ' + K[me][1] + ' needs some rest. Come back tomorrow.' : 'The egg is fine for today. Come back in the morning, after the next night.' }; if (!q.s) return { h: 'Day ' + (q.n + 1) + ' of ' + DAYS + ', ' + taps + ' of 3 done', t: K[me][2], a: care };
     if (q.s == 1) return q.n == 0 ? { h: 'It looks hungry, and a bit scared', t: 'Feed it', a: feed } : q.n == 1 ? { h: shy?.look ? 'It is looking! Stand still' : 'It is eating. Walk slowly' } : fetch0 ? { h: 'Wait for the ball' } : { h: 'It wants to play', t: 'Throw the ball', a: throwBall }; return fetch0 ? { h: 'Wait for the ball' } : { h: hungry(q) ? call(q) + ' is hungry' : '', t: 'Ride ' + q.k, a: mount, t2: 'Look after it', a2: open0 };
   }
 

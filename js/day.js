@@ -7,6 +7,8 @@ const Day = (() => {
   const now = () => (clock ?? Net.now()) / 1000, hour = () => Math.floor(now() / HOUR);
   const over = n => my?.nt === n || Object.values(players).some(p => num(p?.nt) === n) || others().some(p => p.presence.nt === n);
   const isDark = () => now() % HOUR >= LIGHT && !over(hour());
+  /* The number of the game day: a new one starts every morning, also when everyone slept the night away */
+  const number = () => hour() + (now() % HOUR >= LIGHT && over(hour()) ? 1 : 0);
   /* Who still has to go to bed. Someone with the game in the background does not count. */
   const awake = () => others().filter(p => p.presence.idle !== true && p.presence.bed !== hour());
   const C = {}; const col = h => C[h] = C[h] || Kit.col(h);
@@ -38,7 +40,7 @@ const Day = (() => {
   /* What the button says while you lie in bed */
   const note = () => { if (!dark) return 'Having a rest'; const w = awake(); return w.length ? 'Waiting for ' + w.map(p => nameOf(p.presence.r)).slice(0, 4).join(', ') + ' to go to bed' : 'Good night'; };
   document.addEventListener('visibilitychange', () => { if (my) say({ idle: document.hidden || null }); });
-  return { frame, note, hour, get dark() { return dark; }, get k() { return k; }, /* for testing */ set k(v) { k = v; }, set clock(v) { clock = v; } };
+  return { frame, note, hour, number, get dark() { return dark; }, get k() { return k; }, /* for testing */ set k(v) { k = v; }, set clock(v) { clock = v; } };
 })();
 /* Sitting on a throne or lying in a bed. `rest` says where, and where you stood before. */
 let rest = null;

@@ -43,7 +43,7 @@ One wild animal per realm. A player tames only the pet of their own realm.
 - It lives in a small pet house that the player builds. Visitors can see it and pet it.
 - Favorite foods come from the player's own island, or from fishing and critters. Ideas are in `care.json`, waiting for Ethan.
 - Taming tasks, over several days: feed it, then get closer without scaring it, then play with it.
-- The egg takes a few real days to hatch. If nobody cares for it, it only takes longer.
+- The egg takes three game days of one hour each to hatch (Ethan, Dec 27 2026: "3 game days not real days"). If nobody cares for it, it only takes longer.
 - The trick: once the pet is a teen, player and pet practice it together as a short timing game. Tricks are just for fun.
 
 ## Critters
