@@ -1,0 +1,26 @@
+/* Films the five mini games that live in the real game itself (Hex Rush, Guard the Beacon, Puffbell Panic, Root Stomp, Whack-a-Truffle), like game_films.js, with a simple computer player.
+     node own_films.js <folder for the films> <port> <games, comma>|list
+   With list it writes games.json instead: the 90 mini games of the panel "Choose a mini game" with their names, kinds and texts. */
+const G = require('./game'), fs = require('fs'), path = require('path'), [, , out, port = 8895, which = 'list'] = process.argv; (async () => {
+  const s = await G.serve(G.GAME, +port), { b, c } = await G.open(640, 400), p = await c.newPage(); fs.mkdirSync(out, { recursive: true }); p.on('pageerror', e => console.log('ERR', e.message.slice(0, 200)));
+  /* A clock of our own: once `step` is called, the game only moves on when we say so */
+  await p.addInitScript(() => { const P = performance.now.bind(performance), D = Date.now.bind(Date), F = requestAnimationFrame.bind(window); let on = false, q = [], t = 0, d = 0; window.stepClock = ms => { if (!on) { t = P(); d = D(); on = true; } t += ms; d += ms; const L = q; q = []; for (const f of L) f(t); }; performance.now = () => on ? t : P(); Date.now = () => on ? d : D(); window.requestAnimationFrame = f => on ? q.push(f) : F(x => on ? q.push(f) : f(x)); });
+  await p.route('**/js/config.js', q => q.fulfill({ contentType: 'text/javascript', body: 'const CONFIG={databaseURL:""};' })); await p.goto(`http://localhost:${port}/`); await p.waitForFunction(() => typeof offline != 'undefined' && offline && !document.getElementById('load'), 0, { timeout: 60000 });
+  await p.evaluate(async () => { choose(4); $('nm').value = 'Nova'; await enter(); close(); my.q = 99; Day.clock = 600000; Day.k = 0; });
+  if (which == 'list') { const L = await p.evaluate(async () => { await BigGames.load(); const no = {}; for (const [k, V] of [['v', Versus], ['c', Clash]]) for (const g of V.games) no[k + ' ' + g.n] = String(g.no); return Games.list.map(g => ({ id: g.id, n: g.n, kind: Games.KINDS[g.kind], d: g.d, film: g.id[0] == 'v' && no['v ' + g.n] ? 'versus-' + no['v ' + g.n] : g.id[0] == 'c' && no['c ' + g.n] ? 'clash-' + no['c ' + g.n] : 'own-' + g.id })); }); fs.writeFileSync(path.join(out, 'games.json'), JSON.stringify(L)); console.log(L.length, 'games', L.filter(g => /^own/.test(g.film)).map(g => g.id).join(' ')); await b.close(); return s.close(); }
+  for (const id of which.split(',')) {
+    const u = await p.evaluate(async id => {
+      const wait = ms => new Promise(r => setTimeout(r, ms)), c = document.createElement('canvas'), q = c.getContext('2d'); c.width = 640; c.height = 9600; Games.list.find(g => g.id == id).open(); await wait(2500); const go = [...document.querySelectorAll('#panel button')].filter(b => /Play alone/.test(b.textContent)).pop(); if (!go) return 'no button: ' + $('panel').textContent.slice(0, 200); go.click();
+      /* the computer player: strikes, shoots, jumps and takes a few steps now and then; in Hex Rush it taps the gems */
+      const key = (k, on) => dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { key: k, bubbles: true })), hex = id == 'hexrush', real = R.render, N = { hexrush: 160, beacon: 260, snapbud: 95, tunneler: 150, puffbell: 110 }[id]; let k0 = ''; await wait(1500);
+      const tick = n => { if (hex) { if (match && n % 4 == 0) for (const c in match.on) if (!match.on[c].bad && performance.now() - match.start - match.on[c].t > 650) { hit(+c); break; } } else { const k = n % 16 < 5 ? (n % 32 < 16 ? 'a' : 'd') : ''; if (k != k0 && id != 'snapbud') { if (k0) key(k0, false); if (k0 = k) key(k, true); } if (id == 'beacon') (n % 20 == 0 ? a2 : n % 9 == 0 ? a1 : null)?.(); else if (n % 6 == 0 && a1) a1(); } stepClock(hex ? 60 : 100); };
+      R.render = () => { }; for (let n = 0; n < N; n++) { tick(n); if (n % 10 == 0) await wait(15); } R.render = real; for (let n = 0; n < 6; n++) { tick(N + n); await wait(30); }
+      for (let f = 0; f < 24; f++) {
+        tick(N + 6 + f); if (hex) await wait(50); else { R.render(scene, cam); q.drawImage(R.domElement, 0, f * 400, 640, 400); continue; }
+        const e = $('rsvg'), x = e.cloneNode(true), cs = [...e.querySelectorAll('*')], cx = [...x.querySelectorAll('*')]; cs.forEach((a, i) => { const g = getComputedStyle(a); for (const k of ['fill', 'stroke', 'stroke-width']) cx[i].style[k] = g[k]; }); x.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); x.setAttribute('width', 640); x.setAttribute('height', 400);
+        const i = new Image(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(x)); await i.decode(); const g = q.createLinearGradient(0, f * 400, 0, f * 400 + 400); g.addColorStop(0, '#0f6f86'); g.addColorStop(1, '#083e52'); q.fillStyle = g; q.fillRect(0, f * 400, 640, 400); q.drawImage(i, 0, f * 400, 640, 400);
+      }
+      return [c.toDataURL('image/jpeg', .88).split(',')[1], view, $('panel').hidden ? '' : 'panel open'];
+    }, id); if (typeof u == 'string') console.log(id, u); else { fs.writeFileSync(path.join(out, `own-${id}.jpg`), Buffer.from(u[0], 'base64')); console.log(id, u[1], u[2]); } break;
+  } await b.close(); s.close();
+})().catch(e => { console.error(e.message); process.exit(1); });

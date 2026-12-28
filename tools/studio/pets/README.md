@@ -182,13 +182,18 @@ Tab **Menus and shop** on the ideas page (`page/looks.js`, `page/looks.css`).
 - `page/shop-kit.js` is a copy of the game code it needs, wrapped as `Shop`. Do not edit it: `pack_shop.py` writes it, and `page/data/shop-*.json`.
 - `look_pictures/` takes the pictures: `icons.js` (icons and small pictures of every costume and ship, from the game's models), `islands.js` (the ten islands by day and night), `rooms.js` (every display) and `pack.py`, which makes `page/data/look-*`.
 
-## White menus: Showroom (27 December 2026, waiting for Ethan's yes, not in the game yet)
+## White menus: Showroom (approved by Ethan on 28 December 2026, not in the game yet)
 
 Ethan first: "everything in the game that has these white menus need to change. lets go through them". Then, after three looks: "The best is showroom for the white menus but they could be better. Improve them and make sure all dont require you to scroll to the bottom to exit out and make sure theyre all organized. They should be very easy to read and viewers should be able to see clearly what the info is related to. They should all be different and include 3d models where appropriate no AI slop. Make it visually pleasing". The other two looks are gone.
 
 The tab White menus shows all 37 menus, each with a layout of its own, on a computer and a phone, in all ten realms, next to how it was. Ethan marks each one as good or writes what should change.
 
+On 28 December Ethan said: "The white menus look good but make sure you can move through all the selections with the move keys. The pets should have an animation while viewing them and make the mini games pictures on the buttons a preview of the actual game not just a weapon. Add them all to the gamer". The first three are done here. Next is building all of it in the game.
+
 Rules for every menu:
+- W A S D and the arrows go through every choice, E (or Enter, Space) chooses, Esc closes. Moving onto a picture or a tab shows it at once. Moving past the last picture turns the page. A white ring shows where you are, only while somebody uses the keys. The keys stand in the header on a computer.
+- A pet is alive wherever it is the subject: it breathes, looks around, takes a few steps, hops when you tap it, and eats at its bowl. Choosing a color changes it at once.
+- A mini game shows a picture taken while that game was played in the Arena. The chosen one plays as a short film.
 - The × is always in the top right corner, and nothing ever scrolls. Long lists have pages or tabs.
 - One green button for what you came to do. Other choices are white. Red only takes something away.
 - A price is a small picture with a number and what you have. A lock says what opens it. Hearts show health.
@@ -198,10 +203,16 @@ Rules for every menu:
 Files:
 - `page/showroom.js` has the 37 layouts (`L`), `page/showroom.css` how they look, `page/turntable.js` turns the models on one canvas. `page/white-menus.js` is the tab around them.
 - `look_pictures/menus.js` opens every menu in the real game and saves its words, pictures and models. `look_pictures/menu_scenes.js` photographs the places. `pack_menus.py` and `pack_menu_models.mjs` put them in `page/data`.
+- `page/menu-keys.js` moves through a menu with the keys. It knows nothing about this page, so it can go into the game as it is; how to use it stands at the top. `look_pictures/menu_keys.js` checks that the keys reach every button of every menu.
+- `pack_menu_pets.py` puts the ten pets with their bones and colors in `page/data` and the game's own movements in `page/pet-kit.js`.
+- The previews: `look_pictures/game_films.js` films the 85 games of `versus/` and `clash/` on their test pages, `look_pictures/own_films.js` the five others in the game itself and writes the list. `pack_previews.py` picks the piece to show and makes `page/data/previews.*` and `films-*.json`, and `assets/previews` for the game. A new game needs a new film. The folders for `versus` and `clash` come from `tools/studio/versus_page.py` and `clash_page.py`; both forget `js/minigames/exact.js`, so copy that in and load it before the first game script.
 - `look_pictures/menu_shots.js` draws every menu and looks for mistakes. Run it for a computer and a phone after changing a layout. `python3 pack_menus.py --shots <folder>` turns its pictures (computer, china) into the overview.
 
 To build it in the game:
 - `panel()` in `js/ui.js` makes these menus from text. Give it a layout per menu instead of changing the text; the layouts in `showroom.js` read the same rows (`read`), so the prices and choices stay those of the game. Names and messages of other players must go in with `textContent`.
+- Keys: put `menu-keys.js` in `js/`, call `MenuKeys.on(box, { live, close })` each time a menu is drawn (with `keep: true` when it is the same menu again), `MenuKeys.off()` when it closes, and give it every key first while a menu is open, so the player does not walk or act behind it. `close` is what the × does. The search field, tabs, pages and choices need the same `data-` names as in `showroom.js`, or change `live` and `[data-page]`.
+- Pets: the game has them alive already. `Pet.make(realm, age, color)` and `Critters.pose(G, gait, t, go)` do what `alive` in `turntable.js` does here; take the timing of walking, eating and hopping from there.
+- Previews: `assets/previews/previews.webp` has the still of every game, ten in a row, in the order of `assets/previews/index.json` (the ids of `Games.list`). `assets/previews/<id>.webp` is the film of 2.4 seconds, about 115 KB. Load only the film of the chosen game, and none when somebody prefers less motion. A game that is not in `index.json` needs a fallback, such as its henchman.
 - The models are in the game already, so use those, not the files in `page/data`. For the place behind the menu use the game camera, a bit darker and blurred, not photos.
 - The card after catching a fish is a box of its own (`#fcard`). Controls shows Esc as the key that closes a menu or leaves a mini game, as Ethan asked.
 - The training menu here shows the first weapon skill and yard level 1; levels 2 and 3 are shown locked.
