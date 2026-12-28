@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Realm seeds</title>
+<meta name="claude:search" content="A 3D garden preview of the 50 plant seeds in the game Ten Realms, five for each realm. Pick a realm, watch each plant go from seed packet to sprout to fully grown, switch between day and night, garden and pots, and mark each seed to keep or change. Each realm has its own island and colors.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#23402c;--deep2:#1a3121;--acc:#ffd76a;--ink:#fff;--soft:rgba(255,255,255,.8)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;transition:background .4s}
+h1,h2,h3{font-family:"Bagel Fat One","Nunito Sans",sans-serif;font-weight:400;line-height:1.08;margin:0}
+button,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.12);padding:8px 14px;font-weight:700;cursor:pointer}
+button:hover{background:rgba(255,255,255,.2)}
+button[aria-pressed=true]{background:var(--acc);color:#1c1c1c}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:14px 16px 10px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;max-width:1240px;margin:auto}
+header h1{font-size:30px}header p{margin:0;color:var(--soft)}
+#realms{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 12px;max-width:1240px;margin:auto}
+#realms button{flex:none}
+#realms small{font-weight:600;opacity:.8;margin-left:6px;font-size:13px}
+</style>
+<header><h1>Realm seeds</h1><p id="count">Five seeds for each of the ten realms</p></header>
+<nav id="realms" aria-label="Realms"></nav>
+<style>
+#stage{position:relative;height:clamp(340px,58vh,680px);background:#9fd3e8;overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#tags button{position:absolute;left:0;top:0;min-height:32px;padding:3px 11px;border-radius:16px;background:rgba(16,18,24,.72);font-size:14px;white-space:nowrap}
+#tags button[aria-pressed=true]{background:var(--acc)}
+#zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+#zoom button,#back{background:rgba(16,18,24,.72)}#zoom button{width:44px;padding:0;font-size:22px}
+#back{position:absolute;left:12px;bottom:12px}
+#wait{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#15303a;font-weight:700;padding:20px}
+[hidden]{display:none!important}
+#bar{background:var(--deep2);transition:background .4s}
+#bar>div{max-width:1240px;margin:auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.set{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+<section id="stage" aria-label="3D garden. Drag to turn it."><canvas id="c"></canvas><div id="tags"></div><button id="back" hidden>Show all five</button><div id="zoom"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button></div><p id="wait">Planting the garden…</p></section>
+<div id="bar"><div>
+<div class="set" id="grow" role="group" aria-label="Growth stage"><button id="g0">Seed packet</button><button id="g1">Sprout</button><button id="g2">Half grown</button><button id="g3">Fully grown</button><button id="play">Watch it grow</button></div>
+<div class="set"><button id="night" aria-pressed="false">Night</button><button id="pots" aria-pressed="false">In pots, indoors</button><button id="move" aria-pressed="true">Moving</button></div>
+</div></div>
+<style>
+main{max-width:1240px;margin:auto;padding:26px 16px 48px}
+#head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:14px}
+#head h2{font-size:26px}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,176px),1fr));gap:12px}
+article{background:var(--deep2);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
+article .pic{padding:0;background:none;display:flex;justify-content:center;border-radius:14px;overflow:hidden}
+article canvas{width:auto;height:190px;display:block}
+article h3{font-size:20px}article p{margin:2px 0 0;color:var(--soft);font-size:15px}
+article .set{margin-top:auto}article .set button{flex:1}
+textarea{width:100%;min-height:76px;border:0;border-radius:12px;background:#fff;color:#1c1c1c;padding:10px;font-size:16px;resize:vertical}
+#note{color:var(--soft);margin:16px 0 0;max-width:70ch}
+</style>
+<main><div id="head"><h2 id="rname"></h2><button id="copy">Copy all choices</button></div><div id="cards"></div><p id="note" role="status">Mark each seed Keep or Change. For a change, write what you want instead.</p></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="kit.js"></script><script src="plants.js"></script><script src="page.js"></script>
+</body></html>
