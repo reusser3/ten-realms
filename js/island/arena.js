@@ -25,9 +25,9 @@ const Colosseum = (() => {
     const g = K.make(() => {
       // Under the tiles: a dark bed with a hole for the shaft, and a wall around it
       const r0 = rng(77); K.add(new T.RingGeometry(3.7, STAGE_R + .15, 72), '#10131f', 0, Y - 1.5, 0, o => o.rotation.x = -PI / 2); K.add(new T.CylinderGeometry(STAGE_R + .12, STAGE_R + .12, 1.55, 90, 1, true), stone2, 0, Y - .775, 0);
-      // Stands: three steps all around, open at the gate, full of people
+      // Stands: three steps all around, open at the gate
       const seg = 64; for (let k = 0; k < 3; k++) for (let i = 0; i < seg; i++) { const a = (i + .5) / seg * TAU; if (gate(a) < GAP) continue; const r = 8.05 + k * .95, w = TAU / seg * (r + .5) + .03; B(w, .55 + k * .62, 1, k % 2 ? stone2 : stone, Math.cos(a) * r, Y, Math.sin(a) * r, -a + PI / 2); if (!k && i % 2) B(.1, .3, .03, rune, Math.cos(a) * 7.54, Y + .13, Math.sin(a) * 7.54, -a + PI / 2); }
-      const looks = ['#e8b48c', '#c98a5a', '#8a5a3a', '#f0c8a4', '#5a3a28']; for (let k = 0; k < 3; k++) for (let i = 0; i < 84; i++) { const a = (i + .5 * (k % 2)) / 84 * TAU + r0() * .03; if (gate(a) < GAP + .05 || r0() < .14 || !k && [...Array(8)].some((_, j) => { const q = bowl(j); return Math.abs(Math.sin((a - Math.atan2(q[1], q[0])) / 2)) < .035; })) continue; const r = 8 + k * .95, y = Y + .55 + k * .62, x = Math.cos(a) * r, z = Math.sin(a) * r, c = REALMS[Math.floor(a / TAU * 10) % 10].c; K.add(new T.CylinderGeometry(.09, .14, .32, 6), r0() < .75 ? c : '#d8cfe0', x, y + .16, z); K.add(new T.SphereGeometry(.105, 7, 5), looks[r0() * 5 | 0], x, y + .42, z); }
+/* Who sits there: js/island/crowd.js */
       // Outer wall, leaning out, with a glowing slit in every other block
       for (let i = 0; i < 48; i++) { const a = (i + .5) / 48 * TAU; if (gate(a) < GAP) continue; const c = Math.cos(a), s = Math.sin(a), q = -a + PI / 2; B(1.5, 3.1, .5, i % 2 ? black : '#1f2540', c * 11, Y, s * 11, q); B(1.52, .16, .66, stone3, c * 11, Y + 2.95, s * 11, q); if (i % 2) B(.12, 1.2, .56, rune, c * 11, Y + .9, s * 11, q); else B(.5, 2.4, .3, stone, c * 11.35, Y - .1, s * 11.35, q); }
       // Ten great fangs with the banner of every realm
@@ -64,7 +64,7 @@ const Colosseum = (() => {
     // The stands and the gate stop you, and nobody can walk around the outside
     for (let i = 0; i < 60; i++) { const a = (i + .5) / 60 * TAU; if (gate(a) > GAP - .03) l.solid.push([Math.cos(a) * 8.3, Math.sin(a) * 8.3, .95]); }
     for (const s of [-1, 1]) for (let z = 8.6; z < 13; z += .7) l.solid.push([s * 2.55, z, .85]);
-    tiles3d(l); return g;
+    tiles3d(l); Crowd.build(); return g;
   }
   const bowl = i => { const a = PI / 2 + .45 + i * (TAU - .9) / 7; return [Math.cos(a) * 7.92, Math.sin(a) * 7.92]; };
   /* The head, in its own units, looking south over the stage */
@@ -133,7 +133,7 @@ const Colosseum = (() => {
     const open = now == 'temple' && riders.some(q => q.open), top = Math.max(-9, ...riders.map(q => q.y)); if (open != lid > 0 || open && lid < 1 || !open && lid > 0) { lid = Math.min(1, Math.max(0, lid + (open ? dt / 1.25 : -dt / 1.05))); if (open && !wasOpen) glow = 1; wasOpen = open; draw(); if (lid == 0 || lid == 1) shade(); }
     spout.visible = top > -5; if (spout.visible) { const h = Math.max(.3, Math.min(top, Y + 1.6) + 5.4); spout.scale.y = h; spout.position.y = -5.2 + h / 2; }
 
-    const by = my && pos.x < 500 && !far ? Math.hypot(pos.x, pos.z) : 1e3; beam.material.opacity = Math.max(.07, Math.min(1, (by - 16) / 34)); glow = Math.max(0, glow - dt * .6);
+    Crowd.frame(t, dt); const by = my && pos.x < 500 && !far ? Math.hypot(pos.x, pos.z) : 1e3; beam.material.opacity = Math.max(.07, Math.min(1, (by - 16) / 34)); glow = Math.max(0, glow - dt * .6);
     const k = .8 + .2 * Math.sin(t * 2.1) + glow; eyes.forEach(e => e.material.color.setRGB(k, .62 * k, .12 * k)); flames.forEach((f, i) => { f.scale.set(1 + glow * .4, .85 + .3 * Math.sin(t * 9 + i * 2) + glow, 1 + glow * .4); f.rotation.y = t * 2 + i; });
     if (run < 2.6) { run += dt; if (run >= 2.6) return settle(); for (const q of tilesOf) { const u = Math.min(1, Math.max(0, (run - q.d * .2 - q.r * .12) / .9)), e = u * u * (3 - 2 * u); q.u = e; q.h = q.h0 + (q.h1 - q.h0) * e; q.c.copy(e < .5 ? q.c0 : q.c1); } draw(); }
   }

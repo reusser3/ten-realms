@@ -7,8 +7,8 @@ merged = 'stage' in (root / 'js/island/arena.js').read_text() and (root / 'js/li
 def arena(f): return (root / f).read_bytes() if merged else subprocess.run(['git', 'show', f'{ARENA}:{f}'], cwd=root, check=True, capture_output=True).stdout
 def put(f, b): p = out / f; p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(b)
 realms = [r['id'] for r in json.loads(arena('assets/beans/index.json'))['realms']]
-for f in ['vendor/three.min.js', 'js/data.js', 'js/map.js', 'js/world.js', 'assets/models.json', 'assets/models.png', 'assets/beans/index.json'] + ['js/island/' + n + '.js' for n in ('kit', 'people', 'realms', 'setting', 'arena')]: put(f, arena(f))
-for b in ['assets/models', 'assets/beans/shared-s'] + ['assets/beans/' + r + '-starter-s' for r in realms]: put(b + '.bin.json', json.dumps({'b': base64.b64encode(arena(b + '.bin')).decode()}).encode())
+for f in ['vendor/three.min.js', 'js/data.js', 'js/map.js', 'js/world.js', 'assets/models.json', 'assets/models.png', 'assets/beans/index.json', 'assets/crowd/index.json'] + ['js/island/' + n + '.js' for n in ('kit', 'people', 'realms', 'setting', 'flags', 'crowd', 'arena')]: put(f, arena(f))
+for b in ['assets/models', 'assets/crowd/crowd', 'assets/beans/shared-s'] + ['assets/beans/' + r + '-starter-s' for r in realms]: put(b + '.bin.json', json.dumps({'b': base64.b64encode(arena(b + '.bin')).decode()}).encode())
 for d in ('js/henchmen', 'js/minigames/versus'):
     for p in sorted((root / d).glob('*.js')): put(f'{d}/{p.name}', p.read_bytes())
 for p in sorted((root / 'assets/henchmen').iterdir()): put(f'assets/henchmen/{p.name}' + ('.json' if p.suffix == '.bin' else ''), json.dumps({'b': base64.b64encode(p.read_bytes()).decode()}).encode() if p.suffix == '.bin' else p.read_bytes())
