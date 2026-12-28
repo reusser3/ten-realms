@@ -20,6 +20,7 @@
 - Also playable, alone or together: 50 games against the henchmen (`js/minigames/versus/`) and 35 weapon games (`js/minigames/clash/`). `js/minigames/big-games.js` runs them. They pay 6 to 31 credits for a win, a little for playing along and losing, and nothing for standing still. Together pays 10 more.
 - Together: everyone who has the card of the same game open can start at the same moment. Computer players take the empty places, and the place of somebody who leaves. Games for one player are a race on the same challenge, and the best one gets 8 credits more.
 - How together works (`js/minigames/rewind.js`): only buttons are sent. Every device works out the whole game by itself, and winds back a few steps when the buttons of others arrive. So the rules of these games must give exactly the same on every device: chance only from `G.r()`, `Exact.sin` and the like instead of `Math.sin`, no clocks, and `G.me` (the player at this device) only for what is shown. Run `node tools/studio/together_test.js` after changing a rule.
+- The stands are full of people from all ten realms (`js/island/crowd.js`, Ian's idea): everyday clothes and costumes, two shopkeepers, two critters and a young pet per realm, each realm under its own banner. They wave the flag of their realm, cheer for points and wins (`Crowd.cheer`, `Crowd.win`), and do the wave once a minute. A new mini game should call these too. Every realm has three flag ideas (`js/island/flags.js`); `PICK` holds the ones Ian chose.
 - Three rings around it: five gathering islands, ten home islands, five far gathering islands. Every island is walked in 3rd person; a home island takes about 25 seconds to cross when you run.
 - Timber, Quarry and Farm island are open from the start. Storms cover the others until you have enough building levels (`NEEDS` and `FAR_NEEDS` in `js/map.js`). A home island has 11 building spots along its roads (`PLOTS`, `ROADS`), plus the hill. They open with the level of the Realm House (`PLOT_NEEDS`), and a building cannot be a higher level than the hall.
 - The ten realms: Mushroom forest, Greek and Roman, Chinese temple, Jungle, Desert, Viking, Pirate cove, Volcano forge, Sky islands, Undersea. Each has its own buildings, plants, rooms, ship and costumes.
@@ -118,6 +119,7 @@
 | `js/view.js` | Camera, touch and keys, grass around your feet |
 | `js/tops.js` | What you can stand on, measured from the shapes themselves |
 | `js/player.js` | Walking, sailing, crates and targets |
+| `js/island/crowd.js`, `js/island/flags.js` | The people in the stands of the Arena, and the flags of the realms |
 | `js/lift.js` | The ride through the whirlpool up to the Arena, and the leap off it |
 | `js/path.js` | Finds the way on foot around hills and houses |
 | `js/critters.js` | Critters: shapes, where they live, how they fight (the table `K`) and what they give |
@@ -150,7 +152,7 @@
 | `js/minigames/clash/` | 35 weapon games (25 player vs player, 10 alone): the rules in `engine.js`, the games by kind, and drawing in `stage.js`. Test page: `python3 tools/studio/clash_page.py <folder>`. Let computer players try them with `node tools/studio/clash_test.js P02` |
 | `js/minigames/rewind.js`, `js/minigames/exact.js` | Playing the games of `versus/` and `clash/` together without waiting for each other, and sums that are the same on every device. Test: `node tools/studio/together_test.js` |
 | `js/minigames/big-games.js` | Puts the games of `versus/` and `clash/` in the real game: loading them at the Arena, the card before and after, buttons, pay and best stars |
-| `assets/`, `tools/` | Packed models and the scripts that pack them. `assets/beans` is made by `tools/studio/pack.py` `assets/ships` by `tools/studio/pack_ships.py` `assets/homes` by `tools/studio/pack_homes.py` (the six shops by `tools/studio/pack_gameshops.py`), `assets/critters` by `tools/studio/pets/pack_critters.py`, `assets/weapons` by `tools/studio/pack_weapons.py` and `assets/henchmen` by `tools/studio/henchmen/build.py`; never edit them by hand |
+| `assets/`, `tools/` | Packed models and the scripts that pack them. `assets/beans` is made by `tools/studio/pack.py` `assets/ships` by `tools/studio/pack_ships.py` `assets/homes` by `tools/studio/pack_homes.py` (the six shops by `tools/studio/pack_gameshops.py`), `assets/critters` by `tools/studio/pets/pack_critters.py`, `assets/crowd` by `tools/studio/pack_crowd.py` (after characters, critters or pets changed), `assets/weapons` by `tools/studio/pack_weapons.py` and `assets/henchmen` by `tools/studio/henchmen/build.py`; never edit them by hand |
 | `tools/studio/` | How the characters, ships, buildings, plants and rooms are sculpted, and the studio page where Ethan reviews designs |
 | `js/net.js` | The only file that talks to Firebase |
 | `js/main.js` | Start screen and joining |

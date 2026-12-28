@@ -1,0 +1,49 @@
+/* The page where the flags are chosen. It draws the real Arena with the real crowd, and changes Flags.PICK while you look. */
+/* What the arena code expects from the rest of the game */
+const pos = { x: 0, z: 3 }, players = {}, me = -1, my = { wins: 0 }, far = false, eye = { yaw: 0 }, toast = () => {}, flat = g => { g.traverse(o => o.castShadow = false); return g; }; let view = 'play';
+let shadeTex=null;function blob(w,h){shadeTex=shadeTex||Kit.canvas((x,n)=>{const g=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);g.addColorStop(0,'#000a');g.addColorStop(.6,'#0006');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,n,n)},64,64);const m=new T.Mesh(new T.PlaneGeometry(w,h).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:shadeTex,transparent:true,depthWrite:false}));m.renderOrder=2;scene.add(m);return m}
+{
+  const IDS = ['mushroom', 'greek', 'china', 'jungle', 'desert', 'viking', 'pirate', 'volcano', 'sky', 'sea'], KEY = 'ten-realms-flags', cv = $('c'), arena = LANDS.find(l => l.kind == 'arena');
+  let r = 0, whole = false, night = 0, turn = 0, tilt = 0, near = 1, db = null, first = true, hemi; const at = { a: null, d: 1, w: 0 }, busy = {}, later = {}, store = {};
+  try { Object.assign(store, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }, note = s => { $('note').textContent = s; }, banner = i => Math.PI / 2 + .5 + i * (TAU - 1) / 9, REST0 = 'Tap a flag to choose it. The first one is used until you do.';
+  const picture = (i, k, w) => { const c = document.createElement('canvas'); c.width = w; c.height = w * 2 / 3; Flags.draw(c.getContext('2d'), i, k, 0, 0, w); return c; };
+
+  /* ---------- Saving ---------- */
+  async function push(i) { const id = IDS[i]; keep(); if (!db) return; if (busy[id]) { later[id] = 1; return; } busy[id] = 1; try { const v = store[id]; await db.doc('choices/' + id).set({ realm: REALMS[i].n, idea: v.k == null ? 0 : v.k + 1, flag: v.k == null ? '' : Flags.names[i][v.k].n, note: v.note || '' }); note('Saved. Tell Claude in the chat when you are done.'); } catch (e) { note('Could not save online. Your choices stay on this device. Use Copy all choices to send them.'); } busy[id] = 0; if (later[id]) { later[id] = 0; push(i); } }
+  function use() { IDS.forEach((id, i) => { const k = store[id]?.k; Flags.PICK[i] = k > -1 && k < 3 ? k : 0; }); Flags.paint(); draw(); }
+  function choose(k) { store[IDS[r]] = { ...store[IDS[r]], k }; use(); Crowd.cheer(.8, r); push(r); }
+  let typing = 0; $('what').oninput = () => { const i = r; store[IDS[i]] = { ...store[IDS[i]], note: $('what').value }; keep(); clearTimeout(typing); typing = setTimeout(() => push(i), 700); };
+  $('copy').onclick = async () => { const L = IDS.map((id, i) => store[id] && (store[id].k != null || store[id].note) ? '- ' + REALMS[i].n + ': ' + (store[id].k == null ? 'no flag chosen' : Flags.names[i][store[id].k].n) + (store[id].note ? ' (' + store[id].note + ')' : '') : '').filter(Boolean); if (!L.length) return note('Nothing is chosen yet.'); try { await navigator.clipboard.writeText('Ten Realms flags\n' + L.join('\n')); note('Copied. Paste it in the chat.'); } catch (e) { note(L.join('  ')); } };
+
+  /* ---------- Buttons and flags ---------- */
+  function draw() {
+    $('realms').replaceChildren(...IDS.map((id, i) => { const b = document.createElement('button'), s = document.createElement('span'); s.textContent = REALMS[i].n + (store[id]?.k != null ? ' ✓' : ''); b.append(picture(i, Flags.PICK[i], 108), s); b.setAttribute('aria-pressed', i == r); b.onclick = () => go(i); return b; }));
+    $('name').textContent = REALMS[r].n; $('flags').replaceChildren(...Flags.names[r].map((q, k) => { const b = document.createElement('button'), h = document.createElement('h3'), p = document.createElement('p'); h.textContent = q.n; p.textContent = q.d; b.append(picture(r, k, 600), h, p); b.setAttribute('aria-pressed', store[IDS[r]]?.k === k); b.onclick = () => choose(k); return b; }));
+    if (document.activeElement != $('what')) $('what').value = store[IDS[r]]?.note || ''; const n = IDS.filter(id => store[id]?.k != null).length; $('count').textContent = n ? n + ' of 10 flags chosen' : 'Pick a flag for each realm. The crowd waves it right away.'; if (!$('note').textContent) note(REST0);
+  }
+  function go(i) { const x = $('realms').scrollLeft; r = i; whole = false; turn = tilt = 0; near = 1; $('whole').setAttribute('aria-pressed', false); draw(); $('realms').scrollLeft = x; $('realms').children[i].scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (location.hash != '#' + IDS[i]) history.replaceState(null, '', '#' + IDS[i]); }
+  $('cheer').onclick = () => Crowd.cheer(1, whole ? -1 : r); $('wave').onclick = () => { if (!whole) $('whole').click(); Crowd.wave(); }; $('whole').onclick = () => { whole = !whole; turn = tilt = 0; near = 1; $('whole').setAttribute('aria-pressed', whole); }; $('night').onclick = () => { night = 1 - night; $('night').setAttribute('aria-pressed', !!night); };
+  let grab = null; cv.onpointerdown = e => { grab = [e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch (q) {} }; cv.onpointermove = e => { if (!grab) return; turn -= (e.clientX - grab[0]) * .005; if (e.pointerType == 'mouse') tilt = Math.max(-.25, Math.min(.6, tilt + (e.clientY - grab[1]) * .004)); grab = [e.clientX, e.clientY]; if (!whole) turn = Math.max(-1.1, Math.min(1.1, turn)); }; cv.onpointerup = cv.onpointercancel = () => grab = null;
+  cv.onwheel = e => { e.preventDefault(); near = Math.max(.55, Math.min(1.7, near * Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * .002))); }; cv.onkeydown = e => { const k = { ArrowLeft: -.12, ArrowRight: .12 }[e.key]; if (k) { turn += k; e.preventDefault(); } };
+
+  /* ---------- The scene, with the light of the game ---------- */
+  const P0 = new THREE.Vector3(), L0 = new THREE.Vector3(), P1 = new THREE.Vector3(), L1 = new THREE.Vector3(); let set = false;
+  function build() {
+    const T = THREE; R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .95; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
+    scene = new T.Scene(); scene.fog = new T.Fog(Kit.col(DAY.back), 60, 150); cam = new T.PerspectiveCamera(46, 1, .05, 2600); sun = new T.DirectionalLight(Kit.col('#ffe2b8'), DAY.light); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.camera.near = 5; sun.shadow.bias = -.0006; sun.shadow.radius = 3; hemi = new T.HemisphereLight(Kit.col('#c4ad98'), Kit.col('#6b4a30'), .9); scene.add(sun, sun.target, hemi);
+    buildArena(arena); buildSea(); Setting.build(); const fit = () => { const s = $('stage'); R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.setSize(s.clientWidth, s.clientHeight, false); cam.aspect = s.clientWidth / s.clientHeight; cam.updateProjectionMatrix(); }; const ro = new ResizeObserver(fit); ro.observe($('stage')); fit();
+  }
+  let last1 = 0, seen = true; const vis = new IntersectionObserver(e => { seen = e[0].isIntersecting; }); vis.observe($('stage'));
+  function step(t, dt) {
+    const Y = ARENA_Y, tall = Math.max(1, 1.25 / cam.aspect), a = banner(r) + turn * .6; if (whole) { const d = 16 * near * Math.min(1.5, tall), b = Math.PI / 2 + turn; P1.set(Math.cos(b) * d * .75, Y + d * (.72 + tilt), Math.sin(b) * d * .75); L1.set(0, Y - .4, 0); } else { const b = banner(r), d = 4.6 * near * Math.min(1.45, tall); L1.set(Math.cos(b + turn * .25) * 9, Y + 1.35, Math.sin(b + turn * .25) * 9); P1.set(L1.x - Math.cos(a) * d, Y + 1.75 + tilt * 3, L1.z - Math.sin(a) * d); }
+    const k = set && !calm ? 1 - Math.exp(-dt * 4) : 1; set = true; P0.lerp(P1, k); L0.lerp(L1, k); cam.position.copy(P0); cam.lookAt(L0); cam.updateMatrixWorld();
+    sun.intensity += (DAY.light * (night ? .22 : 1) - sun.intensity) * Math.min(1, dt * 3); hemi.intensity += ((night ? .45 : .9) - hemi.intensity) * Math.min(1, dt * 3); Kit.night.value = night; Kit.time.value = calm ? 0 : t;
+    shadows(0, 0, 14); Colosseum.frame(t, dt, []); Setting.frame(0, t, false); R.render(scene, cam);
+  }
+  const frameLoop = ms => { requestAnimationFrame(frameLoop); const t = ms / 1000, dt = Math.min(.1, t - last1); last1 = t; if (seen) step(t, dt); };
+  window.__page = { step, go, choose, store };
+  addEventListener('hashchange', () => { const i = IDS.indexOf(location.hash.slice(1)); if (i >= 0 && i != r) go(i); }); { const i = IDS.indexOf(location.hash.slice(1)); if (i >= 0) r = i; } use();
+  (async () => { try { await Promise.all([Kit.load(), Folk.load()]); build(); if (!window.__still) requestAnimationFrame(frameLoop); const t0 = Date.now(); while (!Crowd.ready && Date.now() - t0 < 40000) await new Promise(q => setTimeout(q, 60)); $('wait').hidden = Crowd.ready; if (!Crowd.ready) $('wait').textContent = 'The crowd did not load. Reload the page to try once more.'; } catch (e) { console.error(e); $('wait').textContent = 'This device could not show the 3D view. You can still choose the flags below.'; } })();
+  (async () => { try { db = window.claude && claude.use ? await claude.use('db') : null; } catch (e) { db = null; } if (!db) return; db.collection('choices').onSnapshot(s => { if (s.metadata && s.metadata.fromCache) return; const got = {}; for (const q of s.docs) { const v = q.data(); if (IDS.includes(q.id)) got[q.id] = { k: v.idea >= 1 && v.idea <= 3 ? v.idea - 1 : null, note: String(v.note || '') }; } IDS.forEach((id, i) => { if (busy[id] || later[id] || document.activeElement == $('what') && i == r) return; if (got[id]) store[id] = got[id]; else if (first && store[id]) push(i); else delete store[id]; }); first = false; keep(); use(); }, () => {}); })();
+}

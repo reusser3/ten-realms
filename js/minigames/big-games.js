@@ -78,7 +78,7 @@ const BigGames = (() => {
   function frame(dt, t) {
     if (view != 'game') return stop(); if (T) { if (!together(dt)) return; } else if (M && Net.now() < M.at) acc = 0; const fast = !T && !foe && G.human.out && !G.over && ['all', 'one'].includes(game.kind) ? 3 : 1; if (!T && !(M && Net.now() < M.at)) acc += Math.min(dt, .1) * fast; while (acc >= STEP) { acc -= STEP; input(); G.step(STEP); tap = null; jumped = false; } if (fast > 1 && G.cueT <= 0) G.cue('You are out. Fast forward', false, .5);
     const b = G.banner, on = b && G.t - b.t < 1.9 && !G.over; $('bgban').hidden = !on; if (on) { $('bgban').firstChild.textContent = b.a; $('bgban').lastChild.textContent = b.b || ''; $('bgban').className = b.bad || b.a[0] == 'L' ? 'bad' : ''; } const c = !G.over && G.cueT > 0 && !on ? G.cueText : ''; $('mgcue').hidden = !c; if (c) { $('mgcue').textContent = c; $('mgcue').className = G.good ? 'safe' : ''; }
-    if ((hudT -= dt) < 0) { hudT = .1; hud(); if (!foe) buttons(); $('bgbar').firstChild.style.width = Math.max(0, Math.min(100, G.t / G.len * 100)) + '%'; }
+    if ((hudT -= dt) < 0) { hudT = .1; hud(); crowd(); if (!foe) buttons(); $('bgbar').firstChild.style.width = Math.max(0, Math.min(100, G.t / G.len * 100)) + '%'; }
     if (M?.race) race(); const back = T ? ease(dt) : null; X.draw(dt, t); if (back) back(); if (foe) talk(dt); shadows(0, 0, 14); Colosseum.frame(t, dt, []); Setting.frame(0, t, false); R.render(scene, cam); if (!G.over) wait = 0; else if ((wait += dt) > (foe ? 1.5 : 1.8) && (!T || T.steady > link.over || wait > 5)) finish();
   }
 
@@ -114,6 +114,10 @@ const BigGames = (() => {
     if (!foe) { if (game.kind == 'solo') { if (!game.low) L.push([p.score + ' points', 'me']); } else if (game.kind == 'duel' && !game.lasting) L.push(['You ' + p.score, 'me'], [(G.folk[1 - seat]?.n || 'Them') + ' ' + G.players[1 - seat].score, '']); else if (game.kind == 'all' && !game.lasting && game.no != 'P03') L.push(['You ' + p.score, 'me'], ['Best ' + Math.max(...G.players.filter(q => q !== p).map(q => q.score)), '']); }
     for (const t of game.hud ? game.hud(G) : []) L.push([t, '']); if (M?.race) for (const q of rivals(M).slice(0, innerWidth < 600 ? 2 : 5)) L.push([nameOf(q.r) + ': ' + q.t, '']); if (foe && G.streak > 2 && !G.over) L.push(['Streak ' + G.streak, 'me']); const k = JSON.stringify(L); if (k == hudKey) return; hudKey = k; const b = $('mgtop'); b.textContent = ''; for (const [t, c] of L) if (t) b.append(el('span', t, c));
   }
+  /* The people in the stands cheer for points and for who wins. Kept here and not in G, because G must be the same on every device. */
+  let heard = {}; function crowd() {
+    const n = G.players.reduce((a, p) => a + Math.max(0, num(p.score)), 0); if (heard.g !== G) heard = { g: G, n, over: G.over }; if (n > heard.n && !G.over && G.t > 0) Crowd.cheer(.3); heard.n = n; if (!G.over || heard.over) return; heard.over = true;
+    const k = game.kind, first = foe ? G.won ? me : -2 : k == 'solo' ? G.stars > 0 ? me : -2 : k == 'all' ? num(G.rank()[0]?.p.realm, -1) : G.tie ? -1 : G.won ? G.me.realm : num(G.players.find(p => p !== G.me && p.team !== G.me.team)?.realm, -1); if (first > -2) Crowd.win(first); }
   /* What the henchman says, in the bar at the top */
   function talk(dt) { sayT -= dt; const f = G.foes[0]; if (f && f.line && f.line.n != f.line0) { f.line0 = f.line.n; if (!game.quiet) { const s = f.h?.say(f.line.k); if (s) { $('mgsay').textContent = s; sayT = 2.2; } } } $('mgsay').hidden = !(sayT > 0); }
   function finish() {
