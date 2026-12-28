@@ -1,7 +1,7 @@
 /* The game's 3D models in the menus. Every element with data-m (the name of a model) gets that model, drawn on one canvas over the menu.
    It swings slowly, and dragging turns it around. The shapes are made by ../pack_menu_models.mjs. */
 const Turntable = (() => {
-  const T = THREE, SETS = {}, made = {}, SET = k => k[0] == 'b' ? 'houses' : /^[csp]-|^m-/.test(k) ? 'cast' : /^w-|^x-(rod|mask|helmet|chest)/.test(k) ? 'gear' : k[0] == 't' ? 'things' : 'food';
+  const T = THREE, SETS = {}, made = {}, SET = k => /^[bt]-/.test(k) ? 'land' : 'bag';
   let R = null, scene, cam, mat, hold, slots = [], box = null, W = 1, H = 1, k0 = 1, last = 0, drag = null, realm = 'china'; const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
   function start() {
     if (R) return true; try { R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch (e) { return false; }

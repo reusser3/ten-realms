@@ -4,7 +4,7 @@
 import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
 const [, , from, lib] = process.argv, HERE = path.dirname(fileURLToPath(import.meta.url)), { MeshoptSimplifier: S } = await import(pathToFileURL(path.resolve(lib, 'meshopt_simplifier.js'))); await S.ready;
 const KEYS = ['mushroom', 'greek', 'china', 'jungle', 'desert', 'viking', 'pirate', 'volcano', 'sky', 'sea'];
-const SET = k => /^b-(hall|yard|market|pet|work|garden|decor)-\d$|^b-mon$/.test(k) ? 'houses' : /^c-|^s-[01]$|^p-|^m-/.test(k) ? 'cast' : /^w-|^x-(rod|mask|helmet|chest)/.test(k) ? 'gear' : /^t-/.test(k) ? 'things' : /^f-(?!rare)|^x-/.test(k) ? 'food' : null;
+const SET = k => /^b-(hall|yard|market|pet|work|garden|decor)-\d$|^b-mon$|^t-/.test(k) ? 'land' : /^c-|^s-[01]$|^p-|^m-|^w-|^f-(?!rare)|^x-/.test(k) ? 'bag' : null; /* two files for each realm: an artifact holds 512 files at most */
 function pack(file, k) {
   const d = fs.readFileSync(file), b = d.buffer.slice(d.byteOffset, d.byteOffset + d.length), [V, n] = new Uint32Array(b, 0, 2), P = new Float32Array(b, 8, V * 3), N = new Int8Array(b, 8 + V * 12, V * 4), C = new Uint8Array(b, 8 + V * 16, V * 4); let I = new Uint32Array(b, 8 + V * 20, n);
   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { const x = P[I[i] * 3 + j]; lo[j] = Math.min(lo[j], x); hi[j] = Math.max(hi[j], x); } const size = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
