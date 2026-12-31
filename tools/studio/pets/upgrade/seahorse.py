@@ -15,7 +15,7 @@ def seahorse():
     for y,z,l in((-.06,-.02,.12),(-.12,.05,.10)):P0,n0=p.on(tuple(hc+A(0,y,z)),(1,-.2,-.1));p.spike([P0-n0*.01,P0+U(A(.9,-.1,-.5))*l*.5,P0+U(A(.8,.1,-.9))*l],[.026,.018,.001],'Gold','head',n=6)
     # crown of coral
     for pts,r in(([(0,.12,.0),(0,.25,.02),(0,.40,-.03)],.040),([(.045,.11,-.03),(.10,.22,-.03),(.13,.35,-.09)],.032),([(.095,.215,-.03),(.155,.27,.0),(.170,.34,.015)],.018),([(0,.10,-.10),(0,.21,-.15),(0,.33,-.24)],.034),([(.05,.07,-.11),(.09,.15,-.18),(.10,.25,-.27)],.026)):
-        m=pts[0][0]>0;C_=spline([hc+A(*q) for q in pts],3);p.spike(list(C_),list(np.linspace(r,r*.45,len(C_))),'Fin','head',n=7,mirror=m);p.orb(C_[-1],(r*.62,)*3,'Fin3','head',mirror=m,n=7)
+        m=pts[0][0]>0;C_=spline([hc+A(*q) for q in pts],3);p.spike(list(C_),list(np.linspace(r,r*.45,len(C_))),'Fin','head',n=7,mirror=m,org=hc+A(pts[0][0]*(1 if pts[0][0]<.09 else .5),.10,pts[0][2]),young=.45);C_=[hc+A(pts[0][0]*(1 if pts[0][0]<.09 else .5),.10,pts[0][2])+(C_[-1]-hc-A(pts[0][0]*(1 if pts[0][0]<.09 else .5),.10,pts[0][2]))*(1-.45*p.AGE)];p.orb(C_[-1],(r*.62*(1-.3*p.AGE),)*3,'Fin3','head',mirror=m,n=7)
     # ears of fin, and a mane down the neck and back
     eb=hc+A(.125,.02,-.06);B('ear','head',tuple(eb),True)
     for i,(y,l) in enumerate(((.55,.21),(.12,.24),(-.32,.20))):p.leaf(eb+A(0,.02*(1-i),0),U(A(.75,y,-.65)),(-.5,0,-.8),l,.042,'Fin','ear',tip='Fin3',th=.14,mid='Fin2')
@@ -42,7 +42,7 @@ def seahorse():
             d=b*np.cos(1.15)+A(np.sin(1.15),0,0);P0,n0=p.on(tuple(c),tuple(d));l=.05+.30*r;p.spike([P0-n0*.01,P0+n0*l*.5+t*l*.1,P0+n0*l*.9+t*l*.45],[l*.32,l*.20,.001],'Gold',bone(s),n=6)
         P0,n0=p.on(tuple(c),tuple(-b));f=U(t-n0*(t@n0));p.leaf(P0+n0*.001-f*(.02+.08*r),U(f+n0*.12),n0,.050+.32*r,.62*r+.006,'Belly',bone(s),tip='Line',cut=.80,mirror=False,cup=.9/r,th=.09,seg=4,base=.92);row+=1;s+=.75+4.4*r
     # breastplate with a glowing pearl
-    P0,n0=p.on((0,1.44,.05),(0,-.05,1));p.orb(P0+n0*.018,(.050,.050,.030),'Glow','chest',mirror=False,n=12);p.spike([P0+n0*.022+(A(np.cos(a),np.sin(a),0))*.062 for a in np.linspace(0,2*np.pi,15)],[.0155]*15,'Gold','chest',n=6,mirror=False,base=1.)
+    P0,n0=p.on((0,1.44,.05),(0,-.05,1));p.orb(P0+n0*.018,(.050,.050,.030),'Glow','chest',mirror=False,n=12);p.spike([P0+n0*.022+(A(np.cos(a),np.sin(a),0))*.062 for a in np.linspace(0,2*np.pi,15)],[.0155]*15,'Gold','chest',n=6,mirror=False,base=1.,keep=True)
     # big fins like wings, and one on the back
     o=A(.215,1.44,-.04);B('f','chest',tuple(o),True);B('f2','f',tuple(o+A(.20,.08,-.09)),True)
     for i in range(8):a=-.75+i*.27;d=U(A(np.cos(a)*.95,np.sin(a),-.42));l=.40+.12*np.sin((i+.5)/8*np.pi);p.leaf(o+A(0,.012*(i-3.5),0),d,(-.35,0,-1),l*.50,.050,'Fin','f',th=.12,base=.8);p.leaf(o+d*l*.32+A(0,.012*(i-3.5),0),d,(-.35,0,-1),l*.72,.056,'Fin2','f2',tip='Fin3',th=.11,base=.9)
@@ -50,4 +50,5 @@ def seahorse():
     B('d','body',(0,1.18,-.17))
     for i in range(6):a=-.75+i*.30;d=U(A(0,np.sin(a),-np.cos(a)));p.leaf((0,1.18+.03*(i-2.5),-.15),d,(1,0,0),.30+.07*np.sin((i+.5)/6*np.pi),.050,('Fin','Fin2')[i%2],'d',tip='Fin3',mirror=False,th=.13)
     p.seat=(-.06,0);p.smax=1.62;return p
-if __name__=='__main__':pet.LIGHT=.30;save(sys.argv[1],pack(seahorse(),COL,sys.argv[1],'seahorse',kind='seahorse',mouth=(0,1.84,.60)))
+Plume.BABY=dict(Plume.BABY,s=(.92,.78,.86),chest=(.98,.86,.98),body=(.98,.86,.98),neck=(1.06,.72,.98),f=(.72,.74,.74),d=(.8,.8,.8))
+if __name__=='__main__':pet.LIGHT=.30;pack(seahorse,COL,sys.argv[1],'seahorse',kind='seahorse',mouth=(0,1.84,.60))

@@ -3,7 +3,7 @@
    Moves: stand, walk, run, attack, trick, trick2. LONG holds the seconds of the last three. */
 const Rig = (() => {
   const T = THREE, S = Math.sin, C = Math.cos, PI = Math.PI, W2 = PI * 2, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, sm = u => { u = cl(u); return u * u * (3 - 2 * u); }, on = (t, a, b, c, d) => sm((t - a) / (b - a)) * (1 - sm((t - c) / (d - c)));
-  const LONG = { attack: 2.3, trick: 2.7, trick2: 4 }, GLOW = new Set(['Rune', 'Star', 'Lava', 'Fire', 'Glow', 'Bolt']), v = new T.Vector3(), w = new T.Vector3(), m4 = new T.Matrix4();
+  const LONG = { attack: 2.3, trick: 2.7, trick2: 4 }, GLOW = new Set(['Rune', 'Star', 'Lava', 'Fire', 'Core', 'Glow', 'Bolt', 'Ice2']), v = new T.Vector3(), w = new T.Vector3(), m4 = new T.Matrix4();
   function load(b, d) {
     const [at, n, t] = d.at, o1 = at + t * 6, o2 = o1 + n * 6, I = new Uint16Array(b, at, t * 3), P = new Int16Array(b, o1, n * 3), N = new Int8Array(b, o2, n * 3), Cc = new Uint8Array(b, o2 + n * 3, n), B = new Uint8Array(b, o2 + n * 4, n * 2), Wt = new Uint8Array(b, o2 + n * 6, n), Sh = new Uint8Array(b, o2 + n * 7, n);
     const p = new Float32Array(n * 3), c = new Float32Array(n * 3), si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4), pal = d.pal.map(h => new T.Color(h).convertSRGBToLinear()), gl = d.slots.map(s => GLOW.has(s));

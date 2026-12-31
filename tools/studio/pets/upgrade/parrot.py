@@ -21,11 +21,11 @@ def parrot():
     feathers(p,hc,h,paint);legs(p,X,('Main','Gold','Blue'),('Main2','Gold2','Blue2'))
     # a golden ring on the leg, and one in the skin of the neck
     for c,r,bn in((A(X*1.12,.150,-.050),.050,'b3'),):
-        Q=[c+A(np.cos(a)*r,.0,np.sin(a)*r) for a in np.linspace(0,2*np.pi,13)];p.spike(Q,[.0125]*13,'Ring',bn,n=6,base=1.)
+        Q=[c+A(np.cos(a)*r,.0,np.sin(a)*r) for a in np.linspace(0,2*np.pi,13)];p.spike(Q,[.0125]*13,'Ring',bn,n=6,base=1.,keep=True)
     # a very long tail
     for i,(a,l) in enumerate(((0,1.06),(.07,1.0),(.15,.90),(.25,.76),(.37,.60),(.52,.46))):
         o=A(.010+.016*i,.70-.006*i,-.33);d=U(A(np.sin(a),-.42,-np.cos(a)));c=('Main','Blue','Main','Blue','Gold','Green')[i];p.leaf(o,d,(0,1,0),l*.55,.046,c,'tail',mirror=i>0,th=.10,base=.75);p.leaf(o+d*l*.26,d,(0,1,0),l*.76,.050,c,'tip',tip=('Blue2','Blue2','Gold','Gold','Gold2','Blue')[i],bend=.05,mirror=i>0,th=.10,base=.8)
     for i in range(5):a=(i-2)*.32;p.leaf((np.sin(a)*.06,.775,-.31),U(A(np.sin(a),-.20,-1)),(0,1,0),.20,.046,'Blue' if i%2 else 'Gold','tail',mirror=False,seg=3)
     p.bigwing((.175,1.00,.03),1.14,1.10,'Blue',('Gold','Gold2'),('Main','Main2'),('Main','Main2'),('Blue2','Gold'),'Main',tip='Black');p.seat=(-.09,0);return p
 FEET=dict(b=.175);MOUTH=(0,1.31,.62)
-if __name__=='__main__':pet.LIGHT=.30;save(sys.argv[1],pack(parrot(),COL,sys.argv[1],'parrot',kind='parrot',feet=FEET,mouth=MOUTH))
+if __name__=='__main__':pet.LIGHT=.30;pack(parrot,COL,sys.argv[1],'parrot',kind='parrot',feet=FEET,mouth=MOUTH)

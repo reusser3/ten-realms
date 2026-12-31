@@ -38,4 +38,5 @@ def scorpion():
     for i,(x,y,z,s) in enumerate(((.15,.05,-.06,1),(.165,.03,.06,1.15),(.150,.02,.18,.9))):q=h+A(x*.86,y,z);p.spike([q,q+A(.045,.02,0)*s,q+A(.085,.055,-.02)*s],[.032*s,.021*s,.001],'Gold','c2',n=6)
     for j,(t,l) in enumerate(((-.5,.27),(.25,.30),(1.0,.26))):n0=U(A(np.sin(t)*1.1,np.cos(t),0));q=h+n0*A(.165,.125,.2)-A(0,0,.15);p.leaf(q,U(A(0,0,1)+n0*.16),n0,l,.088,('Plate2','Plate','Plate2')[j],'c2',tip='Gold',cut=.86,cup=5,th=.14,base=.88)
     p.seat=(-.12,0);p.smax=.9;return p
-if __name__=='__main__':pet.LIGHT=.30;save(sys.argv[1],pack(scorpion(),COL,sys.argv[1],'scorpion',kind='scorpion',mouth=(0,1.60,-.01)))
+Plume.BABY=dict(Plume.BABY,body=(.96,.98,.88),head=(1.06,1.10,1.0),m=(1.05,1.05,1.),l=(.86,.92,.86),k=(.80,.86,.80),s=(.86,.68,.72),c=(.86,.92,.80),lid=(1.06,1.1,1.))
+if __name__=='__main__':pet.LIGHT=.30;pack(scorpion,COL,sys.argv[1],'scorpion',kind='scorpion',mouth=(0,1.60,-.01))

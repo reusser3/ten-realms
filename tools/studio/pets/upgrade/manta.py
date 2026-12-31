@@ -1,6 +1,6 @@
 """The wind manta of the sky islands, heroic: it carries a storm"""
 from plume import *
-COL=dict(Main='#2f6fbe',Dark='#1d4688',Light='#69aee8',Belly='#eaf6ff',Tip='#17366e',Swirl='#c9efff',Bolt='#ffe45a',Cloud='#f4faff',Cloud2='#cfe4f7',Iris='#ffd23a',Lid='#275f a6'.replace(' ',''),Mouth='#23406e',Gold='#ffd23a')
+COL=dict(Main='#2f6fbe',Dark='#1d4688',Light='#69aee8',Belly='#eaf6ff',Tip='#17366e',Swirl='#c9efff',Bolt='#ffe45a',Cloud='#f4faff',Cloud2='#cfe4f7',Iris='#ffd23a',Lid='#275fa6',Mouth='#23406e',Gold='#ffd23a')
 def manta():
     p=Plume(0);B=p.bone;Y=.85;W=1.42;B('body','root',(0,Y,-.05));B('head','body',(0,Y,.40));p.soft=.05
     p.e((0,Y,.04),(.33,.170,.55),'Main','body',k=.10);p.e((0,Y+.045,-.05),(.20,.170,.42),'Main','body',k=.10);p.e((0,Y-.005,.38),(.300,.150,.22),'Main','head',k=.08)
@@ -29,4 +29,5 @@ def manta():
     for a in(-.95,-.45,.45,.95):p.leaf(e-A(0,0,-.05),U(A(np.sin(a),.10,-np.cos(a))),(0,1,0),.26 if abs(a)<.5 else .20,.050,'Light','t4',tip='Tip',mirror=False,th=.14)
     Z=[(0,0),(.055,-.10),(.020,-.10),(.075,-.24),(-.045,-.075),(-.010,-.075),(-.045,.02)];V=[e+A(x*1.3,.012,z*1.3-.10) for x,z in Z]+[e+A(x*1.3,-.012,z*1.3-.10) for x,z in Z];F=[(0,1,2),(0,2,5),(0,5,6),(5,2,3),(5,3,4)];F=[f if np.cross(V[f[1]]-V[f[0]],V[f[2]]-V[f[0]])[1]>0 else f[::-1] for f in F];F+=[(a+7,c_+7,b+7) for a,b,c_ in F];p.mesh(V,F,['Bolt']*len(F),'t4',np.ones(14),mirror=False)
     p.seat=(-.04,0);return p
-if __name__=='__main__':pet.LIGHT=.30;save(sys.argv[1],pack(manta(),COL,sys.argv[1],'manta',h=.0175,kind='manta',mouth=(0,.83,.95)))
+Plume.BABY=dict(Plume.BABY,body=(1.02,1.08,.90),head=(1.16,1.22,1.08),lid=(1.16,1.22,1.08),w=(.74,1.,.84),c=(1.,1.1,.72),t=(1.,1.,.62))
+if __name__=='__main__':pet.LIGHT=.30;pack(manta,COL,sys.argv[1],'manta',h=.0175,kind='manta',mouth=(0,.83,.95))

@@ -127,7 +127,7 @@ if __name__=='__main__':
     import time;out=sys.argv[1];os.makedirs(out,exist_ok=True);R={}
     if os.path.exists(out+'/griffin.json'):R=json.load(open(out+'/griffin.json'))
     pet.LIGHT=.30
-    if sys.argv[2:]==['heroic']:save(out,pack(griffin('hero'),COL['hero'],out,'griffin'));sys.exit()   # the style that was picked
+    if sys.argv[2:]==['heroic']:pack(lambda:griffin('hero'),COL['hero'],out,'griffin',feet=dict(f=.095,b=.12));sys.exit()   # the style that was picked
     for s in sys.argv[2:] or list(STYLE):
         t=time.time();p=griffin(s);raw,d=p.finish(COL[s],h=.0165);open(f'{out}/griffin-{s}.bin','wb').write(raw);d['id']=s;R[s]=d;print(s,d['at'],len(raw)//1024,'KB',d['size'],'seat',d['seat'],len(d['bones']),'bones',round(time.time()-t),'s')
     json.dump(R,open(out+'/griffin.json','w'),separators=(',',':'))

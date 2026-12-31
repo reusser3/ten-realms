@@ -27,4 +27,4 @@ def toucan():
     p.bigwing((.175,1.00,.03),1.10,1.06,'Wing',('Main2','Main'),('Red','Beak'),('Main','Main2'),('Wing2','Wing'),'Main',tip='Main')
     p.seat=(-.09,0);return p
 FEET=dict(b=.175);MOUTH=(0,1.37,.94)
-if __name__=='__main__':pet.LIGHT=.30;save(sys.argv[1],pack(toucan(),COL,sys.argv[1],'toucan',kind='toucan',feet=FEET,mouth=MOUTH))
+if __name__=='__main__':pet.LIGHT=.30;pack(toucan,COL,sys.argv[1],'toucan',kind='toucan',feet=FEET,mouth=MOUTH)

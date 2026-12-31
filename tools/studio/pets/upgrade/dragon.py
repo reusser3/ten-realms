@@ -25,9 +25,9 @@ def dragon():
     for x,z,l in((.040,.315,.034),(.052,.265,.048),(.056,.215,.030)):p.spike([hc+A(x,-.075,z),hc+A(x*1.05,-.075+l*.6,z),hc+A(x*1.05,-.075+l,z-.004)],[.011,.008,.001],'Tooth','jaw',n=5)
     p.eyelid(hc,(.74,.40,.62),.036,.040,brow='Gold',h=1.15,fierce=1.4)
     # antlers with three points, ears, whiskers
-    for pts,rs in(([(.075,.105,-.02),(.115,.20,-.10),(.155,.31,-.19),(.150,.43,-.25)],[.030,.026,.019,.002]),([(.120,.215,-.11),(.165,.265,-.075),(.180,.340,-.055)],[.019,.014,.002]),([(.150,.300,-.180),(.205,.345,-.200),(.235,.420,-.215)],[.016,.012,.002])):C_=spline([hc+A(*q) for q in pts],3);p.spike(list(C_),list(np.interp(np.linspace(0,1,len(C_)),np.linspace(0,1,len(rs)),rs)),'Gold','head',n=7,tip='Horn2',base=.8)
+    for pts,rs in(([(.075,.105,-.02),(.115,.20,-.10),(.155,.31,-.19),(.150,.43,-.25)],[.030,.026,.019,.002]),([(.120,.215,-.11),(.165,.265,-.075),(.180,.340,-.055)],[.019,.014,.002]),([(.150,.300,-.180),(.205,.345,-.200),(.235,.420,-.215)],[.016,.012,.002])):C_=spline([hc+A(*q) for q in pts],3);p.spike(list(C_),list(np.interp(np.linspace(0,1,len(C_)),np.linspace(0,1,len(rs)),rs)),'Gold','head',n=7,tip='Horn2',base=.8,org=hc+A(.075,.105,-.02),young=.62)
     eb=hc+A(.135,.045,-.075);B('ear','head',tuple(eb),True);p.leaf(eb,(1,.30,-.75),(-.2,1,.5),.185,.046,'Main','ear',tip='Mane2',th=.3,point=1);p.leaf(eb+A(.004,.010,.012),(1,.30,-.75),(-.2,1,.5),.130,.026,'Inner','ear',th=.25,point=1)
-    w=[hc+A(.080,-.012,.335),hc+A(.165,-.050,.40),hc+A(.250,-.030,.38),hc+A(.325,.050,.29),hc+A(.390,.055,.17),hc+A(.440,.000,.05),hc+A(.480,-.01,-.06)];B('wh','head',tuple(w[0]),True);B('wh2','wh',tuple(w[2]),True);B('wh3','wh2',tuple(w[4]),True);C_=spline(w,4);R_=np.linspace(.0150,.002,25)**1.0;[p.spike(list(C_[a:b]),list(R_[a:b]),'Gold' if nm!='wh3' else 'Horn2',nm,n=6) for a,b,nm in((0,9,'wh'),(8,17,'wh2'),(16,25,'wh3'))]
+    w=[hc+A(.080,-.012,.335),hc+A(.165,-.050,.40),hc+A(.250,-.030,.38),hc+A(.325,.050,.29),hc+A(.390,.055,.17),hc+A(.440,.000,.05),hc+A(.480,-.01,-.06)];B('wh','head',tuple(w[0]),True);B('wh2','wh',tuple(w[2]),True);B('wh3','wh2',tuple(w[4]),True);C_=spline(w,4);R_=np.linspace(.0150,.002,25)**1.0;[p.spike(list(C_[a:b]),list(R_[a:b]),'Gold' if nm!='wh3' else 'Horn2',nm,n=6,keep=True) for a,b,nm in((0,9,'wh'),(8,17,'wh2'),(16,25,'wh3'))]
     # beard and mane: flames
     for i,(x,z,l) in enumerate(((0,.24,.15),(.030,.19,.16),(0,.14,.17),(.045,.11,.14))):p.leaf(hc+A(x,-.135,z),(x*2,-1,-.55),(0,-.3,1),l,.030,('Mane','Mane2')[i%2],'jaw',tip='Mane2',point=1,bend=-.25,mirror=x>0,seg=3)
     for i,(d,l) in enumerate((((0,1,-.35),.21),((.35,1,-.45),.20),((0,.8,-.9),.25),((.55,.7,-.7),.23),((.85,.35,-.62),.22),((0,.35,-1),.24),((.55,.2,-1),.23),((.95,0,-.55),.21),((.95,-.40,-.40),.18),((.75,-.75,-.40),.16),((.5,-.1,-1),.20))):p.coat(tuple(hc-A(0,0,.02)),d,l*1.12,.052,('Mane','Mane2','Mane')[i%3],'head',flow=(d[0]*.6,.25*d[1],-1),lift=.42,tip='Mane2' if i%3!=1 else 'Horn2',point=1,bend=.16,mirror=d[0]>0)
@@ -72,4 +72,4 @@ def dragon():
         for i in range(3):c=el+(wr-el)*(i+.8)/3.4;p.stud(tuple(c),(.12,.2,1),(.036,.020,.007),'Belly2',nm+'2',.3)
     p.seat=(-.02,0);return p
 FEET=dict(f=.105,b=.105);MOUTH=(0,1.36,1.16)
-if __name__=='__main__':pet.LIGHT=.30;save(sys.argv[1],pack(dragon(),COL,sys.argv[1],'dragon',kind='dragon',feet=FEET,mouth=MOUTH))
+if __name__=='__main__':pet.LIGHT=.30;pack(dragon,COL,sys.argv[1],'dragon',kind='dragon',feet=FEET,mouth=MOUTH)
