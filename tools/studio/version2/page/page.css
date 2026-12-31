@@ -49,6 +49,9 @@ label.say textarea{display:block;width:100%;margin-top:5px;min-height:64px;borde
 #copy{min-height:44px;border:0;border-radius:var(--r);background:var(--red);color:#fff;font-weight:800;padding:0 16px}
 #said{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#fff;color:var(--ink);border-radius:var(--r);font-weight:800;z-index:6}
 #said:not(:empty){padding:9px 16px;border:2px solid var(--ink)}
+.who h3{margin:0 0 6px}.who .row{margin:0 0 14px}.who .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.who .all{min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:var(--r);background:var(--card);font-weight:800}
+.who .see:disabled{opacity:.55;cursor:default}
 /* the menu samples */
 .menu{position:absolute;inset:0;pointer-events:none;color:#fff}
 .menu>*{pointer-events:auto}

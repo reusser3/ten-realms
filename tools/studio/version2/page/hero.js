@@ -4,8 +4,8 @@
 const Hero = (() => {
   const T = THREE, S = Math.sin, C = Math.cos, PI = Math.PI, time = { value: 0 }, night = { value: 0 }, wind = { value: 1 }, col = h => new T.Color(h).convertSRGBToLinear();
   const rng = s => () => (s = s * 16807 % 2147483647) / 2147483647, V = (x, y, z) => new T.Vector3(x, y, z);
-  /* What a part is made of, by its name: 1 wood, 2 stone blocks, 3 metal, 4 cloth, 5 rock, 6 soft skin, 7 plaster */
-  const KIND = [[/^(Gold|Brass|Iron2?|Bronze|Rail)$/, 3], [/^(Wood|Trim|Plank|Hull|Deck|Mast|Twig|Bark|Mast|Birch|Stump|Cut|Trunk)/, 1], [/^(Stone2?|Marble2?|Brick2?)$/, 2], [/^(Rock2?|Coal|Sand|Clay2?|Crys)$/, 5], [/^(Cloth2?|Sail2?|Flag|Rug\d?|Emblem|Rope|Canvas)$/, 4], [/^(Wall2?|Bone|White)$/, 7]];
+  /* What a part is made of, by its name: 1 wood, 2 stone blocks, 3 metal, 4 cloth, 5 rock, 6 soft skin, 7 plaster, 8 the smooth skin of a mushroom cap */
+  const KIND = [[/^Cap(\d|[A-Z]\d?)?$/, 8], [/^(Gold|Brass|Iron2?|Bronze|Rail)$/, 3], [/^(Wood|Trim|Plank|Hull|Deck|Mast|Twig|Bark|Mast|Birch|Stump|Cut|Trunk)/, 1], [/^(Stone2?|Marble2?|Brick2?)$/, 2], [/^(Rock2?|Coal|Sand|Clay2?|Crys)$/, 5], [/^(Cloth2?|Sail2?|Flag|Rug\d?|Emblem|Rope|Canvas)$/, 4], [/^(Wall2?|Bone|White)$/, 7]];
   const kind = n => (KIND.find(k => k[0].test(n)) || [0, 6])[1];
   const SHINE = { Glow: 1, Lamp: 1, Fire: 1, Core: 1, Lava: 1, Bolt: .6, Jelly: .5, Crys: .4, Teal: .9, Violet: .9 }, BRIGHT = { Glow: 1.5, Lamp: 1.3, Lava: 1.35, Core: 1.4, Fire: 1.3, Bolt: 1.2, Teal: 1.15, Violet: 1.15 };
   const NOISE = `float hh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -18,6 +18,7 @@ float carve(vec3 p,vec3 n,float k,out float tint){tint=1.;vec3 a=abs(n);vec2 u=a
  if(k<3.5&&k>2.5){float g=nn(p*42.);tint=.94+.1*g;return g*.35;}
  if(k<4.5&&k>3.5){tint=.93+.09*nn(p*9.);return .05*(sin(u.x*150.)*sin(u.y*150.))+.5*nn(p*5.);}
  if(k<5.5&&k>4.5){float g=nn(p*vec3(7.,13.,7.)),q=nn(p*27.);g=floor(g*5.)/5.*.6+g*.4;tint=.78+.34*g+.08*q;return g*1.6+q*.5;}
+ if(k>7.5){/* smooth and a little shiny, lighter on the crown, darker at the rim, a few soft dimples */float g=nn(p*2.6),q=nn(p*9.);tint=(.80+.26*smoothstep(-.15,.95,n.y))*(.93+.12*g+.03*q);return g*.5+q*.14;}
  if(k>6.5){float g=nn(p*8.);tint=.94+.1*g;return smoothstep(.45,.6,g)*.35+.15*nn(p*50.);}
  float g=nn(p*6.);tint=.92+.14*g;return g*.25;}
 `;
@@ -28,7 +29,7 @@ float carve(vec3 p,vec3 n,float k,out float tint){tint=1.;vec3 a=abs(n);vec2 u=a
       s.vertexShader = 'attribute float aG,aK,aS;varying float vG,vK,vS;varying vec3 vP,vO;uniform float uT,uW;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n vG=aG;vK=aK;vS=aS;vP=position;vO=normal;${o.vert || ''}`);
       s.fragmentShader = 'uniform float uN,uC,uT;varying float vG,vK,vS;varying vec3 vP,vO;\n' + NOISE + s.fragmentShader
         .replace('#include <color_fragment>', `#include <color_fragment>\n float tint,K=floor(vK+.5);float H=carve(vP,normalize(vO),K,tint);diffuseColor.rgb*=mix(1.,tint,uC);diffuseColor.rgb*=mix(vec3(.50,.42,.50),vec3(1.),vS);${o.frag || ''}`)
-        .replace('#include <roughnessmap_fragment>', `float roughnessFactor=K==3.?.34:roughness;`).replace('#include <metalnessmap_fragment>', `float metalnessFactor=K==3.?.55:0.;`)
+        .replace('#include <roughnessmap_fragment>', `float roughnessFactor=K==3.?.34:K==8.?.42:roughness;`).replace('#include <metalnessmap_fragment>', `float metalnessFactor=K==3.?.55:0.;`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n {vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float fade=1.-smoothstep(.004,.02,length(fwidth(vP)));vec2 dH=vec2(dFdx(H),dFdy(H))*.0052*uC*fade;vec3 qa=cross(dy,normal),qb=cross(normal,dx);float det=dot(dx,qa);vec3 g=sign(det)*(dH.x*qa+dH.y*qb);normal=normalize(abs(det)*normal-g);}`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*vG*(.35+1.15*uN);`)
         .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `{float rim=pow(1.-max(0.,dot(normal,normalize(vViewPosition))),3.2);outgoingLight+=diffuseColor.rgb*rim*vec3(.55,.62,.75)*(1.-.75*uN)*${(o.rim ?? .8).toFixed(2)};}\ngl_FragColor = vec4( outgoingLight, diffuseColor.a );`); };
@@ -88,7 +89,7 @@ float carve(vec3 p,vec3 n,float k,out float tint){tint=1.;vec3 a=abs(n);vec2 u=a
   /* ---------- Which parts get what. d: distance between two, l: length, w: width, lift: how far it stands off, fill: colors next to its own ---------- */
   const COAT = [
     [/^(Roof2?|Shingle2?|Dome|Red2?Roof)$/, { bit: 'tile', d: .088, l: .125, w: .094, lift: .12, rows: 1 }],
-    [/^(Cap\d?|Pink)$/, { bit: 'round', d: .066, l: .125, w: .13, lift: .30, tip: 1 }],
+    [/^Pink$/, { bit: 'round', d: .066, l: .125, w: .13, lift: .30, tip: 1 }],
     [/^(Moss)$/, { bit: 'grass', d: .06, l: .07, w: .11, up: 1 }],
     [/^(Pine2?|Fern2?|Heath)$/, { bit: 'needle', d: .038, l: .16, w: .16, lift: .42 }],
     [/^(Leaf\w*|Tree2?|Olive|BLeaf|Ember2?|Pink2|LeafP2?|Dry2?|Weed2?|Cactus2?)$/, { bit: 'leaf', d: .050, l: .135, w: .135, lift: .42 }],
@@ -120,10 +121,17 @@ float carve(vec3 p,vec3 n,float k,out float tint){tint=1.;vec3 a=abs(n);vec2 u=a
     }
     return G;
   }
+  /* Mushroom caps are made of flat pieces: turn them into one round surface, but keep the edge at the rim */
+  function round(P, N, I, K, slots) {
+    const cap = slots.map(s => kind(s) == 8); if (!cap.includes(true)) return; const at = new Map(), k = i => K[i] + '|' + Math.round(P[i * 3] * 500) + '|' + Math.round(P[i * 3 + 1] * 500) + '|' + Math.round(P[i * 3 + 2] * 500), a = V(), b = V(), c = V();
+    for (let t = 0; t < I.length; t += 3) { if (!cap[K[I[t]]]) continue; const [i, j, h] = [I[t], I[t + 1], I[t + 2]]; a.fromArray(P, i * 3); b.fromArray(P, j * 3).sub(a); c.fromArray(P, h * 3).sub(a); const f = b.clone().cross(c); for (const q of [i, j, h]) { const e = k(q); at.has(e) ? at.get(e).push(f) : at.set(e, [f]); } }
+    for (let i = 0; i < K.length; i++) { const L = cap[K[i]] && at.get(k(i)); if (!L) continue; a.fromArray(N, i * 3); b.set(0, 0, 0); for (const f of L) if (f.dot(a) > .35 * f.length()) b.add(f); if (b.lengthSq() > 1e-12) b.normalize().toArray(N, i * 3); }
+  }
   /* The whole look on one shape. o.level: 1 only light and shade, 2 carving and coats. o.warp(p) bends it first */
   function dress(geo, slots, colors, o = {}) {
     const p0 = geo.attributes.position.array, P = Float32Array.from(p0), nA = geo.attributes.normal, n = P.length / 3, K = geo.userData.k, I = geo.index.array; let N = new Float32Array(n * 3); for (let i = 0; i < n; i++) { N[i * 3] = nA.getX(i); N[i * 3 + 1] = nA.getY(i); N[i * 3 + 2] = nA.getZ(i); }
     if (o.warp) { const v = V(), a = V(), b = V(), c = V(), e = .004; for (let i = 0; i < n; i++) { const q = i * 3, x = p0[q], y = p0[q + 1], z = p0[q + 2]; o.warp(v.set(x, y, z)); P[q] = v.x; P[q + 1] = v.y; P[q + 2] = v.z; const m = V(N[q], N[q + 1], N[q + 2]), s = Math.abs(m.x) < .8 ? V(1, 0, 0).cross(m).normalize() : V(0, 1, 0).cross(m).normalize(), t = m.clone().cross(s); o.warp(a.set(x + s.x * e, y + s.y * e, z + s.z * e)); o.warp(b.set(x + t.x * e, y + t.y * e, z + t.z * e)); c.crossVectors(a.sub(v), b.sub(v)).normalize(); if (c.dot(m) < 0) c.negate(); N[q] = c.x; N[q + 1] = c.y; N[q + 2] = c.z; } }
+    round(P, N, I, K, slots);
     const boost = o.vivid ?? 1.12, pal = slots.map(s => { const c = col(colors[s] || '#888888'); if (!SHINE[s]) { c.getHSL(HSL); c.setHSL(HSL.h, Math.min(1, HSL.s * boost), HSL.l * (o.deep ?? .94)); } else c.multiplyScalar(BRIGHT[s] || 1); return c; }), Cc = new Float32Array(n * 3), aG = new Uint8Array(n), aK = new Float32Array(n), ao = o.noShade ? null : shade(P, N, I);
     for (let i = 0; i < n; i++) { const c = pal[K[i]]; Cc[i * 3] = c.r; Cc[i * 3 + 1] = c.g; Cc[i * 3 + 2] = c.b; aG[i] = 255 * (SHINE[slots[K[i]]] || 0); aK[i] = kind(slots[K[i]]); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); g.setAttribute('color', new T.BufferAttribute(Cc, 3)); g.setAttribute('aG', new T.BufferAttribute(aG, 1, true)); g.setAttribute('aK', new T.BufferAttribute(aK, 1)); g.setAttribute('aS', new T.BufferAttribute(ao ? ao.out : new Uint8Array(n).fill(255), 1, true)); g.setIndex(geo.index);

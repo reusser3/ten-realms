@@ -16,7 +16,8 @@ for r,k in enumerate(K):
     for n in ('hall','work','yard'):cp(f'homes/{k}-in-{n}3',f'{k}-in-{n}3')
     for i in (0,4):cp(f"ships/{k}-{s[r][i]['id']}",f"ship-{k}-{s[r][i]['id']}")
     cp(f'critters/{k}',f'critter-{k}')
-    q=b['realms'][r];cp(f"beans/{q['id']}-starter",f"bean-{q['id']}-starter")
+    q=b['realms'][r]
+    for f in q['fits']:cp(f"beans/{q['id']}-{f['id']}",f"bean-{q['id']}-{f['id']}")
     for i in (0,4,9):cp(f"weapons/{w[r]['id']}-{w[r]['list'][i]['id']}",f"weapon-{w[r]['id']}-{w[r]['list'][i]['id']}")
 S=b['shared']
 for n in ['head','hands']+[v['f'] for t in ('face','hair','under') for v in S[t].values()]:cp(f'beans/{n}',f'bean-{n}')
@@ -27,7 +28,7 @@ python3 - "$O" <<'P'
 import os,sys,json,glob
 O=sys.argv[1];K='mushroom greek china jungle desert viking pirate volcano sky sea'.split();N='snail griffin dragon toucan scorpion mammoth parrot rhino manta seahorse'.split();P={};I={}
 for f in sorted(glob.glob(O+'/*.bin')):
-    n=os.path.basename(f);w=n[:-4].split('-');k='arena' if n=='arena.bin' else next((k for k,p in zip(K,N) if k in w or w[0]=='pet' and w[1]==p),'shared');k+='-in' if '-in-' in n else '';b=open(f,'rb').read();a=P.setdefault(k,bytearray());I[n]=[k+'.bin',len(a),len(b)];a+=b;os.remove(f)
+    n=os.path.basename(f);w=n[:-4].split('-');k='arena' if n=='arena.bin' else next((k for k,p in zip(K,N) if k in w or w[0]=='pet' and w[1]==p),'shared');k+='-in' if '-in-' in n else '-fits' if w[0]=='bean' and k!='shared' and w[-1]!='starter' else '';b=open(f,'rb').read();a=P.setdefault(k,bytearray());I[n]=[k+'.bin',len(a),len(b)];a+=b;os.remove(f)
 for k,b in P.items():open(f'{O}/{k}.bin','wb').write(b)
 json.dump(I,open(O+'/packs.json','w'),separators=(',',':'))
 P
