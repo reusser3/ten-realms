@@ -12,3 +12,4 @@ Build it: `sh build.sh <Ian's heroic page, built> <new folder>`. Ian's pets come
 
 Before any of this goes into the game: phones need fewer leaves and blades of grass (`most`, `q`), and it was never tried on a real phone.
 - Ethan, 2026-12-31: the picks marked "My pick" are approved for every tab but characters (those are still open, piece by piece). The cloud ship is real mist (`mist` in `page/places.js`), not balls.
+- Ethan, 2026-12-31: pieces that are armor are sold in the workshop, clothes and the rest in the market. The sorting is `ARMOR` in `page/extras.js`.

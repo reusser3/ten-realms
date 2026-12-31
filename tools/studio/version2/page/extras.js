@@ -14,6 +14,8 @@ const Extras = (() => {
     { belt: 'Flame buckle', wrists: 'Iron cuffs', boots: 'Lava boots', shoulders: 'Lava rock shoulders', head: 'Ember horns' },
     { belt: 'Lightning buckle', wrists: 'Cloud cuffs', boots: 'Winged boots', shoulders: 'Wing shoulders', head: 'Winged band' },
     { belt: 'Shell buckle', wrists: 'Pearl cuffs', boots: 'Shell guards', shoulders: 'Scallop shoulders', head: 'Coral crown' }];
+  /* Where a piece is sold (Ethan): armor in the workshop, clothes and everything else in the market. These are the armor pieces of each realm */
+  const ARMOR = [['shoulders'], ['wrists', 'boots', 'shoulders'], ['wrists', 'boots', 'shoulders'], [], ['boots', 'shoulders'], ['shoulders', 'head'], [], ['wrists', 'boots', 'shoulders', 'head'], ['shoulders'], ['boots', 'shoulders']], shop = (r, id) => ARMOR[r].includes(id) ? 'Workshop' : 'Market';
   const ball = (r, c, k = 6, x = 1, y = 1, z = 1) => P(new T.SphereGeometry(r, 16, 11).scale(x, y, z), c, k), tor = (r, w, c, k = 3) => P(new T.TorusGeometry(r, w, 8, 32).rotateX(PI / 2), c, k), dome = (r, h, c, k = 6) => P(new T.SphereGeometry(1, 24, 10, 0, 6.2832, 0, PI * .54).scale(r, h, r), c, k);
   const flat = (pts, d, c, k = 3) => { const s = new T.Shape(); pts.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); return P(new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: d * .4, bevelThickness: d * .4, bevelSegments: 2 }), c, k); };
   const tuft = (name, L, o) => Hero.copies(name, L, { sway: .03, flat: 1, ...o }), cap = (r, c, dots) => { const L = [dome(r, r * .80, c), at(P(new T.CylinderGeometry(r * .93, r * .30, r * .16, 24), '#f0e0c4', 7), 0, -r * .10, 0)]; if (dots) for (const [a, b] of [[.4, .25], [-.9, .62], [.7, .9], [2.2, .7], [-2.3, .8], [3.6, 1.15], [-.1, 1.2], [1.5, 1.25], [-1.6, 1.25]]) { const n = V(S(a) * S(b), C(b) * .80, C(a) * S(b)).multiplyScalar(r); L.push(at(ball(r * .15, '#fff6e6', 7, 1, .45, 1), n.x, n.y, n.z, C(a) * b, 0, -S(a) * b)); } return join(L); };
@@ -66,5 +68,5 @@ const Extras = (() => {
     if (id == 'boots') for (const [b, s] of [['ll2', -1], ['lr2', 1]]) put(b, band(r, .080, .080, 1), s * .092, .072, 0);
     if (id == 'belt') put('root', belt(r), 0, .335, .235); if (id == 'head' && hat < 1) put('head', head(r), 0, .815, 0);
   }
-  return { LIST, KIND, NAMES, wear };
+  return { LIST, KIND, NAMES, shop, wear };
 })();
