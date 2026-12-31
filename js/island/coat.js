@@ -81,7 +81,7 @@ float carve(vec3 p,vec3 n,float k,out float tint){tint=1.;vec3 a=abs(n);vec2 u=a
     }
     const P = [], N = [], K = [], Q = [];
     for (let j = 0; j < NY; j++) {
-      const L = []; for (let i = 0; i < 9; i++) { const c = cell[j * 9 + i]; if (c.length) L.push(Math.max(...c)); } if (!L.length) return null; const r = L.sort((a, b) => a - b)[L.length >> 1] * .925, sum = {}; for (let q = Math.max(0, j - 3); q < Math.min(NY, j + 4); q++) for (const k in row[q]) sum[k] = (sum[k] || 0) + row[q][k]; const top = Object.keys(sum).reduce((a, k) => sum[k] > sum[a] ? k : a);
+      const L = []; for (let i = 0; i < 9; i++) { const c = cell[j * 9 + i]; if (c.length) L.push(Math.max(...c)); } if (!L.length) return null; const r = L.sort((a, b) => a - b)[L.length >> 2] * .935, sum = {}; for (let q = Math.max(0, j - 3); q < Math.min(NY, j + 4); q++) for (const k in row[q]) sum[k] = (sum[k] || 0) + row[q][k]; const top = Object.keys(sum).reduce((a, k) => sum[k] > sum[a] ? k : a);
       for (const s of [1, -1]) for (let i = 0; i < NA; i++) { const h = s * (.8 + i / (NA - 1) * 1.35), n = K.length; P.push(Math.sin(h) * r, Y0 + j * DY, Math.cos(h) * r); N.push(Math.sin(h) * 120, 0, Math.cos(h) * 120); K.push(+top); if (j && i) { const d = n - NA * 2; Q.push(...(s > 0 ? [d - 1, d, n - 1, n - 1, d, n] : [d - 1, n - 1, d, d, n - 1, n])); } }
     }
     return { X: P, M: N, Z: K, I: Q };

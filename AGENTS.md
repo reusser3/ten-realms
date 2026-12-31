@@ -174,6 +174,7 @@
 | `js/minigames/big-games.js` | Puts the games of `versus/` and `clash/` in the real game: loading them at the Arena, the card before and after, buttons, pay and best stars |
 | `assets/`, `tools/` | Packed models and the scripts that pack them. `assets/beans` is made by `tools/studio/pack.py` `assets/ships` by `tools/studio/pack_ships.py` `assets/homes` by `tools/studio/pack_homes.py` (the six shops by `tools/studio/pack_gameshops.py`), `assets/critters` by `tools/studio/pets/pack_critters.py`, `assets/crowd` by `tools/studio/pack_crowd.py` (after characters, critters or pets changed), `assets/weapons` by `tools/studio/pack_weapons.py` and `assets/henchmen` by `tools/studio/henchmen/build.py`; never edit them by hand |
 | `tools/studio/` | How the characters, ships, buildings, plants and rooms are sculpted, and the studio page where Ethan reviews designs |
+| `tools/studio/tryout/` | Makes a private test copy of the game (one player, plenty of credits) so Ethan can try something before it goes live |
 | `js/net.js` | The only file that talks to Firebase |
 | `js/main.js` | Start screen and joining |
 
