@@ -43,5 +43,7 @@ const Cast = (() => {
     /* feet stay on the ground when the knees bend */
     if (u.cloak) u.cloak.userData.bend(t, sp); if (u.part) u.part.userData.pose(m == 'run' ? 'run' : m == 'walk' ? 'walk' : 'stand', t);
   }
-  return { person, arm, pose, LONG, HOOD, back };
+  /* the poses move the body itself, so it stands in a group of its own that can be put anywhere */
+  const placed = async (...a) => { const p = await person(...a), w = new T.Group(); w.add(p); w.userData = p.userData; return w; };
+  return { person: placed, arm, pose, LONG, HOOD, back };
 })();
