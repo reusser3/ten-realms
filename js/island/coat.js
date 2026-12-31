@@ -33,14 +33,15 @@ float carve(vec3 p,vec3 n,float k,out float tint){tint=1.;vec3 a=abs(n);vec2 u=a
     m.customProgramCacheKey = () => 'coat'; return m;
   }
 
-  /* Soft shade in the folds: the shape as small cubes, blurred */
-  function shade(P, N, I) {
+  /* Soft shade in the folds: the shape as small cubes, blurred. `shades` does it in steps (js/island/look.js), `shade` at once. cells: how fine */
+  const shade = (P, N, I) => { const g = shades(P, N, I); let q; while (!(q = g.next()).done); return q.value; };
+  function* shades(P, N, I, cells = 46) {
     const n = P.length / 3, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < n * 3; i++) { lo[i % 3] = Math.min(lo[i % 3], P[i]); hi[i % 3] = Math.max(hi[i % 3], P[i]); }
-    const L = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]), h = L / 46, D = [0, 1, 2].map(a => Math.ceil((hi[a] - lo[a]) / h) + 9), o = lo.map(v => v - 4 * h), G = new Float32Array(D[0] * D[1] * D[2]), at = (x, y, z) => x + D[0] * (y + D[1] * z), g = (v, a) => (v - o[a]) / h;
-    for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, l = Math.max(Math.hypot(P[a] - P[b], P[a + 1] - P[b + 1], P[a + 2] - P[b + 2]), Math.hypot(P[a] - P[c], P[a + 1] - P[c + 1], P[a + 2] - P[c + 2])), k = Math.min(40, Math.ceil(l / h) + 1); for (let i = 0; i <= k; i++) for (let j = 0; j <= k - i; j++) { const u = i / k, v = j / k, w = 1 - u - v; G[at(g(P[a] * w + P[b] * u + P[c] * v, 0) | 0, g(P[a + 1] * w + P[b + 1] * u + P[c + 1] * v, 1) | 0, g(P[a + 2] * w + P[b + 2] * u + P[c + 2] * v, 2) | 0)] = 1; } }
-    const blur = (A, st, len) => { const B = new Float32Array(A.length); for (let i = 0; i < A.length; i++) { const q = Math.floor(i / st) % len; B[i] = (A[i] * 2 + (q ? A[i - st] : 0) + (q < len - 1 ? A[i + st] : 0)) / 4; } return B; }; let B = G; for (let r = 0; r < 4; r++) { B = blur(B, 1, D[0]); B = blur(B, D[0], D[1]); B = blur(B, D[0] * D[1], D[2]); }
+    const L = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]), h = L / cells, D = [0, 1, 2].map(a => Math.ceil((hi[a] - lo[a]) / h) + 9), o = lo.map(v => v - 4 * h), G = new Float32Array(D[0] * D[1] * D[2]), at = (x, y, z) => x + D[0] * (y + D[1] * z), g = (v, a) => (v - o[a]) / h;
+    for (let t = 0; t < I.length; t += 3) { if (t % 1536 == 0) yield; const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, l = Math.max(Math.hypot(P[a] - P[b], P[a + 1] - P[b + 1], P[a + 2] - P[b + 2]), Math.hypot(P[a] - P[c], P[a + 1] - P[c + 1], P[a + 2] - P[c + 2])), k = Math.min(40, Math.ceil(l / h) + 1); for (let i = 0; i <= k; i++) for (let j = 0; j <= k - i; j++) { const u = i / k, v = j / k, w = 1 - u - v; G[at(g(P[a] * w + P[b] * u + P[c] * v, 0) | 0, g(P[a + 1] * w + P[b + 1] * u + P[c + 1] * v, 1) | 0, g(P[a + 2] * w + P[b + 2] * u + P[c + 2] * v, 2) | 0)] = 1; } }
+    const blur = (A, st, len) => { const B = new Float32Array(A.length); for (let i = 0; i < A.length; i++) { const q = Math.floor(i / st) % len; B[i] = (A[i] * 2 + (q ? A[i - st] : 0) + (q < len - 1 ? A[i + st] : 0)) / 4; } return B; }; let B = G; for (let r = 0; r < 4; r++) { B = blur(B, 1, D[0]); yield; B = blur(B, D[0], D[1]); yield; B = blur(B, D[0] * D[1], D[2]); yield; }
     const out = new Uint8Array(n), get = (x, y, z) => { x = Math.max(0, Math.min(D[0] - 1.01, g(x, 0) - .5)); y = Math.max(0, Math.min(D[1] - 1.01, g(y, 1) - .5)); z = Math.max(0, Math.min(D[2] - 1.01, g(z, 2) - .5)); const i = x | 0, j = y | 0, k = z | 0, a = x - i, b = y - j, c = z - k, q = at(i, j, k), X = 1, Y = D[0], Z = D[0] * D[1], m = (u, v, w) => u + (v - u) * w; return m(m(m(B[q], B[q + X], a), m(B[q + Y], B[q + X + Y], a), b), m(m(B[q + Z], B[q + X + Z], a), m(B[q + Y + Z], B[q + X + Y + Z], a), b), c); };
-    for (let i = 0; i < n; i++) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], a = N[i * 3], b = N[i * 3 + 1], c = N[i * 3 + 2], r = 2.1 * h, r2 = 4.6 * h; const f = get(x + a * r, y + b * r, z + c * r) * 1.5 + get(x + a * r2, y + b * r2, z + c * r2) * 1.7; out[i] = 255 * Math.max(.04, Math.min(1, 1.16 - f * 1.25 - .22 * Math.max(0, 1 - (y - lo[1]) / (L * .10)) - .10 * Math.max(0, -b))); }
+    for (let i = 0; i < n; i++) { if (i % 1024 == 0) yield; const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], a = N[i * 3], b = N[i * 3 + 1], c = N[i * 3 + 2], r = 2.1 * h, r2 = 4.6 * h; const f = get(x + a * r, y + b * r, z + c * r) * 1.5 + get(x + a * r2, y + b * r2, z + c * r2) * 1.7; out[i] = 255 * Math.max(.04, Math.min(1, 1.16 - f * 1.25 - .22 * Math.max(0, 1 - (y - lo[1]) / (L * .10)) - .10 * Math.max(0, -b))); }
     return { out, at: (x, y, z, a, b, c) => Math.max(.1, Math.min(1, 1.12 - get(x + a * 2.6 * h, y + b * 2.6 * h, z + c * 2.6 * h) * 2.2)) };
   }
 
@@ -86,5 +87,5 @@ float carve(vec3 p,vec3 n,float k,out float tint){tint=1.;vec3 a=abs(n);vec2 u=a
     }
     return { X: P, M: N, Z: K, I: Q };
   }
-  return { lining, grow, shade, skin, kind, bit, piece, rng, lerp };
+  return { NOISE, lining, grow, shade, shades, strip, skin, kind, bit, piece, rng, lerp };
 })();

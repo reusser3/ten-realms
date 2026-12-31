@@ -5,8 +5,7 @@ const Homes = (() => {
   /* What shines at night */
   const SHINE = { Glow: 1, Lamp: 1, Fire: 1, Core: 1, Lava: 1, Bolt: .6, Jelly: .5, Crys: .4 }, MUSH = { Teal: .9, Violet: .9 };
   const night = { value: 0 }; let data = null;
-  const mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .66 });
-  mat.onBeforeCompile = s => { s.uniforms.uN = night; s.vertexShader = 'attribute float aG;varying float vG;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vG=aG;'); s.fragmentShader = 'uniform float uN;varying float vG;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor*vG*(.15+1.25*uN);'); };
+  const mat = Look.mat({ night });
   async function load() { data = await fetch(DIR + 'index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error('homes'); return r.json(); }); }
   /* Files are fetched once. A failed one is tried again a few times. */
   function get(n) { if (files[n]) return files[n]; const go = k => fetch(DIR + n + '.bin?v=' + data.v).then(r => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }).catch(e => { if (k > 3) { delete files[n]; throw e; } return new Promise(r => setTimeout(r, 1500 * k)).then(() => go(k + 1)); }); return files[n] = go(1); }
@@ -20,16 +19,18 @@ const Homes = (() => {
   function shape(r, b, [at, v, t], slots, colors, size) {
     const o1 = at + t * 6, o2 = o1 + v * 6, o3 = o2 + v * 3, x = new Int16Array(b, o1, v * 3), k = new Uint8Array(b, o3, v), X = new Float32Array(v * 3), C = new Float32Array(v * 3), G = new Uint8Array(v), pal = slots.map(n => { const c = Kit.col(colors[n] || '#888888').multiplyScalar(BRIGHT[n] || 1); return [c.r, c.g, c.b]; }), sh = slots.map(n => 255 * (SHINE[n] || r === 0 && MUSH[n] || 0)), q = 1.6 * size / 32767;
     for (let i = 0; i < v * 3; i++) X[i] = x[i] * q; for (let i = 0; i < v; i++) { C.set(pal[k[i]], i * 3); G[i] = sh[k[i]]; }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(X, 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(b, o2, v * 3), 3, true)); g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setAttribute('aG', new T.BufferAttribute(G, 1, true)); g.setIndex(new T.BufferAttribute(new Uint16Array(b, at, t * 3), 1)); return g;
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(X, 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(b, o2, v * 3), 3, true)); g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setAttribute('aG', new T.BufferAttribute(G, 1, true)); g.setIndex(new T.BufferAttribute(new Uint16Array(b, at, t * 3), 1)); g.userData.k = k; return g;
   }
-  /* One shape from a file. Shapes are shared and kept. */
-  const want = (r, file, id, d, slots, colors, size, z) => shapes[id] ? Promise.resolve(shapes[id]) : (z ? unzip(file, d) : get(file)).then(b => shapes[id] = shapes[id] || shape(r, b, d, slots, colors, size));
+  /* One shape from a file. Shapes are shared and kept. look: what js/island/look.js does with it. A light version is shown at once and gets its shade a moment later */
+  const want = (r, file, id, d, slots, colors, size, z, look) => shapes[id] = shapes[id] || (z ? unzip(file, d) : get(file)).then(b => { const g = shape(r, b, d, slots, colors, size); if (!look) return g; const q = Look.dress(g, g.userData.k, slots, look); return look.rich ? q : g; }).catch(e => { delete shapes[id]; throw e; });
+  /* What is special about the buildings of a realm: the tiles of the temple are smaller */
+  const COATS = { 2: { Roof: { bit: 'tile', d: .062, l: .088, w: .066, lift: .05, rows: 1, min: .60 } } };
   const mesh = g => { const m = new T.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m; };
   /* A building. near(true) shows the sharp version as soon as it is there. */
   function building(r, t, l, then) {
     const R = data.realms[r], b = R.build[t], d = b.m[l - 1], g = new T.Group(), id = R.key + '-' + t + l; let low = null, hi = null, on = false, dead = false; const show = () => { if (low) low.visible = !(on && hi); if (hi) hi.visible = on; };
-    want(r, d.file || R.key + '-s', id + '-s', d.l, d.s, b.colors, b.size * BIG).then(q => { if (dead) return; g.add(low = mesh(q)); show(); then && then(); }).catch(() => {});
-    g.userData = { h: d.h * BIG, near(v) { if (v == on || dead) return; on = v; if (v && !hi) want(r, id, id, d.b, d.s, b.colors, b.size * BIG, d.z).then(q => { if (dead || hi) return; g.add(hi = mesh(q)); show(); then && then(); }).catch(() => {}); show(); then && then(); }, free() { dead = true; } }; return g;
+    want(r, d.file || R.key + '-s', id + '-s', d.l, d.s, b.colors, b.size * BIG, 0, { unit: BIG, coat: COATS[r] }).then(q => { if (dead) return; g.add(low = mesh(q)); show(); then && then(); }).catch(() => {});
+    g.userData = { h: d.h * BIG, near(v) { if (v == on || dead) return; on = v; if (v && !hi) want(r, id, id, d.b, d.s, b.colors, b.size * BIG, d.z, { unit: BIG, rich: 1, coat: COATS[r], tris: t == 'hall' ? 18000 : 9000 }).then(q => { if (dead || hi) return; g.add(hi = mesh(q)); show(); then && then(); }).catch(() => {}); show(); then && then(); }, free() { dead = true; } }; return g;
   }
   /* The inside of a building, at full size. Furniture you cannot walk through comes as a small map (free()). */
   function room(r, t, l, then) {
