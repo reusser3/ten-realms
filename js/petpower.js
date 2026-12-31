@@ -61,7 +61,7 @@ const Power = (() => {
   function see(peer, q, c) { const n = num(q.pz), was = heard[peer]; heard[peer] = n; if (n && was !== undefined && n !== was && Math.abs(Net.now() - n) < 4000 && c) begin(q.r, false, c); }
   function frame(dt) {
     if (!my) return; for (const g of runs) { const first = !g.t; g.t += dt; if (g.t > LIFE[g.r] || g.own && (!Pet.riding || pos.x > 500) || !g.c.O.parent) { g.over = true; end(g); } else DO[g.r](g, dt, first); } runs = runs.filter(g => !g.over);
-    const on = Pet.riding && !Pet.wild && view == 'play' && !far && !Lift.on; if (btn.hidden == on) btn.hidden = !on; if (!on) return; const w = Math.ceil(readyAt - last), s = w > 0 ? String(w) : thumbs ? 'Attack' : NAME[me] + ' (R)'; if (btn.textContent != s) { btn.textContent = s; btn.setAttribute('aria-label', NAME[me]); } btn.disabled = w > 0;
+    const on = Pet.riding && !Pet.wild && view == 'play' && !far && !Lift.on; if (btn.hidden == on) btn.hidden = !on; if (!on) return; const w = Math.ceil(readyAt - last), s = w > 0 ? String(w) : thumbs ? 'Attack' : NAME[me]; if (btn.textContent != s) { btn.textContent = s; btn.setAttribute('aria-label', NAME[me]); } btn.disabled = w > 0;
   }
   /* The tail of the scorpion and the head of the others move with it */
   function pose(c, B) { const g = runs.find(g => g.c === c); if (!g) return; const u = g.t / LIFE[g.r]; if (g.r == 4) { const k = g.t < .28 ? -g.t / .28 * .5 : Math.max(0, 1 - (g.t - .28) / .4); for (let i = 1; i < 6; i++) if (B['s' + i]) B['s' + i].rotation.x += .42 * k; } else if (g.r == 5 || g.r == 7) { if (B.head) B.head.rotation.x += .45 * Math.max(0, 1 - u * 1.4); } else if (B.head) B.head.rotation.x -= .22 * S(Math.min(1, u) * PI); }

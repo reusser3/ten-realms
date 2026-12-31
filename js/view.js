@@ -33,7 +33,7 @@ function smooth(real){if(real>.5)return;fSum+=real;fN++;if(fSum<1.5)return;const
 const ptr={};let pinch=0,held0={x:0,y:0,t:0,drag:false};
 function zoomBy(f){if(far)map.zoom=Math.max(.14,Math.min(1.25,map.zoom*f));else zoom=Math.max(.6,Math.min(2.6,zoom*f))}
 /* A tap on the map sets a course when you are on your ship */
-function mapTap(e){if(!aboard)return toast('Board your ship first, then tap where you want to sail.');aim(e);if(!target.on)return;const n=nearLand(target.x,target.z);toast('Setting sail'+(n.l&&n.d<6?' for '+(n.l.i===me&&n.l.kind=='home'?'your island':landName(n.l).split('. ')[0]):'')+'.')}
+function mapTap(e){if(!aboard)return toast('Board your ship first');aim(e);if(!target.on)return;const n=nearLand(target.x,target.z);toast('Setting sail'+(n.l&&n.d<6?' for '+(n.l.i===me&&n.l.kind=='home'?'your island':landName(n.l).split('¦')[0]):'')+'.')}
 /* Where a ship should stop to land on an island */
 const berth=l=>{if(l.kind=='home')return[l.x+2.45*l.S,l.z+(DOCK.z1-.05)*l.S];const a=Math.atan2(boat.z-l.z,boat.x-l.x),r=l.kind=='arena'?WHIRL+4:l.R+3.2;return[l.x+Math.cos(a)*r,l.z+Math.sin(a)*r]};
 function aim(e){const r=new T.Raycaster();r.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);const o=new T.Vector3();if(!r.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),aboard||far?0:-gnd(pos.x,pos.z)),o))return;target.on=true;target.stuck=0;target.x=o.x;target.z=o.z;

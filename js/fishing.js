@@ -106,7 +106,7 @@ const Fishing = (() => {
   }
 
   /* ---------- The game ---------- */
-  let G = null, own = [], shown = []; const LEAP = .75, arc = t => S1(cl(t / LEAP, 0, 1) * Math.PI), pad = $('fishing'), tip = (a, b) => { if ($('fname').textContent != a) $('fname').textContent = a; if ($('ftip').textContent != (b || '')) $('ftip').textContent = b || ''; };
+  let G = null, own = [], shown = [], said = ''; const LEAP = .75, arc = t => S1(cl(t / LEAP, 0, 1) * Math.PI), pad = $('fishing'), tip = (a, b) => { /* only the short part is on the screen, the rest is behind the ? */ said = b || ''; b = said.includes('¦') ? said.split('¦')[0] : ''; if ($('fname').textContent != a) $('fname').textContent = a; if ($('ftip').textContent != (b || '')) $('ftip').textContent = b || ''; };
   const mat = (c, o = {}) => { const m = new T.MeshBasicMaterial({ color: Kit.col(c), transparent: true, depthWrite: false, fog: false, ...o }); own.push(m); return m; }, add = (g, m, order = 3) => { const q = new T.Mesh(g, m); own.push(g); q.renderOrder = order; scene.add(q); shown.push(q); return q; };
   /* Pond places are [side, out]. The camera looks out over the water, so more side is to the LEFT on the screen */
   let shapes = null; function shadow(L) {
@@ -175,6 +175,11 @@ const Fishing = (() => {
   addEventListener('keydown', e => { if (!G || e.repeat || e.target.tagName == 'INPUT' || !$('fcard').hidden) return; const k = e.key.toLowerCase(); if (k == 'escape') { e.preventDefault(); return stop(); } if (k == ' ' || k.startsWith('arrow')) e.preventDefault(); if (k == ' ') { if (G.st == 'look' && !G.p.dock) { /* hold it: the ring moves out. Let go to cast */ space = true; G.goal = null; G.aim = { x: 0, y: NEAR + .2 }; } else if (G.st == 'look') { cast(G.aim.x, G.aim.y); keys[' '] = 0; } else tapped(); } });
   addEventListener('keyup', e => { if (e.key != ' ' || !space) return; space = false; if (G?.st == 'look') cast(G.aim.x, G.aim.y); }); addEventListener('blur', () => { space = false; });
   $('fstop').onclick = stop; $('fcagain').onclick = again; $('fcstop').onclick = stop; $('frods').onclick = () => { stop(); rods(); };
+  Help.set('fish', () => {
+    const t = touch(), sea = G && !G.p.dock, k = sea ? t ? [['Drag', 'Row the little boat'], ['Tap', 'Far away: row there'], ['Pull back', 'Aim, and let go to cast']] : [['W A S D', 'Row, move the bait, and lean the rod'], ['Space', 'Hold to aim, let go to cast. Later: hook the fish'], ['Drag', 'Pull back to aim, any other way to row']]
+      : [t ? ['Pull back', 'Aim, and let go to cast'] : ['Drag', 'Pull back, aim, and let go to cast'], !t && ['W A S D', 'Aim, move the bait, and lean the rod'], !t && ['Space', 'Cast, and hook the fish']];
+    return { t: 'Fishing', k, p: [['Right now', G && !/look|cast/.test(G.st) ? said.replace('¦', '. ') : ''], G && !G.p.dock ? ['Here', sayWaters(G.p.x, G.p.z)] : null, ['Cast', 'The shadows are fish. Cast next to one, not on it.'], ['Bait', 'Move it gently, in small pulls, until the ring around it is full. Too fast scares the fish.'], ['Bite', 'Pull back as soon as the float goes under.'], ['Fight', 'Reel in while the fish rests. When it runs, lean the way the arrow points and let go a little if the line turns red.']] };
+  });
 
   /* ---------- Bait, bite and fight ---------- */
   const CALM = [1.2, .6, .42], KEEN = [.62, .46, .38], WAIT = [1.7, 1.4, 1.15], FORCE = [.55, .82, 1.08], TIRE = [.5, .21, .115], LINE = [1, .96, .9];
@@ -184,7 +189,7 @@ const Fishing = (() => {
     let q = G.f; if (!q) { let bd = 1e9; for (const o of G.fish) { const d = Math.hypot(o.x - b.x, o.y - b.y); if (o.scare <= 0 && d < 1 + o.L * .5 && d < bd) { bd = d; q = o; } } if (!q) return tip('Nothing near', 'Drag the bait closer to a shadow, or all the way back to cast again.'); G.f = q; q.want = .08; q.fear = 0; }
     const d = Math.hypot(q.x - b.x, q.y - b.y), n = q.i; if (d > 1.7 + q.L) { q.want = 0; G.f = null; return; }
     if (b.sp > CALM[n]) { q.want -= dt * .6; if ((q.fear += dt) > .55) return lost('Too fast! It got a fright.', 'Big fish only trust slow, small pulls.'); } else { q.fear = Math.max(0, q.fear - dt); q.want += dt * (b.sp > .07 ? KEEN[n] : !n ? .26 : q.want < .35 ? .15 : -.04); }
-    if (q.need > my.rod && q.want > .55) { const low = ROD_RANK[q.need] > my.rk; return lost('It only laughs at your bait.', 'The ' + q.f.name.toLowerCase() + ' is too strong for your ' + RODS[my.rod].toLowerCase() + '.' + (low ? ' From rank ' + ROD_RANK[q.need] + ' you can buy a better one.' : ' Buy a better one with the Rods button.')); }
+    if (q.need > my.rod && q.want > .55) { const low = ROD_RANK[q.need] > my.rk; return lost('It only laughs at your bait.', 'Too strong for your ' + RODS[my.rod].toLowerCase() + '¦The ' + q.f.name.toLowerCase() + ' is too strong for your ' + RODS[my.rod].toLowerCase() + '.' + (low ? ' From rank ' + ROD_RANK[q.need] + ' you can buy a better one.' : ' Buy a better one with the Rods button.')); }
     if (q.want >= 1 && d < q.L * .5 + .2) { q.want = 1; G.st = 'bite'; G.bt = 0; Sound.play('bite'); puff1(b.x, b.y); return tip('A bite!', touch() ? 'Pull back now!' : 'Pull back now! Or press S or space.'); } q.want = cl(q.want, 0, 1);
     tip(q.f.rare ? 'The shiny one looks!' : 'A ' + KINDS[n] + ' ' + REALMS[q.f.r].n + ' fish looks', b.sp > CALM[n] * .8 ? 'Slower!' : n ? 'Drag the bait gently, in small pulls.' : 'Drag the bait a little, or keep it still.');
   }
@@ -220,10 +225,10 @@ const Fishing = (() => {
   /* The Fish button: on every dock and everywhere at sea, whatever else there is to do. Key F */
   const btn = $('bfish'); btn.onclick = () => { if (view == 'play') start(); };
   addEventListener('keydown', e => { if (e.target.tagName == 'INPUT' || e.repeat || e.ctrlKey || e.metaKey || e.key.toLowerCase() != 'f' || btn.hidden || view != 'play') return; e.preventDefault(); start(); });
-  function button() { if (view != 'play' || far) { btn.hidden = true; return; } if (frame0++ % 6) return; btn.hidden = !place(); const s = touch() ? 'Fish' : 'Fish (F)'; if (btn.textContent != s) btn.textContent = s; } let frame0 = 0;
+  function button() { if (view != 'play' || far) { btn.hidden = true; return; } if (frame0++ % 6) return; btn.hidden = !place(); } let frame0 = 0;
   function frame(dt, t) {
     button();
-    crews(dt, t); if (!G) return; if (view != 'fish') return stop(); const p = G.p, y0 = p.y, T1 = G.t += dt; if (G.st != 'look') space = false; G.wide = cl(3.6 * cam.aspect + .5, 1.9, 4.4); const I = $('fcard').hidden ? input() : { x: 0, y: 0 }, B = G.B, big = G.st == 'reel';
+    crews(dt, t); if (!G) return; if (view != 'fish') return stop(); if (Help.on) return; const p = G.p, y0 = p.y, T1 = G.t += dt; if (G.st != 'look') space = false; G.wide = cl(3.6 * cam.aspect + .5, 1.9, 4.4); const I = $('fcard').hidden ? input() : { x: 0, y: 0 }, B = G.B, big = G.st == 'reel';
     if (hold0 && hold0.far > 9) drawStick(true, cl(hold0.dx, -46, 46), cl(hold0.dy, -46, 46));
     /* one step of what is going on */
     let aim = null, rowing = false; if (G.st == 'look' && !p.dock) { if (hold0?.way == 'aim') aim = aimed(); else if (space) { G.aim.x = cl(G.aim.x - keyX() * dt * 1.7, -G.wide * .5, G.wide * .5); G.aim.y = cl(G.aim.y + dt * (keyY() ? -1.7 * keyY() : 1.5), NEAR, FAR); aim = { ...G.aim, u: (G.aim.y - NEAR) / (FAR - NEAR) }; } if (T1 > (G.told || 0)) { G.told = T1 + .25; tell(); /* where the ship is now */ } row(dt, aim || hold0 && hold0.way != 'row' ? { x: 0, y: 0 } : I); rowing = !aim && (Math.abs(G.v) > .35 || !!G.goal); if (G.t > G.schoolAt) school(); }

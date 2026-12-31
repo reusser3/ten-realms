@@ -5,6 +5,7 @@
 - No dice and no luck deciding results. Mini games must be fair: same challenge for every player.
 - Loop: mini games give credits, credits gather resources, resources build and upgrade bases, buildings open new islands.
 - The game teaches itself while you play. No list of rules at the start. New things need a step in `js/quest.js`.
+- Nothing on the screen explains how to play (Ethan's rule). A button is only its name ("Fish", never "Fish (F)"), closing and leaving is only the ×, and messages, goals and menus are short. Controls, keys and tips are behind the round question mark (key H), which shows only what you are doing right now.
 - Always save finished work to GitHub, through a branch and a pull request.
 - Playing alone must always be able to earn credits, but less than playing together.
 - Open world: go anywhere, except onto the island of another player. For that they must say yes, every single time.
@@ -139,6 +140,7 @@
 | `js/emotes.js` | Emotes: bending arms, faces, and the wheel to choose one |
 | `js/minimap.js` | The square map in the top right corner, and the photographs of the islands on it |
 | `js/menus.js`, `css/menus.css` | How every menu looks. A panel is still filled with `panel()` and `item()`, but that box is never seen: this file reads it and draws the layout named in the last argument of `panel()`. How to add one is at the top |
+| `js/help.js` | The question mark: what it shows in every place, and cutting texts at the `¦` |
 | `js/menu-models.js` | The 3D models in the menus: `data-m="b-yard-2"` and the like, listed at the top |
 | `js/menu-keys.js` | Going through a menu with the keys |
 | `assets/previews/` | A picture and a short film of every mini game while it is played. Made on the branch `pet-ideas` (`tools/studio/pets/look_pictures`). A game without one shows its henchman or the map |
@@ -178,6 +180,7 @@
 - A color brighter than 1 in `Kit` (`['#ffcf6a', 1.7]`) is a lamp or fire and shines at night.
 - Shadows are drawn only when needed. Call `shade()` after changing something that stands still. Moving things use `flat()` and `blob()`.
 - Esc leaves a mini game or a training (`OUT` in `js/minigames/games.js`), and E never does: it is a key to play with. Give a new game a button to leave and put its id in that list.
+- Explaining something new: put it behind the ?, with `Help.set(view, ...)` for a view of its own, or `tip` in what a menu layout returns. In a message, goal or hint write `Short part¦the rest`: only the part before `¦` is on the screen. A game played alone stands still while `Help.on`. A new view with a × goes in `TOP` in `js/help.js`.
 - A new menu: call `panel(title, fill, foot, 'name')`, put `tag(p, 'what it is', {...})` behind each row, and add `L.name` in `js/menus.js`. Without a name it gets the plain layout. Put text from players only through `H`, which keeps it plain text. Check 390x664, 375x553, 844x390 and 1280x800.
 - Every mini game puts itself on the list with `Games.add({ id, n, kind, d, stage, open })`; see `js/minigames/games.js`. With one game the stage opens it right away, with more there is a list to search. A game that is played on the stage itself is found with `Games.live()`. They can use `panel`, `item`, `say`, `others`, `my`, `save` and `toast`, as `js/minigames/hex-rush.js` does.
 

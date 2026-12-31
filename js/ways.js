@@ -8,8 +8,7 @@ const Ways = (() => {
   let tab = 0, G = null, mode = '', busy = false, acc = 0, tags = [], stick = null; const HIDE = ['side', 'acts', 'goal', 'hud', 'hearts', 'call', 'brun', 'bjump', 'beat', 'boss', 'arms'];
 
   /* ---------- Starting and stopping ---------- */
-  const HOW = { move: ['Walk with W A S D or the arrow keys, strike with the space bar.', 'Drag anywhere to walk, tap the round button to strike.'], swipe: ['Use the arrow keys, or drag quickly with the mouse.', 'Swipe with your finger.'], sides: ['Use the left and right arrow keys.', 'Tap the left or the right half of the screen.'], hold: ['Use the space bar or the mouse button.', 'Use your finger anywhere on the screen.'] };
-  const how = q => q.how + '.' + (HOW[q.ctl] && q.id != 'cut' ? ' ' + HOW[q.ctl][+thumbs] : '');
+  const HOW = { move: [['W A S D: Walk', 'Space: Strike'], ['Drag: Walk', 'Round button: Strike']], swipe: [['Arrow keys: Pick the way', 'Drag: The same with the mouse'], ['Swipe: Pick the way']], sides: [['◀ ▶: Left and right'], ['Tap: The left or the right half of the screen']], hold: [['Space: Hold and let go', 'Mouse: The same'], ['Hold: Anywhere on the screen, then let go']], tap: [['Click: Pick the spot'], ['Tap: Pick the spot']], drag: [['Drag: Pull, then let go'], ['Drag: Pull, then let go']], track: [['Mouse: Move', 'Arrow keys: Move'], ['Drag: Move']], orbit: [['Drag: Walk around', 'Click: Shoot'], ['Drag: Walk around', 'Tap: Shoot']] };
   /* Start number i of the list. trial: { n, L } when it belongs to the master trial. now: without the card that explains it */
   async function go(i, trial, now) {
     const q = LIST[i], w = Arms.now(q.side == 'F'), k = Training.kindOf(w); if (busy || G || !Armory.inYard() || Training.yardLevel() < q.lv) return; if (view == 'panel') close(); busy = true; const room = roomNow, r = baseOf(pos.x);
@@ -18,8 +17,9 @@ const Ways = (() => {
   }
   function hide() { for (const e of HIDE) $(e).hidden = true; $('labels').style.visibility = 'hidden'; }
   function intro() {
-    const { q, trial } = G; mode = 'intro'; Yard.live = false; const c = $('ygcard'); c.replaceChildren(el('small', trial ? 'Master trial, game ' + (trial.n + 1) + ' of 3. You need two stars' : 'Level ' + q.lv + ', ' + SIDE[q.side].toLowerCase()), el('h2', q.n), el('p', q.d), el('p', how(q), 'hw')); const b = el('button', 'Play', 'go'); b.id = 'ygplay'; b.onclick = play; c.append(b); c.hidden = false; $('ygquit').hidden = false;
+    const { q, trial } = G; mode = 'intro'; Yard.live = false; const c = $('ygcard'); c.replaceChildren(el('small', trial ? 'Master trial, game ' + (trial.n + 1) + ' of 3. You need two stars' : 'Level ' + q.lv + ', ' + SIDE[q.side].toLowerCase()), el('h2', q.n), el('p', q.d)); const b = el('button', 'Play', 'go'); b.id = 'ygplay'; b.onclick = play; c.append(b); c.hidden = false; $('ygquit').hidden = false;
   }
+  Help.set('yard', () => ({ t: G.q.n, k: (HOW[G.q.ctl]?.[+thumbs] || []).map(r => r.split(': ')), p: [G.q.d, ['How', G.q.how + '.'], G.trial && 'You need two stars in each of the three games.'] }));
   function play() { if (!G || mode != 'intro') return; mode = 'play'; $('ygcard').hidden = true; Yard.clear(); Yard.live = true; acc = 0; }
   function stop() { if (!G) return; G = null; mode = ''; stick = null; Yard.live = false; Yard.stop(); Arms.stage = null; pad.hidden = true; $('labels').style.visibility = ''; $('hud').hidden = $('side').hidden = $('acts').hidden = false; if (view == 'yard') view = 'play'; shade(); acts(); Armory.bar(true); }
   function done() {
@@ -32,7 +32,7 @@ const Ways = (() => {
   const trialOf = k => { const far = +/[TSBM]/.test(k), j = Training.IDS.indexOf(k); return [0, 1, 2].map(l => l * 20 + far * 10 + (j * 3 + l * 4) % 10); };
   const trial = k => go(trialOf(k)[0], { n: 0, k });
   function judge(t, part) {
-    if (part < TWO) { const name = LIST[trialOf(t.k)[t.n]].n; panel('Not yet', p => { p.append(el('p', name + ': ' + Math.round(part * 100) + ' of 100 points. You need 65 for two stars.')); p.append(el('p', 'Nothing is lost. Try again when you like.')); }, [['Again', () => { close(); trial(t.k); }, 'go']]); return acts(); }
+    if (part < TWO) { const name = LIST[trialOf(t.k)[t.n]].n; panel('Not yet', p => { p.append(el('p', name + ': ' + Math.round(part * 100) + ' of 100 points. You need 65 for two stars.'));  }, [['Again', () => { close(); trial(t.k); }, 'go']]); return acts(); }
     if (t.n > 1) return Training.master(t.k); go(trialOf(t.k)[t.n + 1], { n: t.n + 1, k: t.k });
   }
 
@@ -48,7 +48,7 @@ const Ways = (() => {
     if (stick) { const s = $('ygstick'), I = Yard.I; s.style.left = stick.x + 'px'; s.style.top = stick.y + 'px'; s.firstChild.style.transform = `translate(${I.mx * 30}px,${I.mz * 30}px)`; }
   }
   function frame(dt) {
-    if (!roomNow || pos.x < 500) return stop(); if (view == 'play') { /* a message of the game was closed */ view = 'yard'; hide(); } Yard.size(innerWidth, innerHeight); const run = mode == 'play' && view == 'yard'; Yard.live = run;
+    if (!roomNow || pos.x < 500) return stop(); if (view == 'play') { /* a message of the game was closed */ view = 'yard'; hide(); } Yard.size(innerWidth, innerHeight); const run = mode == 'play' && view == 'yard' && !Help.on; Yard.live = run;
     if (run) { acc += Math.min(.1, dt); while (acc >= 1 / 60 && !Yard.F.over) { acc -= 1 / 60; Yard.step(); } } Yard.draw(dt); overlay(); if (run && Yard.F.over) done();
   }
 
