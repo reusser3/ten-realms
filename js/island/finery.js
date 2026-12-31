@@ -128,5 +128,5 @@ const Finery = (() => {
   }
   /* Saved lists: what a player owns, and what they wear */
   const clean = a => LIST.map(q => q[0]).filter(id => Array.isArray(a) && a.includes(id)), item = id => LIST.find(q => q[0] == id), at0 = (r, w) => LIST.filter(q => shop(r, q[0]) == w).map(q => q[0]);
-  return { LIST, NAMES, shop, wear, clean, has, item, sold: at0 };
+  return { SET, LIST, NAMES, shop, wear, clean, has, item, sold: at0 };
 })();

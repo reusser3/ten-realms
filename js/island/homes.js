@@ -32,10 +32,11 @@ const Homes = (() => {
     want(r, d.file || R.key + '-s', id + '-s', d.l, d.s, b.colors, b.size * BIG, 0, { unit: BIG, coat: COATS[r] }).then(q => { if (dead) return; g.add(low = mesh(q)); show(); then && then(); }).catch(() => {});
     g.userData = { h: d.h * BIG, near(v) { if (v == on || dead) return; on = v; if (v && !hi) want(r, id, id, d.b, d.s, b.colors, b.size * BIG, d.z, { unit: BIG, rich: 1, coat: COATS[r], tris: t == 'hall' ? 18000 : 9000 }).then(q => { if (dead || hi) return; g.add(hi = mesh(q)); if (d.s.some(n => /^Cloud/.test(n))) hi.add(Mist.make(q, d.s, /^Cloud2?$/, BIG, 1e3)); show(); then && then(); }).catch(() => {}); show(); then && then(); }, free() { dead = true; } }; return g;
   }
+  const IN = { Roof: 0, Roof2: 0, Pink: 0, Cactus: 0, Shell: 0, Shell2: 0, Fan: 0, Fan2: 0, Fur: { bit: 'fur', d: .05, l: .10, w: .10, lift: .3 } };
   /* The inside of a building, at full size. Furniture you cannot walk through comes as a small map (free()). */
   function room(r, t, l, then) {
     const R = data.realms[r], q = R.rooms[t], d = q.m[l - 1], g = new T.Group(), id = R.key + '-in-' + t + l, bits = Uint8Array.from(atob(d.g), c => c.charCodeAt(0)), out = {}; let dead = false;
-    want(r, id, id, d.b, d.s, q.colors, 2, d.z).then(s => { if (dead) return; const m = mesh(s); g.add(m); /* js/island/displays.js takes old furniture out */ out.strip?.(m); then && then(); }).catch(() => {});
+    want(r, id, id, d.b, d.s, q.colors, 2, d.z, { unit: 2, rich: 1, scale: 1.5, coat: IN, most: 320, tris: 7000 }).then(s => { if (dead) return; const m = mesh(s); g.add(m); /* js/island/displays.js takes old furniture out */ out.strip?.(m); then && then(); }).catch(() => {});
     const P = []; for (let i = 0; i < q.o.length; i += 2) P.push([q.o[i] * 2, q.o[i + 1] * 2]); let front = 0; for (const p of P) front = Math.max(front, p[1]);
     const taken = (x, z) => { const i = Math.floor(x * 10 + 32), j = Math.floor(z * 10 + 32); return i < 0 || j < 0 || i > 63 || j > 63 || bits[j * 8 + (i >> 3)] >> (i & 7) & 1; };
     const inside = (x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [e, f] = P[j]; if (b > z != f > z && x < (e - a) * (z - b) / (f - b) + a) c = !c; } return c; };
