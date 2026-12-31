@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ten Realms • Henchmen</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102e36;color:#fffcf3;font:600 16px system-ui}
+header{max-width:850px;margin:auto;padding:14px 12px 11px;border-bottom:1px solid #35616b}
+h1{font-size:20px;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+small{color:#ffd268;letter-spacing:1.7px;font-size:11px}span{margin-left:auto;font-size:13px;color:#b2dcd9}
+nav{display:flex;gap:7px}button,select,a{color:inherit;border-radius:13px;background:#214753;border:none;font:inherit;min-width:44px;height:44px;cursor:pointer;text-align:center}
+a{display:grid;place-items:center;text-decoration:none}select{flex:1;background:#ffcf63;color:#222c35;padding:0 4px;min-width:0}button,a{font-size:21px}button:hover,a:hover{background:#326977}
+iframe{display:block;border:0;width:100%;height:calc(100dvh - 109px)}
+</style>
+<header><h1><small>TEN REALMS</small> Henchmen <span>50 models</span></h1>
+<nav><button aria-label="Previous realm">‹</button><select aria-label="Realm"><option value="mushroom">01 · Mushroom Forest</option>
+<option value="greek">02 · Greek and Roman</option>
+<option value="china">03 · Chinese Temple</option>
+<option value="jungle">04 · Jungle</option>
+<option value="desert">05 · Desert</option>
+<option value="viking">06 · Viking</option>
+<option value="pirate">07 · Pirate Cove</option>
+<option value="volcano">08 · Volcano Forge</option>
+<option value="sky">09 · Sky Islands</option>
+<option value="sea">10 · Undersea</option></select><button aria-label="Next realm">›</button><a title="Open standalone viewer" aria-label="Open standalone viewer" target="_blank" rel="noopener">↗</a></nav></header>
+<iframe title="3D character review"></iframe>
+<script>
+const select=document.querySelector('select'),frame=document.querySelector('iframe')
+function show(){
+ const i=Array.from(select.options).findIndex(o=>o.value===location.hash.slice(1))
+ select.selectedIndex=i<0?0:i
+ const url=select.value+'.html'
+ document.querySelector('a').href=url
+ frame.src=url
+}
+document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+ select.selectedIndex=(select.selectedIndex+(i?1:-1)+select.length)%select.length
+ select.onchange()
+})
+select.onchange=()=>location.hash=select.value
+window.onhashchange=show
+show()
+</script></html>
