@@ -87,3 +87,4 @@ One wild animal per realm. A player tames only the pet of their own realm.
 - `page/pets.js`: draws and moves a pet, and seats a rider. `page/index.html`: the page Ethan picks on. It holds a copy of `colors.json`, `care.json` and the critters' texts. The models are not saved here because they are large (about 40 MB). Build them with `make.py` and `riders.py`, then serve `page/` from a web server.
 - `pack_critters.py`: makes the critters light (about 6,000 triangles) and packs them for the game.
 - The full models have 17,000 to 60,000 triangles. Make them lighter before they go in the game.
+- `table/`: the page with one table of all ten pets as they are in the game: models, attack, tricks, colors and pet house. `node tools/studio/pets/table/make.js <folder>` builds it out of the game's own code. The sentences about the attacks are in `table/page.js` (`ATTACK`): change them when `js/petpower.js` changes.
