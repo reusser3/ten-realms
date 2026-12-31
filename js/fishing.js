@@ -179,10 +179,10 @@ const Fishing = (() => {
   /* The same wiggle as in the studio */
   function wiggle(g, t, go) { const K = g.userData.K, v = 1.1 + 1.3 * go, a = .1 + .16 * go, r = (n, x, y, z) => K[n]?.rotation.set(x, y, z); r('body', .03 * S1(t * 1.6), a * .5 * S1(t * v * TAU), .04 * S1(t * 1.7)); for (let i = 1; i < 6; i++) r('s' + i, 0, a * 1.3 * S1(t * v * TAU - i * .8), 0); r('tail', 0, a * 2 * S1(t * v * TAU - 1.5), 0); for (const [n, s] of [['fl', 1], ['fr', -1]]) r(n, 0, s * (.12 + .15 * S1(t * 3)), s * .18 * S1(t * 3 + 1)); }
 
-  /* The Fish button: on every dock and everywhere at sea, whatever else there is to do. Key G */
+  /* The Fish button: on every dock and everywhere at sea, whatever else there is to do. Key F */
   const btn = $('bfish'); btn.onclick = () => { if (view == 'play') start(); };
-  addEventListener('keydown', e => { if (e.target.tagName == 'INPUT' || e.repeat || e.ctrlKey || e.metaKey || e.key.toLowerCase() != 'g' || btn.hidden || view != 'play') return; e.preventDefault(); start(); });
-  function button() { if (view != 'play' || far) { btn.hidden = true; return; } if (frame0++ % 6) return; btn.hidden = !place(); const s = touch() ? 'Fish' : 'Fish (G)'; if (btn.textContent != s) btn.textContent = s; } let frame0 = 0;
+  addEventListener('keydown', e => { if (e.target.tagName == 'INPUT' || e.repeat || e.ctrlKey || e.metaKey || e.key.toLowerCase() != 'f' || btn.hidden || view != 'play') return; e.preventDefault(); start(); });
+  function button() { if (view != 'play' || far) { btn.hidden = true; return; } if (frame0++ % 6) return; btn.hidden = !place(); const s = touch() ? 'Fish' : 'Fish (F)'; if (btn.textContent != s) btn.textContent = s; } let frame0 = 0;
   function frame(dt, t) {
     button();
     crews(dt, t); if (!G) return; if (view != 'fish') return stop(); const p = G.p, y0 = p.y, T1 = G.t += dt; G.wide = cl(3.6 * cam.aspect + .5, 1.9, 4.4); const I = $('fcard').hidden ? input() : { x: 0, y: 0 }, B = G.B, big = G.st == 'reel';
