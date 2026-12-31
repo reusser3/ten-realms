@@ -12,7 +12,7 @@ const ROADS=[[[.55,12.6],[.45,9.5],[.2,4.6],[0,-1.5]],[[.2,4.6],[-3.3,6.5],[-7.4
 const roadAt=(x,z)=>{let d=9;for(const r of ROADS)for(let i=1;i<r.length;i++){const[a,b]=r[i-1],u=r[i][0]-a,v=r[i][1]-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)));d=Math.min(d,Math.hypot(x-a-u*t,z-b-v*t))}return d};
 /* The dock: where it starts and ends, and where you step off the ship */
 const DOCK={x:.55,z0:12.3,z1:16.3,w:.45,step:15.3};
-const WILD=['Timber island','Quarry island','Farm island','Crystal island','Iron island'];
+const WILD=['Timber island','Quarry island','Farm island','Crystal island','Iron island'],/* the outer five have the same goods, so they are called far */wildName=l=>(l.need>8?'Far ':'')+WILD[l.i];
 /* Building levels a player needs before a resource island opens. Timber, quarry and farm are open from the start. */
 const NEEDS=[0,0,0,6,3],FAR_NEEDS=[9,11,13,15,18];
 {const land=(kind,i,rad,a,R,S,more)=>{const l={id:LANDS.length,kind,i,x:Math.cos(a)*rad,z:Math.sin(a)*rad,R0:R,S,R:R*S,k:LANDS.length*3+2,need:0,solid:[],built:[],...more};LANDS.push(l);return l};

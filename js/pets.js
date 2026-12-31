@@ -49,7 +49,7 @@ const Pet = (() => {
   /* What the buttons say while you swim */
   function seaActs() {
     const n = nearLand(pos.x, pos.z), l = n.l, o = l.i; if (Math.hypot(pos.x, pos.z) < WHIRL + 7) return { h: 'The whirlpool is too strong for swimming. Take your ship to the Arena.' }; if (n.d > 6) return { h: '' };
-    if (locked(l)) return { h: 'A storm surrounds ' + WILD[l.i] + '. You cannot land there yet.' }; if (l.kind != 'home' || guestOK(o)) return { h: l.kind == 'home' && o === me ? '' : landName(l) };
+    if (locked(l)) return { h: 'A storm surrounds ' + wildName(l) + '. You cannot land there yet.' }; if (l.kind != 'home' || guestOK(o)) return { h: l.kind == 'home' && o === me ? '' : landName(l) };
     if (!Visit.online(o)) return { h: nameOf(o) + ' is not playing now, so nobody can let you in.' }; return Visit.waiting(o) ? { h: 'Waiting for ' + nameOf(o) + ' to answer' } : { h: nameOf(o) + "'s island. Ask before you land.", t: 'Ask to land', a: () => Visit.ask(o) };
   }
   const setCamp = v => { camp = v; say({ pw: v ? [+v.x.toFixed(2), +v.z.toFixed(2), +v.a.toFixed(2)] : null }); };
@@ -135,7 +135,7 @@ const Pet = (() => {
   /* ---------- The pet of the island you are on ---------- */
   let cur = null, making = '', riding = false, taps = 0, tick = 0, seat = 0, grewAt = 0, fetch0 = null, toy = null, bushes = [], echo = null; const seen = {};
   function clear() { if (!cur) return; free(cur); cur = null; }
-  function free(c) { scene.remove(c.O); c.G.userData.m.material.dispose(); for (const f of [c.F, c.F2]) f.children.slice(0, 2).forEach(o => o.material.dispose()); bin(c.sh); }
+  function free(c) { scene.remove(c.O); c.G.userData.m.material.dispose(); c.G.userData.m.skeleton?.dispose(); for (const f of [c.F, c.F2]) f.children.slice(0, 2).forEach(o => o.material.dispose()); bin(c.sh); }
   function want(r, q) { const a = q ? age(q) : 'egg', key = r + a + (q ? q.c : 0); if (cur?.key === key || making === key) return; making = key; const from = cur?.r === r ? [cur.x, cur.z, cur.a] : r === me && camp ? [camp.x, camp.z, camp.a] : null; make(r, a, q && a != 'egg' ? q.c : 0).then(G => { if (making !== key) return G.userData.m.material.dispose(); making = ''; clear(); cur = body(G, r, a, key, from); }).catch(() => { making = ''; }); }
   function body(G, r, a, key, from) { const O = new T.Group(), F = sparks(K[r][0]), F2 = sparks('', FX2[r]), d = G.userData.d.size, w = (d[3] - d[0]) * PS, n = (d[5] - d[2]) * PS, p = from || [...place(homeOf(r)).home, .1]; if (r == 7) for (const m of F2.children.slice(0, 3)) m.geometry = ring; O.add(G, F, F2); O.scale.setScalar(PS); scene.add(O); flat(O); return { r, key, a: p[2], x: p[0], z: p[1], age: a, O, G, F, F2, tw: 1, sh: blob(Math.min(w, n * .9) * 1.15, n * 1.05), go: 0, wob: 0, tr: null, big: (d[5] - d[2]) * PS / 2 }; }
   /* Pets of others that are not on the island you look at: with their rider at sea or somewhere else, or waiting there. And the pet that lives here while your own is with you */
