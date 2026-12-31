@@ -4,8 +4,8 @@ const Homes = (() => {
   const T = THREE, DIR = 'assets/homes/', files = {}, shapes = {}, BRIGHT = { Glow: 1.5, Lamp: 1.3, Lava: 1.35, Core: 1.4, Fire: 1.3, Bolt: 1.2, Teal: 1.15, Violet: 1.15 };
   /* What shines at night */
   const SHINE = { Glow: 1, Lamp: 1, Fire: 1, Core: 1, Lava: 1, Bolt: .6, Jelly: .5, Crys: .4 }, MUSH = { Teal: .9, Violet: .9 };
-  const night = { value: 0 }; let data = null;
-  const mat = Look.mat({ night });
+  const night = Look.night; let data = null;
+  const mat = Look.mat();
   async function load() { data = await fetch(DIR + 'index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error('homes'); return r.json(); }); }
   /* Files are fetched once. A failed one is tried again a few times. */
   function get(n) { if (files[n]) return files[n]; const go = k => fetch(DIR + n + '.bin?v=' + data.v).then(r => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }).catch(e => { if (k > 3) { delete files[n]; throw e; } return new Promise(r => setTimeout(r, 1500 * k)).then(() => go(k + 1)); }); return files[n] = go(1); }
@@ -30,7 +30,7 @@ const Homes = (() => {
   function building(r, t, l, then) {
     const R = data.realms[r], b = R.build[t], d = b.m[l - 1], g = new T.Group(), id = R.key + '-' + t + l; let low = null, hi = null, on = false, dead = false; const show = () => { if (low) low.visible = !(on && hi); if (hi) hi.visible = on; };
     want(r, d.file || R.key + '-s', id + '-s', d.l, d.s, b.colors, b.size * BIG, 0, { unit: BIG, coat: COATS[r] }).then(q => { if (dead) return; g.add(low = mesh(q)); show(); then && then(); }).catch(() => {});
-    g.userData = { h: d.h * BIG, near(v) { if (v == on || dead) return; on = v; if (v && !hi) want(r, id, id, d.b, d.s, b.colors, b.size * BIG, d.z, { unit: BIG, rich: 1, coat: COATS[r], tris: t == 'hall' ? 18000 : 9000 }).then(q => { if (dead || hi) return; g.add(hi = mesh(q)); show(); then && then(); }).catch(() => {}); show(); then && then(); }, free() { dead = true; } }; return g;
+    g.userData = { h: d.h * BIG, near(v) { if (v == on || dead) return; on = v; if (v && !hi) want(r, id, id, d.b, d.s, b.colors, b.size * BIG, d.z, { unit: BIG, rich: 1, coat: COATS[r], tris: t == 'hall' ? 18000 : 9000 }).then(q => { if (dead || hi) return; g.add(hi = mesh(q)); if (d.s.some(n => /^Cloud/.test(n))) hi.add(Mist.make(q, d.s, /^Cloud2?$/, BIG, 1e3)); show(); then && then(); }).catch(() => {}); show(); then && then(); }, free() { dead = true; } }; return g;
   }
   /* The inside of a building, at full size. Furniture you cannot walk through comes as a small map (free()). */
   function room(r, t, l, then) {

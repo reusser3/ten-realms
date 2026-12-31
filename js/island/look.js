@@ -1,24 +1,25 @@
 /* Carved wood, stone blocks, shining metal, soft shade in the folds, and real roof tiles, leaves and snow on the things that stand in the world.
    Ethan approved the look on 2026-12-31 (tools/studio/version2 on the branch version-2-ideas). Same shapes as before; mushroom caps stay smooth.
-     Look.mat(o)     the material. A shape without `aL` is drawn plain, as before
-     Look.dress(g, k, slots, o)  gives a shape its look: k is the part of every point. o.unit: how long one unit of the studio is in this shape, o.rich: also tiles and leaves.
+     Look.mat(o)     the material. A shape without `aL` is drawn plain, as before. o.skin: bent by bones, o.sail: cloth moves in the wind
+     Look.dress(g, k, slots, o)  gives a shape its look: k is the part of every point. o.unit: how long one unit of the studio is in this shape, o.rich: also tiles and leaves,
+                     o.scale: makes those smaller, o.coat: other rules for some parts, o.skip(p): places that stay free.
                      Gives a promise with the shape. The work is done in small steps between two pictures, so the game never stops for it. What is close goes first.
    `aL` holds four numbers for every point: what it is made of (Coat.kind; 9 is a tile or leaf, 10 a roof seen from far), the unit, how dark, and how far the wind moves it. */
 const Look = (() => {
-  const T = THREE, S = Math.sin, V = (x, y, z) => new T.Vector3(x, y, z), time = { value: 0 }, HSL = { h: 0, s: 0, l: 0 };
+  const T = THREE, S = Math.sin, V = (x, y, z) => new T.Vector3(x, y, z), time = { value: 0 }, night = { value: 0 }, HSL = { h: 0, s: 0, l: 0 };
 
   /* ---------- The material ---------- */
   const PLAIN = /^(Glow|Lamp|Fire|Core|Lava|Bolt|Jelly|Crys|Glass|Water|Pond|Ice|Bubble|Steam|Flame)$/, ROOF = /^(Roof2?|Shingle2?|Dome)$/;
   function mat(o = {}) {
-    const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .66 });
+    const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .66, skinning: !!o.skin });
     m.onBeforeCompile = s => {
-      s.uniforms.uN = o.night || { value: 0 }; s.uniforms.uT = time;
+      s.uniforms.uN = night; s.uniforms.uT = time;
       s.vertexShader = 'attribute float aG;attribute vec4 aL;varying float vG,vK,vD,vU;varying vec3 vP,vO;uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
  vG=aG;vK=aL.x;vD=aL.z/255.;float un=max(.05,aL.y/32.);vP=position/un;vO=normal;mat4 mw=modelMatrix;
 #ifdef USE_INSTANCING
  mw=modelMatrix*instanceMatrix;
 #endif
- vU=un*length(mw[0].xyz);if(aL.w>1.5){vec3 w0=(mw*vec4(position,1.)).xyz;float q=sin(uT*1.9+w0.x*2.1+w0.z*1.7+w0.y)+.5*sin(uT*3.7+w0.x*5.+w0.z*4.);transformed+=vec3(.6,1.,0.)*(q*un*.055*aL.w/255.);}`);
+ vU=un*length(mw[0].xyz);if(aL.w>1.5){vec3 w0=(mw*vec4(position,1.)).xyz;float q=sin(uT*1.9+w0.x*2.1+w0.z*1.7+w0.y)+.5*sin(uT*3.7+w0.x*5.+w0.z*4.);transformed+=vec3(.6,1.,0.)*(q*un*.055*aL.w/255.);}${o.sail ? 'if(abs(aL.x-4.)<.1){float q=position.y*3.2+position.z*2.4;transformed.x+=.030*sin(uT*2.1-q)+.014*sin(uT*4.3+q*1.7);transformed.z+=.010*sin(uT*2.7+position.y*6.);}' : ''}`);
       s.fragmentShader = 'uniform float uN;varying float vG,vK,vD,vU;varying vec3 vP,vO;\n' + Coat.NOISE + s.fragmentShader
         .replace('#include <color_fragment>', `#include <color_fragment>
  float K=floor(vK+.5),H=0.,near0=1.-smoothstep(.014,.05,length(fwidth(vP)));
@@ -33,7 +34,7 @@ const Look = (() => {
  /* metal shows the sky, the sea and the sun */if(K==3.){vec3 r=(vec4(reflect(-v0,normal),0.)*viewMatrix).xyz;vec3 e=r.y>0.?mix(vec3(1.,.93,.80),vec3(.45,.68,.98),min(1.,r.y*1.6)):mix(vec3(1.,.93,.80),vec3(.30,.24,.18),min(1.,-r.y*3.));e+=vec3(3.,2.6,1.9)*pow(max(0.,dot(r,normalize(vec3(-.45,.8,.4)))),40.);outgoingLight+=diffuseColor.rgb*e*.55*(1.-.85*uN)*(1.-.6*vD);}}
 gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
     };
-    m.customProgramCacheKey = () => 'look'; return m;
+    m.customProgramCacheKey = () => o.sail ? 'look-sail' : 'look'; return m;
   }
 
   /* ---------- Work in small steps ---------- */
@@ -47,6 +48,7 @@ gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
     leaf: blade(t => .27 * lerp(t, L3, [.3, 1, .03]), t => .10 * S(t * 2.6) - .10 * t * t, .22), round: blade(t => .36 * lerp(t, L3, [.4, 1, .42]), t => .10 * S(t * 2.8), .16), needle: blade(t => .11 * lerp(t, L3, [.7, 1, .02]), t => .12 * t - .16 * t * t, .5), fur: blade(t => .19 * lerp(t, L3, [.8, 1, .02]), t => .16 * S(t * 2.4) - .05 * t, .45),
     /* a roof tile with a round end, thick enough to throw a shadow */
     tile: () => { const v = [], ix = [], c = [], W = [.48, .47, .27]; [-.12, .72, 1].forEach((z, i) => { for (const [x, y] of [[-1, -.04], [0, .115], [1, -.04]]) { v.push(x * W[i], y - (i == 2 ? .02 : 0), z); c.push(.60 + .44 * Math.max(0, z)); } if (i < 2) for (let j = 0; j < 2; j++) { const a = i * 3 + j; ix.push(a, a + 3, a + 1, a + 1, a + 3, a + 4); } }); for (let j = 0; j < 3; j++) { v.push(v[(6 + j) * 3], v[(6 + j) * 3 + 1] - .1, .98); c.push(.5); if (j < 2) ix.push(6 + j, 9 + j, 7 + j, 7 + j, 9 + j, 10 + j); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setIndex(ix); g.computeVertexNormals(); g.setAttribute('aShade', new T.Float32BufferAttribute(c, 1)); g.setAttribute('aSway', new T.Float32BufferAttribute(c.map(() => 0), 1)); return g; },
+    spike: () => { const g = new T.ConeGeometry(.17, 1, 5, 1, true).rotateX(Math.PI / 2).translate(0, 0, .5), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) - .16 * p.getZ(i) ** 2); g.computeVertexNormals(); return solid(g, (x, y, z) => .6 + .5 * z); },
     stud: () => solid(new T.SphereGeometry(.5, 6, 3, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .72, 1), (x, y) => .8 + .4 * y), puff: () => solid(new T.SphereGeometry(.5, 7, 5), (x, y) => .9 + .2 * y),
     grass: () => { const v = [], n = [], c = [], s = [], ix = []; for (let i = 0; i < 5; i++) { const a = i * 2.51, h = .7 + .12 * ((i * 3) % 5), b = .30 + .1 * (i % 3), X = Math.cos(a), Z = S(a), k = v.length / 3; for (const [w, y, o] of [[-.07, 0, 0], [.07, 0, 0], [-.05, h * .55, b * .3], [.05, h * .55, b * .3], [0, h, b]]) { v.push(X * (.05 + o) - Z * w, y, Z * (.05 + o) + X * w); n.push(X * .5, .8, Z * .5); c.push(.62 + .5 * y); s.push(y * y); } ix.push(k, k + 2, k + 1, k + 1, k + 2, k + 3, k + 2, k + 4, k + 3); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('aShade', new T.Float32BufferAttribute(c, 1)); g.setAttribute('aSway', new T.Float32BufferAttribute(s, 1)); g.setIndex(ix); return g; } }, bits = {};
   const bit = n => { if (bits[n]) return bits[n]; const g = BIT[n](), a = q => g.attributes[q].array; return bits[n] = { p: a('position'), n: a('normal'), s: a('aShade'), w: a('aSway'), c: g.attributes.position.count, i: g.index.array }; };
@@ -78,7 +80,7 @@ gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
   }
   /* Puts a coat on the parts of a shape */
   function* coat(P, N, I, K, slots, pal, ao, o, out) {
-    const r = Coat.rng(o.seed || 11), by = {}, z = o.unit, e1 = V(), e2 = V(), e3 = V(), nm = V(), p = V(), down = V(), side = V(), dir = V(), UP = V(0, 1, 0), at = V(), k0 = new T.Color();
+    const r = Coat.rng(o.seed || 11), by = {}, z = o.unit * (o.scale || 1), zb = o.unit, e1 = V(), e2 = V(), e3 = V(), nm = V(), p = V(), down = V(), side = V(), dir = V(), UP = V(0, 1, 0), at = V(), k0 = new T.Color();
     slots.forEach((n, k) => { const q = rule(n, o.coat, pal[k]); if (q) by[k] = { q, tri: [], area: 0 }; }); let n0 = P.length / 3;
     for (let t = 0; t < I.length; t += 3) { if (t % 6144 == 0) yield; const b = by[K[I[t]]]; if (!b) continue; const i = I[t] * 3, j = I[t + 1] * 3, k = I[t + 2] * 3; e1.set(P[j] - P[i], P[j + 1] - P[i + 1], P[j + 2] - P[i + 2]); e2.set(P[k] - P[i], P[k + 1] - P[i + 1], P[k + 2] - P[i + 2]); b.area += e3.crossVectors(e1, e2).length() / 2; b.tri.push([t, b.area]); }
     for (const k in by) {
@@ -86,7 +88,7 @@ gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
       const cell = new Map(), key = (x, y, c) => (Math.floor(x / d) * 73856093) ^ (Math.floor(y / d) * 19349663) ^ (Math.floor(c / d) * 83492791), near = m => { for (let a = -1; a < 2; a++) for (let e = -1; e < 2; e++) for (let c = -1; c < 2; c++) { const L = cell.get(key(p.x + a * d, p.y + e * d, p.z + c * d)); if (L) for (const s of L) if (s[0].distanceToSquared(p) < m * m && s[1].dot(nm) > .2) return true; } return false; }; let have = 0;
       const lines = q.rows && parts(tri, P, I, d * .80); for (let a = 0; a < max * 14 && have < max; a++) {
         if (a % 256 == 0) yield; const u0 = r() * area; let lo = 0, hi = tri.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (tri[m][1] < u0) lo = m + 1; else hi = m; } const t = tri[lo][0]; let u = r(), v = r(); if (u + v > 1) { u = 1 - u; v = 1 - v; } const s = 1 - u - v, i = I[t] * 3, j = I[t + 1] * 3, h = I[t + 2] * 3, on = (A, c) => A[i + c] * s + A[j + c] * u + A[h + c] * v;
-        p.set(on(P, 0), on(P, 1), on(P, 2)); nm.set(on(N, 0), on(N, 1), on(N, 2)).normalize(); if (q.rows) { /* tiles lie flat on their piece of roof */ e1.set(P[j] - P[i], P[j + 1] - P[i + 1], P[j + 2] - P[i + 2]); e2.set(P[h] - P[i], P[h + 1] - P[i + 1], P[h + 2] - P[i + 2]); e3.crossVectors(e1, e2).normalize(); if (e3.dot(nm) < 0) e3.negate(); nm.copy(e3); } if (q.rows && nm.y < (q.min || .16) || q.up && nm.y < .35 || !q.out && !q.rows && nm.y < -.45) continue;
+        p.set(on(P, 0), on(P, 1), on(P, 2)); nm.set(on(N, 0), on(N, 1), on(N, 2)).normalize(); if (q.rows) { /* tiles lie flat on their piece of roof */ e1.set(P[j] - P[i], P[j + 1] - P[i + 1], P[j + 2] - P[i + 2]); e2.set(P[h] - P[i], P[h + 1] - P[i + 1], P[h + 2] - P[i + 2]); e3.crossVectors(e1, e2).normalize(); if (e3.dot(nm) < 0) e3.negate(); nm.copy(e3); } if (q.rows && nm.y < (q.min || .16) || q.up && nm.y < .35 || !q.out && !q.rows && nm.y < -.45 || o.skip && o.skip(p)) continue;
         down.set(0, -1, 0).addScaledVector(nm, nm.y); if (down.length() < .12) down.set(p.x, 0, p.z).addScaledVector(nm, -nm.dot(e1.set(p.x, 0, p.z))); if (down.lengthSq() < 1e-6) down.set(0, 0, 1); down.normalize(); side.crossVectors(nm, down).normalize();
         if (q.rows) { /* straight rows: move to the nearest place of the pattern on this slope */ const line = lines.get(t), h = Math.hypot(down.x, down.z) || 1, rx = p.x - line.x, rz = p.z - line.z, an = line.turn == null && line.x != null ? Math.atan2(rz, rx) : Math.atan2(down.z, down.x), a4 = line.turn == null ? an : line.turn + Math.round((an - line.turn) / (Math.PI / 2)) * Math.PI / 2; if (Math.abs(a4 - an) > .5) continue; down.set(Math.cos(a4) * h, down.y, Math.sin(a4) * h); side.set(-Math.sin(a4), 0, Math.cos(a4)); nm.crossVectors(down, side); if (nm.y < 0) nm.negate();
           const [s0, step] = line.at(p.y), ro = Math.round(s0); if (ro > 0) continue; const half = .5 * (ro & 1); e1.copy(p); p.addScaledVector(down, (ro - s0) * step); if (line.turn != null) { const sc = p.dot(side) / d; p.addScaledVector(side, (Math.round(sc - half) + half - sc) * d); } else if (line.x != null) { const R0 = Math.hypot(p.x - line.x, p.z - line.z), m = Math.max(5, Math.round(Math.PI * 2 * R0 / d)), sc = an / Math.PI / 2 * m; p.addScaledVector(side, (Math.round(sc - half) + half - sc) * Math.PI * 2 * R0 / m); } if (p.distanceTo(e1) > d * .6) continue; }
@@ -94,7 +96,7 @@ gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
         const f = 1 + (r() - .5) * (q.rows ? .08 : .5), sh = (.42 + .62 * ao.at(p.x, p.y, p.z, nm.x, nm.y, nm.z)) * (.86 + .28 * r()), am = q.rows ? .75 : 1; at.copy(p).addScaledVector(nm, -.012 * z); let up = nm;
         if (q.up) { dir.set(r() - .5, 0, r() - .5); up = UP; } else if (q.out) dir.copy(side); else dir.copy(down).addScaledVector(nm, (q.lift || .2) * (q.rows ? 1 : .5 + r())).addScaledVector(side, q.rows ? 0 : (r() - .5) * .7);
         k0.copy(pal[k]).getHSL(HSL); k0.setHSL((HSL.h + (r() - .5) * .035 * am + 1) % 1, Math.min(1, HSL.s * (1.02 + .16 * r())), Math.min(.95, HSL.l * (1 + (r() - .42) * .42 * am))).multiplyScalar(sh);
-        const first = n0; Coat.piece(b, at, dir, up, l * f, w * f, q.up ? l * f : w * f, (c, x, y, e, a, g, m, sd) => { out.P.push(x, y, e); out.N.push(a * 127, g * 127, m * 127); out.C.push(k0.r * sd, k0.g * sd, k0.b * sd); out.L.push(9, z * 32, 0, q.rows || q.out ? 0 : b.w[c] * 255); }); for (const c of b.i) out.I.push(c + first); n0 += b.c; have++;
+        const first = n0, c0 = i / 3; Coat.piece(b, at, dir, up, l * f, w * f, q.up ? l * f : w * f, (c, x, y, e, a, g, m, sd) => { out.P.push(x, y, e); out.N.push(a * 127, g * 127, m * 127); out.C.push(k0.r * sd, k0.g * sd, k0.b * sd); out.L.push(9, zb * 32, 0, q.rows || q.out ? 0 : b.w[c] * 255); out.V.push(c0); }); for (const c of b.i) out.I.push(c + first); n0 += b.c; have++;
       }
     }
   }
@@ -111,10 +113,20 @@ gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
     const what = slots.map(s => PLAIN.test(s) ? 9 : ROOF.test(s) && !o.rich && !(o.coat && o.coat[s] === 0) ? 10 : Coat.kind(s)); for (let i = 0; i < n; i++) { Q[i * 4] = what[K[i]]; Q[i * 4 + 1] = z * 32; }
     round(P, N, I, K, slots, z); g.setAttribute('normal', new T.BufferAttribute(N, 3, true)); const aL = new T.BufferAttribute(Q, 4); g.setAttribute('aL', aL); yield;
     const ao = yield* Coat.shades(P, N, I, o.rich ? 46 : 26); for (let i = 0; i < n; i++) if (!(G && G[i])) Q[i * 4 + 2] = 255 - ao.out[i]; aL.needsUpdate = true; if (!o.rich) return g;
-    const out = { P: [], N: [], C: [], L: [], I: [] }; yield* coat(P, N, I, K, slots, pal, ao, { ...o, unit: z }, out); if (!out.I.length) return g; yield;
+    const out = { P: [], N: [], C: [], L: [], I: [], V: [] /* the point it hangs on */ }; yield* coat(P, N, I, K, slots, pal, ao, { ...o, unit: z }, out); if (!out.I.length) return g; yield;
     const all = n + out.P.length / 3, join = (A, B, Kind, s, norm) => { const q = new Kind(all * s); q.set(A); q.set(B, A.length); return new T.BufferAttribute(q, s, norm); }, h = new T.BufferGeometry(); h.setAttribute('position', join(P, out.P, Float32Array, 3)); h.setAttribute('normal', join(N, out.N, Int8Array, 3, true)); yield; h.setAttribute('color', join(C, out.C, Float32Array, 3)); if (G) h.setAttribute('aG', join(G, [], Uint8Array, 1, true)); h.setAttribute('aL', join(Q, out.L, Uint8Array, 4));
-    const J = new (all > 65535 ? Uint32Array : Uint16Array)(I.length + out.I.length); J.set(I); J.set(out.I, I.length); h.setIndex(new T.BufferAttribute(J, 1)); return h;
+    for (const a of ['skinIndex', 'skinWeight']) { const A = g.attributes[a]; if (!A) continue; const q = new Uint8Array(all * 4); q.set(A.array); out.V.forEach((v, i) => { for (let c = 0; c < 4; c++) q[(n + i) * 4 + c] = A.array[v * 4 + c]; }); h.setAttribute(a, new T.BufferAttribute(q, 4, a == 'skinWeight')); }
+    const J = new (all > 65535 ? Uint32Array : Uint16Array)(I.length + out.I.length); J.set(I); J.set(out.I, I.length); h.setIndex(new T.BufferAttribute(J, 1)); h.userData = { k: K, tris: I.length }; return h;
   }
+  /* Several shapes with a look in one */
+  function join(L) {
+    let n = 0, t = 0; for (const g of L) { n += g.attributes.position.count; t += g.index.count; } const out = new T.BufferGeometry(), I = new (n > 65535 ? Uint32Array : Uint16Array)(t); for (const [a, s, Kind, norm] of [['position', 3, Float32Array], ['normal', 3, Int8Array, true], ['color', 3, Float32Array], ['aG', 1, Uint8Array, true], ['aL', 4, Uint8Array]]) { const q = new Kind(n * s); let o = 0; for (const g of L) { const A = g.attributes[a]; if (A) { if (Kind == Int8Array && !(A.array instanceof Int8Array)) for (let i = 0; i < A.array.length; i++) q[o + i] = A.array[i] * 127; else if (a == 'aG' && !(A.array instanceof Uint8Array)) for (let i = 0; i < A.array.length; i++) q[o + i] = A.array[i] * 255; else q.set(A.array, o); } o += g.attributes.position.count * s; } out.setAttribute(a, new T.BufferAttribute(q, s, !!norm)); }
+    let a = 0, b = 0; for (const g of L) { const J = g.index.array; for (let i = 0; i < J.length; i++) I[a + i] = J[i] + b; a += J.length; b += g.attributes.position.count; } out.setIndex(new T.BufferAttribute(I, 1)); return out;
+  }
+  /* A plain shape of three.js as a piece for join. kind: what it is made of, shine: how much it shines at night */
+  function piece(g, color, kind, shine = 0) { const n = g.attributes.position.count, c = Kit.col(color), C = new Float32Array(n * 3), L = new Uint8Array(n * 4), G = new Uint8Array(n).fill(shine * 255); for (let i = 0; i < n; i++) { c.toArray(C, i * 3); L[i * 4] = kind; L[i * 4 + 1] = 32; } g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setAttribute('aL', new T.BufferAttribute(L, 4)); g.setAttribute('aG', new T.BufferAttribute(G, 1, true)); if (!g.index) g.setIndex([...Array(n).keys()]); return g; }
+  /* The same shape in shining gold. Dark eyes stay dark */
+  function gold(g) { const q = g.clone(), A = g.attributes.color.array, C = new Float32Array(A.length), n = A.length / 3, L = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { const l = Math.min(1, (.3 * A[i * 3] + .59 * A[i * 3 + 1] + .11 * A[i * 3 + 2]) * 1.3), k = l < .02 ? .04 : .40 + .48 * Math.sqrt(l); C[i * 3] = k; C[i * 3 + 1] = .46 * k; C[i * 3 + 2] = .03 * k + .02 * l * l; L[i * 4] = 3; L[i * 4 + 1] = 32; } q.setAttribute('color', new T.BufferAttribute(C, 3)); q.setAttribute('aL', new T.BufferAttribute(L, 4)); return q; }
   const dress = (g, k, slots, o = {}) => run(dressing(g, k, slots, o), o.rich);
-  return { mat, dress, run, time };
+  return { mat, dress, run, join, piece, gold, time, night };
 })();
