@@ -14,15 +14,16 @@ const Rig = (() => {
     const G = new T.Group(), k = d.bones.map(() => new T.Bone()), u = G.userData; u.K = {}; u.R = {}; u.d = d; u.h = d.size[4];
     d.bones.forEach(([nm, par, x, y, z], i) => { const o = par < 0 ? [0, 0, 0] : d.bones[par].slice(2); k[i].position.set(x - o[0], y - o[1], z - o[2]); k[i].rotation.order = 'ZYX'; if (par >= 0) k[par].add(k[i]); u.K[nm] = k[i]; u.R[nm] = { a: new T.Vector3(x, y, z), p: k[i].position.clone() }; });
     G.add(k[0]); G.updateMatrixWorld(true); const M = [new T.MeshStandardMaterial({ vertexColors: true, roughness: .66, skinning: true }), new T.MeshBasicMaterial({ vertexColors: true, skinning: true, toneMapped: false })], m = u.m = new T.SkinnedMesh(g, e.length ? M : M[0]); u.glow = M[1]; m.frustumCulled = false; m.castShadow = true; m.bind(new T.Skeleton(k), new T.Matrix4()); G.add(m);
-    u.legs = [['f', 'l', 'chest', .075], ['f', 'r', 'chest', .075], ['b', 'l', 'body', .05], ['b', 'r', 'body', .05]].map(([n, s, par, ball]) => { const H = u.R[n + s].a, K = u.R[n + '2' + s].a, A = u.R[n + '3' + s].a, th = (a, b) => Math.atan2(b.z - a.z, a.y - b.y), foot = n == 'f' ? A.z + .02 : A.z + .07;
-      return { n, s, par, H, A, x: A.x, z: foot + ball, off: [A.y, A.z - foot - ball], la: Math.hypot(K.y - H.y, K.z - H.z), lb: Math.hypot(A.y - K.y, A.z - K.z), ta: th(H, K), tb: th(K, A), side: Math.sign(th(H, K) - th(H, A)) || 1, b: [1, 2, 3].map(i => u.K[n + (i > 1 ? i : '') + s]) }; });
+    const up = n => d.bones[d.bones.find(q => q[0] == n)[1]][0], feet = d.feet || { f: .095, b: .12 }; /* from the ankle to the ball of the foot */
+    u.legs = [['f', 'l'], ['f', 'r'], ['b', 'l'], ['b', 'r']].filter(([n, s]) => u.K[n + '3' + s]).map(([n, s]) => { const par = up(n + s); const H = u.R[n + s].a, K = u.R[n + '2' + s].a, A = u.R[n + '3' + s].a, th = (a, b) => Math.atan2(b.z - a.z, a.y - b.y), ball = A.z + feet[n];
+      return { n, s, par, H, A, x: A.x, z: ball, off: [A.y, A.z - ball], la: Math.hypot(K.y - H.y, K.z - H.z), lb: Math.hypot(A.y - K.y, A.z - K.z), ta: th(H, K), tb: th(K, A), side: Math.sign(th(H, K) - th(H, A)) || 1, b: [1, 2, 3].map(i => u.K[n + (i > 1 ? i : '') + s]) }; });
     return G;
   }
   /* Puts a foot on a spot: x, y, z of the ball of the foot in the space of the pet, pitch lifts the heel */
   function step(u, L, dx, y, dz, pitch = 0) {
     const par = u.K[L.par], c = C(pitch), s = S(pitch), [oy, oz] = L.off; v.set(L.x + dx, y + oy * c - oz * s, L.z + dz + oy * s + oz * c); m4.copy(par.matrixWorld).invert(); v.applyMatrix4(m4); w.copy(L.H).sub(u.R[L.par].a); v.sub(w);
     const side = Math.atan2(v.x - (L.A.x - L.H.x), -v.y), Y = Math.hypot(v.x - (L.A.x - L.H.x), v.y) * Math.sign(-v.y || 1), D = cl(Math.hypot(Y, v.z), Math.abs(L.la - L.lb) + .01, (L.la + L.lb) * .998), dir = Math.atan2(v.z, Y), A = dir + L.side * Math.acos(cl((L.la ** 2 + D * D - L.lb ** 2) / (2 * L.la * D), -1, 1)), kz = L.la * S(A), ky = L.la * C(A), Bt = Math.atan2(D * S(dir) - kz, D * C(dir) - ky);
-    const r1 = -(A - L.ta), r2 = -(Bt - L.tb) - r1; L.b[0].rotation.set(r1, 0, side); L.b[1].rotation.set(r2, 0, 0); L.b[2].rotation.set(pitch - u.pitch[L.par] - r1 - r2, 0, 0);
+    const r1 = -(A - L.ta), r2 = -(Bt - L.tb) - r1; L.b[0].rotation.set(r1, 0, side); L.b[1].rotation.set(r2, 0, 0); L.b[2].rotation.set(pitch - (u.pitch[L.par] || 0) - r1 - r2, 0, 0);
   }
   /* Legs in the air: k 0 hanging, 1 tucked in */
   const tuck = (u, k, kick = 0) => { for (const L of u.legs) { const f = L.n == 'f'; L.b[0].rotation.set(f ? -.9 * k + kick : .55 * k - kick * .6, 0, 0); L.b[1].rotation.set(f ? 1.5 * k : -.9 * k + .3, 0, 0); L.b[2].rotation.set(f ? .7 * k + .4 : .8 * k + .5, 0, 0); } };
@@ -68,7 +69,8 @@ const Rig = (() => {
   }
   function pose(G, move, t) {
     const u = G.userData, K = u.K; G.position.set(0, 0, 0); G.rotation.set(0, 0, 0); u.speed = 0; u.hit = -1; K.root.position.set(0, 0, 0); const p = G.parent; if (p) p.remove(G); G.updateMatrixWorld(true);
-    move == 'walk' ? gait(u, t, 0) : move == 'run' ? gait(u, t, 1) : move == 'attack' ? attack(u, G, t) : move == 'trick' ? loop(u, G, t) : move == 'trick2' ? bow(u, G, t) : idle(u, t);
+    const kind = kinds[u.d.kind]; if (kind) kind.pose(u, G, move, t); else move == 'walk' ? gait(u, t, 0) : move == 'run' ? gait(u, t, 1) : move == 'attack' ? attack(u, G, t) : move == 'trick' ? loop(u, G, t) : move == 'trick2' ? bow(u, G, t) : idle(u, t);
+    if (u.d.mouth) { G.updateMatrixWorld(true); const m = u.d.mouth, a = u.R.head.a; u.mouth = K.head.localToWorld(new T.Vector3(m[0] - a.x, m[1] - a.y, m[2] - a.z)); u.aim = new T.Vector3(0, 0, 1).transformDirection(K.head.matrixWorld); }
     if (p) p.add(G);
     if (K.halo) { K.halo.position.y = u.R.halo.p.y + .008 * S(t * 2); K.halo.rotation.z = .06 * S(t * 1.1); u.glow.color.setScalar(1.05 + .22 * S(t * 2.4) + (move == 'attack' ? .35 : 0)); for (let i = 0; i < 3; i++) { const a = t * (.9 + (move == 'attack' || move == 'trick' ? 2 : 0)) + i * W2 / 3, q = K['star' + i]; q.position.set(S(a) * .62, u.R['star' + i].p.y + .22 + .14 * S(t * 1.3 + i * 2) + G.position.y * 0, C(a) * .62); q.rotation.y = t * 2 + i; } }
   }
@@ -76,10 +78,12 @@ const Rig = (() => {
   const ball = new T.SphereGeometry(1, 8, 6), ring = new T.RingGeometry(.86, 1, 48);
   function fx() { const f = new T.Group(), m = ['#ffffff', '#ffd45a', '#e9dcc0'].map(c => new T.MeshStandardMaterial({ color: new T.Color(c).convertSRGBToLinear(), emissive: new T.Color(c).convertSRGBToLinear(), emissiveIntensity: .35, roughness: .6 })); for (let i = 0; i < 30; i++) f.add(new T.Mesh(ball, m[i % 3])); for (let i = 0; i < 2; i++) { const o = new T.Mesh(ring, new T.MeshBasicMaterial({ color: new T.Color(i ? '#ffffff' : '#ffc42e').convertSRGBToLinear(), transparent: true, side: T.DoubleSide, depthWrite: false })); o.rotation.x = -PI / 2; f.add(o); } return f; }
   function show(f, G, move, t) {
+    const kind = kinds[G.userData.d.kind]; if (kind) { for (const o of f.children) o.visible = false; return kind.show(f, G, move, t); }
     const h = G.userData.h, P = f.children, rnd = i => Math.abs((S(i * 91.7) * 43758.5) % 1); for (const o of P) o.visible = false; const put = (i, x, y, z, r) => { if (r < .002) return; P[i].visible = true; P[i].position.set(x, y, z); P[i].scale.setScalar(r); };
     if (move == 'attack') { const a = G.userData.hit; if (a > 0 && a < .75) { const k = a / .75, e = 1 - (1 - k) ** 3; for (let i = 0; i < 30; i++) { const q = i * 2.4, d = h * (.25 + (.55 + .6 * rnd(i)) * e); put(i, S(q) * d, h * (.03 + (.35 + .3 * rnd(i + 7)) * 4 * k * (1 - k) * .8), C(q) * d, h * (.045 + .03 * rnd(i + 3)) * (1 - k)); } for (let i = 0; i < 2; i++) { const o = P[30 + i], r = h * (.25 + (1.15 - i * .3) * e); o.visible = true; o.position.y = .015 + i * .004; o.scale.setScalar(r); o.material.opacity = .9 * (1 - k); } } if (t > .34 && t < .8) { const k = (t - .34) / .46; for (let i = 0; i < 12; i++) { const q = i / 12 * W2; put(i, S(q) * h * (.3 + .5 * k), h * .04, C(q) * h * (.3 + .5 * k), h * .045 * (1 - k)); } } }
     else if (move == 'trick') { const q = (t - .5) / 1.6, r = h * .62 + h * .45; for (let i = 0; i < 26; i++) { const w = i / 26, k = q * 1.15 - w; if (k > 0 && k < .55) { const A = w * W2; put(i, (rnd(i) - .5) * h * .5, r * (1 - C(A)) + h * .45 - k * h * .3, r * S(A), h * .024 * (1 - k / .55)); } } }
     else if (move == 'trick2') { const e = on(t, .8, 1.3, 2.9, 3.6); for (let i = 0; i < 30; i++) { const k = (t * .42 + i / 30) % 1, q = i * 2.4; put(i, S(q) * h * (.35 + .55 * rnd(i)), h * (1.35 - k * 1.3), C(q) * h * (.3 + .5 * rnd(i + 5)), h * .017 * e * S(PI * k)); } }
   }
-  return { load, pose, fx, show, LONG };
+  const kinds = {}; /* other animals: moves-<name>.js puts { pose, show, fx, LONG } here */
+  return { load, pose, fx: d => (kinds[d?.kind]?.fx || fx)(), show, LONG, long: (d, m) => (kinds[d.kind]?.LONG || LONG)[m], kinds, h: { T, S, C, PI, W2, cl, mix, sm, on, step, wings, blink, blinkAt, look, ball, ring } };
 })();
