@@ -1,37 +1,33 @@
-/* The training yard: seven skills, one for each kind of weapon. Ideas approved by Ethan (Training tab of the ideas page, tools/studio/pets).
-   Every level of the yard has ten ways to train; the list is in js/ways.js. In this file:
-     Yard level 1   timing drills: marks to hit, every weapon has its own targets (W). MODES are the other ways to play a drill
-     Yard level 2   waves of dummies, another kind for every skill
-     Yard level 3   the master trial: a drill, three waves and a fast drill. It masters the skill, and unlocks the trick of your realm (TRICKS) for those weapons
+/* The seven weapon skills, one for each kind of weapon. Ideas approved by Ethan (Training tab of the ideas page, tools/studio/pets).
+   You raise them with the sixty training games (js/ways.js and js/yard). The master trial is three of those games in a row. It masters the skill, and unlocks the trick of your realm (TRICKS) for those weapons.
    Skills only count against critters on your own island. Never in the Arena and never against other players: there every weapon and player is equal.
    Saved as my.sk: for each skill [level 0 to 10, points toward the next, 1 if mastered]. */
 const Training = (() => {
-  const T = THREE, K = Kit, S = Math.sin, C = Math.cos, PI = Math.PI, V = (x, y, z) => new T.Vector3(x, y, z), cl = (v, a, b) => Math.max(a, Math.min(b, v)), MAX = 10, need = l => 20 + 10 * l, HALF = 11, GOLD = 3.5, HEARTS = 5;
+  const T = THREE, K = Kit, S = Math.sin, C = Math.cos, PI = Math.PI, V = (x, y, z) => new T.Vector3(x, y, z), cl = (v, a, b) => Math.max(a, Math.min(b, v)), MAX = 10, need = l => 20 + 10 * l;
   const IDS = ['Q', 'H', 'L', 'T', 'S', 'B', 'M'];
-  /* name, tap or hold, what a higher level gives (n is the level), the dummies of level 2 */
+  /* name, what a higher level gives (n is the level) */
   const SK = {
-    Q: ['Quick blades', 'tap', n => 'Every hit in a row does ' + n * 2 + '% more, up to 5 in a row.', 'Three pop up at once. Hit them all before one drops!'],
-    H: ['Heavy hitters', 'hold', n => 'You are ready for the next swing ' + n * 3 + '% sooner.', 'Their shields only break on a full swing. Rest a moment before every hit.'],
-    L: ['Long reach', 'tap', n => 'Hits with the tip do ' + n * 6 + '% more.', 'A ring closes in around you. Every hit pushes one back.'],
-    T: ['Throwing', 'tap', n => 'You throw ' + n * 4 + '% farther and hit ' + n * 2 + '% harder.', 'They run along rails. You throw straight ahead, so throw before they are in front of you.'],
-    S: ['Bows and shooters', 'hold', n => 'Your aim is steadier: ' + n * 4 + '% more damage.', 'They pop up near, then far, then moving. Be quick!'],
-    B: ['Blasters', 'hold', n => 'Your blast also hits critters close by, for ' + n * 5 + '% of the damage.', 'They come in clumps. Wait until they stand close together, and catch all three in one burst.'],
-    M: ['Magic', 'tap', n => 'You wait ' + n * 3 + '% less between spells.', 'You can only hit these shadows while they glow.']
+    Q: ['Quick blades', n => 'Every hit in a row does ' + n * 2 + '% more, up to 5 in a row.'],
+    H: ['Heavy hitters', n => 'You are ready for the next swing ' + n * 3 + '% sooner.'],
+    L: ['Long reach', n => 'Hits with the tip do ' + n * 6 + '% more.'],
+    T: ['Throwing', n => 'You throw ' + n * 4 + '% farther and hit ' + n * 2 + '% harder.'],
+    S: ['Bows and shooters', n => 'Your aim is steadier: ' + n * 4 + '% more damage.'],
+    B: ['Blasters', n => 'Your blast also hits critters close by, for ' + n * 5 + '% of the damage.'],
+    M: ['Magic', n => 'You wait ' + n * 3 + '% less between spells.']
   };
   /* What a mastered skill adds, by realm: name, what it does */
   const TRICKS = [['Sleepy spores', 'hits make critters slow for a moment'], ['Hero’s third', 'every third hit in a row lands harder'], ['Flow', 'every hit without a miss makes you a bit faster'], ['Pounce', 'hits you make from a jump do more'], ['Sand in the eyes', 'every third hit makes a critter miss its next attack'], ['Big shove', 'every third hit knocks a critter back'], ['Double trouble', 'every third hit counts twice'], ['Burn', 'hits keep burning for a moment'], ['Updraft', 'every third hit tosses a critter up'], ['Riptide', 'hits pull a critter closer to you']];
-  /* The targets of every weapon: id: 'skill how-it-comes shape color text' */
-  const W = {}; for (const s of `twig Q fall leaf #6fae4a Swat the falling leaves|mace H pop shroom #d8402c Bonk the mushrooms that pop up|acorn H pop nut #a8703c Crack the giant nuts|thorn Q pop stalk #4f9a3f Cut the vines that grow back|scythe L walk stalk #8fd8a0 Mow the glowing reeds|sling S roll ball #c98a5a Splat the wooden snails on their log|pipe B drift bird #7a5a8a Puff spores at the sleepy beetles|vbow S fall leaf #c98a3a Pin the falling leaves|puffl B still barrel #8a6238 Lob puffballs into the hollow stumps|glow M glow shroom #2fd8c0 Wake the sleeping mushrooms
-gladius Q pop dummy #e8dcc0 Follow the statue teacher|spear L charge log #a8743c Stop the charging wooden bulls|labrys H swing sack #c9a478 Hit it on the way out and on the way back|serpent Q pop snake #c9653f Strike the clay snakes|sunblade Q glow orb #ffd23a Swing when the sunbeam shines|javelin T drift ring #f2b830 Throw through the Olympic rings|discus T still pillar #efe6d4 Knock down the pillars|moonbow S glow star #ffe58a Light up the stars|ballista S walk disc #c8402c Shoot through the shields|zeus M glow cloud #8d97a8 Throw when the cloud flashes
-staff L roll lantern #e8402c Knock the rolling lanterns away|dao Q pop stalk #8fb84a Slice the bamboo in one cut|halberd L walk dummy #c8322c Clear the ring with wide sweeps|fan Q fall leaf #ff9ac0 Flick the petals out of the air|jade Q glow orb #3fc8a0 Copy the dragon dancer|darts T swing disc #e0b040 Hit the swinging gongs|meteor T spin disc #c8322c Let go when it points at the target|repeater S drift disc #f4ead2 Break the wall of plates|rockets B drift kite #ff6a4a Burst the kites in the sky|dcannon B still lantern #ff8a2a Light the big braziers
-machete Q pop stalk #3f8f3a Chop the vines at the gate|obsidian H pop mask #c9763f Smash the clay masks|tiki H glow mask #8f927a Hit when the idol looks angry|jaguar Q fly ball #d9a441 Slash at every landing|quetzal L fall ball #ff8a2a Pick the fruit with just the tip|bolas T run dummy #d9b45a Wrap the legs of the runners|boomer T swing stalk #7a5230 Curve it around the trees|pbow S drift disc #f4c83a Hit the targets the parrots carry|piranha B still log #c98a5a Land it on the floating snacks|idolm M glow orb #ffb52e Open the stone eyes
-dagger Q pop dummy #ecca92 Tap before the guard turns around|scimitar Q swing sack #cf9c5a Cut the swinging sandbags|scarab H roll ball #8a5a34 Crunch the rolling dung balls|khopesh Q pop disc #e6b13c Hook the shield away|jackal L walk dummy #c9a06a Enemies on both sides|knives T spin disc #f4e8cf Stick them in the spinning wheel|firepot B still barrel #6a4a34 Lob it over the wall|hornbow S fly disc #d8402c Shoot from a bobbing camel|lampm M glow lantern #4a8cf0 Rub it in the right rhythm|sunstaff M glow orb #ffc21a Light every lamp
-axe1 H pop log #a8703c Split the logs|vsword Q swing disc #8f959a Strike when the shields open|runeh H glow rock #7fd8ff Strike when all signs are lit|raven H fly bird #2a2f38 Follow the ravens|frost Q pop dummy #9fdcff Freeze it, then shatter it|taxe T spin log #8a5a34 Count the spins|harpoon T fly barrel #8a6238 Spear the barrels in the waves|longbow S still disc #d8402c The longest shot wins|horn B roll dummy #d9b45a Bowl them over like pins|aurora M glow star #5fe0a0 Bend the northern lights
-cutlass Q swing dummy #d9b45a Duel on a swaying plank|baxe H swing barrel #a06a3a Swing across, then chop|anchorh H roll barrel #a06a3a Smash the rolling barrels|shark Q fly fish #5f8fb0 Slash the jumping fish|krakenb Q pop snake #7a4a9c Cut the tentacles|bomb B drift barrel #7a5230 Throw it right on the raft|flint S pop dummy #c9b08a Turn, aim and fire first|blunder B walk dummy #d9b45a Wait until they are close|deckc B still boat #a06a3a Sink the target boats|lantern M drift flame #7dffd0 Guide the ghost flame
-smith H glow rock #ff6a1f Hit the iron while it glows|baxe2 H pop rock #5a4648 Split the cooling rocks|flail H swing rock #4b4248 Keep it spinning|ember Q fall orb #ffb52a Cut the sparks in half|molten H walk rock #ff5a1a Break the lava wall|coals T fly orb #ff6a1f Toss them before they burn your hands|firebow S drift lantern #ff8a2a Light the torches on the mine cart|steam B still pillar #b0703c Let go when the needle is in the red|mortar B still rock #3a3134 Drop lava into the craters|phoenix M drift ring #ff8a2a Send the bird through the rings
-featherb Q fall leaf #ffffff Keep the feather in the air|vane L spin bird #e6b84a Stab where the rooster points|stormh H glow cloud #6f7a90 Strike with the thunder|rainbow Q pop orb #ff6ab0 Hit the colors of the rainbow|starsaber Q fall star #ffe58a Slice the falling stars|plane T drift ring #5aa9f0 Fly it through the hoops|chakram T still rock #cfd8e0 Bounce it off the floating rocks|harpbow S drift orb #ffd23a Every target is a note|balloong B drift ball #5aa9f0 Pop the drifting balloons|comet M walk dummy #cfe2f2 Call the comet early
-coralclub H pop clam #f0a4b4 Knock on the giant clams|swordf Q fly fish #ffa23a Dash through the school of fish|clawh H pop clam #c98fd0 Crack the shells open|eel Q glow orb #ffe95a Tap in time with the sparks|trid L charge wave #5fb8d8 Push back the waves|starfs T spin disc #f7d5dc Stick them on the spinning wheel|bubble B walk dummy #bfe8f0 Trap them in bubbles|manta S fly fish #3f7fc4 Shoot between the wing beats|puffer B still clam #e8c56a Hold until he is puffed up|pearl M glow clam #bff2ff Open the sleeping clams`.split(/[|\n]/)) { const [id, k, how, shape, c, ...t] = s.split(' '); W[id] = { k, how, shape, c, t: t.join(' ') }; }
-  const kindOf = w => W[w.id]?.k || 'Q', now = () => Arms.now(Armory.far);
+  /* The weapons of every skill */
+  const W = {}; for (const [k, l] of Object.entries({
+    Q: 'twig thorn gladius serpent sunblade dao fan jade machete jaguar dagger scimitar khopesh vsword frost cutlass shark krakenb ember featherb rainbow starsaber swordf eel',
+    H: 'mace acorn labrys obsidian tiki scarab axe1 runeh raven baxe anchorh smith baxe2 flail molten stormh coralclub clawh',
+    L: 'scythe spear staff halberd quetzal jackal vane trid',
+    T: 'javelin discus darts meteor bolas boomer knives taxe harpoon coals plane chakram starfs',
+    S: 'sling vbow moonbow ballista repeater pbow hornbow longbow flint firebow harpbow manta',
+    B: 'pipe puffl rockets dcannon piranha firepot horn bomb blunder deckc steam mortar balloong bubble puffer',
+    M: 'glow zeus idolm lampm sunstaff aurora lantern phoenix comet pearl'
+  })) for (const id of l.split(' ')) W[id] = k;
+  const kindOf = w => W[w.id] || 'Q';
   const read = o => ({ sk: IDS.map((_, i) => { const a = o?.sk?.[i], l = cl(num(a?.[0]) | 0, 0, MAX); return [l, cl(num(a?.[1]) | 0, 0, need(l)), a?.[2] ? 1 : 0]; }), ...Ways.read(o) });
   const skill = k => my.sk[IDS.indexOf(k)], yardLevel = () => pos.x > 500 ? num((baseOf(pos.x) === me ? my : players[baseOf(pos.x)])?.plots?.[plotOf(pos.x)]?.l, 1) : 0;
   function learn(k, n) { const s = skill(k); if (s[0] >= MAX) return 0; let up = 0; s[1] += n; while (s[0] < MAX && s[1] >= need(s[0])) { s[1] -= need(s[0]); s[0]++; up++; } if (s[0] >= MAX) s[1] = 0; save(); return up; }
@@ -52,120 +48,17 @@ coralclub H pop clam #f0a4b4 Knock on the giant clams|swordf Q fly fish #ffa23a 
   };
   const model = (shape, c, extra) => { const k = shape + c + (extra || ''), g = made[k] = made[k] || K.make(() => { SHAPE[shape](c); if (extra == 'shield') { G0(new T.CylinderGeometry(.17, .17, .035, 22).rotateX(PI / 2), '#8f959a', 0, .27, .17); K.ball(.045, '#e0b040', 0, .27, .19); } }); const m = flat(g.clone()); return m; };
 
-  /* ---------- The drill ---------- */
-  let D = null, Q = null; const box = $('drill'), room = () => roomNow, AT = .95;
-  const hide = on => { for (const e of ['side', 'acts', 'goal', 'brun', 'bjump', 'beat', 'arms']) if (on || e == 'side' || e == 'acts') $(e).hidden = on; };
-  const SIDE = -.36, TX = .2; /* in a drill you stand a bit to the left, so you can see the target */
-  function put(x = 0) { const q = room(); pos.x = q.x + x; pos.z = AT; pos.a = PI; hop.on = hop.up = false; hop.y = 0; target.on = false; tell(); }
-  function posts(on) { for (const a of Armory.aims) a.g.visible = on; }
-  /* Other ways to play a drill. n: how many marks, say: what to do */
-  const MODES = { speed: { say: 'It gets faster with every mark!' }, small: { say: 'The green part keeps shrinking!' }, slide: { say: 'The green part moves. Follow it!' }, blind: { say: 'The marker hides near the end. Feel the moment!' }, friend: { say: 'Blue is a friend. Leave those alone!' }, twice: { n: 8, say: 'Two green parts. Hit both!' }, bounce: { say: 'It goes back and forth. You have three passes.' }, gold: { n: 6, say: 'Only gold counts here. Take your time.' }, beat: { n: 10, say: 'Listen to the beat, then tap the same beat.' }, mix: { n: 15, say: 'Every mark is another drill!' } }, MIX = ['speed', 'small', 'slide', 'blind', 'friend', 'twice', 'bounce'];
-  /* n marks; fast makes it harder; then() gets how many were hit and how many were perfect */
-  function drill(opt = {}) {
-    const w = now(), d = W[w.id]; if (!Armory.inYard() || !d) return; if (view == 'panel') close(); put(SIDE); view = 'drill'; hide(true); box.hidden = false; posts(false); const mode = MODES[opt.mode] ? opt.mode : '';
-    D = { w, d, k: d.k, hold: SK[d.k][1] == 'hold', fast: opt.fast || 1, then: opt.then, mode, res: [], n: opt.n || MODES[mode]?.n || 10, st: 'in', t: 0, at: 0, z: 60, seed: rng((Date.now() / 1000 | 0) + w.id.length), obj: null, held: false }; $('dname').textContent = opt.name || w.name + ': ' + d.t; next();
-  }
-  function next() { D.at = 0; D.held = false; D.st = 'go'; D.t = 0; D.z = D.hold ? 60 + D.seed() * 24 : 46 + D.seed() * 32; D.side = D.seed() < .5 ? -1 : 1; D.far = !!D.w.far; const i = D.res.length, m = D.m = D.mode == 'mix' ? MIX[(i * 3 + (i / 7 | 0)) % 7] : D.mode; if (m == 'beat') return beatNext(); D.h = m == 'small' ? Math.max(4, 13 - i) : HALF; D.g = m == 'small' ? Math.max(1.6, 4 - i * .25) : m == 'gold' ? 4.5 : GOLD; D.v = m == 'speed' ? .85 + .1 * i : m == 'gold' ? .8 : m == 'bounce' ? 1.25 : 1; D.z0 = D.z; D.back = 1; D.pass = 0; D.wait0 = 0; D.z2 = 0; D.half = null; D.keep = false; D.pal = m == 'friend' && [2, 5, 6, 9, 11, 14].includes(i); if (m == 'twice') { D.z = 34 + D.seed() * 8; D.z2 = 68 + D.seed() * 12; } if (m == 'slide') D.z0 = D.z = 62; D.depth = D.far ? [3.2, 4.4, 5.6][D.res.length % 3] : .6; pos.a = Math.atan2(TX - SIDE, -D.depth); zones(); if (D.obj) scene.remove(D.obj); D.obj = D.pal ? model('dummy', '#4a90d8') : model(D.d.shape, D.d.c); D.obj.scale.setScalar(D.far ? 1.9 : 1.15); scene.add(D.obj); dots(); btn(); place(); if (!i) sayIt(MODES[D.mode]?.say || ''); else if (D.mode == 'mix') sayIt(MODES[m].say); if (D.pal) sayIt('A friend! Leave them alone'); }
-  /* The green and gold parts of the bar. A friend is blue */
-  function zones() { const h = D.h, g = D.g; $('dzone').style.cssText = `left:${D.z - h}%;width:${h * 2}%` + (D.pal ? ';background:#4a90d8' : ''); $('dbest').style.cssText = D.pal ? 'display:none' : `left:${D.z - g}%;width:${g * 2}%`; $('dtwo').style.cssText = D.z2 ? `left:${D.z2 - h}%;width:${h * 2}%` : 'display:none'; }
-  const dots = () => { const e = $('ddots'); e.textContent = ''; for (let i = 0; i < D.n; i++) { const b = el('i'); b.className = D.res[i] || ''; e.append(b); } }, btn = () => $('dhit').textContent = D.hold ? 'Hold, then let go' : D.k == 'M' ? 'Cast!' : D.k == 'T' ? 'Throw!' : 'Strike!', sayIt = t => $('dword').textContent = t;
-  if (box) { const b = $('dhit'); b.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { } down(); }); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('contextmenu', e => e.preventDefault()); $('dstop').onclick = () => stop(); addEventListener('keydown', e => { if (view == 'drill' && !e.repeat && [' ', 'e', 'Enter'].includes(e.key)) { e.preventDefault(); down(); } }); addEventListener('keyup', e => { if (view == 'drill' && [' ', 'e', 'Enter'].includes(e.key)) { e.preventDefault(); up(); } }); }
-  function down() { if (!D) return; if (D.m == 'beat') return beatTap(); if (D.st != 'go') return; if (D.hold) { if (!D.held) { D.held = true; if (!D.keep) D.at = 0; } } else judge(); }
-  function up() { if (D && D.held && D.st == 'go') judge(); }
-  function judge(late) {
-    const d = Math.abs(D.at - D.z), r0 = D.pal ? late ? 'p' : 'm' : late ? 'm' : d <= D.g ? 'p' : d <= D.h && D.mode != 'gold' ? 'g' : 'm', w = D.w, L = Arms.time(w); let r = r0; if (D.z2 && r != 'm') { /* the first of two */ D.half = r; D.z = D.z2; D.z2 = 0; zones(); $('ddots').children[D.res.length].className = r; Armory.swing(); D.held = false; D.keep = true; sayIt('And again!'); Sound.play('pick', .6); return; } if (D.half == 'g' && r == 'p') r = 'g'; D.half = null; D.keep = false; D.res.push(r); D.held = false; D.st = 'hit'; D.t = 0; D.r = r; D.wait = Math.max(.62, L * .9); D.boom = false; if (!late) Armory.swing(); dots(); sayIt(D.pal ? late ? 'Well done!' : 'Ouch! That was a friend' : { p: 'Perfect!', g: 'Good', m: late ? 'Too late' : D.at < D.z ? 'Too early' : 'Too late' }[r]);
-    if (D.pal && late) { D.gone = 0; D.leave = true; return; } D.leave = false; const o = D, i = D.res.length, hit = () => { if (D !== o || o.res.length != i || o.boom || !o.obj) return; o.boom = true; const p = o.obj.position; if (r == 'm') return; Arms.burst(p.x, p.y + .2, p.z, [o.d.c, '#fff4c8', '#ffd23a'], r == 'p' ? 30 : 15, r == 'p' ? 2.2 : 1.4, o.far ? .2 : .11); Sound.play(r == 'p' ? 'xp' : 'pick', .8); o.gone = 0; };
-    if (late) return; setTimeout(() => { if (D !== o) return; if (!w.far) return hit(); const v = figs.me && Arms.muzzle(figs.me.g); if (!v) return hit(); const p = o.obj.position.clone(); p.y += r == 'm' ? .9 : .2; if (r == 'm') p.x += o.side * .7; Arms.fly(me, w, v, p, .2, 1, hit); }, L * Arms.when(w) * 1000);
-  }
-  /* Where the target is. u runs from -1 to 1, and is 0 at the perfect moment */
-  function place() {
-    const q = room(), u = (D.at - D.z) / 100, o = D.obj, x0 = q.x + TX, z0 = pos.z - D.depth, k = D.far ? 1.7 : 1, y = D.far ? .75 : .3; let x = x0, h = 0, z = z0, s = 1, rx = 0, rz = 0, ry = 0; const near = Math.max(0, 1 - Math.abs(u) / .3);
-    switch (D.d.how) {
-      case 'fall': h = y - u * 2.6 * k; x += S(u * 9) * .22 * k; rz = S(u * 9) * .6; break; case 'pop': h = -.55 * k * (1 - Math.min(1, Math.max(0, 1.25 - Math.abs(u) * 3.4))) ; break;
-      case 'roll': x += D.side * u * -2.6 * k; rz = D.side * u * 13; h = 0; break; case 'walk': case 'charge': z = z0 + u * (D.d.how == 'walk' ? 2.6 : 4.4) * k; h = Math.abs(S(u * 16)) * .08; rz = S(u * 16) * .1; break; case 'run': x += D.side * u * -5; h = Math.abs(S(u * 22)) * .1; ry = -D.side * 1.3; break;
-      case 'swing': { const a = u * 3.4 * D.side; x += S(a) * .95 * k; h = (1 - C(a)) * .95 * k + (D.far ? .3 : .05); rz = a; break; } case 'fly': x += D.side * u * -3.2 * k; h = y + .35 * k - u * u * 7 * k; rz = D.side * u * 2.4; break; case 'drift': x += D.side * u * -3 * k; h = y + .2 + S(u * 8) * .16; rz = S(u * 7) * .15; break;
-      case 'spin': rz = u * TAU * 1.5; h = D.far ? .5 : .15; break; case 'glow': h = y * .5 + .06 * S(last * 3); s = .72 + .5 * near; break; default: s = .92 + .14 * near; }
-    if (D.hold && !D.held && D.st == 'go' && !['pop', 'glow'].includes(D.d.how)) { /* at rest until you hold */ }
-    o.position.set(x, Math.max(D.d.how == 'pop' ? -9 : 0, h), z); o.rotation.set(rx, ry, rz); o.scale.setScalar((D.far ? 1.9 : 1.15) * s); if (D.d.how == 'glow') o.position.y += .1 * near;
-  }
-  function drillTick(dt) {
-    if (!D) return; if (!roomNow || pos.x < 500) return stop(); D.t += dt; const v = (34 + D.w.stats[1] * 9) * D.fast;
-    if (D.m == 'beat') return beatTick(dt);
-    if (D.st == 'go') {
-      if (D.m == 'slide') { D.z = D.z0 + 17 * S(D.t * 2.1); zones(); }
-      const go = !D.hold || D.held; if (go) { D.at += v * .8 * D.v * D.back * dt; if (D.at >= 100 || D.at <= 0 && D.back < 0) { D.at = cl(D.at, 0, 100); if (D.m == 'bounce' && D.pass < 2) { D.pass++; D.back = -D.back; } else judge(!D.hold || D.m == 'bounce'); } else if (D.z2 && D.at > D.z + D.h) judge(true); }
-      else if (D.pal && (D.wait0 += dt) > 1.9) judge(true);
-      $('dmark').style.opacity = D.m == 'blind' && D.at > D.z - 30 ? 0 : 1; if (D && D.st == 'go') place(); }
-    else { if (D.boom && D.r != 'm') { const u = Math.min(1, (D.gone += dt) / .16); D.obj.scale.setScalar(Math.max(.001, (D.far ? 1.9 : 1.15) * (1 + .5 * u) * (1 - u))); } else if (D.r == 'm' || D.leave) D.obj.position.x += D.side * dt * 2.4; if (D.t > D.wait + (D.far ? .3 : 0)) { if (D.res.length >= D.n) return finish(); sayIt(''); next(); } }
-    $('dmark').style.left = D.at + '%';
-  }
-  /* The beat: a row of beats sounds, then you tap the same row. Every gap between two taps is one mark */
-  const BEATS = [[.5, .5], [.7, .35, .35], [.35, .35, .7, .35, .35]];
-  function beatNext() { let k = 0, n = 0; while (k < 2 && n + BEATS[k].length <= D.res.length) n += BEATS[k++].length; D.row = BEATS[k]; D.st = 'hear'; D.t = -.7; D.on = 0; D.taps = []; const all = D.row.reduce((a, b) => a + b, 0); D.all = all; D.pal = false; D.h = 2.5; D.g = 1; D.z = 5; D.z2 = 0; zones(); $('dzone').style.display = $('dbest').style.display = 'none'; if (D.obj) scene.remove(D.obj); D.obj = model(D.d.shape, D.d.c); D.obj.scale.setScalar(D.far ? 1.9 : 1.15); scene.add(D.obj); D.obj.position.set(room().x + TX, 0, pos.z - D.depth); dots(); $('dhit').textContent = 'Tap the beat'; sayIt('Listen…'); $('dmark').style.opacity = 1; const T0 = $('dtrack'); T0.querySelectorAll('.pip').forEach(e => e.remove()); let x = 0; for (const g of [0, ...D.row]) { x += g; const e = el('i', '', 'pip'); e.style.left = 8 + 84 * x / all + '%'; T0.append(e); } }
-  function thump() { D.kick = .16; Sound.play('tap', 1); }
-  function beatTap() { if (D.st == 'hear') return sayIt('Wait, listen first'); if (D.st != 'tap') return; thump(); D.taps.push(D.t); if (D.taps.length == 1) { D.t = 0; D.taps = [0]; } Armory.swing(); const i = D.taps.length - 2; if (i >= 0) { const e = Math.abs(D.taps[i + 1] - D.taps[i] - D.row[i]), r = e < .07 ? 'p' : e < .16 ? 'g' : 'm'; D.res.push(r); dots(); sayIt({ p: 'Perfect!', g: 'Good', m: 'Off the beat' }[r]); if (i == D.row.length - 1) { D.st = 'done'; D.t = 0; } } }
-  function beatTick(dt) {
-    D.kick = Math.max(0, (D.kick || 0) - dt); D.obj.scale.setScalar((D.far ? 1.9 : 1.15) * (1 + D.kick * 1.6)); let x = 0; if (D.st == 'hear') { let at = 0; for (let i = 0; i < D.on; i++) at += D.row[i]; if (D.t >= at && D.on <= D.row.length) { D.on++; thump(); } x = Math.max(0, D.t) / D.all; if (D.t > D.all + .45) { D.st = 'tap'; D.t = 0; sayIt('Now you!'); } }
-    else if (D.st == 'tap') { x = D.taps.length ? D.t / D.all : 0; if (D.taps.length && D.t > D.all + 1.2) { while (D.taps.length <= D.row.length) { D.res.push('m'); D.taps.push(0); } dots(); sayIt('You missed a beat'); D.st = 'done'; D.t = 0; } } else { x = 1; if (D.t > .9) { if (D.res.length >= D.n) return finish(); beatNext(); } } $('dmark').style.left = 8 + 84 * Math.min(1, x) + '%';
-  }
-  function finish() { const o = D, hits = o.res.filter(r => r != 'm').length, perfect = o.res.filter(r => r == 'p').length; stop(true); if (o.then) return o.then(hits, perfect, o.n); const pts = hits + perfect; reward(o.k, pts, 8, hits + ' hits, ' + perfect + ' perfect', () => drill()); Daily.did('drill'); }
-  function stop(quiet) { if (!D) return; $('dtrack').querySelectorAll('.pip').forEach(e => e.remove()); $('dmark').style.opacity = 1; if (D.obj) scene.remove(D.obj); D = null; box.hidden = true; sayIt(''); posts(true); view = 'play'; hide(false); Armory.bar(true); acts(); if (!quiet) M = null; }
+  /* ---------- Getting better ---------- */
   /* The card after a round */
-  function reward(k, pts, xp, head, again, more) {
-    const up = learn(k, pts), s = skill(k); if (pts > 0) Ranks.add('train', xp); Sound.play(up ? 'level' : 'happy'); my.met |= 268435456; save(); panel(head, p => { p.append(el('p', '+' + pts + ' for ' + SK[k][0].toLowerCase() + '.' + (up ? ' You are level ' + s[0] + ' now!' : ''))); if (more) p.append(more); meter(p, k); p.append(el('p', gives(k))); }, [['Other ways', () => open(), ''], ['Again', () => { close(); again(); }, 'go']]);
+  function reward(k, pts, xp, head, again, more, n) {
+    const up = learn(k, pts), s = skill(k); if (pts > 0) Ranks.add('train', xp); Sound.play(up ? 'level' : 'happy'); my.met |= 268435456; save(); panel(head, p => { p.append(el('p', '+' + pts + ' for ' + SK[k][0].toLowerCase() + '.' + (up ? ' You are level ' + s[0] + ' now!' : ''))); if (more) p.append(more); meter(p, k); p.append(el('p', gives(k))); }, [['Other games', () => open(), ''], ['Again', () => { close(); again(); }, 'go']], ['trained', { n }]);
   }
-  const gives = k => skill(k)[0] ? SK[k][2](skill(k)[0]) : 'At level 1: ' + SK[k][2](1);
+  const gives = k => skill(k)[0] ? SK[k][1](skill(k)[0]) : 'At level 1: ' + SK[k][1](1);
   function meter(p, k) { const s = skill(k), b = el('div', '', 'skbar'), i = el('i'); i.style.width = (s[0] >= MAX ? 100 : s[1] / need(s[0]) * 100) + '%'; b.append(i); p.append(el('p', 'Level ' + s[0] + (s[0] >= MAX ? ', the top' : ', ' + (need(s[0]) - s[1]) + ' more for level ' + (s[0] + 1)) + (s[2] ? '. Mastered' : '')), b); }
+  /* The master trial is passed */
+  function master(k) { const s = skill(k), first = !s[2]; s[2] = 1; learn(k, 30); if (first) Ranks.add('master', 60); Sound.play('level'); Arms.burst(pos.x, .9, pos.z, ['#ffd23a', '#ffffff', '#ff6a8a'], 40, 2.4, .16); const [n, d] = TRICKS[me]; panel('You are a master!', p => { p.append(el('p', SK[k][0] + ': you passed the master trial.')); p.append(el('p', (first ? 'New: ' : '') + n + '. With these weapons, ' + d + '.')); }); acts(); }
 
-  /* ---------- Waves of dummies ---------- */
-  let ringM = null;
-  function waves(opt = {}) {
-    const w = now(), k = kindOf(w); if (!Armory.inYard() || Q) return; if (view == 'panel') close(); put(); posts(false); Q = { w, k, then: opt.then, wave: -1, foes: [], hearts: HEARTS, beat: 0, t: 0, last: -9, rest: 1.2, seed: rng(Date.now() / 1000 | 0) }; $('goal').hidden = true; toast(SK[k][3]); acts();
-  }
-  const COUNT = { Q: [3, 3, 3], H: [2, 3, 4], L: [4, 5, 6], T: [4, 5, 6], S: [4, 5, 6], B: [3, 3, 6], M: [3, 4, 5] }, HUE = { Q: '#d9b45a', H: '#c9a06a', L: '#d9b45a', T: '#e0a45a', S: '#e8c86a', B: '#d9b45a', M: '#7a6ad8' };
-  function spawn() {
-    const n = COUNT[Q.k][Q.wave], k = Q.k; for (let i = 0; i < n; i++) { const f = { i, k, x: 0, z: 0, hp: k == 'L' ? 2 : 1, st: 'in', t: 0, u: -i * (k == 'S' ? 1.5 : k == 'T' ? 1.3 : 0), g: model('dummy', HUE[k], k == 'H' ? 'shield' : ''), sc: k == 'T' || k == 'S' ? 1.9 : 1.35, a: 0, hit: -9, cd: 0 };
-      if (k == 'Q') { const a = PI + (i - 1) * .95 + (Q.wave - 1) * .3; f.x = S(a) * .95; f.z = AT + C(a) * .95 - .1; } else if (k == 'L') { const a = i / n * TAU + .3; f.x = S(a) * 2.7; f.z = C(a) * 2.7; f.u = 0; } else if (k == 'T') { f.z = [-2.6, -4, -5.4][i % 3]; f.dir = i % 2 ? -1 : 1; f.x = -4.2 * f.dir; } else if (k == 'S') { f.z = Q.wave == 0 ? -2.4 : Q.wave == 1 ? -5.5 : -4; f.x = (Q.seed() - .5) * 4; }
-      else if (k == 'B') { const c = i < 3 ? 0 : 1; f.c = c; f.o = (i % 3 - 1); f.x = f.o; f.z = -6 - c * 3; } else { const a = PI + (i - (n - 1) / 2) * .55; f.x = S(a) * 3; f.z = C(a) * 3; f.u = -i * .8; }
-      flat(f.g); scene.add(f.g); if (k == 'M') f.g.traverse(o => { if (o.isMesh) { o.material = new T.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: .5, emissive: 0x7a5aff, emissiveIntensity: 0 }); } }); Q.foes.push(f); }
-  }
-  function ouch(f) { Q.hearts--; f.cd = 1.4; Sound.play('hurt', .7); Armory.pop(V(pos.x, .75, pos.z), Q.hearts > 0 ? Q.hearts + ' hearts left' : 'Out of hearts', ''); if (Q.hearts <= 0) end(false); }
-  function gone(f, won) { f.dead = true; if (won) { Q.beat++; Arms.burst(Q0.x + f.x, .35 * f.sc, f.z, ['#ffe08a', '#e8c86a', '#ffffff'], 16, 1.5, .11); } scene.remove(f.g); }
-  const Q0 = { get x() { return roomNow ? roomNow.x : 0; } }, lit = f => S(last * 2.6 + f.i * 1.3) > -.1;
-  function wavesTick(dt, t) {
-    if (!Q) return; if (!roomNow || pos.x < 500 || !Armory.inYard()) return end(null); if (view == 'panel') return; const k = Q.k, X = pos.x - roomNow.x; if (Q.rest > 0) { if ((Q.rest -= dt) <= 0) { Q.wave++; Q.wt = 0; spawn(); } return; } Q.wt += dt;
-    for (const f of Q.foes) { if (f.dead) continue; f.u += dt; f.cd = Math.max(0, f.cd - dt); const d = Math.hypot(f.x - X, f.z - pos.z); let y = 0, tilt = 0, go = 0; const walk = (v, stop0) => { if (d > stop0) { f.x += (X - f.x) / d * v * dt; f.z += (pos.z - f.z) / d * v * dt; go = 1; } };
-      if (k == 'Q') { const L = 3.6 - Q.wave * .5; y = -.8 * (1 - cl(Math.min(f.u * 5, (L - f.u) * 5), 0, 1)); if (f.u > L) { gone(f); ouch(f); if (!Q) return; continue; } }
-      else if (k == 'H' || k == 'M' || k == 'L') { if (f.u > 0) { if (t - f.hit < .35 && k == 'L') { f.x -= (X - f.x) / d * 2.4 * dt; f.z -= (pos.z - f.z) / d * 2.4 * dt; } else walk(k == 'L' ? .5 + .08 * Q.wave : .55, .52); if (d < .6 && !f.cd) { f.wind = (f.wind || 0) + dt; tilt = -.3 * Math.min(1, f.wind / .8); if (f.wind > .9) { f.wind = 0; tilt = .5; ouch(f); if (!Q) return; } } else f.wind = 0; } }
-      else if (k == 'T') { if (f.u > 0) { f.x += f.dir * (1.5 + .35 * Q.wave) * dt; go = 1; f.a = f.dir * 1.4; if (Math.abs(f.x) > 4.6) { f.laps = (f.laps || 0) + 1; f.dir = -f.dir; f.x += f.dir * .1; if (f.laps > 2) { gone(f); ouch(f); if (!Q) return; continue; } } } }
-      else if (k == 'S') { const L = 2.7 - .3 * Q.wave; if (f.u > 0) { y = -1 * (1 - cl(Math.min(f.u * 6, (L - f.u) * 6), 0, 1)); if (Q.wave == 2) f.x += S(f.u * 2 + f.i) * 1.6 * dt; if (f.u > L) { gone(f); ouch(f); if (!Q) return; continue; } } else y = -2; }
-      else if (k == 'B') { const w = .28 + .72 * Math.abs(S(Q.wt * 1.15 + f.c)); if (f.u > 0) { f.z += .42 * dt * (1 + .15 * Q.wave); f.x = f.o * w * 1.15 + (f.c ? 1.1 : 0); go = 1; if (f.z > pos.z - .7) { gone(f); ouch(f); if (!Q) return; continue; } } }
-      const a = k == 'T' ? f.a : Math.atan2(X - f.x, pos.z - f.z), G = f.g; G.position.set(roomNow.x + f.x, y + (go ? Math.abs(S(t * 9 + f.i)) * .06 : 0), f.z); G.rotation.set(tilt, a, go ? S(t * 9 + f.i) * .09 : 0, 'YXZ'); G.scale.setScalar(f.sc * (t - f.hit < .15 ? 1.15 : 1)); if (k == 'M') { const on = lit(f); G.traverse(o => { if (o.isMesh) { o.material.opacity = on ? .95 : .28; o.material.emissiveIntensity = on ? .9 : 0; } }); } f.up = y > -.4 && f.u > 0; if (f.wind > 0 && d < 1) label('tw' + f.i, '!', roomNow.x + f.x, .62 * f.sc, f.z, 'foe'); }
-    if (!Q) return; Q.foes = Q.foes.filter(f => !f.dead); if (!Q.foes.length) { if (Q.wave >= 2) return end(true); Q.rest = 1.1; Armory.pop(V(roomNow.x, 1.1, -.6), 'Wave ' + (Q.wave + 2), 'gold'); }
-  }
-  /* The Strike button while a wave is on */
-  let busy = 0; function attack() {
-    if (Ways.on) return Ways.attack();
-    if (view != 'play' || last < busy) return; const w = now(), L = Arms.time(w), k = Q.k, X = pos.x - roomNow.x, full = last - Q.last > L + .75; if (kindOf(w) != k) { toast('Finish these waves with the weapon you began with.'); return; } busy = last + L * .86; Q.last = last; target.on = false; const range = w.far ? 99 : .95 + .05 * w.stats[2];
-    const c = Q.foes.filter(f => f.up && !f.dead).map(f => { const d = Math.hypot(f.x - X, f.z - pos.z), off = Math.abs(wrap(Math.atan2(f.x - X, f.z - pos.z) - pos.a)); return { f, d, s: d * (w.far ? .3 : 1) + off * .25 }; }).filter(q => q.d < range + .2).sort((a, b) => a.s - b.s)[0], f = c?.f; if (f && k != 'T') pos.a = Math.atan2(f.x - X, f.z - pos.z); if (k == 'T') pos.a = PI; tell(); Armory.swing(); const q0 = Q;
-    setTimeout(() => {
-      if (Q !== q0 || !roomNow) return; if (!w.far) { if (f && !f.dead) strike(f, full); return; } const v = figs.me && Arms.muzzle(figs.me.g); if (!v) return;
-      if (k == 'T') { const z = -7, D0 = .55; Arms.fly(me, w, v, V(roomNow.x + X, .5, z), D0, 1); let done = false; for (const g of q0.foes) { const at = D0 * (pos.z - g.z) / (pos.z - z) * 1000; setTimeout(() => { if (done || Q !== q0 || g.dead || !g.up) return; if (Math.abs(g.x - X) < .42) { done = true; strike(g, true); } }, at); } return; }
-      const to = f ? V(roomNow.x + f.x, .35 * f.sc, f.z) : V(pos.x + S(pos.a) * 5, .4, pos.z + C(pos.a) * 5); Arms.fly(me, w, v, to, .22, 1, () => { if (Q !== q0) return; if (k == 'B') { const x = to.x - roomNow.x, n = Q.foes.filter(g => !g.dead && Math.hypot(g.x - x, g.z - to.z) < .75); Arms.burst(to.x, .3, to.z, ['#ff8a2a', '#ffd23a', '#ffffff'], 26, 2.4, .2); for (const g of n) strike(g, true); if (n.length > 2) Armory.pop(V(to.x, 1.4, to.z), 'All three!', 'gold'); } else if (f && !f.dead) strike(f, full); });
-    }, L * Arms.when(w) * 1000);
-  }
-  function strike(f, full) { const v = V(roomNow.x + f.x, .62 * f.sc, f.z); if (Q.k == 'H' && !full) return Armory.pop(v, 'Blocked! Swing from rest', ''); if (Q.k == 'M' && !lit(f)) return Armory.pop(v, 'Wait for the glow', ''); f.hp--; f.hit = last; f.wind = 0; Sound.play('pick', .6); if (f.hp > 0) { Armory.pop(v, 'Pushed back', 'gold'); return; } gone(f, true); Daily.did('aims'); }
-  function end(won) { const q = Q; if (!q) return; Q = null; for (const f of q.foes) if (!f.dead) scene.remove(f.g); if (won === null) { M = null; posts(true); return; } posts(true); if (q.then) return q.then(won, q); reward(q.k, won ? 15 + q.hearts * 3 : Math.round(q.beat * .8), won ? 15 : 5, won ? 'You beat all three waves!' : 'Good try! ' + q.beat + ' beaten', () => waves()); acts(); }
-
-  /* ---------- The master trial ---------- */
-  let M = null;
-  function trial() {
-    const k = kindOf(now()); M = { k }; const fail = t => { M = null; panel('Not yet', p => { p.append(el('p', t)); p.append(el('p', 'Nothing is lost. Try again when you like.')); }, [['Again', () => { close(); trial(); }, 'go']]); acts(); };
-    toast('The master trial: a drill, three waves, and a fast drill.'); drill({ then: h => { if (h < 7) return fail('You hit ' + h + ' of 10. You need 7.'); toast(h + ' of 10! Now the waves.'); waves({ then: won => { if (!won) return fail('The dummies got you in the waves.'); toast('Almost there. One fast drill!'); setTimeout(() => { if (!M) return; drill({ fast: 1.35, then: h => h < 7 ? fail('You hit ' + h + ' of 10 in the fast drill. You need 7.') : master(k) }); }, 900); } }); } });
-  }
-  function master(k) { M = null; const s = skill(k), first = !s[2]; s[2] = 1; my.tw = my.tw.slice(0, 20) + '3' + my.tw.slice(21); learn(k, 30); if (first) Ranks.add('master', 60); Sound.play('level'); Arms.burst(pos.x, .9, pos.z, ['#ffd23a', '#ffffff', '#ff6a8a'], 40, 2.4, .16); const [n, d] = TRICKS[me]; panel('You are a master!', p => { p.append(el('p', SK[k][0] + ': you passed the master trial.')); p.append(el('p', (first ? 'New: ' : '') + n + '. With these weapons, ' + d + '.')); }); acts(); }
-
-  /* The list of ways to train is in js/ways.js */
+  /* The menu with all games is in js/ways.js */
   const open = () => Ways.open();
 
   /* ---------- What a skill does in a fight with a critter ---------- */
@@ -177,6 +70,5 @@ coralclub H pop clam #f0a4b4 Knock on the giant clams|swordf Q fly fish #ffa23a 
     let fx = ''; if (s[2]) { const t3 = third % 3 == 0; if (me == 0) fx = 'slow'; else if (me == 1 && t3) m *= 1.75; else if (me == 3 && hop.on) m *= 1.6; else if (me == 4 && t3) fx = 'dizzy'; else if (me == 5 && t3) fx = 'shove'; else if (me == 6 && t3) m *= 2; else if (me == 7) fx = 'burn'; else if (me == 8 && t3) fx = 'toss'; else if (me == 9) fx = 'pull'; }
     Critters.hit(c, Math.max(1, +(n * m).toFixed(2)), w); if (fx) Critters.effect(c, fx); if (k == 'B' && l) for (const o of Critters.list) if (o !== c && !o.dead && !o.back && o.st != 'down' && o.g.visible && Math.hypot(o.x - c.x, o.z - c.z) < 1) Critters.hit(o, Math.max(1, +(n * .05 * l).toFixed(2)), w);
   }
-  function frame(dt, t) { if (!my) return; if (view == 'drill' && !D) { view = 'play'; } drillTick(dt); wavesTick(dt, t); Ways.frame(dt, t); }
-  return { read, frame, open, attack, hit, quick, far, miss, SK, IDS, W, TRICKS, drill, waves, trial, kindOf, model, posts, put, meter, gives, reward, skill, yardLevel, lift: v => busy = v, get on() { return !!Q || Ways.on; }, get D() { return D; }, get Q() { return Q; }, get busy() { return !!D || !!Q || Ways.on; }, down, up, end: won => { end(won); if (won === null) Ways.stop(true); }, stop, learn };
+  return { read, open, hit, quick, far, miss, SK, IDS, TRICKS, kindOf, model, meter, gives, reward, master, skill, yardLevel, learn };
 })();

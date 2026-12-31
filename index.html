@@ -19,23 +19,24 @@
 </div>
 </section>
 
-<div id="shade"></div><div id="labels"></div><div id="fps"></div><div id="dread"></div><div id="hearts" hidden></div><div id="boss" hidden><b></b><div><i></i></div></div><div id="splat"></div><button id="beat" hidden>Eat</button><button id="bjump" hidden>Jump</button><button id="bpow" hidden></button><button id="brun" aria-pressed="false" hidden>Run</button><div id="sleep"></div><div id="stick" hidden><i></i></div><div id="goal" role="status" hidden><span></span><button aria-label="Turn off the guide">×</button></div><div id="call" role="status" hidden><b></b><button class="go">Join</button><button aria-label="Not now">×</button></div><div id="load"><div class="big">Ten Realms</div><p>Setting up the table…</p></div>
+<div id="shade"></div><div id="labels"></div><div id="fps"></div><div id="dread"></div><div id="hearts" hidden></div><div id="boss" hidden><b></b><div><i></i></div></div><div id="splat"></div><button id="beat" hidden>Eat</button><button id="bjump" hidden>Jump</button><button id="bpow" hidden></button><button id="bfish" hidden>Rod</button><button id="brun" aria-pressed="false" hidden>Run</button><div id="sleep"></div><div id="stick" hidden><i></i></div><div id="goal" role="status" hidden><span></span><button aria-label="Turn off the guide">×</button></div><div id="call" role="status" hidden><b></b><button class="go">Join</button><button aria-label="Not now">×</button></div><div id="load"><div class="big">Ten Realms</div><p>Setting up the table…</p></div>
 <div id="hud" hidden></div>
-<div id="side" hidden><button id="mini" aria-label="Mini map. Opens the big map"><canvas></canvas></button><button id="bbag" aria-expanded="false" aria-controls="menu"><img alt=""><b>Menu</b></button><div id="menu"><button id="bmap"><img alt=""><b>Map</b></button><button id="bship"><img alt=""><b>Ship</b></button><button id="bfood" class="off"><img alt=""><b>Food</b></button><button id="bfam"><img alt=""><b>Family</b></button><button id="bchat"><img alt=""><b>Chat</b></button><button id="bemo"><img alt=""><b>Emote</b></button><button id="bweap" class="off" aria-pressed="false"><img alt=""><b>Weapon</b></button><button id="breset" hidden><img alt=""><b>Reset</b></button></div></div>
+<div id="side" hidden><button id="mini" aria-label="Mini map. Opens the big map"><canvas></canvas></button><button id="bbag" aria-expanded="false" aria-controls="menu"><img alt=""><b>Menu</b></button><div id="menu"><button id="bmap"><img alt=""><b>Map</b></button><button id="bship"><img alt=""><b>Ship</b></button><button id="bfood" class="off"><img alt=""><b>Food</b></button><button id="bfam"><img alt=""><b>Family</b></button><button id="bchat"><img alt=""><b>Chat</b></button><button id="bemo"><img alt=""><b>Emote</b></button><button id="bweap" class="off" aria-pressed="true"><img alt=""><b>Put away</b></button><button id="breset" hidden><img alt=""><b>Reset</b></button></div></div>
 <div id="acts" hidden><div id="arms" hidden></div><div id="hint"></div><button id="act1" class="go"></button><button id="act2"></button></div>
 <div id="bgp" hidden><div id="bgban" hidden><b></b><span></span></div><button id="bgcam">Near</button><button id="bgb" hidden></button><button id="bga" hidden></button><div id="bgbar" aria-hidden="true"><i></i></div></div>
-<div id="mg" hidden><div class="top" id="mgtop"></div><div id="mgcue" role="status"></div><div id="mgsay" hidden></div><button id="mgquit">Leave</button></div>
+<div id="mg" hidden><div class="top" id="mgtop"></div><div id="mgcue" role="status"></div><div id="mgsay" hidden></div><button id="mgquit" class="round quit" aria-label="Leave">×</button></div>
 <div id="wheel" hidden></div>
-<div id="fishing" hidden><div id="fbox"><b id="fname"></b><span id="ftip" role="status"></span></div><div id="ftools"><button id="fstop">Stop</button><button id="frods">Rods</button></div><div id="fmeter" hidden><div id="ftrack"><i id="fzone"></i><i id="fpoint"></i></div><div id="fbar"><i id="fprog"></i></div></div><div id="fcard" hidden><b id="fcname"></b><p id="fctext"></p><button id="fcagain" class="go">Fish again</button><button id="fcsell"></button><button id="fcstop">Stop</button></div></div>
-<div id="drill" hidden><p id="dname"></p><p id="dword" role="status"></p><div id="ddots" aria-hidden="true"></div><div id="dtrack" aria-hidden="true"><i id="dzone"></i><i id="dtwo"></i><i id="dbest"></i><i id="dmark"></i></div><button id="dhit" class="go"></button><button id="dstop">Stop</button></div>
-<div id="ways" hidden><b></b><span></span><div><i></i></div></div>
-<div id="ptrain" hidden><p id="ptext" role="status"></p><div id="ptrack" aria-hidden="true"><i id="pzone"></i><i id="pdot"></i></div><button id="pnow" class="go">Now!</button><button id="pstop">Stop</button></div>
-<div id="dive" hidden><div id="diveair" role="img" aria-label="Air"><i></i><span>Air</span></div><div id="divebag"></div><div id="divesay" role="status"></div><button id="diveup">Back to ship</button></div>
+<div id="fishing" hidden><div id="fbox"><b id="fname"></b><span id="ftip" role="status"></span></div><div id="ftools"><button id="fstop" class="round quit" aria-label="Leave">×</button><button id="frods">Rods</button></div><div id="fmeter" hidden><span>Line</span><div id="ftrack"><i id="fprog"></i></div><span>Fish</span><div id="fbar"><i id="fzone"></i></div></div><div id="fway" aria-hidden="true" hidden></div><div id="fcard" hidden><b id="fcname"></b><p id="fctext"></p><button id="fcagain" class="go">Fish again</button><button id="fcsell"></button><button id="fcstop">Stop</button></div></div>
+<div id="yg" hidden><div id="ygscope" hidden><b></b><i></i><i></i></div><div id="ygtags"></div><div id="ygstick" hidden><i></i></div><div id="ygtop" hidden><span id="yghp" role="img"></span><span id="ygsay" role="status"></span><span id="ygtime"></span></div><button id="yghit" hidden>Strike</button><div id="ygcard" hidden></div><button id="ygquit" class="round quit" aria-label="Leave">×</button></div>
+<div id="ptame" hidden><p role="status"></p><div><i></i><b></b></div></div>
+<div id="ptrain" hidden><p id="ptext" role="status"></p><div id="ptrack" aria-hidden="true"><i id="pzone"></i><i id="pdot"></i></div><button id="pnow" class="go">Now!</button><button id="pstop" class="round quit" aria-label="Leave">×</button></div>
+<div id="dive" hidden><div id="diveair" role="img" aria-label="Air"><i></i><span>Air</span></div><div id="divebag"></div><div id="divesay" role="status"></div><button id="diveup" class="round quit" aria-label="Leave">×</button></div>
 <div id="toast" role="status"></div>
+<button id="ask" class="round" aria-label="Help: the controls" hidden>?</button><div id="help" hidden></div>
 
 <section id="panel" class="sheet" hidden></section>
 <section id="mview" hidden></section>
-<section id="rush" hidden><div class="top" id="rscores"></div><div class="big" id="rcount"></div><svg id="rsvg" viewBox="-250 -225 500 450"></svg><div>Tap gems fast. Leave the spiked mines alone.</div><button id="rquit">Leave</button></section>
+<section id="rush" hidden><div class="top" id="rscores"></div><div class="big" id="rcount"></div><svg id="rsvg" viewBox="-250 -225 500 450"></svg><button id="rquit" class="round quit" aria-label="Leave">×</button></section>
 
 <script src="vendor/three.min.js"></script>
 <script src="vendor/firebase-app-compat.js"></script>
@@ -47,6 +48,7 @@ for (const f of `
 config
 net
 data
+help
 island/kit
 map
 island/ship
@@ -89,6 +91,9 @@ fishing
 pets
 petpower
 training
+yard/yard
+yard/close
+yard/far
 ways
 trade
 visit

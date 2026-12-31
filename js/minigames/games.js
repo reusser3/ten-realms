@@ -20,8 +20,8 @@ const Games = (() => {
     }, [], 'games');
   }
   /* Esc is the way out of every mini game and every training: it presses the button to leave that is on the screen. No other key may do that */
-  const OUT = ['mgquit', 'rquit', 'dstop', 'pstop', 'fstop', 'fcstop']; if (!thumbs) for (const id of OUT.slice(0, 2)) $(id).textContent = 'Leave (Esc)';
-  addEventListener('keydown', e => { if (e.key != 'Escape' || e.repeat || !my) return; const b = OUT.map($).find(b => b.getClientRects().length); if (b) { e.preventDefault(); b.click(); } else if (view == 'panel' && (Games.choosing || inLobby)) { e.preventDefault(); close(); } else if (view == 'play' && Training.on) Training.open(); /* asks if you want to stop */ });
+  const OUT = ['mgquit', 'rquit', 'ygquit', 'pstop', 'fstop', 'fcstop'];
+  addEventListener('keydown', e => { if (e.key != 'Escape' || e.repeat || !my) return; const b = OUT.map($).find(b => b.getClientRects().length); if (b) { e.preventDefault(); b.click(); } else if (view == 'panel' && (Games.choosing || inLobby)) { e.preventDefault(); close(); } });
   /* Somebody waits at a game: a small message for everyone else, once every three minutes for each player */
   const told = {}; function hear(p) { const id = p.presence.lobby, r = p.presence.r, g = typeof id == 'string' && list.find(g => g.id == id), t = Date.now(); if (!g) { if (id && BigGames.load && !told.load) { told.load = 1; BigGames.load().catch(() => { told.load = 0; }); } return; } if (view != 'play' || inLobby || t - (told[r] || 0) < 180000) return; told[r] = t; toast(nameOf(r) + ' waits at the Arena to play ' + g.n + '.'); }
   return { add, play: start, open, hear, list, KINDS, choosing: false, /* the game that is being played on the stage right now */ live: () => BigGames.on ? BigGames : FoeGames.on ? FoeGames : Beacon.on ? Beacon : null, button: () => list.length == 1 ? 'Play ' + list[0].n : 'Choose a mini game' };

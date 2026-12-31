@@ -8,7 +8,7 @@ const Daily = (() => {
   const active = () => Object.entries(players).filter(([, p]) => p?.name && Net.now() - num(p.t) < 7 * 864e5).length, has = t => Object.values(my.plots).some(b => b.t == t);
   /* id: [level, text, how many, can it be done now]. To add one: a line here, and Daily.did() where it happens. */
   const Q = {
-    fish: [0, 'Catch 2 fish', 2], drill: [0, 'Finish a training drill', 1, () => has('yard')], pet: [0, 'Take care of your pet', 1, () => !!my.pet],
+    fish: [0, 'Catch 2 fish', 2], drill: [0, 'Get a star in a training game', 1, () => has('yard')], pet: [0, 'Take care of your pet', 1, () => !!my.pet],
     wood: [0, 'Gather 10 timber', 10], chest: [0, 'Open 2 small treasure chests', 2], critter: [0, 'Beat 3 critters', 3], wheat: [0, 'Bring 5 wheat home', 5], round: [0, 'Sail around the Arena', 1], sleep: [0, 'Sleep through a night', 1, () => !!my.plots[0]],
     win: [1, 'Win a mini game', 1], clean: [1, 'Beat a medium critter without getting hit', 1], sea: [1, 'Beat 2 henchmen at sea', 2, () => levels(my) >= 2], aims: [1, 'Hit 10 targets in the training yard', 10, () => has('yard')], trade: [1, 'Trade a special good', 1, () => active() >= 2],
     order: [1, 'Fill an order at one of your shops', 1, () => ['fish', 'butcher', 'bakery'].some(has)],
@@ -19,7 +19,7 @@ const Daily = (() => {
   function roll() { const d = today(); my.dq = { d, q: [0, 1, 2].map(l => { const P = pool(l); return P[(d * (l + 2) + me * 3 + l) % P.length]; }), n: [0, 0, 0], k: 0, s: 0, c: 0 }; save(); }
   function count(id, v) {
     const q = my?.dq; if (!q) return; const i = q.q.indexOf(id); if (i < 0 || q.k & 1 << i) return; const n = Math.min(Q[id][2], v(q.n[i])); if (n === q.n[i]) return; q.n[i] = n; if (n < Q[id][2]) return save();
-    const [name, c, xp] = LV[i]; q.k |= 1 << i; my.credits += c; save(); Ranks.add('quest' + q.d + i, xp); Sound.play('xp'); toast('Quest done: ' + Q[id][1] + '. +' + c + ' credits.' + (q.k == 7 ? ' That was the third one! A silver chest waits at your quest board.' : ''));
+    const [name, c, xp] = LV[i]; q.k |= 1 << i; my.credits += c; save(); Ranks.add('quest' + q.d + i, xp); Sound.play('xp'); toast('Quest done: ' + Q[id][1] + '. +' + c + ' credits.' + (q.k == 7 ? ' All three!¦A silver chest waits at your quest board.' : ''));
   }
   const did = (id, n = 1) => count(id, v => v + n), set = (id, n) => count(id, v => Math.max(v, n));
   function swap(i) { const q = my.dq; if (!q || q.s || q.k & 1 << i) return; const P = pool(i), k = P.indexOf(q.q[i]), id = P[(k + 1) % P.length]; if (id === q.q[i]) return; q.q[i] = id; q.n[i] = 0; q.s = 1; save(); open(); }
@@ -39,7 +39,7 @@ const Daily = (() => {
     if (!my.dq || my.dq.d !== today()) roll(); if (!(my.met & 2097152)) { my.met |= 2097152; save(); } const q = my.dq, here = near();
     panel('Quests of today', p => {
       q.q.forEach((id, i) => { const [, t, n] = Q[id], ok = q.k & 1 << i, can = !q.s && !ok && pool(i).length > 1; item(p, t, LV[i][0] + ': ' + LV[i][1] + ' credits and ' + LV[i][2] + ' XP. ' + (ok ? 'Done!' : n > 1 ? q.n[i] + ' of ' + n + ' so far.' : ''), ok ? '✓' : can ? 'Swap' : '', () => swap(i), ok); tag(p, id, { ok, of: n, n: q.n[i], lv: LV[i] }); const b = el('div', '', 'xpbar'), f = el('i'); f.style.width = (ok ? 100 : q.n[i] / n * 100) + '%'; b.append(f); p.append(b); });
-      item(p, 'Silver chest', q.c ? 'Opened today.' : q.k == 7 ? here ? 'All three done! It holds ' + CHEST + ' credits.' : 'All three done! It stands next to your quest board.' : 'Do all three quests to open it. It holds ' + CHEST + ' credits.', q.k == 7 && !q.c && here ? 'Open it' : '', claim, false, 1); tag(p, 'chest', { n: [0, 1, 2].filter(i => q.k & 1 << i).length, done: q.k == 7, got: q.c, left: left(), c: CHEST }); p.append(el('p', (q.s ? '' : 'You can swap one quest a day. ') + 'New quests in ' + left() + '. Skipping a day costs nothing.'));
+      item(p, 'Silver chest', q.c ? 'Opened today.' : q.k == 7 ? here ? 'All three done! It holds ' + CHEST + ' credits.' : 'All three done! It stands next to your quest board.' : 'Do all three quests to open it. It holds ' + CHEST + ' credits.', q.k == 7 && !q.c && here ? 'Open it' : '', claim, false, 1); tag(p, 'silver', { n: [0, 1, 2].filter(i => q.k & 1 << i).length, done: q.k == 7, got: q.c, left: left(), c: CHEST }); p.append(el('p', (q.s ? '' : 'You can swap one quest a day. ') + 'New quests in ' + left() + '. Skipping a day costs nothing.'));
     }, [], 'quests');
   }
   function frame() {

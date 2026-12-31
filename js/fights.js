@@ -19,11 +19,12 @@ const Fights = (() => {
   }
   function struck(p) {
     const q = p.presence, w = q.hit[2] === 1 ? q.rd === 1 && Pet.read(players[q.r]).pet?.s == 2 && { far: true, stats: [7] } : Arms.one(q.r, Arms.id0(q.wp)), f = figs[p.peer]; if (!w || !foot() || view != 'play' || !f || safeAt(me, pos.x, pos.z)) return; const d = Math.hypot(num(q.x) - pos.x, num(q.z) - pos.z); if (d > (w.far ? 8 : 2.2)) return;
-    const name = nameOf(q.r); if (!Foes.hurtMe(power(w), () => { const c = Math.min(COST, Math.floor(my.credits)); my.credits -= c; return name + ' knocked you out. You woke up at home' + (c ? ' and lost ' + c + ' credits.' : '.'); })) return; const ko = Foes.koAt === last; say({ hh: [q.r, Net.now(), ko ? 0 : my.hl] }); if (!ok1 && !ko) { ok1 = true; toast(name + ' hit you! Tap Weapon to hit back, or go home. You are safe there and at the Lantern market.'); }
+    const name = nameOf(q.r); if (!Foes.hurtMe(power(w), () => { const c = Math.min(COST, Math.floor(my.credits)); my.credits -= c; return name + ' knocked you out. You woke up at home' + (c ? ' and lost ' + c + ' credits.' : '.'); })) return; const ko = Foes.koAt === last; say({ hh: [q.r, Net.now(), ko ? 0 : my.hl] }); if (!ok1 && !ko) { ok1 = true; toast(name + ' hit you!¦Take out your weapon to hit back, or go home. You are safe there and at the Lantern market.'); }
   }
   let ok1 = false;
-  function set(v) { out = v; btn.setAttribute('aria-pressed', out); Looks.name('bweap', out ? 'Put away' : 'Weapon'); Armory.bar?.(true); acts(); }
-  btn.onclick = () => set(!out);
-  function frame() { const f = foot() && view == 'play'; btn.classList.toggle('off', !f && !out || !foot()); if (out && !foot()) set(false); }
+  function set(v) { out = v; if (v) Fishing.put(false); Armory.bar?.(true); acts(); }
+  /* The button of the menu puts away what is in your hands, rod or weapon. Taking them out is the round button, key F (swap in js/fishing.js) */
+  btn.setAttribute('aria-pressed', true); btn.onclick = () => { Fishing.put(false); if (out) set(false); };
+  function frame() { btn.classList.toggle('off', !out && !Fishing.rod || view != 'play'); if (out && !foot() && !(aboard && view != 'ride')) set(false); /* on a ship you keep it in your hand */ }
   return { aim, middle, open: openTo, petHit: t => hit(t, true), hit, hear, frame, set, power, get out() { return out; } };
 })();

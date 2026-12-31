@@ -11,7 +11,7 @@ function resetPanel() {
     p.append(el('p', 'Only you can see this. The realm becomes free again and the player starts from the beginning.'));
     const all = saved(); item(p, 'You', REALMS[me].n, 'Reset', () => sure('Reset your progress?', [me]));
     for (const i of all) if (i != me) item(p, nameOf(i), REALMS[i].n + (others().some(o => o.presence.r == i) ? ', playing now' : ''), 'Reset', () => sure('Reset ' + nameOf(i) + '?', [i]));
-    if (my.pet?.s != 2) item(p, 'Your pet', 'For testing: hatched, tame and full grown at once.', 'Hatch', () => { close(); Pet.hatchNow(true); });
+    if (!my.pet?.s) item(p, 'Your pet', 'For testing: the egg hatches at once.', 'Hatch', () => { close(); Pet.hatchNow(); });
     if (all.length > 1) item(p, 'Everyone', all.length + ' players', 'Reset all', () => sure('Reset all ' + all.length + ' players?', all));
   });
 }
