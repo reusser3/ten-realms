@@ -9,7 +9,7 @@
 <canvas id="c" aria-label="The Ten Realms map"></canvas>
 
 <section id="start" class="sheet">
-<div id="spic"><img id="simg" alt="" draggable="false"><h1 class="big">Ten Realms</h1><button id="sprev" aria-label="Previous realm">‹</button><button id="snext" aria-label="Next realm">›</button></div>
+<div id="spic"><img id="simg" alt="" draggable="false"><canvas id="slive" aria-hidden="true"></canvas><h1 class="big">Ten Realms</h1><button id="sprev" aria-label="Previous realm">‹</button><button id="snext" aria-label="Next realm">›</button></div>
 <div id="sform">
 <div id="codebox" hidden><b>Family code</b><div class="row"><input id="code" placeholder="Ask Ethan for the code" aria-label="Family code" autocapitalize="off" autocomplete="off"><button id="join" class="go">Join</button></div></div>
 <div id="shead"><h2></h2><span></span></div><p id="sabout"></p>
@@ -122,6 +122,7 @@ menus
 minimap
 sound
 owner
+front
 main
 `.trim().split('\n')) document.write('<script src="js/' + f + '.js' + VER + '"><\/script>');
 </script>
