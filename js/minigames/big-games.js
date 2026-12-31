@@ -6,7 +6,8 @@
    `match` = {g: game, id, seed, l: level, at: when it begins, p: players, r: their realms, o: role, c: extra dangers}.
    Games with room for more players are played in the same game (rewind.js): each device sends its buttons as `gi` = {i: match, f: from step, d: buttons, a: what it has of others, x: who left}.
    Computer players take the empty places, and the place of somebody who leaves. With too many players for one game there are more of the same.
-   Games for one player are a race: everybody plays the same challenge at the same time, and `rs` = {i: match, v: how good, t: in words, d: done} says how it goes. */
+   Games for one player are a race: everybody plays the same challenge at the same time, and `rs` = {i: match, v: how good, t: in words, d: done} says how it goes.
+   In a race game with a `spot` you see the others too: `pl` = {i: match, t: seconds since the start, x, y, a: moves the arms, h: just hit, o: lost}. */
 const BigGames = (() => {
   const V_FILES = ['engine', 'mushroom', 'greek', 'china', 'jungle', 'desert', 'viking', 'pirate', 'volcano', 'sky', 'sea', 'stage'], C_FILES = ['engine', 'all', 'duel', 'team', 'one', 'solo', 'stage'], STEP = 1 / 60, NAMES = ['Easy', 'Normal', 'Hard'];
   /* Games where you tap or cut on the stage itself, and which buttons a game has (from Ian's test page) */
@@ -65,10 +66,10 @@ const BigGames = (() => {
     const seed = m ? m.seed : Math.random() * 1e9 | 0; M = m || null; T = null; seat = m && !m.race ? m.all.find(q => q.peer == myPeer).seat : 0;
     if (m && !m.race) { const n = places(g), realms = Array(n).fill(null), seats = m.all.map(q => q.seat); for (const q of m.all) realms[q.seat] = q.r; let k = 0; for (let j = 0; j < n; j++) if (realms[j] == null) { while (k < 10 && realms.includes(k)) k++; realms[j] = k < 10 ? k : (k++ + j) % 10; } G = V.create(g, { level, seed, curses, role: 'one', realms, seats, me: seat }); }
     else G = foe ? V.create(g, { level, seed, curses }) : V.create(g, { level, seed, role, realm: me });
-    G.folk = G.players.map(() => null); G.folk[seat] = { r: me, lk: Folk.pack(my.look), arms: [my.wn, my.wf] }; if (m && !m.race) for (const q of m.all) if (q.seat != seat) { const a = peers.find(x => x.peer == q.peer)?.presence; G.folk[q.seat] = { r: q.r, lk: String(a?.lk || ''), arms: [a?.wn, a?.wf], n: nameOf(q.r) }; } X.set(G); clear(); Help.set('game', explain);
+    G.folk = G.players.map(() => null); G.folk[seat] = { r: me, lk: Folk.pack(my.look), arms: [my.wn, my.wf] }; if (m && !m.race) for (const q of m.all) if (q.seat != seat) { const a = peers.find(x => x.peer == q.peer)?.presence; G.folk[q.seat] = { r: q.r, lk: String(a?.lk || ''), arms: [a?.wn, a?.wf], n: nameOf(q.r) }; } if (m?.race && game.spot) G.guests = m.all.filter(q => q.peer != myPeer).map((q, i) => ({ peer: q.peer, r: q.r, lk: String(peers.find(x => x.peer == q.peer)?.presence.lk || ''), n: nameOf(q.r), at: [], on: false, x: 0, y: 0, z: -.3 - i * .06, side: (i % 2 ? -1 : 1) * (1 + (i >> 1)) * .8 })); X.set(G); clear(); Help.set('game', explain);
     if (m && !m.race) { Rewind.hide(G, 'folk'); for (const t of G.tiles) Rewind.hide(t, 'vh', 'vc', 'vg', 'paint', 'lift'); for (const p of G.players) Rewind.hide(p, 'show', 'ox', 'oz', 'sp', 'vy2', 'tool', 'arm'); if (foe) for (const f of G.foes) Rewind.hide(f, 'h', 'seen', 'line0', 'big', 'way'); T = Rewind.together(G, { seats: m.all.map(q => q.seat).sort((a, b) => a - b), me: seat }); }
     link = { last: {}, sent: 0, key: '', x: {}, over: 0, ease: [] }; acc = 0; wait = 0; hudKey = ''; sayT = 0; moved = false;
-    $('panel').hidden = true; inLobby = false; lobbyKey = ''; Games.choosing = false; view = 'game'; target.on = false; hop.on = hop.up = false; pos.x = 0; pos.z = 3; tell(); say({ lobby: null, big: g.n, gi: null, rs: null, wn: my.wn, wf: my.wf });
+    $('panel').hidden = true; inLobby = false; lobbyKey = ''; Games.choosing = false; view = 'game'; target.on = false; hop.on = hop.up = false; pos.x = 0; pos.z = 3; tell(); say({ lobby: null, big: g.n, gi: null, rs: null, pl: null, wn: my.wn, wf: my.wf });
     for (const e of ['goal', 'side', 'acts', 'brun', 'bjump', 'beat', 'hearts', 'boss', 'mgcue', 'mgsay']) $(e).hidden = true; $('mg').hidden = $('bgp').hidden = false; document.body.classList.add('foe', 'bigg'); $('toast').textContent = '';
     for (const id in figs) figs[id].g.visible = figs[id].s.visible = false; for (const id in labels) { labels[id].e.remove(); delete labels[id]; } marker.visible = false;
     const free = foe ? g.free || TAP[g.no] : g.free || g.stand; $('bgcam').hidden = !!free; X.behind = foe ? false : near ?? (innerWidth < innerHeight * .8 && !g.whole); $('bgcam').textContent = X.behind ? 'Far' : 'Near'; buttons(); cam.fov = 46; cam.updateProjectionMatrix(); X.cut();
@@ -79,7 +80,7 @@ const BigGames = (() => {
     if (view != 'game') return stop(); if (Help.on && !T && !M) return; /* alone, the game waits while you read */ if (T) { if (!together(dt)) return; } else if (M && Net.now() < M.at) acc = 0; const fast = !T && !foe && G.human.out && !G.over && ['all', 'one'].includes(game.kind) ? 3 : 1; if (!T && !(M && Net.now() < M.at)) acc += Math.min(dt, .1) * fast; while (acc >= STEP) { acc -= STEP; input(); G.step(STEP); tap = null; jumped = false; } if (fast > 1 && G.cueT <= 0) G.cue('You are out. Fast forward', false, .5);
     const b = G.banner, on = b && G.t - b.t < 1.9 && !G.over; $('bgban').hidden = !on; if (on) { $('bgban').firstChild.textContent = b.a; $('bgban').lastChild.textContent = b.b || ''; $('bgban').className = b.bad || b.a[0] == 'L' ? 'bad' : ''; } const c = !G.over && G.cueT > 0 && !on ? G.cueText : ''; $('mgcue').hidden = !c; if (c) { $('mgcue').textContent = c; $('mgcue').className = G.good ? 'safe' : ''; }
     if ((hudT -= dt) < 0) { hudT = .1; hud(); crowd(); if (!foe) buttons(); $('bgbar').firstChild.style.width = Math.max(0, Math.min(100, G.t / G.len * 100)) + '%'; }
-    if (M?.race) race(); const back = T ? ease(dt) : null; X.draw(dt, t); if (back) back(); if (foe) talk(dt); shadows(0, 0, 14); Colosseum.frame(t, dt, []); Setting.frame(0, t, false); R.render(scene, cam); if (!G.over) wait = 0; else if ((wait += dt) > (foe ? 1.5 : 1.8) && (!T || T.steady > link.over || wait > 5)) finish();
+    if (M?.race) race(); if (G.guests) guests(); const back = T ? ease(dt) : null; X.draw(dt, t); if (back) back(); if (foe) talk(dt); shadows(0, 0, 14); Colosseum.frame(t, dt, []); Setting.frame(0, t, false); R.render(scene, cam); if (!G.over) wait = 0; else if ((wait += dt) > (foe ? 1.5 : 1.8) && (!T || T.steady > link.over || wait > 5)) finish();
   }
 
   /* ---------- Together in one game ---------- */
@@ -108,6 +109,17 @@ const BigGames = (() => {
   const worth = () => { const p = G.me, t = p.outT ?? G.endT ?? G.t; if (foe) return (G.over && G.won ? 1e6 + G.stars() * 1e5 : 0) + Math.max(0, p.score) * 1000 + Math.round(Math.max(0, t) * 10); return game.low ? G.over && p.score > 0 ? 1e6 - p.score * 100 : 0 : p.score * 100; };
   const inWords = () => { const p = G.me; if (foe) return G.over ? G.won ? 'won ' + '★'.repeat(G.stars()) : 'lost' + (p.score > 0 ? ' with ' + p.score : '') : p.score > 0 ? p.score + (p.score == 1 ? ' point' : ' points') : 'playing'; return game.low ? G.over && p.score > 0 ? p.score + (game.unit || '') : G.over ? 'out of time' : 'playing' : p.score + (game.unit || ' points'); };
   function race() { const v = { i: M.id, v: worth(), t: inWords(), d: G.over }, k = JSON.stringify([v.t, v.d]); if (k != link.key || link.done != v.d) { link.key = k; link.done = v.d; say({ rs: v }); } }
+  /* Where everybody is in the race. Others are shown a quarter of a second late, so they glide although their places arrive only ten times a second. */
+  const LATE = .25; function guests() {
+    const now = (Net.now() - M.at) / 1000, p = G.me; if (now - (link.spot ?? -9) > .1 && !(G.over && link.last0)) { link.spot = now; link.last0 = G.over; const [x, y] = game.spot(G), r = v => Math.round(v * 100) / 100; say({ pl: { i: M.id, t: r(now), x: r(x), y: r(y), a: p.act > 0 ? 1 : 0, h: p.inv > 0 ? 1 : 0, o: G.over && !G.won ? 1 : 0 } }, true); }
+    for (const q of G.guests) {
+      const v = peers.find(a => a.peer == q.peer)?.presence.pl, L = q.at, end = L[L.length - 1]; if (!v || typeof v != 'object' || v.i !== M.id) { q.on = false; continue; }
+      const t = num(v.t); if (!end || t > end.t && t < now + 5) { L.push({ t, x: Math.max(-9, Math.min(9, num(v.x))), y: Math.max(-99, Math.min(999, num(v.y))), a: !!v.a, h: !!v.h, o: !!v.o }); if (L.length > 20) L.shift(); }
+      const T0 = now - LATE; let i = L.length - 1; while (i > 0 && L[i].t > T0) i--; const a = L[i], b = L[i + 1], k = b ? Math.max(0, Math.min(1, (T0 - a.t) / (b.t - a.t))) : 0, x = b ? a.x + (b.x - a.x) * k : a.x, y = b ? a.y + (b.y - a.y) * k : a.y;
+      /* Everybody starts at the same spot, so at first the others are shown next to you */
+      const apart = q.side * (1 - Math.max(0, Math.min(1, G.t / 1.5))), s = game.seen(G, x + apart, y); q.x = s[0]; q.y = s[1]; q.act = a.a; q.hurt = a.h; q.on = !a.o;
+    }
+  }
   const rivals = m => m.all.filter(q => q.peer != myPeer).map(q => { const a = peers.find(p => p.peer == q.peer)?.presence, s = a?.rs, ok = s && typeof s == 'object' && s.i === m.id; return { r: q.r, here: !!a && (ok || Net.now() < m.at + 12000), v: ok ? num(s.v) : 0, t: ok ? String(s.t || '').slice(0, 24) : a ? 'getting ready' : 'left', d: ok ? !!s.d : !a }; });
   function hud() {
     const p = G.me, L = [[G.t < 0 ? 'Get ready' : Math.max(0, Math.ceil(G.len - Math.max(0, G.t))) + ' s', '']]; const h = p.hearts, heart = foe ? h > 0 && G.hearts < 9 && game.no != 30 : p.max > 1 && (game.hit == 'hearts' || game.hearts) && p !== G.one && !p.frozen; if (p.out) L.push(['You are out', '']); else if (heart) L.push(['♥'.repeat(Math.max(0, h)), 'heart']);
@@ -141,7 +153,7 @@ const BigGames = (() => {
     }; timer = setInterval(look, 700); look(true);
   }
   /* Puts the Arena back the way it was */
-  function stop(done) { if (!G) return; const id = M?.id; G = T = M = null; if (id) setTimeout(() => { if (latest == id) say({ gi: null, rs: null }); }, done ? 60000 : 0); X.set(null); X.draw(0, last); clear(); if (!foe) Arms.frame(9, last); $('mg').hidden = $('bgp').hidden = $('mgsay').hidden = $('mgcue').hidden = $('bgban').hidden = true; document.body.classList.remove('foe', 'bigg'); sun.intensity = DAY.light; cam.near = .1; cam.updateProjectionMatrix(); view = 'play'; $('side').hidden = $('acts').hidden = false; hop.on = hop.up = false; Colosseum.stage('temple'); jump(0, 3); pos.a = Math.PI; eyeBehind(); say({ big: null, wn: null, wf: null }); shade(); acts(); }
+  function stop(done) { if (!G) return; const id = M?.id; G = T = M = null; if (id) setTimeout(() => { if (latest == id) say({ gi: null, rs: null }); }, done ? 60000 : 0); X.set(null); X.draw(0, last); clear(); if (!foe) Arms.frame(9, last); $('mg').hidden = $('bgp').hidden = $('mgsay').hidden = $('mgcue').hidden = $('bgban').hidden = true; document.body.classList.remove('foe', 'bigg'); sun.intensity = DAY.light; cam.near = .1; cam.updateProjectionMatrix(); view = 'play'; $('side').hidden = $('acts').hidden = false; hop.on = hop.up = false; Colosseum.stage('temple'); jump(0, 3); pos.a = Math.PI; eyeBehind(); say({ big: null, pl: null, wn: null, wf: null }); shade(); acts(); }
   $('mgquit').addEventListener('click', () => { if (G) stop(); });
   /* Ian writes the controls as 'Move. Hold A: dig in. B: throw'. Every part with a button becomes a row, the rest stays a line of text */
   function foeKeys(g, a, b) {
