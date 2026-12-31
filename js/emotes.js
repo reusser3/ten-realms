@@ -46,9 +46,9 @@ const Emote = (() => {
       fire() { const a = k(.05, .33), q = 1 - k(.82, 1), b = k(.34, .46) * q, c = a * (1 - k(.34, .42)); X.sy = 1 - .12 * c; X.y = .26 * S(Math.PI * k(.36, .85)); const z = mx(ARM1, [.36, .36, .20], c), e = mx([.36, .35, .02], [.48, .40, .06], c); both(mx(z, [.47, .72, .06], b), mx(e, [.46, .48, .02], b), UP); if (u > .38) { const v = (u - .38) / .62; P.forEach((m, i) => { const z = i / 26 * TAU; put(i, S(z) * (.25 + v), .08 + .5 * S(Math.PI * v) * rnd(i), C(z) * (.25 + v), .065 * (1 - v)); }); } },
       cloud() { X.y = .32 + .07 * S(w * .5); X.l = [-1.5, 0, -.45]; X.r = [-1.5, 0, .45]; both([.27, .37, .29], [.46, .38, .10], UP); P.forEach((m, i) => { const a = i * 2.4, q = Math.sqrt(i / 26) * .34; put(i, S(a) * q, X.y - .02 + .02 * S(t * 2 + i), C(a) * q, .10 - q * .10); }); },
       bubbles() { X.y = .12 + .06 * S(w); X.rx = .30; const c = u * TAU, a = .5 - .5 * C(c), o = S(c); both([.10 + .40 * a, .50 - .05 * o, .42 - .36 * a], [.42, .45, .24 - .18 * a], UP); X.l = [.35 * S(w * 2), 0, 0]; X.r = [-.35 * S(w * 2), 0, 0]; P.forEach((m, i) => { const q = (u + rnd(i)) % 1; put(i, (rnd(i + 9) - .5) * .8 + .04 * S(q * 14), .5 + 1.0 * q, .35 + (rnd(i + 5) - .5) * .4, .034 * S(Math.PI * q) * (.5 + rnd(i))); }); } };
-    (E[n] || E.idle)();
+    E.fish = () => { L(...FP.L); R(...FP.R); X.bx = FP.bx; X.bz = FP.bz; X.ry = FP.ry; X.y = FP.y || 0; X.l = FP.l; X.r = FP.r; }; (E[n] || E.idle)();
     /* Faces: eyes 1 open, 0 closed. brow 1 as drawn, -1 worried, up lifts it. mouth 1 smile, -1 sad. */
-    const down = k(.12, .40) * (1 - k(.88, .99)), bent = k(.05, .32) * (1 - k(.68, .95)), [eye, brow, up, mouth] = { laugh: [0, 1, .022, 1.5], cheer: [1, 1, .022, 1.5], clap: [1, 1, .016, 1.2], cry: [.28, -1, .012, -1], faint: [1 - down, down > .1 ? -1 : 1, .01, down > .1 ? -.6 : 1], bow: [1 - bent, 1, .01 * bent, 1], cloud: [0, 1, .014, 1], petals: [0, 1, .016, 1.2], wave: [1, 1, .018, 1.3], spores: [1, 1, .018, 1.3], dance: [1, 1, .014, 1.3], jig: [1, 1, .016, 1.4], bubbles: [1, 1, .014, .7], snake: [.55, 1, .012, .7] }[n] || [t % 3.7 < .13 && n == 'idle' && t > 1 ? 0 : 1, 1, 0, 1], [fe, fb, fm] = rig.face, base = rig.fy = rig.fy || rig.face.map(b => b.position.y), on = amt > .5; fe.scale.y = Math.max(.10, 1 + (eye - 1) * amt); fb.scale.y = on ? brow : 1; fb.position.y = base[1] + up * amt; fm.scale.y = on ? mouth : 1; fm.scale.x = n == 'snake' && on ? .35 : 1;
+    const down = k(.12, .40) * (1 - k(.88, .99)), bent = k(.05, .32) * (1 - k(.68, .95)), [eye, brow, up, mouth] = { laugh: [0, 1, .022, 1.5], cheer: [1, 1, .022, 1.5], clap: [1, 1, .016, 1.2], cry: [.28, -1, .012, -1], faint: [1 - down, down > .1 ? -1 : 1, .01, down > .1 ? -.6 : 1], bow: [1 - bent, 1, .01 * bent, 1], cloud: [0, 1, .014, 1], petals: [0, 1, .016, 1.2], wave: [1, 1, .018, 1.3], spores: [1, 1, .018, 1.3], dance: [1, 1, .014, 1.3], jig: [1, 1, .016, 1.4], bubbles: [1, 1, .014, .7], snake: [.55, 1, .012, .7], fish: FP?.face }[n] || [t % 3.7 < .13 && n == 'idle' && t > 1 ? 0 : 1, 1, 0, 1], [fe, fb, fm] = rig.face, base = rig.fy = rig.fy || rig.face.map(b => b.position.y), on = amt > .5; fe.scale.y = Math.max(.10, 1 + (eye - 1) * amt); fb.scale.y = on ? brow : 1; fb.position.y = base[1] + up * amt; fm.scale.y = on ? mouth : 1; fm.scale.x = n == 'snake' && on ? .35 : 1;
     const a = amt, by = X.bx * a, bz = X.bz * a, ry = X.ry - TAU * Math.round(X.ry / TAU), H = .25;
     B.rotation.set(X.rx * a + by, ry * a, X.rz * a + bz, 'YXZ'); const z0 = -H * S(by), x0 = H * S(bz); B.position.set((X.x + x0 * C(ry * a) + z0 * S(ry * a)) , X.y * a + H * (2 - C(by) - C(bz)), X.z * a + z0 * C(ry * a) - x0 * S(ry * a)); B.scale.set(1 + (X.s - 1) * a, 1 + (X.sy - 1) * a, 1 + (X.s - 1) * a);
     l.rotation.set(X.l[0] * a - by, X.l[1] * a, X.l[2] * a - bz); r.rotation.set(X.r[0] * a - by, X.r[1] * a, X.r[2] * a - bz); reach(rig, -1, ...[A.l[0], A.l[1], A.l[2]], a); reach(rig, 1, A.r[0], A.r[1], A.r[2], a);
@@ -75,9 +75,12 @@ const Emote = (() => {
   function drop(u) { const e = u.em; if (!e) return; u.em = null; if (u.mesh) u.mesh.visible = true; e.G.parent?.remove(e.G); e.own.forEach(o => o.dispose()); e.sk.dispose(); e.F?.userData.M.forEach(m => m.dispose()); }
   function wear(g, id, t) {
     const u = g.userData; if (!id || !u.mesh) return drop(u); if (u.em && u.em.src !== u.mesh.geometry) drop(u); const e = u.em = u.em || rig(g); if (!e.G.parent) u.mesh.parent.add(e.G); u.mesh.visible = false;
-    if (e.id != id) { e.id = id; if (e.F) { e.G.remove(e.F); e.F.userData.M.forEach(m => m.dispose()); e.F = null; } if (EFX[id]) e.G.add(e.F = balls(...EFX[id])); }
+    e.held = false; if (e.id != id) { e.id = id; if (e.F) { e.G.remove(e.F); e.F.userData.M.forEach(m => m.dispose()); e.F = null; } if (EFX[id]) e.G.add(e.F = balls(...EFX[id])); }
     emote(e.G, id, t, e.F, Math.max(.01, Math.min(1, t / .22, id == 'sit' ? 1 : (LAST - t) / .25)));
   }
+
+  /* Arms, legs and body put exactly where `o` says, for fishing: { L, R: [hand, elbow, thumb], bx, bz, ry, y, l, r, face }. It stays until drop(). Gives back the body, to hang things on. */
+  let FP = null; function hold(g, o, t) { const u = g.userData; if (!u.mesh) return null; if (u.em && u.em.src !== u.mesh.geometry) drop(u); const e = u.em = u.em || rig(g); if (!e.G.parent) u.mesh.parent.add(e.G); u.mesh.visible = false; if (e.F) { e.G.remove(e.F); e.F.userData.M.forEach(m => m.dispose()); e.F = null; } e.id = 'fish'; e.held = true; FP = o; emote(e.G, 'fish', t, null, 1); return e.G.userData.rig.B; }
 
   /* A character frozen in a pose, made of one material: for a monument */
   function statue(g, id, t, mat) { const u = g.userData, e = rig(g); u.em = e; e.id = id; e.G.traverse(o => { if (o.isMesh) { o.material = mat; o.castShadow = true; o.renderOrder = mat.transparent ? 2 : 0; } }); u.mesh.parent.add(e.G); u.mesh.visible = false; emote(e.G, id, t, null, 1); }
@@ -88,8 +91,8 @@ const Emote = (() => {
   const read = q => { const e = q?.em; if (!Array.isArray(e) || !KNOWN.has(e[0]) || typeof e[1] != 'number') return null; const t = time(e[1]); return t > -1 && (e[0] == 'sit' ? t < 3600 : t < LAST) ? [e[0], Math.max(0, t)] : null; };
   function play(id, free) { if (!my || !KNOWN.has(id) || rest || Pet.riding || Lift.on || view == 'game' || !free && !has(id)) return; now = [id, Net.now()]; if (!free) my.met |= 4194304; say({ em: now }); target.on = false; }
   function stop() { if (!now) return; now = null; say({ em: null }); }
-  function drawMe(g) { if (now && (pos.moving || hop.on || rest || Lift.on || view == 'game' || now[0] != 'sit' && time(now[1]) >= LAST)) stop(); now ? wear(g, now[0], time(now[1])) : g.userData.em && drop(g.userData); }
-  function drawOther(g, q, still) { const e = still ? read(q) : null; e ? wear(g, e[0], e[1]) : g.userData.em && drop(g.userData); }
+  function drawMe(g) { if (now && (pos.moving || hop.on || rest || Lift.on || view == 'game' || now[0] != 'sit' && time(now[1]) >= LAST)) stop(); now ? wear(g, now[0], time(now[1])) : g.userData.em && !g.userData.em.held && drop(g.userData); }
+  function drawOther(g, q, still) { const e = still ? read(q) : null; e ? wear(g, e[0], e[1]) : g.userData.em && !g.userData.em.held && drop(g.userData); }
   const has = id => mine().includes(id) && my.rk >= Ranks.forEmote(id);
 
   /* ---------- The wheel: hold the button, slide to an emote, let go. Or tap the button and then an emote. ---------- */
@@ -102,5 +105,5 @@ const Emote = (() => {
   btn.addEventListener('pointerdown', e => { e.preventDefault(); if (!box.hidden) return shut(); slid = false; open(); try { btn.setPointerCapture(e.pointerId); } catch (x) {} btn.dataset.x = e.clientX; btn.dataset.y = e.clientY; });
   btn.addEventListener('pointermove', e => { if (box.hidden || !e.buttons && e.pointerType == 'mouse') return; if (Math.hypot(e.clientX - btn.dataset.x, e.clientY - btn.dataset.y) > 16) slid = true; if (slid) aim(e); });
   btn.addEventListener('pointerup', () => { if (box.hidden || !slid) return; const q = items[hot]; shut(); if (q) play(q.id); }); btn.addEventListener('pointercancel', shut); box.addEventListener('pointerdown', e => { if (e.target === box) shut(); });
-  return { play, stop, statue, wear, drop, drawMe, drawOther, open, shut, mine, name, has, ALL, OWN, get on() { return !!now; } };
+  return { play, stop, statue, wear, hold, drop, drawMe, drawOther, open, shut, mine, name, has, ALL, OWN, get on() { return !!now; } };
 })();
