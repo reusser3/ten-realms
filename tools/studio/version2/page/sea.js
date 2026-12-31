@@ -32,7 +32,7 @@ float sh=1.-smoothstep(0.,1.9,d);vec3 c=mix(uDeep,uLow,sh);float al=.94;
  for(int i=0;i<3;i++){float f=float(i),k=fract(uT*.16+f/3.),w=.035*(1.-k);float e=d+.05*sin(atan(p.y-uO.y,p.x-uO.x)*(7.+f)+f*2.);c=mix(c,vec3(1.),(1.-smoothstep(w,w+.018,abs(e-.06-.85*k)))*(1.-k*.8)*step(.25,nn(vec3(p*2.6,f*3.))));}c=mix(c,vec3(1.),1.-smoothstep(.05,.08,d+.03*sin(uT*1.4)));
 #endif
 #if MODE>0
- vec3 sun=normalize(vec3(-3.,5.,4.));float sp=pow(max(0.,dot(normalize(sun+v),n)),MODE==3?60.:160.);c+=sp*vec3(1.,.95,.8)*(MODE==3?.35:1.1)*(1.-uN);float tw=step(.985,hh(vec3(floor(p*26.),floor(uT*2.5))))*step(.55,nn(vec3(p*1.5,uT*.2)));c+=tw*vec3(1.,.97,.85)*.8*(1.-uN);
+ vec3 sun=normalize(vec3(-3.,5.,4.));float sp=pow(max(0.,dot(normalize(sun+v),n)),MODE==3?60.:160.);c+=sp*vec3(1.,.95,.8)*(MODE==3?.35:1.1)*(1.-uN);vec2 tc=floor(p*30.);float tw=step(.985,hh(vec3(tc,floor(uT*2.5+hh(vec3(tc,2.))))))*step(.55,nn(vec3(p*1.5,uT*.2)))*(1.-smoothstep(.06,.24,length(fract(p*30.)-.5)));c+=tw*vec3(1.,.97,.85)*.8*(1.-uN);
  c=mix(c,c*vec3(.16,.22,.42)+uLow*.02,uN*.9);
  #if MODE==4
  float gl=smoothstep(.52,.75,nn(vec3(p*3.2+uT*.12,uT*.15)))*nn(vec3(p*20.,uT*.8));c+=vec3(.10,.95,.85)*gl*uN*.7+vec3(.1,.8,.9)*net(p*1.1)*uN*.35;
