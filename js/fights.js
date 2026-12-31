@@ -22,8 +22,9 @@ const Fights = (() => {
     const name = nameOf(q.r); if (!Foes.hurtMe(power(w), () => { const c = Math.min(COST, Math.floor(my.credits)); my.credits -= c; return name + ' knocked you out. You woke up at home' + (c ? ' and lost ' + c + ' credits.' : '.'); })) return; const ko = Foes.koAt === last; say({ hh: [q.r, Net.now(), ko ? 0 : my.hl] }); if (!ok1 && !ko) { ok1 = true; toast(name + ' hit you!¦Take out your weapon to hit back, or go home. You are safe there and at the Lantern market.'); }
   }
   let ok1 = false;
-  function set(v) { out = v; btn.setAttribute('aria-pressed', out); Looks.name('bweap', out ? 'Put away' : 'Weapon'); Armory.bar?.(true); acts(); }
-  btn.onclick = () => set(!out);
-  function frame() { const f = foot() && view == 'play'; btn.classList.toggle('off', !f && !out || !foot()); if (out && !foot()) set(false); }
+  function set(v) { out = v; if (v) Fishing.put(false); Armory.bar?.(true); acts(); }
+  /* The button of the menu puts away what is in your hands, rod or weapon. Taking them out is the round button, key F (swap in js/fishing.js) */
+  btn.setAttribute('aria-pressed', true); btn.onclick = () => { Fishing.put(false); if (out) set(false); };
+  function frame() { btn.classList.toggle('off', !out && !Fishing.rod || view != 'play'); if (out && !foot() && !(aboard && view != 'ride')) set(false); /* on a ship you keep it in your hand */ }
   return { aim, middle, open: openTo, petHit: t => hit(t, true), hit, hear, frame, set, power, get out() { return out; } };
 })();
