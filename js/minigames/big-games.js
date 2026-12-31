@@ -7,7 +7,7 @@
    Games with room for more players are played in the same game (rewind.js): each device sends its buttons as `gi` = {i: match, f: from step, d: buttons, a: what it has of others, x: who left}.
    Computer players take the empty places, and the place of somebody who leaves. With too many players for one game there are more of the same.
    Games for one player are a race: everybody plays the same challenge at the same time, and `rs` = {i: match, v: how good, t: in words, d: done} says how it goes.
-   In a race game with a `spot` you see the others too: `pl` = {i: match, t: seconds since the start, x, y, a: moves the arms, h: just hit, o: lost}. */
+   In a race against a henchman you see the others too: `pl` = {i: match, t: seconds since the start, p: [x, y, z, turn, one number more, duck], a: 1 arms up, 2 swing, h: just hit, o: lost}. */
 const BigGames = (() => {
   const V_FILES = ['engine', 'mushroom', 'greek', 'china', 'jungle', 'desert', 'viking', 'pirate', 'volcano', 'sky', 'sea', 'stage'], C_FILES = ['engine', 'all', 'duel', 'team', 'one', 'solo', 'stage'], STEP = 1 / 60, NAMES = ['Easy', 'Normal', 'Hard'];
   /* Games where you tap or cut on the stage itself, and which buttons a game has (from Ian's test page) */
@@ -66,7 +66,7 @@ const BigGames = (() => {
     const seed = m ? m.seed : Math.random() * 1e9 | 0; M = m || null; T = null; seat = m && !m.race ? m.all.find(q => q.peer == myPeer).seat : 0;
     if (m && !m.race) { const n = places(g), realms = Array(n).fill(null), seats = m.all.map(q => q.seat); for (const q of m.all) realms[q.seat] = q.r; let k = 0; for (let j = 0; j < n; j++) if (realms[j] == null) { while (k < 10 && realms.includes(k)) k++; realms[j] = k < 10 ? k : (k++ + j) % 10; } G = V.create(g, { level, seed, curses, role: 'one', realms, seats, me: seat }); }
     else G = foe ? V.create(g, { level, seed, curses }) : V.create(g, { level, seed, role, realm: me });
-    G.folk = G.players.map(() => null); G.folk[seat] = { r: me, lk: Folk.pack(my.look), arms: [my.wn, my.wf] }; if (m && !m.race) for (const q of m.all) if (q.seat != seat) { const a = peers.find(x => x.peer == q.peer)?.presence; G.folk[q.seat] = { r: q.r, lk: String(a?.lk || ''), arms: [a?.wn, a?.wf], n: nameOf(q.r) }; } if (m?.race && game.spot) G.guests = m.all.filter(q => q.peer != myPeer).map((q, i) => ({ peer: q.peer, r: q.r, lk: String(peers.find(x => x.peer == q.peer)?.presence.lk || ''), n: nameOf(q.r), at: [], on: false, x: 0, y: 0, z: -.3 - i * .06, side: (i % 2 ? -1 : 1) * (1 + (i >> 1)) * .8 })); X.set(G); clear(); Help.set('game', explain);
+    G.folk = G.players.map(() => null); G.folk[seat] = { r: me, lk: Folk.pack(my.look), arms: [my.wn, my.wf] }; if (m && !m.race) for (const q of m.all) if (q.seat != seat) { const a = peers.find(x => x.peer == q.peer)?.presence; G.folk[q.seat] = { r: q.r, lk: String(a?.lk || ''), arms: [a?.wn, a?.wf], n: nameOf(q.r) }; } if (m?.race && foe) G.guests = m.all.filter(q => q.peer != myPeer).map((q, i) => ({ peer: q.peer, r: q.r, lk: String(peers.find(x => x.peer == q.peer)?.presence.lk || ''), n: nameOf(q.r), at: [], on: false, x: 0, y: 0, z: 0, i, k: (i % 2 ? -1 : 1) * (1 + (i >> 1)) })); X.set(G); clear(); Help.set('game', explain);
     if (m && !m.race) { Rewind.hide(G, 'folk'); for (const t of G.tiles) Rewind.hide(t, 'vh', 'vc', 'vg', 'paint', 'lift'); for (const p of G.players) Rewind.hide(p, 'show', 'ox', 'oz', 'sp', 'vy2', 'tool', 'arm'); if (foe) for (const f of G.foes) Rewind.hide(f, 'h', 'seen', 'line0', 'big', 'way'); T = Rewind.together(G, { seats: m.all.map(q => q.seat).sort((a, b) => a - b), me: seat }); }
     link = { last: {}, sent: 0, key: '', x: {}, over: 0, ease: [] }; acc = 0; wait = 0; hudKey = ''; sayT = 0; moved = false;
     $('panel').hidden = true; inLobby = false; lobbyKey = ''; Games.choosing = false; view = 'game'; target.on = false; hop.on = hop.up = false; pos.x = 0; pos.z = 3; tell(); say({ lobby: null, big: g.n, gi: null, rs: null, pl: null, wn: my.wn, wf: my.wf });
@@ -111,13 +111,15 @@ const BigGames = (() => {
   function race() { const v = { i: M.id, v: worth(), t: inWords(), d: G.over }, k = JSON.stringify([v.t, v.d]); if (k != link.key || link.done != v.d) { link.key = k; link.done = v.d; say({ rs: v }); } }
   /* Where everybody is in the race. Others are shown a quarter of a second late, so they glide although their places arrive only ten times a second. */
   const LATE = .25; function guests() {
-    const now = (Net.now() - M.at) / 1000, p = G.me; if (now - (link.spot ?? -9) > .1 && !(G.over && link.last0)) { link.spot = now; link.last0 = G.over; const [x, y] = game.spot(G), r = v => Math.round(v * 100) / 100; say({ pl: { i: M.id, t: r(now), x: r(x), y: r(y), a: p.act > 0 ? 1 : 0, h: p.inv > 0 ? 1 : 0, o: G.over && !G.won ? 1 : 0 } }, true); }
+    const now = (Net.now() - M.at) / 1000, p = G.me; if (now - (link.spot ?? -9) > .1 && !(G.over && link.last0)) { link.spot = now; link.last0 = G.over; const s = { x: p.x, y: p.y, z: p.z, f: p.f, e: 0, ...game.spot?.(G) }, r = v => Math.round(num(v) * 100) / 100; say({ pl: { i: M.id, t: r(now), p: [r(s.x), r(s.y), r(s.z), r(s.f), r(s.e), r(p.duck)], a: p.act > 0 ? p.pose == 'swing' ? 2 : 1 : 0, h: p.inv > 0 ? 1 : 0, o: G.over && !G.won ? 1 : 0 } }, true); }
     for (const q of G.guests) {
-      const v = peers.find(a => a.peer == q.peer)?.presence.pl, L = q.at, end = L[L.length - 1]; if (!v || typeof v != 'object' || v.i !== M.id) { q.on = false; continue; }
-      const t = num(v.t); if (!end || t > end.t && t < now + 5) { L.push({ t, x: Math.max(-9, Math.min(9, num(v.x))), y: Math.max(-99, Math.min(999, num(v.y))), a: !!v.a, h: !!v.h, o: !!v.o }); if (L.length > 20) L.shift(); }
-      const T0 = now - LATE; let i = L.length - 1; while (i > 0 && L[i].t > T0) i--; const a = L[i], b = L[i + 1], k = b ? Math.max(0, Math.min(1, (T0 - a.t) / (b.t - a.t))) : 0, x = b ? a.x + (b.x - a.x) * k : a.x, y = b ? a.y + (b.y - a.y) * k : a.y;
+      const v = peers.find(a => a.peer == q.peer)?.presence.pl, L = q.at, end = L[L.length - 1]; if (!v || typeof v != 'object' || v.i !== M.id || !Array.isArray(v.p)) { q.on = false; continue; }
+      const t = num(v.t); if (!end || t > end.t && t < now + 5) { L.push({ t, p: [0, 1, 2, 3, 4, 5].map(i => Math.max(-999, Math.min(999, num(v.p[i])))), a: num(v.a), h: !!v.h, o: !!v.o }); if (L.length > 20) L.shift(); }
+      /* In between two places, unless somebody jumped to the other side */
+      const T0 = now - LATE; let i = L.length - 1; while (i > 0 && L[i].t > T0) i--; const a = L[i], b = L[i + 1], far = b && [0, 1, 2].some(j => Math.abs(b.p[j] - a.p[j]) > 3), k = b && !far ? Math.max(0, Math.min(1, (T0 - a.t) / (b.t - a.t))) : 0, at = j => b ? a.p[j] + (b.p[j] - a.p[j]) * k : a.p[j];
+      [q.x, q.y, q.z] = [q.X, q.Y, q.Z] = [at(0), at(1), at(2)]; q.f = q.F = a.p[3]; q.e = a.p[4]; q.duck = Math.max(0, Math.min(1, a.p[5])); q.act = a.a; q.hurt = a.h; q.on = !a.o; game.guest?.(G, q);
       /* Everybody starts at the same spot, so at first the others are shown next to you */
-      const apart = q.side * (1 - Math.max(0, Math.min(1, G.t / 1.5))), s = game.seen(G, x + apart, y); q.x = s[0]; q.y = s[1]; q.act = a.a; q.hurt = a.h; q.on = !a.o;
+      if (!game.lane) q.x += q.k * .8 * (1 - Math.max(0, Math.min(1, G.t / 1.5)));
     }
   }
   const rivals = m => m.all.filter(q => q.peer != myPeer).map(q => { const a = peers.find(p => p.peer == q.peer)?.presence, s = a?.rs, ok = s && typeof s == 'object' && s.i === m.id; return { r: q.r, here: !!a && (ok || Net.now() < m.at + 12000), v: ok ? num(s.v) : 0, t: ok ? String(s.t || '').slice(0, 24) : a ? 'getting ready' : 'left', d: ok ? !!s.d : !a }; });

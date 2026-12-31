@@ -6,8 +6,11 @@
      init(G)     set up G.s                             step(G, dt)    every 1/60 second
      bot(G, p)   what a computer player presses         time(G)        [won, text] when the time is up
      draw(G, d)  what to draw, see stage.js             hud(G)         short texts for the top of the screen
-     spot(G)     for a game with one player: [x, y] of where you are, so others in the same race can see you
-     seen(G,x,y) where on the stage to draw somebody who is at that spot. They are in G.guests, only for drawing
+   Games with one player are a race when played together, and everybody sees the others in it (Ethan's wish). They are in G.guests, only for drawing: rules never use them.
+     spot(G)     {x, y, z, f, e} that others get of you. Left out: your place on the stage. e is one number more, for what you carry and the like
+     guest(G, q) sets q.x, q.y, q.z (and q.f) to where q is drawn. q.X, q.Y, q.Z, q.F and q.e are what they sent, q.k is their side: 1, -1, 2, -2 …
+     lane        true when guest() already keeps people apart. Otherwise they start next to each other
+     Use others(G) in draw for what belongs to them: a boat, a ball, wings
    Units: the stage is a circle of about 7, a player is .8 tall. y is up, z comes toward the viewer.
    Nothing is left to luck: everything random comes from G.r(), so the same seed is the same challenge for everyone.
    Playing together: `seats` are the places of real players and `me` is the place of the player at this device. Rules may use G.human (place 0) but never G.me,
@@ -121,7 +124,9 @@ const Versus = (() => {
     G.stars = () => !G.won ? 0 : G.me.out || np > 1 && !G.me.score && G.total() > 2 ? 1 : game.stars ? game.stars(G) : G.me.hits < 1 ? 3 : G.me.hits < 2 ? 2 : 1;
     return G;
   }
+  /* The others in a race who can be seen right now, and a place next to you for games where everybody stands still */
+  const others = G => (G.guests || []).filter(q => q.on), beside = (q, gap, back = .3) => { q.x = q.X + q.k * gap; q.y = q.Y; q.z = q.Z - back * Math.abs(q.k); };
   const add = (realm, list) => list.forEach(g => { g.realm = realm; games.push(g); });
-  return { add, create, games, CURSES, LEVELS, PAL, INTRO, HEX, W, GRID, cell, clamp, wrap, mix, dist, near, lots, TAU };
+  return { add, others, beside, create, games, CURSES, LEVELS, PAL, INTRO, HEX, W, GRID, cell, clamp, wrap, mix, dist, near, lots, TAU };
 })();
 if (typeof module != 'undefined') module.exports = Versus;
