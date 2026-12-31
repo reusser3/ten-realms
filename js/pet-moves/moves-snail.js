@@ -1,5 +1,5 @@
 /* The giant snail: it glides, its foot ripples, and everything it has can go into the shell */
-{
+(() => {
   const { T, S, C, PI, W2, cl, mix, sm, on, blinkAt, look, ball, ring, pool, put, rnd } = Rig.h;
   function body(u, t, { y = 0, z = 0, px = 0, yaw = 0, roll = 0, rip = 0, w = 3 }) { const K = u.K, R = u.R.body.p; K.body.position.set(R.x, R.y + y, R.z + z); K.body.rotation.set(px, yaw, roll); K.chest.rotation.set(-px + .05 * rip * S(t * w), .06 * rip * S(t * w * .5), 0); K.tail.rotation.set(-px + .06 * rip * S(t * w - 1.6), .12 * S(t * 1.1) + .14 * rip * S(t * w * .5 - 1.4), 0); K.tip.rotation.set(.05 * S(t * w - 2.6), .20 * S(t * 1.1 - .8) + .18 * rip * S(t * w * .5 - 2.2), 0); }
   const shell = (K, x, z, y = 0) => K.shell.rotation.set(x, y, z);
@@ -25,4 +25,4 @@
     else if (move == 'trick2') for (let i = 0; i < 30; i++) { const b = .25 + i / 30 * 3.2, e = (t - b) / 1.5; if (e > 0 && e < 1) { const v = cl((b - .15) / 3.6), A = W2 * sm(v), k = Math.min(1, S(PI * v) * 2.2) * .9; put(f, 31 + i, RR * (1 - C(A)) - RR * k + (rnd(i) - .5) * .4 - .5 * S(A), .1 + 1.5 * e, RR * S(A) - .5 * C(A) + .06 * S(t * 4 + i), (.07 + .06 * rnd(i + 5)) * cl(e * 6) * cl((1 - e) * 8), i % 3 ? '#dff6ff' : '#d8b8f5', .5); } }
   }
   Rig.kinds.snail = { fx, show, LONG: { attack: 2.6, trick: 3, trick2: 4 }, pose(u, G, m, t) { const K = u.K; u.hit = -1; for (const n of ['chest', 'tail']) { K[n].scale.setScalar(1); K[n].position.copy(u.R[n].p); } m == 'walk' ? gait(u, t, 0) : m == 'run' ? gait(u, t, 1) : m == 'attack' ? slime(u, t) : m == 'trick' ? spin(u, G, t) : m == 'trick2' ? trail(u, G, t) : idle(u, t); } };
-}
+})();

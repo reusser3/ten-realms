@@ -1,5 +1,5 @@
 /* The armored scorpion: eight legs that take turns, claws that never rest, and a tail like a spring */
-{
+(() => {
   const { T, S, C, PI, W2, cl, mix, sm, on, blink, blinkAt, look, ball, ring, pool, put, rnd } = Rig.h;
   function body(u, { x = 0, y = 0, z = 0, px = 0, yaw = 0, roll = 0 }) { const K = u.K, R = u.R.body.p; K.body.position.set(R.x + x, R.y + y, R.z + z); K.body.rotation.set(px, yaw, roll); u.low = y; u.lean = px; u.tilt = roll; }
   /* go 0 stands, 1 walks. The knees give way when the body sinks, so the feet stay on the ground */
@@ -34,4 +34,4 @@
     else if (move == 'trick2' && u.k > .5 && h) { const e = (u.c - .28) / .22; if (e > 0 && e < 1) for (let i = 0; i < 14; i++) { const q = i / 14 * W2; put(f, 60 + i, h.x + C(q) * .34 * e, h.y + S(q) * .34 * e, h.z, .036 * (1 - e), i % 2 ? '#ffd23a' : '#fff3b0'); } }
   }
   Rig.kinds.scorpion = { fx, show, LONG: { attack: 1.75, trick: 3.3, trick2: 4 }, after(u, K) { u.tip = K.s7.localToWorld(new T.Vector3(0, -.24, .43)); if (u.hit < .02 || !u.at) u.at = u.tip.clone().setY(Math.max(.03, u.tip.y)); const a = K.c2l.localToWorld(new T.Vector3(0, 0, .5)), b = K.c2r.localToWorld(new T.Vector3(0, 0, .5)); u.hand = a.add(b).multiplyScalar(.5); }, pose(u, G, m, t) { u.hit = -9; m == 'walk' ? gait(u, t, 0) : m == 'run' ? gait(u, t, 1) : m == 'attack' ? sting(u, t) : m == 'trick' ? dive(u, G, t) : m == 'trick2' ? clap(u, G, t) : idle(u, t); } };
-}
+})();

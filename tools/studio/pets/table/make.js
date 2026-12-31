@@ -4,9 +4,9 @@
 const fs = require('fs'), path = require('path'), root = path.resolve(__dirname, '../../../..'), out = path.resolve(process.argv[2]), read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const copy = (f, t = f) => { const p = path.join(out, t); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.copyFileSync(path.join(root, f), p); };
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 0 || j < 0) throw Error('not found: ' + a); return s.slice(i, j); };
-const pets = read('js/pets.js'), power = read('js/petpower.js'), crit = read('js/critters.js'), data = read('js/data.js'), homes = read('js/island/homes.js'), get = (s, re) => { const m = s.match(re); if (!m) throw Error('not found: ' + re); return Function('return ' + m[1])(); };
+const pets = read('js/pets.js'), first = read('tools/studio/pets/table/first-moves.js'), power = read('js/petpower.js'), crit = read('js/critters.js'), data = read('js/data.js'), homes = read('js/island/homes.js'), get = (s, re) => { const m = s.match(re); if (!m) throw Error('not found: ' + re); return Function('return ' + m[1])(); };
 const K = get(pets, /const K = (\[[\s\S]*?\]\]);/), P = JSON.parse(read('assets/pets/index.json')), H = JSON.parse(read('assets/homes/index.json')), names = Function(cut(data, 'const REALMS', ';') + ';return REALMS')();
-const DATA = { realms: names.map(r => r.n), K, trick2: get(pets, /const TRICK2 = (\[.*?\]);/), attack: get(power, /const NAME = (\[.*?\])/), life: get(power, /LIFE = (\[.*?\])/), goods: get(data, /GOODS=(\[.*?\])/), cost: get(data, /pet:\{n:'Pet house',c:(\[\[.*?\]\])/), speed: get(pets, /SPEED = (\{.*?\})/), long: get(pets, /LONG = (\{.*?\})/), pets: P,
+const DATA = { realms: names.map(r => r.n), K, trick2: get(pets, /const TRICK2 = (\[.*?\]);/), attack: get(power, /const NAME = (\[.*?\])/), life: get(power, /LIFE = (\[.*?\])/), goods: get(data, /GOODS=(\[.*?\])/), cost: get(data, /pet:\{n:'Pet house',c:(\[\[.*?\]\])/), speed: get(pets, /SPEED = (\{.*?\})/), long: get(first, /LONG = (\{.*?\})/), pets: P,
   houses: H.realms.map(r => { const b = r.build.pet; return { key: r.key, name: b.name, colors: b.colors, size: b.size, m: b.m.map(({ s, b, h }) => ({ s, b, h })) }; }) };
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, 'game.js'), `/* Made by make.js from the code of the game. Do not edit. */
@@ -16,7 +16,7 @@ const Moves = (() => { const T = THREE, S = Math.sin, C = Math.cos, PI = Math.PI
 ${cut(crit, '  const shapes = {};', '  /* The same movements')}
 ${cut(crit, '  function pose(G, gait, t, go) {', '\n  }\n')}
   }
-${cut(pets, '  const ball = new T.SphereGeometry', '  /* What stands at the pet house')}
+${cut(first, '  const ball = new T.SphereGeometry', '  /* The end */')}
   return { model, pose, trick, trick2, sparks, FX2, ring }; })();
 const BRIGHT = ${JSON.stringify(get(homes, /BRIGHT = (\{.*?\})/))};
 `);

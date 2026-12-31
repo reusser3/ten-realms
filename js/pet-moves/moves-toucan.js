@@ -1,5 +1,5 @@
 /* The giant toucan: two strong legs, a head that keeps still while the body walks under it, and a very big beak */
-{
+(() => {
   const { T, S, C, PI, W2, cl, mix, sm, on, step, blink, blinkAt, look, ball } = Rig.h;
   function body(u, { x = 0, y = 0, z = 0, px = 0, yaw = 0, roll = 0, chest = 0 }) { const K = u.K, R = u.R.body.p; K.body.position.set(R.x + x * u.sz, R.y + y * u.sz, R.z + z * u.sz); K.body.rotation.set(px, yaw, roll); K.chest.rotation.set(chest, 0, 0); u.pitch = { body: px, chest: px + chest }; K.root.updateMatrixWorld(true); }
   function head(u, a, x, y = 0, z = 0, jaw = 0) { const K = u.K, p = u.pitch.chest; K.neck.rotation.set(a - p * .5, y * .4, z * .4); K.head.rotation.set(x - a * .85 - p * .5, y * .6, z * .6); K.jaw.rotation.set(jaw, 0, 0); }
@@ -46,6 +46,8 @@
     else if (move == 'trick') { let y = null; if (t < TOSS[0][0]) y = .05; for (const [a, b, H] of TOSS) if (t >= a && t <= b) { const v = (t - a) / (b - a); y = .05 + 4 * H * u.sz * v * (1 - v); } if (t > TOSS[0][1] && t < TOSS[1][0]) y = .03; if (y != null && t < TOSS[1][1]) put(0, m.x, m.y + y, m.z - .02, .085 * cl(t * 6), 0); if (t > 2.5 && t < 2.95) for (let j = 0; j < 14; j++) { const e = (t - 2.5) / .45, b = j / 14 * W2; put(6 + j, S(b) * h * .32 * (1 + e), h * .95 + C(b) * h * .30 * (1 + e), .35, .026 * (1 - e), j % 4); } }
     else if (move == 'trick2' && u.k > .6) for (let j = 0; j < 22; j++) { const e = u.beat, b = j * 2.4; put(6 + j, m.x + S(b) * .42 * e * (.4 + rnd(j)), .03 + 1.1 * e * (1 - e) * (.3 + rnd(j + 4)), m.z + C(b) * .34 * e * (.4 + rnd(j)), .032 * (1 - e) * u.k, 4 + j % 2); }
   }
-  Rig.bird = { body, head, tail, wings, rest, feet, gait, idle, REST }; /* the parrot walks and stands like this too */
-  Rig.kinds.toucan = { fx, show, LONG: { attack: 2.1, trick: 3, trick2: 4 }, pose(u, G, m, t) { u.lift = 0; m == 'walk' ? gait(u, t, 0) : m == 'run' ? gait(u, t, 1) : m == 'attack' ? cannon(u, t) : m == 'trick' ? toss(u, t) : m == 'trick2' ? drum(u, t) : idle(u, t); if (u.lift) G.position.y = u.lift * .14; } };
-}
+  /* In the air: feet back, wings beating */
+  function fly(u, t) { const K = u.K, f = S(t * 17); body(u, { y: .02 * f, px: .30 }); for (const L of u.legs) { L.b[0].rotation.set(.75, 0, 0); L.b[1].rotation.set(-.25, 0, 0); L.b[2].rotation.set(.9, 0, 0); } head(u, .20, .02 * f, 0, 0, .06); wings(K, .16 + .66 * f, .16 + .12 * Math.max(0, -f), -.30 * C(t * 17)); tail(K, .10, 0, t); blink(K, blinkAt(t)); }
+  Rig.bird = { fly, body, head, tail, wings, rest, feet, gait, idle, REST }; /* the parrot walks and stands like this too */
+  Rig.kinds.toucan = { fx, show, LONG: { attack: 2.1, trick: 3, trick2: 4 }, pose(u, G, m, t) { u.lift = 0; m == 'walk' ? gait(u, t, 0) : m == 'run' ? gait(u, t, 1) : m == 'attack' ? cannon(u, t) : m == 'trick' ? toss(u, t) : m == 'trick2' ? drum(u, t) : m == 'fly' ? fly(u, t) : idle(u, t); if (u.lift) G.position.y = u.lift * .14; } };
+})();

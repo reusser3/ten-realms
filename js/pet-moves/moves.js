@@ -1,6 +1,6 @@
 /* How the upgraded four legged pets move: feet that stay where they are put, knees that bend by themselves, wings that fold.
    Rig.load(buffer, d) makes the model, Rig.pose(G, move, t) bends it. t is in seconds since the move began, so the same clock gives the same picture on every screen.
-   Moves: stand, walk, run, attack, trick, trick2. LONG holds the seconds of the last three. */
+   Moves: stand, walk, run, attack, trick, trick2, and fly for those with wings. Rig.play does the same, but flows from one move into the next. LONG holds the seconds of the last three. */
 const Rig = (() => {
   const T = THREE, S = Math.sin, C = Math.cos, PI = Math.PI, W2 = PI * 2, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, sm = u => { u = cl(u); return u * u * (3 - 2 * u); }, on = (t, a, b, c, d) => sm((t - a) / (b - a)) * (1 - sm((t - c) / (d - c)));
   const LONG = { attack: 2.3, trick: 2.7, trick2: 4 }, GLOW = new Set(['Rune', 'Star', 'Lava', 'Fire', 'Core', 'Glow', 'Bolt', 'Ice2']), v = new T.Vector3(), w = new T.Vector3(), m4 = new T.Matrix4();
@@ -71,15 +71,22 @@ const Rig = (() => {
     const K = u.K, k = on(t, .25, 1.0, 2.75, 3.35), up = on(t, .3, .9, 3.0, 3.7), pr = on(t, 3.2, 3.5, 3.75, 3.98), br = S(t * 2.6); bodyAt(u, -.045 * k, -.03 * k, .30 * k - .04 * pr, 0, 0, .13 * k); for (const L of u.legs) { const r = L.n + L.s; step(u, L, 0, r == 'fl' ? .035 * k : 0, r == 'fr' ? .21 * k : r == 'fl' ? -.15 * k : 0, r == 'fl' ? 1.15 * k : 0); }
     head(u, .52 * k - .35 * pr + .02 * br, 0, .10 * k * br, .42 * k - .12 * pr, .35 * pr); wings(K, .95 + .22 * up + .03 * S(t * 9) * up, mix(.97, -.02, up), .10 * up + .05 * S(t * 9 - .8) * up, -.22 * up); tail(K, -.12 * k, 0, 2.4, t, .25, -.2 * k); ears(K, t, k * .6); blink(K, Math.max(.95 * on(t, .9, 1.2, 2.6, 2.9), 0));
   }
+  /* In the air: legs tucked in, wings beating */
+  function flying(u, t) { const K = u.K, f = S(t * 15); bodyAt(u, .02 * f, 0, -.10, 0, 0, -.05); tuck(u, .6 + .06 * f, 0); head(u, .04 * f, 0, 0, .06); wings(K, .28 + .72 * f, .05 + .14 * Math.max(0, -f), -.34 * C(t * 15)); tail(K, .16, 0, 7, t, .1); ears(K, t, .8); blink(K, blinkAt(t)); }
   function pose(G, move, t) {
     const u = G.userData, K = u.K; G.position.set(0, 0, 0); G.rotation.set(0, 0, 0); u.speed = 0; u.hit = -1; K.root.position.set(0, 0, 0); const p = G.parent; if (p) p.remove(G); G.updateMatrixWorld(true);
-    const kind = kinds[u.d.kind]; if (kind) kind.pose(u, G, move, t); else move == 'walk' ? gait(u, t, 0) : move == 'run' ? gait(u, t, 1) : move == 'attack' ? attack(u, G, t) : move == 'trick' ? loop(u, G, t) : move == 'trick2' ? bow(u, G, t) : idle(u, t);
+    const kind = kinds[u.d.kind]; if (kind) kind.pose(u, G, move, t); else move == 'walk' ? gait(u, t, 0) : move == 'run' ? gait(u, t, 1) : move == 'attack' ? attack(u, G, t) : move == 'trick' ? loop(u, G, t) : move == 'trick2' ? bow(u, G, t) : move == 'fly' ? flying(u, t) : idle(u, t);
     if (u.d.mouth) { G.updateMatrixWorld(true); const m = u.d.mouth, a = u.R.head.a; u.mouth = K.head.localToWorld(new T.Vector3(m[0] - a.x, m[1] - a.y, m[2] - a.z)); u.aim = new T.Vector3(0, 0, 1).transformDirection(K.head.matrixWorld); }
     if (kinds[u.d.kind]?.after) { G.updateMatrixWorld(true); kinds[u.d.kind].after(u, K); }
     if (K.eyel) for (const e of ['l', 'r']) K['eye' + e].scale.y = 1 - .9 * cl(K['lid' + e].scale.y); /* first pets have no lids: the eye itself gets narrow */
     if (p) p.add(G);
     if (!K.halo && u.m.material.length) u.glow.color.setScalar(1.0 + .18 * S(t * 2.2) + (move == 'attack' ? .25 : 0));
     if (K.halo) { K.halo.position.y = u.R.halo.p.y + .008 * S(t * 2); K.halo.rotation.z = .06 * S(t * 1.1); u.glow.color.setScalar(1.05 + .22 * S(t * 2.4) + (move == 'attack' ? .35 : 0)); for (let i = 0; i < 3; i++) { const a = t * (.9 + (move == 'attack' || move == 'trick' ? 2 : 0)) + i * W2 / 3, q = K['star' + i]; q.position.set(S(a) * .62, u.R['star' + i].p.y + .22 + .14 * S(t * 1.3 + i * 2) + G.position.y * 0, C(a) * .62); q.rotation.y = t * 2 + i; } }
+  }
+  /* Plays a move and flows into it from whatever the pet was doing. dt: seconds since the last picture. o.rate: how fast, o.at: exactly this moment of the move */
+  function play(G, move, dt, o = {}) {
+    const u = G.userData, K = u.K; let A = u.A; if (A?.m !== move) { const loop = m => m == 'walk' || m == 'run'; A = u.A = { m: move, t: A && loop(A.m) && loop(move) ? A.t : 0, f: 0, snap: A && Object.keys(K).map(n => [K[n], K[n].quaternion.clone(), K[n].position.clone()]) }; } else A.t += dt * (o.rate ?? 1); if (o.at != null) A.t = o.at;
+    pose(G, move, A.t); A.f += dt; const k = sm(A.f / .24); if (A.snap && k < 1) for (const [b, q, p] of A.snap) { b.quaternion.slerp(q, 1 - k); b.position.lerp(p, 1 - k); } else A.snap = null; return A.t;
   }
   /* Rings, dust and feathers for the attack and the tricks. f is a group with the shapes of fx() */
   const ball = new T.SphereGeometry(1, 8, 6), ring = new T.RingGeometry(.86, 1, 48);
@@ -95,5 +102,5 @@ const Rig = (() => {
   function pool(L) { const f = new T.Group(); for (const [n, g, lit, op] of L) for (let i = 0; i < n; i++) { const o = new T.Mesh(g, lit ? new T.MeshBasicMaterial({ transparent: true, toneMapped: false, opacity: op || 1, side: T.DoubleSide }) : new T.MeshStandardMaterial({ roughness: .4, transparent: !!op, opacity: op || 1 })); o.castShadow = !lit && !op; f.add(o); } return f; }
   const inks = {}, ink = c => inks[c] = inks[c] || new T.Color(c).convertSRGBToLinear(), put = (f, i, x, y, z, r, c, o) => { const m = f.children[i], big = Array.isArray(r) ? Math.max(...r) : r; if (!m || !(big > .003)) return null; m.visible = true; m.position.set(x, y, z); m.rotation.set(0, 0, 0); Array.isArray(r) ? m.scale.set(...r) : m.scale.setScalar(r); if (c) m.material.color.copy(ink(c)); if (o != null) m.material.opacity = o; return m; }, rnd = i => Math.abs((S(i * 91.7) * 43758.5) % 1);
   const kinds = {}; /* other animals: moves-<name>.js puts { pose, show, fx, LONG } here */
-  return { load, assemble, pose, fx: d => (kinds[d?.kind]?.fx || fx)(), show, LONG, long: (d, m) => (kinds[d.kind]?.LONG || LONG)[m], kinds, h: { T, S, C, PI, W2, cl, mix, sm, on, step, wings, blink, blinkAt, look, ball, ring, pool, put, rnd } };
+  return { load, assemble, pose, play, fx: d => (kinds[d?.kind]?.fx || fx)(), show, LONG, long: (d, m) => (kinds[d.kind]?.LONG || LONG)[m], kinds, h: { T, S, C, PI, W2, cl, mix, sm, on, step, wings, blink, blinkAt, look, ball, ring, pool, put, rnd } };
 })();

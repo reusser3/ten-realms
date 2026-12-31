@@ -1,5 +1,5 @@
 /* The river dragon: a long body that moves in waves, from the head to the tip of the tail */
-{
+(() => {
   const { T, S, C, PI, W2, cl, mix, sm, on, step, blink, blinkAt, look, ball } = Rig.h, BACK = ['s1', 's2', 's3', 's4', 's5', 'tip'], none = () => [0, 0];
   /* back(i) bends the parts behind, i from 0 to 5: [up, sideways] */
   function body(u, { y = 0, z = 0, px = 0, yaw = 0, roll = 0, chest = 0, cy = 0 }, back = none) {
@@ -52,4 +52,4 @@
     else if (move == 'trick2' && u.pearl < 5) { const p = P[120], v = u.pearl, y = v < 0 ? .10 + (-v) * .9 : .10 + 4 * v * (1 - v) * .62; p.visible = u.pk > .3; p.position.set(m.x, m.y + y, m.z - .06); p.scale.setScalar(.095 * cl((u.pk - .3) * 2.5)); for (let i = 0; i < 16; i++) { const a = i / 16 * W2 + t * 5; put(i, m.x + S(a) * .2, m.y + y + C(a) * .2 * S(t * 2), m.z - .06 + C(a) * .2 * C(t * 2), .014 * u.pk, 5 + i % 2); } }
   }
   Rig.kinds.dragon = { fx, show, LONG: { attack: 2.45, trick: 3.4, trick2: 4 }, pose(u, G, m, t) { m == 'walk' ? gait(u, t, 0) : m == 'run' ? gait(u, t, 1) : m == 'attack' ? fire(u, t) : m == 'trick' ? dance(u, G, t) : m == 'trick2' ? juggle(u, t) : idle(u, t); } };
-}
+})();

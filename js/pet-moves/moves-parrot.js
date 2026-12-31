@@ -1,6 +1,6 @@
 /* The giant parrot: walks and stands like the toucan (Rig.bird), with its own attack and tricks */
-{
-  const { T, S, C, PI, W2, cl, mix, sm, on, step, blink, ball, pool, put, rnd } = Rig.h, { body, head, tail, wings, rest, feet, gait, idle, REST } = Rig.bird, BOOM = .62, HIT = 1.28;
+(() => {
+  const { T, S, C, PI, W2, cl, mix, sm, on, step, blink, ball, pool, put, rnd } = Rig.h, { body, head, tail, wings, rest, feet, gait, idle, fly, REST } = Rig.bird, BOOM = .62, HIT = 1.28;
   /* Cannonball: it swells its chest, leans far back, and one huge shot kicks it backwards */
   function cannon(u, t) {
     const K = u.K, w = on(t, .05, .5, .56, .64), k = t > BOOM ? Math.exp(-(t - BOOM) * 4.5) : 0, a = on(t, .55, .66, 1.3, 1.8), sh = .02 * S(t * 60) * w;
@@ -26,5 +26,5 @@
     else if (move == 'trick') { const b = t * 2.6 % 1; if (t > .3 && t < 2.6) for (let i = 0; i < 3; i++) { const e = b - i * .16; if (e > 0 && e < .6) { const o = put(f, 78 + i, m.x + u.aim.x * (.12 + .45 * e), m.y + .05, m.z + u.aim.z * (.12 + .45 * e), .06 + .28 * e, i % 2 ? '#1f63c4' : '#e0402c', .9 * (1 - e / .6)); if (o) o.lookAt(o.position.clone().add(u.aim)); } } }
     else if (move == 'trick2') { let y = .03, spin = 0; for (const [a, b, H] of TT) if (t > a && t < b) { const v = (t - a) / (b - a); y += 4 * H * v * (1 - v); spin = v * 6 * PI; } if (t > .15 && t < 3.6) { const o = put(f, 77, m.x, m.y + y, m.z + .02, .115 * cl((t - .15) * 6) * cl((3.6 - t) * 5), '#ffc52e'); if (o) o.rotation.set(spin, spin * .3, 0); } const e = (t - 3.12) / .7; if (e > 0 && e < 1) for (let i = 0; i < 26; i++) { const a = i * 2.4, r = .75 * (1 - (1 - e) ** 2) * (.4 + rnd(i)); put(f, 1 + i, m.x + S(a) * r, m.y + .1 + r * .6 * rnd(i + 4) - .8 * e * e, m.z + C(a) * r * .6, .035 * (1 - e), i % 3 ? '#ffd23a' : '#fff3b0'); } }
   }
-  Rig.kinds.parrot = { fx, show, LONG: { attack: 2.15, trick: 3, trick2: 4 }, pose(u, G, m, t) { m == 'walk' ? gait(u, t, 0) : m == 'run' ? gait(u, t, 1) : m == 'attack' ? cannon(u, t) : m == 'trick' ? dance(u, t) : m == 'trick2' ? toss(u, t) : idle(u, t); } };
-}
+  Rig.kinds.parrot = { fx, show, LONG: { attack: 2.15, trick: 3, trick2: 4 }, pose(u, G, m, t) { m == 'walk' ? gait(u, t, 0) : m == 'run' ? gait(u, t, 1) : m == 'attack' ? cannon(u, t) : m == 'trick' ? dance(u, t) : m == 'trick2' ? toss(u, t) : m == 'fly' ? fly(u, t) : idle(u, t); } };
+})();

@@ -1,5 +1,5 @@
 /* The giant seahorse: it stands in the water, its fins hum, and its tail curls and uncurls */
-{
+(() => {
   const { T, S, C, PI, W2, cl, mix, sm, on, blink, blinkAt, look, ball, pool, put, rnd } = Rig.h;
   /* curl > 0 rolls the tail up in front, sway swings it, fin is how hard the fins beat, open spreads them */
   function swim(u, t, { y = 0, z = 0, px = 0, yaw = 0, roll = 0, chest = 0, curl = 0, sway = .05, w = 1.7, fin = .16, fw = 17, open = 0, side = 0 }) {
@@ -25,4 +25,4 @@
     else if (move == 'stand' && u.idle > 5 && u.idle < 8) for (let i = 0; i < 5; i++) { const e = (u.idle - 5) / 2.2 - i * .12; if (e > 0 && e < 1) bub(i, m.x + .05 * S(e * 9 + i), m.y + .9 * e, m.z + .05, .04 * cl((1 - e) * 6) * cl(e * 8)); }
   }
   Rig.kinds.seahorse = { fx, show, LONG: { attack: 2.4, trick: 3.5, trick2: 4 }, pose(u, G, m, t) { u.hit = -1; m == 'walk' ? gait(u, t, 0) : m == 'run' ? gait(u, t, 1) : m == 'attack' ? trap(u, t) : m == 'trick' ? bubbles(u, t) : m == 'trick2' ? twirl(u, G, t) : idle(u, t); } };
-}
+})();

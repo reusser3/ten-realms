@@ -1,5 +1,5 @@
 /* The two heavy ones, mammoth and rhino: slow and full of weight, until they rear up */
-{
+(() => {
   const { T, S, C, PI, W2, cl, mix, sm, on, step, blink, blinkAt, look, ball, ring, pool, put, rnd } = Rig.h;
   function body(u, { x = 0, y = 0, z = 0, px = 0, yaw = 0, roll = 0, chest = 0 }) { const K = u.K, R = u.R.body.p; K.body.position.set(R.x + x, R.y + y, R.z + z); K.body.rotation.set(px, yaw, roll); K.chest.rotation.set(chest, 0, 0); u.pitch = { body: px, chest: px + chest }; K.root.updateMatrixWorld(true); }
   function head(u, a, x, y = 0, z = 0, jaw = 0) { const K = u.K, p = u.pitch.chest; K.neck.rotation.set(a - p * .5, y * .5, z * .4); K.head.rotation.set(x - a * .5 - p * .4, y * .5, z * .6); K.jaw.rotation.set(jaw, 0, 0); }
@@ -56,4 +56,4 @@
       else if (move == 'stand' && u.idle > 13 && u.idle < 16) for (let i = 0; i < 10; i++) { const e = (t * 1.1 + i / 10) % 1; glow(i, -.2 + (rnd(i) - .5) * .3, .04 + .3 * e, .35 - .4 * e, .035 * (1 - e), e); }
     } };
   for (const n of ['mammoth', 'rhino']) Rig.kinds[n] = { fx: fxs[n], show: show[n], LONG: n == 'mammoth' ? { attack: 2.35, trick: 3.4, trick2: 4 } : { attack: 2.35, trick: 2.2, trick2: 4 }, after(u, K) { if (K.t5) u.tip = K.t5.localToWorld(new T.Vector3(0, -.01, .16)); }, pose(u, G, m, t) { u.hit = -1; u.fire = 0; m == 'walk' ? gait(u, t, 0) : m == 'run' ? gait(u, t, 1) : n == 'mammoth' ? m == 'attack' ? rearUp(u, t, .72, 1.12) : m == 'trick' ? snow(u, t) : m == 'trick2' ? lift(u, t) : idle(u, t) : m == 'attack' ? charge(u, t) : m == 'trick' ? rearUp(u, t, .78, 1.15) : m == 'trick2' ? rings(u, t) : idle(u, t); } };
-}
+})();

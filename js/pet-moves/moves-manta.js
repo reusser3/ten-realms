@@ -1,5 +1,5 @@
 /* The wind manta: it never lands. A beat runs through each wing from the body to the tip, and through the tail */
-{
+(() => {
   const { T, S, C, PI, W2, cl, mix, sm, on, blink, blinkAt, look, ball, pool, put, rnd } = Rig.h;
   function fly(u, t, { y = 0, z = 0, px = 0, yaw = 0, roll = 0, amp = .3, w = 2.4, lift = 0, fold = 0, side = 0, tail = .10, tw = 0 }) {
     const K = u.K, R = u.R.body.p, b = S(t * w); K.body.position.set(R.x, R.y + y - .10 * amp * S(t * w + .5), R.z + z); K.body.rotation.set(px + .10 * amp * S(t * w + 1.3), yaw, roll);
@@ -26,4 +26,4 @@
     else if (move == 'stand' && u.idle > 9.8 && u.idle < 12.4) bolt(f, 0, new T.Vector3(-.22, .80, .9), new T.Vector3(.22, .80, .9), 5, seed, .008, '#ffe45a');
   }
   Rig.kinds.manta = { fx, show, LONG: { attack: 1.75, trick: 2.4, trick2: 4 }, pose(u, G, m, t) { G.scale.setScalar(1); m == 'walk' ? gait(u, t, 0) : m == 'run' ? gait(u, t, 1) : m == 'attack' ? storm(u, t) : m == 'trick' ? roll(u, G, t) : m == 'trick2' ? write(u, G, t) : idle(u, t); } };
-}
+})();

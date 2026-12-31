@@ -1,9 +1,9 @@
-/* The heroic pets, each next to the one in the game now. Add a new one to LIST and its moves-<name>.js to index.html.
+/* The heroic pets, each next to the first design. They are in the game (assets/pets/heroic). Add a new one to LIST and its moves-<name>.js to index.html.
    far: how far the camera is, look: how high it aims, ahead: how much room the attack needs in front, side: how wide a trick goes */
 /* The page of the first pets with better movements (../original/index.html) sets FIRST and uses this file too */
 const FIRST = !!window.FIRST, LIST = [
   { id: 'snail', r: 0, n: 'Giant snail', realm: 'Mushroom forest', c: '#5a3188', l: '#e6d8f6', far: 5.1, look: .76, ahead: 0, zoom: { attack: .9, trick: .3, trick2: 2.2 }, t: ['Slime pool', 'Shell spin', 'Bubble trail'],
-    say: 'A walking fortress: a huge striped shell with golden-tipped thorns, glowing mushrooms and moss, purple scales, and heavy lids over its eyes.' },
+    say: 'A knight with a castle on its back: a real spiral shell with light in its groove and golden-tipped thorns, mushrooms on top, plates of armor down its neck and tail, and a visor over each eye.' },
   { id: 'griffin', r: 1, n: 'Griffin', realm: 'Greek and Roman', c: '#1c4b84', l: '#d6e6f7', far: 4.95, look: .74, ahead: 0, zoom: { attack: 2.1, trick: 2.1, trick2: 1.5 }, t: ['Sky dive', 'Loop the loop', 'Royal bow'],
     say: 'The one you picked first: a deep chest, huge wings, swept horns, thorns on its front legs and a fierce brow.' },
   { id: 'dragon', r: 2, n: 'River dragon', realm: 'Chinese temple', c: '#8a231c', l: '#f8dcd2', far: 5.2, look: .86, ahead: .95, zoom: { attack: 1.5, trick: 2.1, trick2: 1.3 }, t: ['Dragon fire', 'Dragon dance', 'Pearl juggle'],
@@ -13,11 +13,11 @@ const FIRST = !!window.FIRST, LIST = [
   { id: 'scorpion', r: 4, n: 'Armored scorpion', realm: 'Desert', c: '#8a4f14', l: '#fbe6bd', far: 6.1, look: 1.0, ahead: .2, zoom: { attack: .3, trick: 1.1, trick2: .6 }, t: ['Venom sting', 'Sand dive', 'Claw clap'],
     say: 'Overlapping blue plates with golden rims, big toothed claws that open and close, and a tall armored tail with glowing venom.' },
   { id: 'mammoth', r: 5, n: 'Woolly mammoth', realm: 'Viking', c: '#3d566c', l: '#dfe9f1', far: 6.4, look: .96, ahead: .3, zoom: { attack: 1.0, trick: .5, trick2: .4 }, t: ['Ice stomp', 'Snow blast', 'Trunk lift'],
-    say: 'A mountain of long wool, with a high shoulder, giant curved tusks in iron and gold bands, and a trunk that bends in five places. In Trunk lift, the blue figure stands for the player.' },
+    say: 'A mountain of long wool with braids in golden rings, giant tusks in iron and gold bands, a forged plate with an ice gem on its brow and a red saddle cloth. In Trunk lift, the blue figure stands for the player.' },
   { id: 'parrot', r: 6, n: 'Giant parrot', realm: 'Pirate cove', c: '#6a2f3c', l: '#f3dcd6', far: 4.7, look: .86, ahead: .75, zoom: { attack: 1.9, trick: 1.7, trick2: 1.7 }, t: ['Cannonball', 'Copycat', 'Treasure toss'],
     say: 'A battle macaw with a tall golden crest, a hooked beak that opens, wings in red, gold and blue, a very long tail and gold rings on its legs.' },
   { id: 'rhino', r: 7, n: 'Ember rhino', realm: 'Volcano forge', c: '#3b3038', l: '#f2d6c6', far: 5.2, look: .82, ahead: 0, zoom: { attack: .6, trick: 1.1, trick2: 1.0 }, t: ['Fire charge', 'Fire stomp', 'Smoke rings'],
-    say: 'Plates of black rock over glowing lava cracks, a ridge of burning thorns, and two horns that glow at the tip.' },
+    say: 'Armor of steel plates with rivets, and under it a body of lava that glows through every gap, with flames along its back and two molten horns.' },
   { id: 'manta', r: 8, n: 'Wind manta', realm: 'Sky islands', c: '#1f6ca8', l: '#dcefff', far: 6.0, look: .92, ahead: .75, zoom: { attack: .9, trick: 1.0, trick2: 1.9 }, t: ['Chain lightning', 'Barrel roll', 'Cloud writing'],
     say: 'It carries a storm: wide swept wings with wind swirls and glowing lightning, feathers of cloud along the back edge, and a tail with a bolt.' },
   { id: 'seahorse', r: 9, n: 'Giant seahorse', realm: 'Undersea', c: '#0c6a6c', l: '#d3f1ec', far: 6.4, look: 1.24, ahead: .8, zoom: { attack: 1.0, trick: 1.0, trick2: 1.4 }, t: ['Bubble trap', 'Bubble show', 'Tail twirl'],
@@ -44,7 +44,7 @@ if (FIRST) { const N = { dragon: [4.3, .62, .75, 'Its legs have knees and really
   function draw(v, now, dt) {
     const w = v.cv.clientWidth, h = v.cv.clientHeight; if (!w || !v.G) return; const p = Math.min(2, devicePixelRatio || 1), W = Math.round(w * p), H = Math.round(h * p); if (v.cv.width != W || v.cv.height != H) { v.cv.width = W; v.cv.height = H; } if (size != W + 'x' + H) { size = W + 'x' + H; R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }
     const q = v.q, t = now - q.t0, m = q.move, G = v.G, u = G.userData; if (v.old) today(v, t); else {
-      const K = u.K; if (v.was != m + q.t0) { v.was = m + q.t0; v.snap = Object.keys(K).map(n => [K[n], K[n].quaternion.clone(), K[n].position.clone()]); v.from = now; }
+      const K = u.K; if (v.was != m + q.t0) { const fresh = v.was === ''; v.was = m + q.t0; v.snap = fresh ? [] : Object.keys(K).map(n => [K[n], K[n].quaternion.clone(), K[n].position.clone()]); v.from = now; }
       u.speed = 0; Rig.pose(G, m, calm && LOOP.includes(m) ? 1 : t); Rig.show(v.fx, G, m, t); v.speed = u.speed; const k = sm((now - v.from) / .28); if (k < 1 && !calm) for (const [b, a, s] of v.snap) { b.quaternion.slerp(a, 1 - k); b.position.lerp(s, 1 - k); }
     }
     v.way += (v.speed || 0) * dt; tm.color.copy(q.tuft); for (let i = 0; i < N; i++) { const z = 3.6 - ((v.way + rnd(i) * 5.8) % 5.8), x = (rnd(i + 60) - .5) * 5.4, e = Math.min(1, (3.1 - Math.hypot(x, z * .9 - .2)) * 1.6), s = Math.max(0, e) * (Math.abs(x) < .3 ? .5 : 1) * (.7 + rnd(i + 9)); M4.makeScale(s, s, s).setPosition(x, 0, z); tufts.setMatrixAt(i, M4); } tufts.instanceMatrix.needsUpdate = true;
@@ -54,9 +54,9 @@ if (FIRST) { const N = { dragon: [4.3, .62, .75, 'Its legs have knees and really
   const get = f => fetch(f).then(r => { if (!r.ok) throw Error(f); return r; }), io = new IntersectionObserver(L => { for (const e of L) e.target._v.seen = e.isIntersecting; }, { rootMargin: '60px' });
   function play(q, m, now) { q.move = m; q.t0 = now; if (LOOP.includes(m)) q.base = m; for (const b of q.B) b.setAttribute('aria-pressed', b.dataset.m == m); }
   for (const [i, q] of LIST.entries()) {
-    const s = el('section'), d = el('div'), hd = el('header'), ti = el('div'); s.id = q.id; s.style.setProperty('--c', q.c); s.style.setProperty('--l', q.l); ti.append(el('h2', '', q.n), el('p', '', q.realm)); hd.append(ti);  const bar = el('div', 'bar'); q.tuft = Kit.col(q.l).multiplyScalar(.55); q.move = q.base = 'stand'; q.t0 = 0;
+    const s = el('section'), d = el('div'), hd = el('header'), ti = el('div'); s.id = q.id; s.style.setProperty('--c', q.c); s.style.setProperty('--l', q.l); ti.append(el('h2', '', q.n), el('p', '', q.realm)); hd.append(ti); if (!FIRST) { const g = el('div', 'ages'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Age'); q.A = [['baby', 'Baby'], ['teen', 'Teen'], ['grown', 'Grown']].map(([a, n]) => { const b = el('button', '', n); b.dataset.a = a; b.setAttribute('aria-pressed', a == 'grown'); b.onclick = () => grow(q, a); g.append(b); return b; }); hd.append(g); }  const bar = el('div', 'bar'); q.tuft = Kit.col(q.l).multiplyScalar(.55); q.move = q.base = 'stand'; q.t0 = 0;
     q.B = [['stand', 'Stand'], ['walk', 'Walk'], ['run', 'Run'], ['attack', q.t[0], 'Attack'], ['trick', q.t[1], 'Trick 1'], ['trick2', q.t[2], 'Trick 2']].map(([m, n, k]) => { const b = el('button', '', n); if (k) b.append(el('small', '', k)); b.dataset.m = m; b.setAttribute('aria-pressed', m == 'stand'); b.onclick = () => play(q, m, performance.now() / 1000); bar.append(b); return b; });
-    const two = el('div', 'two'), a = el('figure'), b = el('figure', 'old'), va = el('div', 'v'), vb = el('div', 'v'); a.append(va, el('figcaption', '', FIRST ? 'Fixed' : 'New')); b.append(vb, el('figcaption', '', 'In the game now' + (q.id == 'griffin' ? '' : ' (its attack without effects)'))); two.append(a, b); d.append(hd, el('p', 'say', q.say), bar, two); s.append(d); document.getElementById('all').append(s); q.box = [va, vb];
+    const two = el('div', 'two'), a = el('figure'), b = el('figure', 'old'), va = el('div', 'v'), vb = el('div', 'v'); a.append(va, el('figcaption', '', FIRST ? 'Fixed' : 'New')); b.append(vb, el('figcaption', '', (FIRST ? 'Before' : 'The first design') + (q.id == 'griffin' ? '' : ' (its attack without effects)'))); two.append(a, b); d.append(hd, el('p', 'say', q.say), bar, two); s.append(d); document.getElementById('all').append(s); q.box = [va, vb];
   }
   const J = FIRST ? {} : get('pets.json').then(r => r.json());
   async function load(q) {
@@ -66,8 +66,13 @@ if (FIRST) { const N = { dragon: [4.3, .62, .75, 'Its legs have knees and really
       const f = DATA.pets.files.find(e => e.id == q.id), d = f.list.find(e => e.id == 'grown'); o.g = new T.Group(); o.G = Moves.model(b, { ...d, id: q.id }); o.G.userData.d = d; o.gait = f.gait; o.G.traverse(e => { if (e.isMesh) e.castShadow = true; }); o.f1 = Moves.sparks(q.id); o.f2 = Moves.sparks(q.id, Moves.FX2[q.r]); if (q.r == 7) for (const e of o.f2.children.slice(0, 3)) e.geometry = Moves.ring; o.g.add(o.G, o.f1, o.f2); o.span.hidden = true;
     } catch (e) { q.loading = false; for (const x of q.V) if (!x.G) x.span.textContent = 'Did not load. Scroll away and back to try again.'; console.error(e); }
   }
+  /* Another age of the new one */
+  async function grow(q, a) {
+    const v = q.V?.[0]; if (!v?.G || q.age == a) return; const ask = q.ask = a; for (const b of q.A) b.setAttribute('aria-pressed', b.dataset.a == a);
+    try { const n = a == 'grown' ? q.id : q.id + '-' + a, j = await J, G = Rig.load(await get(n + '.bin').then(r => r.arrayBuffer()), j[n]); if (q.ask != ask) return; v.g.remove(v.G); v.G.userData.m.geometry.dispose(); v.G = G; v.g.add(G); v.was = ''; q.age = a; } catch (e) { console.error(e); for (const b of q.A) b.setAttribute('aria-pressed', b.dataset.a == (q.age || 'grown')); }
+  }
   const soon = new IntersectionObserver(L => { for (const e of L) if (e.isIntersecting) load(LIST.find(q => q.id == e.target.id)); }, { rootMargin: '500px' });
-  if (!R) for (const q of LIST) for (const b of q.box) b.append(el('span', '', 'This browser cannot show 3D.')); else for (const q of LIST) { q.V = [view(q.box[0], q, false, (FIRST ? 'Fixed ' : 'New ') + q.n), view(q.box[1], q, true, q.n + ' in the game now')]; soon.observe(document.getElementById(q.id)); }
+  if (!R) for (const q of LIST) for (const b of q.box) b.append(el('span', '', 'This browser cannot show 3D.')); else for (const q of LIST) { q.V = [view(q.box[0], q, false, (FIRST ? 'Fixed ' : 'New ') + q.n), view(q.box[1], q, true, q.n + (FIRST ? ' before' : ', the first design'))]; soon.observe(document.getElementById(q.id)); }
   let last = 0; const frame = now => { const dt = Math.min(.1, now - last); last = now; for (const q of LIST) { const v = views.find(v => v.q == q && !v.old), L = v?.G && !LOOP.includes(q.move) && Rig.long(v.G.userData.d, q.move); if (L && now - q.t0 > L + .15) play(q, q.base, now); } for (const v of views) if (v.seen) draw(v, now, dt); }, loop = ms => { requestAnimationFrame(loop); if (!document.hidden && ms / 1000 - last > .024) frame(ms / 1000); };
-  window.__test = { play, frame, views, load }; if (R && !window.__still) requestAnimationFrame(loop);
+  window.__test = { grow, play, frame, views, load }; if (R && !window.__still) requestAnimationFrame(loop);
 }
