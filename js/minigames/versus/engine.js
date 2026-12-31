@@ -6,6 +6,8 @@
      init(G)     set up G.s                             step(G, dt)    every 1/60 second
      bot(G, p)   what a computer player presses         time(G)        [won, text] when the time is up
      draw(G, d)  what to draw, see stage.js             hud(G)         short texts for the top of the screen
+     spot(G)     for a game with one player: [x, y] of where you are, so others in the same race can see you
+     seen(G,x,y) where on the stage to draw somebody who is at that spot. They are in G.guests, only for drawing
    Units: the stage is a circle of about 7, a player is .8 tall. y is up, z comes toward the viewer.
    Nothing is left to luck: everything random comes from G.r(), so the same seed is the same challenge for everyone.
    Playing together: `seats` are the places of real players and `me` is the place of the player at this device. Rules may use G.human (place 0) but never G.me,
