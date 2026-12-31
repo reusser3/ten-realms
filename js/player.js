@@ -16,7 +16,7 @@ const n0=(a,b)=>Math.hypot(a,b);
 const hop={on:false,up:false,y:0,v:0,from:0,x:0,z:0},FALL=6.8,leap=(x,ride)=>ride?3.9:x>500?2.95:2.7;let jumps=0;
 /* Where your feet come down: a pet also swims */
 const gnd=(x,z)=>Pet.riding&&x<500?Pet.floor(x,z):ground(x,z),under=(x,z,y,tol)=>Pet.riding&&x<500?Math.max(Pet.floor(x,z),Tops.under(x,z,y,tol)):Tops.under(x,z,y,tol);
-function jump1(){if(view=='game')return Games.live()?.jump();if(hop.on||aboard||far||view!='play'||Pet.kicks)return;if(rest)return getUp();hop.on=true;hop.from=hop.y;hop.v=leap(pos.x,Pet.riding);if(Pet.wet)Pet.splash();say({j:++jumps%1000});if(!(my.met&2048)){my.met|=2048;save()}}
+function jump1(key){if(view=='game')return Games.live()?.jump(key);if(hop.on||aboard||far||view!='play'||Pet.kicks)return;if(rest)return getUp();hop.on=true;hop.from=hop.y;hop.v=leap(pos.x,Pet.riding);if(Pet.wet)Pet.splash();say({j:++jumps%1000});if(!(my.met&2048)){my.met|=2048;save()}}
 function air(dt){const g0=gnd(pos.x,pos.z);if(aboard||rest||Math.hypot(pos.x-hop.x,pos.z-hop.z)>(Pet.riding?4:1.5)){hop.on=hop.up=false;hop.y=g0}hop.x=pos.x;hop.z=pos.z;if(aboard||rest)return;
  if(!hop.on){if(!hop.up){if(Pet.riding&&g0<hop.y-.3){/* a pet leaps off a cliff or the dock */hop.on=true;hop.from=hop.y;hop.v=0}else{hop.y=g0;return}}const g=hop.on?0:under(pos.x,pos.z,hop.y,.12);if(!hop.on)if(g>hop.y-.09){hop.y=g;hop.up=g>g0+.03}else{/* walked off the edge */hop.on=true;hop.from=hop.y;hop.v=0}if(!hop.on)return}
  const k=sizeAt(pos.x)*2,g=under(pos.x,pos.z,hop.y+.01);hop.v-=FALL*dt*(k>1?1.05:1)*(Pet.glides&&hop.v<0?.3:1);hop.y+=hop.v*dt;if(hop.v<=0&&hop.y<=g){hop.on=false;hop.y=g;hop.up=g>g0+.03;if(Pet.wet)Pet.splash();else if(!hop.up)settleDown();tell()}}
