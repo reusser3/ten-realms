@@ -3,7 +3,7 @@
    Moves: stand, walk, run, attack, trick, trick2. LONG holds the seconds of the last three. */
 const Rig = (() => {
   const T = THREE, S = Math.sin, C = Math.cos, PI = Math.PI, W2 = PI * 2, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, sm = u => { u = cl(u); return u * u * (3 - 2 * u); }, on = (t, a, b, c, d) => sm((t - a) / (b - a)) * (1 - sm((t - c) / (d - c)));
-  const LONG = { attack: 2.3, trick: 2.7, trick2: 4 }, GLOW = new Set(['Rune', 'Star']), v = new T.Vector3(), w = new T.Vector3(), m4 = new T.Matrix4();
+  const LONG = { attack: 2.3, trick: 2.7, trick2: 4 }, GLOW = new Set(['Rune', 'Star', 'Lava', 'Fire', 'Glow', 'Bolt']), v = new T.Vector3(), w = new T.Vector3(), m4 = new T.Matrix4();
   function load(b, d) {
     const [at, n, t] = d.at, o1 = at + t * 6, o2 = o1 + n * 6, I = new Uint16Array(b, at, t * 3), P = new Int16Array(b, o1, n * 3), N = new Int8Array(b, o2, n * 3), Cc = new Uint8Array(b, o2 + n * 3, n), B = new Uint8Array(b, o2 + n * 4, n * 2), Wt = new Uint8Array(b, o2 + n * 6, n), Sh = new Uint8Array(b, o2 + n * 7, n);
     const p = new Float32Array(n * 3), c = new Float32Array(n * 3), si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4), pal = d.pal.map(h => new T.Color(h).convertSRGBToLinear()), gl = d.slots.map(s => GLOW.has(s));
@@ -75,8 +75,10 @@ const Rig = (() => {
     const u = G.userData, K = u.K; G.position.set(0, 0, 0); G.rotation.set(0, 0, 0); u.speed = 0; u.hit = -1; K.root.position.set(0, 0, 0); const p = G.parent; if (p) p.remove(G); G.updateMatrixWorld(true);
     const kind = kinds[u.d.kind]; if (kind) kind.pose(u, G, move, t); else move == 'walk' ? gait(u, t, 0) : move == 'run' ? gait(u, t, 1) : move == 'attack' ? attack(u, G, t) : move == 'trick' ? loop(u, G, t) : move == 'trick2' ? bow(u, G, t) : idle(u, t);
     if (u.d.mouth) { G.updateMatrixWorld(true); const m = u.d.mouth, a = u.R.head.a; u.mouth = K.head.localToWorld(new T.Vector3(m[0] - a.x, m[1] - a.y, m[2] - a.z)); u.aim = new T.Vector3(0, 0, 1).transformDirection(K.head.matrixWorld); }
+    if (kinds[u.d.kind]?.after) { G.updateMatrixWorld(true); kinds[u.d.kind].after(u, K); }
     if (K.eyel) for (const e of ['l', 'r']) K['eye' + e].scale.y = 1 - .9 * cl(K['lid' + e].scale.y); /* first pets have no lids: the eye itself gets narrow */
     if (p) p.add(G);
+    if (!K.halo && u.m.material.length) u.glow.color.setScalar(1.0 + .18 * S(t * 2.2) + (move == 'attack' ? .25 : 0));
     if (K.halo) { K.halo.position.y = u.R.halo.p.y + .008 * S(t * 2); K.halo.rotation.z = .06 * S(t * 1.1); u.glow.color.setScalar(1.05 + .22 * S(t * 2.4) + (move == 'attack' ? .35 : 0)); for (let i = 0; i < 3; i++) { const a = t * (.9 + (move == 'attack' || move == 'trick' ? 2 : 0)) + i * W2 / 3, q = K['star' + i]; q.position.set(S(a) * .62, u.R['star' + i].p.y + .22 + .14 * S(t * 1.3 + i * 2) + G.position.y * 0, C(a) * .62); q.rotation.y = t * 2 + i; } }
   }
   /* Rings, dust and feathers for the attack and the tricks. f is a group with the shapes of fx() */
@@ -89,6 +91,9 @@ const Rig = (() => {
     else if (move == 'trick') { const q = (t - .5) / 1.6, r = h * .62 + h * .45; for (let i = 0; i < 26; i++) { const w = i / 26, k = q * 1.15 - w; if (k > 0 && k < .55) { const A = w * W2; put(i, (rnd(i) - .5) * h * .5, r * (1 - C(A)) + h * .45 - k * h * .3, r * S(A), h * .024 * (1 - k / .55)); } } }
     else if (move == 'trick2') { const e = on(t, .8, 1.3, 2.9, 3.6); for (let i = 0; i < 30; i++) { const k = (t * .42 + i / 30) % 1, q = i * 2.4; put(i, S(q) * h * (.35 + .55 * rnd(i)), h * (1.35 - k * 1.3), C(q) * h * (.3 + .5 * rnd(i + 5)), h * .017 * e * S(PI * k)); } }
   }
+  /* A bag of small shapes for effects: pool([[how many, geometry, shines by itself], ...]). put() shows number i at a place, r is one size or three */
+  function pool(L) { const f = new T.Group(); for (const [n, g, lit, op] of L) for (let i = 0; i < n; i++) { const o = new T.Mesh(g, lit ? new T.MeshBasicMaterial({ transparent: true, toneMapped: false, opacity: op || 1, side: T.DoubleSide }) : new T.MeshStandardMaterial({ roughness: .4, transparent: !!op, opacity: op || 1 })); o.castShadow = !lit && !op; f.add(o); } return f; }
+  const inks = {}, ink = c => inks[c] = inks[c] || new T.Color(c).convertSRGBToLinear(), put = (f, i, x, y, z, r, c, o) => { const m = f.children[i], big = Array.isArray(r) ? Math.max(...r) : r; if (!m || !(big > .003)) return null; m.visible = true; m.position.set(x, y, z); m.rotation.set(0, 0, 0); Array.isArray(r) ? m.scale.set(...r) : m.scale.setScalar(r); if (c) m.material.color.copy(ink(c)); if (o != null) m.material.opacity = o; return m; }, rnd = i => Math.abs((S(i * 91.7) * 43758.5) % 1);
   const kinds = {}; /* other animals: moves-<name>.js puts { pose, show, fx, LONG } here */
-  return { load, assemble, pose, fx: d => (kinds[d?.kind]?.fx || fx)(), show, LONG, long: (d, m) => (kinds[d.kind]?.LONG || LONG)[m], kinds, h: { T, S, C, PI, W2, cl, mix, sm, on, step, wings, blink, blinkAt, look, ball, ring } };
+  return { load, assemble, pose, fx: d => (kinds[d?.kind]?.fx || fx)(), show, LONG, long: (d, m) => (kinds[d.kind]?.LONG || LONG)[m], kinds, h: { T, S, C, PI, W2, cl, mix, sm, on, step, wings, blink, blinkAt, look, ball, ring, pool, put, rnd } };
 })();

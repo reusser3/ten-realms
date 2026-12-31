@@ -7,14 +7,14 @@
 <style>
 :root{color-scheme:light;--ink:#1d2430;--gold:#ffc83d}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#1c4b84;color:#fff;font:500 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:#235c2c;color:#fff;font:500 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.08;margin:0}p{margin:0}
 button{font:inherit;border:0;cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
 section{background:var(--c);padding:20px 16px 34px}section>div{max-width:1280px;margin:auto}
-header{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;justify-content:space-between}h1{font-size:20px}h2{font-size:clamp(32px,5vw,46px)}h2+p{font-weight:800}
+header{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;justify-content:space-between}#top{background:#1c4b84;padding:22px 16px 2px}#top>*{max-width:1280px;margin-inline:auto}h1{font-size:clamp(24px,4vw,34px)}nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}nav a{display:grid;place-items:center;min-height:44px;padding:4px 14px;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font-weight:800;text-decoration:none}h2{font-size:clamp(32px,5vw,46px)}h2+p{font-weight:800}
 .say{max-width:70ch;margin:6px 0 14px}
 .two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:end}
 figure{margin:0}.v{position:relative;border-radius:16px;overflow:hidden;background:var(--l);aspect-ratio:16/11}.old .v{aspect-ratio:1}canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}.v span{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink);font-weight:700}.v span[hidden]{display:none}
@@ -22,6 +22,7 @@ figcaption{margin-top:6px;font-weight:800}
 .bar{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 12px}.bar button{min-height:48px;border-radius:12px;background:#fff;color:var(--ink);font-weight:800;line-height:1.15;padding:5px 6px}.bar button[aria-pressed=true]{background:var(--gold)}.bar small{display:block;font-size:13px;font-weight:700}
 @media(max-width:620px){.bar{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}.v{aspect-ratio:1/1}.old{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}.old figcaption{margin:0}}
 </style>
+<div id="top"><h1>Original pets, better movement</h1><nav aria-label="Pets"><a href="#griffin">Griffin</a><a href="#dragon">River dragon</a><a href="#toucan">Giant toucan</a></nav></div>
 <main id="all"></main>
 <script src="vendor/three.min.js"></script>
 <script src="game.js"></script>

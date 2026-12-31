@@ -48,6 +48,17 @@ class Plume(Pet):
     def coat(s,o,d,L,W,col,bone,flow=(0,-1,0),lift=.22,**k):
         """A feather or tuft that lies on the skin and flows along `flow`"""
         P,n=s.on(o,d);f=A(*flow);f=U(f-n*(f@n));s.leaf(P-n*W*.10,f+n*lift,n,L,W,col,bone,**k)
+    def ribbon(s,R,w,col,bone,mirror=True,h=.006):
+        """A thin line that lies on the skin through the spots R, each (place, which way it faces). Thin at both ends"""
+        N=len(R);V,F=[],[]
+        for i,(P0,n0) in enumerate(R):
+            z=U(R[min(i+1,N-1)][0]-R[max(i-1,0)][0]);y=np.cross(n0,z);k=w*(1-abs(2*i/(N-1)-1)**3*.85);V+=[P0+y*k+n0*.0015,P0+n0*h,P0-y*k+n0*.0015]
+        for i in range(N-1):
+            for j in(0,1):a=i*3+j;F+=[(a,a+3,a+1),(a+1,a+3,a+4)]
+        t=np.cross(A(*V[3])-A(*V[0]),A(*V[1])-A(*V[0]));s.mesh(V,F if t@R[0][1]>0 else [f[::-1] for f in F],[col]*len(F),bone,np.ones(len(V)),mirror)
+    def trace(s,o,dirs,n=4,g='skin'):
+        """Spots on the skin seen from o along a row of directions, n steps between two of them"""
+        D=[A(*d) for d in dirs];return [s.on(o,D[i]*(1-t)+D[i+1]*t,g) for i in range(len(D)-1) for t in np.arange(n)/n]+[s.on(o,D[-1],g)]
     def eyelid(s,hc,ed,ew,eh,iris='Gold',lid='Lid',brow=None,h=1.,fierce=1.):
         """An eye with a lid that can close (bones lidl and lidr) and a stern brow"""
         s.eye(tuple(hc),ed,ew,eh,iris=iris,lid=None);P,nn=s.on(hc,ed);x=U(np.cross((0,1,0),nn));u=np.cross(nn,x);c=P+u*eh*.98;s.bone('lid','head',tuple(c),True);V,F=[],[];K,M=5,10
