@@ -120,6 +120,8 @@ const BigGames = (() => {
       [q.x, q.y, q.z] = [q.X, q.Y, q.Z] = [at(0), at(1), at(2)]; q.f = q.F = a.p[3]; q.e = a.p[4]; q.duck = Math.max(0, Math.min(1, a.p[5])); q.act = a.a; q.hurt = a.h; q.on = !a.o; game.guest?.(G, q);
       /* Everybody starts at the same spot, so at first the others are shown next to you */
       if (!game.lane) q.x += q.k * .8 * (1 - Math.max(0, Math.min(1, G.t / 1.5)));
+      /* Somebody at the very same place is moved aside a little, so you see both */
+      if (!game.lane) { const d = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z); if (d < .55) q.x += q.k * (.55 - d); }
     }
   }
   const rivals = m => m.all.filter(q => q.peer != myPeer).map(q => { const a = peers.find(p => p.peer == q.peer)?.presence, s = a?.rs, ok = s && typeof s == 'object' && s.i === m.id; return { r: q.r, here: !!a && (ok || Net.now() < m.at + 12000), v: ok ? num(s.v) : 0, t: ok ? String(s.t || '').slice(0, 24) : a ? 'getting ready' : 'left', d: ok ? !!s.d : !a }; });
