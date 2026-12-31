@@ -28,8 +28,10 @@
 - Timber, Quarry and Farm island are open from the start. Storms cover the others until you have enough building levels (`NEEDS` and `FAR_NEEDS` in `js/map.js`). A home island has 11 building spots along its roads (`PLOTS`, `ROADS`), plus the hill. They open with the level of the Realm House (`PLOT_NEEDS`), and a building cannot be a higher level than the hall.
 - The ten realms: Mushroom forest, Greek and Roman, Chinese temple, Jungle, Desert, Viking, Pirate cove, Volcano forge, Sky islands, Undersea. Each has its own buildings, plants, rooms, ship and costumes.
 - Characters are beans, sculpted in `tools/studio`. Every realm has five: a free starter and four costumes for 100, 250, 600 and 1,500 credits. A costume can only be worn by players of its own realm. More costumes will come later.
-- Players pick skin, hair, face and clothing colors at the start. The market of a realm shows its costumes in lit glass cases and sells them. It sells nothing else. The closet in the Realm House holds the costumes a player owns, and is where they change. The start page shows a picture of every realm (`assets/start`, taken in the game), who owns it, and a name field.
-- A look is `my.look`: `{sk, hc, h, f, o, c}` (skin, hair color, hair, face, costume, changed colors). Owned costumes are in `my.own`. Others get the look as one line of text (`lk`). `Folk.read` checks it. Only add hair and faces at the end of their lists.
+- Players pick skin, hair, face and clothing colors at the start. The market of a realm shows its costumes in lit glass cases and sells them, and a figure there wears the extras. The closet in the Realm House holds the costumes a player owns, and is where they change. The start page shows a picture of every realm (`assets/start`, taken in the game), who owns it, and a name field.
+- Characters have the detailed look Ethan approved (version 2): hair, fur, feathers and leaves of many small pieces, and cloth, wood and metal you can see. `js/island/coat.js` makes it out of the packed characters while the game runs. No cloaks and nothing extra on the look a player starts with (Ethan's rule).
+- Extras (`js/extras.js`): five pieces for every realm, worn on top of any costume and only by players of that realm: belt (rank 6, 80 credits), wrists (12, 150), boots (16, 250), shoulders (22, 450) and head (34, 900). Armor is sold in the workshop, everything else in the market (Ethan's rule; `ARMOR` in `js/island/finery.js`). Jungle and Pirate have no armor. The head piece stays off while a costume has a hat of its own.
+- A look is `my.look`: `{sk, hc, h, f, o, c, x}` (skin, hair color, hair, face, costume, changed colors, extras you wear). Owned costumes are in `my.own`, owned extras in `my.xo`. Others get the look as one line of text (`lk`). `Folk.read` checks it. Only add hair and faces at the end of their lists.
 - Everyone starts with the free ship and an empty island. Plot 0 on the hill is only for the Realm House, the main house of a player. It has that name in every realm (`hall` in the code). Buildings have levels 1 to 3 and can be entered.
 - Gathering costs credits and fills the ship's hold. Resources count only after unloading at home.
 - Home islands: a visitor asks at the dock, the owner gets a small question, and a yes is good for one visit (`js/visit.js`). It ends when the visitor boards their ship again or is sent home under Family. If the owner is not playing, nobody can land. Nothing about visits is saved.
@@ -113,6 +115,9 @@
 | `js/island/shells.js` | Walls, ceiling and door around a room, and what surrounds a training yard |
 | `js/island/ship.js` | Ships: loading, prices, strengths, and what damage and repairs cost |
 | `js/island/people.js` | Player characters: loading, looks, costumes and prices |
+| `js/island/coat.js` | The detail on characters: tufts of hair, fur, feathers and leaves, shade in the folds, and materials |
+| `js/island/finery.js` | The 50 extras: shapes, names, ranks and prices |
+| `js/extras.js` | Selling and wearing the extras: the figure in the market and the workshop, and the menu |
 | `js/island/arms.js` | Weapons: loading, prices, how they are held and used, shots and sparks |
 | `js/training.js` | The seven weapon skills, the shapes of the targets, and the tricks of the realms |
 | `js/ways.js` | The training games: the menu, what is written over a game, stars, rewards and the master trial |
@@ -169,6 +174,7 @@
 | `js/minigames/big-games.js` | Puts the games of `versus/` and `clash/` in the real game: loading them at the Arena, the card before and after, buttons, pay and best stars |
 | `assets/`, `tools/` | Packed models and the scripts that pack them. `assets/beans` is made by `tools/studio/pack.py` `assets/ships` by `tools/studio/pack_ships.py` `assets/homes` by `tools/studio/pack_homes.py` (the six shops by `tools/studio/pack_gameshops.py`), `assets/critters` by `tools/studio/pets/pack_critters.py`, `assets/crowd` by `tools/studio/pack_crowd.py` (after characters, critters or pets changed), `assets/weapons` by `tools/studio/pack_weapons.py` and `assets/henchmen` by `tools/studio/henchmen/build.py`; never edit them by hand |
 | `tools/studio/` | How the characters, ships, buildings, plants and rooms are sculpted, and the studio page where Ethan reviews designs |
+| `tools/studio/tryout/` | Makes a private test copy of the game (one player, plenty of credits) so Ethan can try something before it goes live |
 | `js/net.js` | The only file that talks to Firebase |
 | `js/main.js` | Start screen and joining |
 

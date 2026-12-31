@@ -2,10 +2,11 @@
    An <img data-p> gets a small still picture of the same model, made once. All shapes are the ones of the game itself. Names, with @r behind them for another realm than your own:
      b-yard-2 a building and its level   mon the monument   c-<costume> your character in it   you:<look> a character   f-<id> a critter or fish   w-<id> a weapon   s-<id> a ship
      t-p12 a plant, t-bench a piece of furniture   m-<game> the henchman of a mini game   x-bread, x-rod1 and the like small things made here   p-pet:<color> your pet, p-egg its egg
+     e-shoulders an extra, on its own
    A pet lives: it breathes, looks around, walks now and then, eats when data-mood="eat", and hops when you tap it. A henchman moves too. */
 const MenuModels = (() => {
   const T = THREE, K = Kit, N = 144, FLAT = /^[wxf]-/, made = new Map(), shots = {}, loadShot = {}, queue = [];
-  let R = null, scene, cam, hold, slots = [], box = null, W = 1, H = 1, last = 0, drag = null;
+  let extraMat = null, R = null, scene, cam, hold, slots = [], box = null, W = 1, H = 1, last = 0, drag = null;
   const now = () => performance.now() / 1000, wait = ms => new Promise(ok => setTimeout(ok, ms));
   /* The canvas is only made when the first menu opens */
   function start() {
@@ -42,6 +43,7 @@ const MenuModels = (() => {
     if (z == 'b') { const [t, l] = id.split('-'); return fit(await new Promise((ok, no) => { const g = Homes.building(r, t, +l, () => ok(g)); setTimeout(() => no(Error('slow')), 9000); }).then(async g => { g.userData.near(true); for (let i = 0; i < 25 && g.children.length < 2; i++) await wait(80); return g; })); }
     if (z == 'mon') { const g = await new Promise((ok, no) => { const o = Monument.make(r, () => setTimeout(() => ok(o), 600)); setTimeout(() => no(Error('slow')), 9000); }); g.traverse(o => { if (o.isMesh && o.material.isMeshBasicMaterial) o.visible = false; }); return fit(g); }
     if (z == 'you' || z == 'c') { const l = Folk.clean(my.look), look = z == 'you' ? id : Folk.pack({ ...l, o: id }); return fit(await sharp(go => Folk.person(r, look, true, go))); }
+    if (z == 'e') { const o = new T.Group(); for (const e of Finery.wear(id, r, true)) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(e.X, 3)); g.setAttribute('normal', new T.BufferAttribute(e.M, 3, true)); g.setAttribute('color', new T.BufferAttribute(e.C, 3)); g.setAttribute('aK', new T.BufferAttribute(e.K, 1)); g.setIndex(new T.BufferAttribute(e.I, 1)); o.add(new T.Mesh(g, extraMat = extraMat || Coat.skin(new T.MeshStandardMaterial({ vertexColors: true, roughness: .66, side: T.DoubleSide })))); if (id == 'shoulders' || id == 'wrists') break; } return fit(o); }
     if (z == 'f') { const c = Critters.all[id]; if (c) return fit(await Critters.modelOf(id)); const g = await Pieces.mesh('fish', id.replace('rare-', '')); if (id.startsWith('rare-')) { g.material = g.material.clone(); g.material.color.set('#ffb52e'); g.material.roughness = .3; } return fit(g); }
     if (z == 'w') { const o = new T.Group(); o.add(await new Promise((ok, no) => { const g = Arms.model(r, Arms.one(r, id), () => setTimeout(() => ok(g))); setTimeout(() => no(Error('slow')), 9000); })); o.rotation.z = -.75; const g = new T.Group(); g.add(o); return fit(g); }
     if (z == 's') return fit(await sharp(go => Ships.make(r, id, true, go)));

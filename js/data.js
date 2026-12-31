@@ -18,7 +18,7 @@ const REALMS=[
 const BUILD={
  hall:{n:'Realm House',c:[[6,0,0,0,0,0],[14,12,4,0,4,0],[26,24,10,8,12,3]],d:'Earns credits while you are away'},
  work:{n:'Workshop',c:[[6,4,0,0,0,0],[12,10,4,0,4,0],[22,18,5,6,10,0]],d:'Weld weapons here. +1 resource every time you gather, per level'},
- market:{n:'Market',c:[[6,2,3,0,0,0],[12,6,8,0,3,0],[20,12,14,6,6,0]],d:'Sells costumes. Gathering costs 1 credit less, per level'},
+ market:{n:'Market',c:[[6,2,3,0,0,0],[12,6,8,0,3,0],[20,12,14,6,6,0]],d:'Sells costumes and extras. Gathering costs 1 credit less, per level'},
  fish:{n:'Fish market',c:[[6,4,0,0,0,0],[12,8,2,0,3,0],[20,16,5,6,8,0]],d:'Pays more for your fish, and cooks it. Cooked fish makes you faster'},
  butcher:{n:'Butcher shop',c:[[6,5,0,0,0,0],[12,10,2,0,4,0],[20,20,5,4,10,0]],d:'Buys and cooks the food that critters give. It makes you stronger'},
  bakery:{n:'Bakery',c:[[5,6,0,0,0,0],[10,14,2,0,3,0],[18,24,5,6,6,0]],d:'Makes bread, rolls and cake from your wheat'},

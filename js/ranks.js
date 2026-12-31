@@ -10,7 +10,7 @@ const Ranks = (() => {
   /* What a rank opens for the realm r: [text, not made yet] */
   function opens(k, r = me) {
     const L = [], w = WEAPON.indexOf(k); for (const e in EMOTE) if (EMOTE[e] == k) L.push(['Emote: ' + Emote.ALL[e]]); if (k == OWN) L.push(['Emote of your realm: ' + Emote.OWN[r][1]]); if (w >= 0) { const a = Arms.list(r).find(a => order(a) == w); if (a) L.push(['Weapon: ' + a.name]); }
-    let i = COSTUME.indexOf(k); if (i > 0) L.push(['Costume: ' + Folk.fits(r)[i].name]); i = SHIP.indexOf(k); if (i > 0) L.push(['Ship: ' + Ships.list(r)[i].name]); { const s = Things.seedsAt(k, r); if (s.length && k > 1) L.push(['Seeds: ' + s.join(', ')]); } for (const t of ROAD[k] || []) L.push(t.endsWith('*') ? [t.slice(0, -1), true] : [t]); return L;
+    let i = COSTUME.indexOf(k); if (i > 0) L.push(['Costume: ' + Folk.fits(r)[i].name]); i = SHIP.indexOf(k); if (i > 0) L.push(['Ship: ' + Ships.list(r)[i].name]); { const s = Things.seedsAt(k, r); if (s.length && k > 1) L.push(['Seeds: ' + s.join(', ')]); } for (const [id, rk] of Finery.LIST) if (rk == k) L.push([(Finery.shop(r, id) == 'Workshop' ? 'Armor: ' : 'Extra: ') + Finery.NAMES[r][id]]); for (const t of ROAD[k] || []) L.push(t.endsWith('*') ? [t.slice(0, -1), true] : [t]); return L;
   }
   const order = a => a.tier ? (a.tier - 1) * 2 + (a.far ? 1 : 0) : -1, gift = k => 10 * k;
   /* The rank that something needs. 1 means that everybody may have it. */
