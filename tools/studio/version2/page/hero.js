@@ -125,7 +125,7 @@ float carve(vec3 p,vec3 n,float k,out float tint){tint=1.;vec3 a=abs(n);vec2 u=a
   function round(P, N, I, K, slots) {
     const cap = slots.map(s => kind(s) == 8); if (!cap.includes(true)) return; const at = new Map(), k = i => K[i] + '|' + Math.round(P[i * 3] * 500) + '|' + Math.round(P[i * 3 + 1] * 500) + '|' + Math.round(P[i * 3 + 2] * 500), a = V(), b = V(), c = V();
     for (let t = 0; t < I.length; t += 3) { if (!cap[K[I[t]]]) continue; const [i, j, h] = [I[t], I[t + 1], I[t + 2]]; a.fromArray(P, i * 3); b.fromArray(P, j * 3).sub(a); c.fromArray(P, h * 3).sub(a); const f = b.clone().cross(c); for (const q of [i, j, h]) { const e = k(q); at.has(e) ? at.get(e).push(f) : at.set(e, [f]); } }
-    for (let i = 0; i < K.length; i++) { const L = cap[K[i]] && at.get(k(i)); if (!L) continue; a.fromArray(N, i * 3); b.set(0, 0, 0); for (const f of L) if (f.dot(a) > .35 * f.length()) b.add(f); if (b.lengthSq() > 1e-12) b.normalize().toArray(N, i * 3); }
+    for (let i = 0; i < K.length; i++) { const L = cap[K[i]] && at.get(k(i)); if (!L) continue; a.fromArray(N, i * 3).normalize(); b.set(0, 0, 0); for (const f of L) if (f.dot(a) > .35 * f.length()) b.add(f); if (b.lengthSq() > 1e-12) b.normalize().toArray(N, i * 3); }
   }
   /* The whole look on one shape. o.level: 1 only light and shade, 2 carving and coats. o.warp(p) bends it first */
   function dress(geo, slots, colors, o = {}) {
