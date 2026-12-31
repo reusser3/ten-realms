@@ -1,6 +1,6 @@
 /* Carved wood, stone blocks, shining metal, soft shade in the folds, and real roof tiles, leaves and snow on the things that stand in the world.
    Ethan approved the look on 2026-12-31 (tools/studio/version2 on the branch version-2-ideas). Same shapes as before; mushroom caps stay smooth.
-     Look.mat(o)     the material. A shape without `aL` is drawn plain, as before. o.skin: bent by bones, o.sail: cloth moves in the wind
+     Look.mat(o)     the material. A shape without `aL` is drawn plain, as before. o.skin: bent by bones, o.sail: cloth moves in the wind, o.both: thin leaves, lit the same from both sides
      Look.dress(g, k, slots, o)  gives a shape its look: k is the part of every point. o.unit: how long one unit of the studio is in this shape, o.rich: also tiles and leaves,
                      o.scale: makes those smaller, o.coat: other rules for some parts, o.skip(p): places that stay free.
                      Gives a promise with the shape. The work is done in small steps between two pictures, so the game never stops for it. What is close goes first.
@@ -11,7 +11,7 @@ const Look = (() => {
   /* ---------- The material ---------- */
   const PLAIN = /^(Glow|Lamp|Fire|Core|Lava|Bolt|Jelly|Crys|Glass|Water|Pond|Ice|Bubble|Steam|Flame)$/, ROOF = /^(Roof2?|Shingle2?|Dome)$/;
   function mat(o = {}) {
-    const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .66, skinning: !!o.skin });
+    const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: o.both ? 1 : .66, skinning: !!o.skin, side: o.both ? T.DoubleSide : T.FrontSide });
     m.onBeforeCompile = s => {
       s.uniforms.uN = night; s.uniforms.uT = time;
       s.vertexShader = 'attribute float aG;attribute vec4 aL;varying float vG,vK,vD,vU;varying vec3 vP,vO;uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -27,14 +27,14 @@ const Look = (() => {
  if(K==10.){vec3 a=abs(vO);float al=a.x>a.z?vP.z:vP.x,r=vP.y/.085,id=floor(r);vec2 f=vec2(fract(al/.094+.5*mod(id,2.)),fract(r));diffuseColor.rgb*=mix(.92,(.62+.42*smoothstep(0.,.45,f.y))*(.80+.2*smoothstep(0.,.16,min(f.x,1.-f.x))),near0);}
  diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.42,.50),vD);`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=K==3.?.34:K==8.?.42:roughness;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=K==3.?.25:0.;')
-        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>' + (o.both ? '\n normal=normalize(vNormal);' : '')).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
  {vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);vec2 dH=vec2(dFdx(H),dFdy(H))*.0052*vU*(1.-smoothstep(.008,.032,length(fwidth(vP))));vec3 qa=cross(dy,normal),qb=cross(normal,dx);float det=dot(dx,qa);vec3 g=sign(det)*(dH.x*qa+dH.y*qb);normal=normalize(abs(det)*normal-g);}`)
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor*vG*(.15+1.25*uN);')
         .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `if(K>.5){vec3 v0=normalize(vViewPosition);float rim=pow(1.-max(0.,dot(normal,v0)),3.2);outgoingLight+=diffuseColor.rgb*rim*vec3(.55,.62,.75)*(1.-.75*uN)*.7;
  /* metal shows the sky, the sea and the sun */if(K==3.){vec3 r=(vec4(reflect(-v0,normal),0.)*viewMatrix).xyz;vec3 e=r.y>0.?mix(vec3(1.,.93,.80),vec3(.45,.68,.98),min(1.,r.y*1.6)):mix(vec3(1.,.93,.80),vec3(.30,.24,.18),min(1.,-r.y*3.));e+=vec3(3.,2.6,1.9)*pow(max(0.,dot(r,normalize(vec3(-.45,.8,.4)))),40.);outgoingLight+=diffuseColor.rgb*e*.55*(1.-.85*uN)*(1.-.6*vD);}}
 gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
     };
-    m.customProgramCacheKey = () => o.sail ? 'look-sail' : 'look'; return m;
+    m.customProgramCacheKey = () => 'look' + (o.sail ? '-sail' : '') + (o.both ? '-both' : ''); return m;
   }
 
   /* ---------- Work in small steps ---------- */
@@ -128,5 +128,5 @@ gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
   /* The same shape in shining gold. Dark eyes stay dark */
   function gold(g) { const q = g.clone(), A = g.attributes.color.array, C = new Float32Array(A.length), n = A.length / 3, L = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { const l = Math.min(1, (.3 * A[i * 3] + .59 * A[i * 3 + 1] + .11 * A[i * 3 + 2]) * 1.3), k = l < .02 ? .04 : .40 + .48 * Math.sqrt(l); C[i * 3] = k; C[i * 3 + 1] = .46 * k; C[i * 3 + 2] = .03 * k + .02 * l * l; L[i * 4] = 3; L[i * 4 + 1] = 32; } q.setAttribute('color', new T.BufferAttribute(C, 3)); q.setAttribute('aL', new T.BufferAttribute(L, 4)); return q; }
   const dress = (g, k, slots, o = {}) => run(dressing(g, k, slots, o), o.rich);
-  return { mat, dress, run, join, piece, gold, time, night };
+  return { mat, dress, bit, run, join, piece, gold, time, night };
 })();

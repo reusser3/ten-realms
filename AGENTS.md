@@ -52,6 +52,8 @@
 - Buildings, plants and rooms are sculpted in `tools/studio`, with 3 levels for now. Every room has the shape of its building: a round hut is round inside, a longhouse is long under a pointed roof. Never the same box everywhere.
 - In the Realm House of their own realm a player can sit on the throne, sleep in the bed and change at the closet. Visitors can only look.
 - Critters and ships have their look from `js/island/look.js` too (Ethan's pick): fur, feathers, scales, leaves or spikes on each critter (`CRIT` in `js/critters.js`), wood grain, lanterns on the ropes and the realm's pet in gold on the bow (`trim` in `js/island/ship.js`; the fourth ship is an animal itself and has none). The cloud under Sky ships is soft mist (`js/island/mist.js`), never round balls.
+- Home islands (Ethan's picks, 2026-12-31): thick grass that bends in the wind, flowers and stones on the roads around your feet (`Grass` in `js/view.js`), real leaves on the closest plants (`flora` in `js/island/homes.js`: three levels, light, carved, leaves), and a dock of its own for every realm (`js/island/docks.js`). The left side of every dock stays open for the port.
+- In every Realm House the pet is home (`js/nest.js`): a bed of straw, a bowl and a golden statue. Where they stand is worked out for each room, so that everything can still be reached.
 - Critters: three kinds in every realm (easy, medium, tough), on every home island, and more of them at night (`js/critters.js`). Everybody on an island sees the same critters, at the same spot and doing the same: a calm walk follows from the shared clock, and the device of the player they belong to works out the fights and tells the others (`cr`, and `cb` for beaten ones). So never use `Math.random()` for where a calm critter goes. Only the player of that realm can fight them, and they leave visitors alone. They leave you in peace until you come close or hit them. Every attack shows a red circle or stripe first; step out of it, or be in the air when it goes off. A beaten critter comes back after 5 minutes.
 - A critter gives its food and 1, 2 or 3 of the special good of the realm (`GOODS` in `js/data.js`). Buildings cost that good where they used to cost food: it is number 2 in `my.res`. Players only get the good of their own realm for now.
 - Food is for eating (`js/food.js`). `my.food` counts it, by critter id or `bread`. Easy food gives 2 health, medium 4, tough 6, bread 1. Wheat of the Farm island stays wheat (`wheat`) until a baker makes bread, rolls or cake from it.
@@ -117,6 +119,8 @@
 | `js/island/shells.js` | Walls, ceiling and door around a room, and what surrounds a training yard |
 | `js/island/ship.js` | Ships: loading, prices, strengths, and what damage and repairs cost |
 | `js/island/mist.js` | The soft cloud under Sky ships and buildings |
+| `js/island/docks.js` | The ten docks of the home islands |
+| `js/nest.js` | The pet's bed, bowl and golden statue in the Realm House |
 | `js/island/people.js` | Player characters: loading, looks, costumes and prices |
 | `js/island/look.js` | The detail on buildings: one material (`Homes.mat`) that carves wood, stone and metal, and tiles, leaves and shells that are put on a shape (`COAT` says which part gets what) |
 | `js/island/coat.js` | The detail on characters: tufts of hair, fur, feathers and leaves, shade in the folds, and materials |
