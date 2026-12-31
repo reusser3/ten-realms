@@ -20,8 +20,8 @@ const BigGames = (() => {
   function load() {
     return loading = loading || (async () => {
       await Promise.all([script('js/minigames/exact.js'), script('js/minigames/rewind.js'), ...V_FILES.map(f => script('js/minigames/versus/' + f + '.js')), ...C_FILES.map(f => script('js/minigames/clash/' + f + '.js'))]);
-      for (const g of Versus.games) Games.add({ id: key(g), n: g.n, kind: 'npc', d: g.how, stage: 'temple', big: true, best: () => mark(g), open: () => { curses = {}; card(g); } });
-      for (const g of Clash.games) { g.kind0 = g.kind; Games.add({ id: key(g), n: g.n, kind: g.kind, d: g.how, stage: 'temple', big: true, arm: true, best: () => mark(g), open: () => card(g) }); }
+      for (const g of Versus.games) Games.add({ id: key(g), n: g.n, kind: 'npc', d: g.how, stage: 'realm' + ['mushroom', 'greek', 'china', 'jungle', 'desert', 'viking', 'pirate', 'volcano', 'sky', 'sea'].indexOf(g.realm), big: true, best: () => mark(g), open: () => { curses = {}; card(g); } });
+      for (const g of Clash.games) { g.kind0 = g.kind; Games.add({ id: key(g), n: g.n, kind: g.kind, d: g.how, stage: Grounds.PALS[g.pal] == null ? 'temple' : 'realm' + Grounds.PALS[g.pal], big: true, arm: true, best: () => mark(g), open: () => card(g) }); }
     })().catch(e => { loading = null; throw e; });
   }
   const mark = g => { const s = Math.max(...[0, 1, 2].map(l => stars(g, l))); return s ? g.kind0 && g.kind0 != 'solo' ? 'Won before' : '★'.repeat(s) + '☆'.repeat(3 - s) : ''; };

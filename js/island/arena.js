@@ -21,6 +21,12 @@ const Colosseum = (() => {
   const bodyR = t => .95 * Math.pow(1 - t, .55) * (1 - .25 * Math.exp(-Math.pow((t - .5) / .1, 2))) + .06;
   const mark = (x, y, z, r, k) => K.group(x, y, z, { r }, () => { const b = (w, d, u, v) => B(w, .02, d, rune, u, 0, v); b(.05, .5, 0, 0); if (k % 2) b(.26, .05, .1, -.18); if (k % 3) b(.26, .05, -.1, .05); if (k % 4 > 1) b(.05, .22, .2, .12); if (k % 5 > 2) b(.05, .2, -.2, -.1); });
 
+  /* The stone gets a carved face, gold shines, bone has its grain (js/island/look.js). Lamps stay lamps */
+  let hard = null; function carved(g) {
+    const of = [[gold, 3], [bone, 7], ...[black, stone, stone2, stone3, '#1f2540', '#262a35'].map(c => [c, 2])].map(([c, k]) => [K.col(c), k]); if (!hard) { hard = Look.mat(); hard.side = T.DoubleSide; }
+    g.traverse(o => { const c = o.geometry?.attributes.color; if (!c) return; const n = c.count, L = new Uint8Array(n * 4), G = new Uint8Array(n); for (let i = 0; i < n; i++) { const r = c.getX(i), y = c.getY(i), b = c.getZ(i), k = of.find(([q]) => Math.abs(q.r - r) + Math.abs(q.g - y) + Math.abs(q.b - b) < .004); L[i * 4] = k ? k[1] : 9; L[i * 4 + 1] = 51; if (Math.max(r, y, b) > 1.05) G[i] = 150; } o.geometry.setAttribute('aL', new T.BufferAttribute(L, 4)); o.geometry.setAttribute('aG', new T.BufferAttribute(G, 1, true)); o.material = hard; }); return g;
+  }
+
   function build(l) {
     const g = K.make(() => {
       // Under the tiles: a dark bed with a hole for the shaft, and a wall around it
@@ -35,12 +41,6 @@ const Colosseum = (() => {
       for (let i = 0; i < 10; i++) { const a = PI / 2 + .5 + i * (TAU - 1) / 9, c = Math.cos(a), s = Math.sin(a), cloth = Realms.STYLE[i].cloth;
         taper(t => { const r = 11.9 + 1.5 * Math.sin(t * 2.4) - 4.4 * t * t; return [c * r, Y - 1.4 + 10.6 * t, s * r]; }, t => .62 * Math.pow(1 - t, .75) + .02, t => mix.copy(dark).lerp(pale, K.ease(.45, .85, t)), 22, 9, [-s, 0, c]);
         K.group(c * 9.65, Y + 2.2, s * 9.65, { r: -a - PI / 2 }, () => { C(.05, .06, 3, gold, 0, .1, 0, 8); B(1.1, .08, .08, gold, 0, 2.9, .08); B(1, 2.2, .04, cloth[0], 0, .7, .1); B(.62, 1.4, .05, cloth[1], 0, 1.15, .11); S(.2, gold, 0, 1.9, .13, 1, 1, .3); K.add(new T.ConeGeometry(.5, .5, 3), cloth[0], 0, .52, .1, o => { o.rotation.x = PI; o.scale.z = .08; }); }); }
-      // The body: black scales above, pale plates below, fins on its back and lights along its side
-      const back = K.col('#141824'), back2 = K.col('#232b3a'), belly = K.col('#7b7a6c');
-      taper(bodyAt, bodyR, (t, u, i) => u < -.55 ? (i % 3 ? belly : back2) : i % 4 < 2 ? back : back2, 190, 12);
-      for (let i = 0; i < 74; i++) { const t = .015 + i / 74 * .96, p = bodyAt(t), r = bodyR(t), h = r * (1.15 + .35 * Math.sin(i * 2.1)), n = bodyAt(t + .004), y = Math.atan2(-(n[2] - p[2]), n[0] - p[0]); spike(r * .5, h, fin, p[0], p[1] + r * .85 + h * .4, p[2], o => { o.rotation.set(0, y, .45, 'YXZ'); o.scale.z = .22; }); if (i % 2) { const d = Math.hypot(p[0], p[2]); S(r * .15, rune, p[0] * (1 - r * .97 / d), p[1] + r * .15, p[2] * (1 - r * .97 / d), 1, 1, 1); } }
-      { const p = bodyAt(1); for (const s of [-1, 1]) spike(.35, 1.7, fin, p[0], p[1] + .3, p[2], o => { o.rotation.set(s * .9, 0, 0); o.scale.x = .2; }); }
-      head();
       // Gate: a black road with lamps, between two clawed pillars
       B(5.2, .3, 1.7, stone, 0, Y - .28, 8.42); B(2.7, .06, 4.7, black, 0, Y - .02, 9.75); for (const s of [-1, 1]) { B(.07, .06, 4.7, gold, s * 1.36, Y - .01, 9.75); for (let i = 0; i < 4; i++) mark(s * .95, Y + .045, 8 + i * 1.15, 0, i * 5 + s + 2);
         B(1.1, 4.2, 1.2, stone, s * 2.75, Y - .2, 10.9); B(1.35, .3, 1.45, stone3, s * 2.75, Y + 3.9, 10.9); B(1.35, .35, 1.45, stone3, s * 2.75, Y - .1, 10.9); B(.14, 2.3, .06, rune, s * 2.75, Y + .9, 11.52); for (let i = 0; i < 4; i++) tube([[s * 2.75 + (i - 1.5) * .34, Y + 5.3, 11], [s * 2.75 + (i - 1.5) * .36, Y + 4.5, 11.75], [s * 2.75 + (i - 1.5) * .3, Y + 3.7, 11.68]], .11, black, 8), spike(.11, .5, bone, s * 2.75 + (i - 1.5) * .29, Y + 3.45, 11.66, o => o.rotation.x = PI);
@@ -51,7 +51,15 @@ const Colosseum = (() => {
       const r1 = rng(5); for (let i = 0; i < 34; i++) { const a = r1() * TAU, d = 4.6 + r1() * 5.9, h = 1.7 + r1() * 2.6, y = Y + .3 - 4.3 * Math.pow((1 - d / 13) / .72, 1.3) /* just inside the rock */; spike(.3 + r1() * .4, h, i % 4 ? '#262a35' : ['#1fb4d8', 1.3], Math.cos(a) * d, y - h * .5, Math.sin(a) * d, o => o.rotation.x = PI); }
       K.lathe([[3.75, Y - 1.48], [3.7, Y - 3.4], [3.45, .9], [4.3, 1.5]], stone, 0, 0, 0, 48); for (let i = 0; i < 4; i++) K.add(new T.TorusGeometry(3.78 - i * .07, .05, 6, 60), rune, 0, Y - 2.1 - i * 1.15, 0, o => o.rotation.x = PI / 2); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; B(.09, 4.6, .06, i % 3 ? stone3 : rune, Math.cos(a) * 3.66, 1.3, Math.sin(a) * 3.66, -a + PI / 2); }
     });
-    scene.add(g);
+    /* The Leviathan stays exactly as it was */
+    const beast = K.make(() => {
+      // The body: black scales above, pale plates below, fins on its back and lights along its side
+      const back = K.col('#141824'), back2 = K.col('#232b3a'), belly = K.col('#7b7a6c');
+      taper(bodyAt, bodyR, (t, u, i) => u < -.55 ? (i % 3 ? belly : back2) : i % 4 < 2 ? back : back2, 190, 12);
+      for (let i = 0; i < 74; i++) { const t = .015 + i / 74 * .96, p = bodyAt(t), r = bodyR(t), h = r * (1.15 + .35 * Math.sin(i * 2.1)), n = bodyAt(t + .004), y = Math.atan2(-(n[2] - p[2]), n[0] - p[0]); spike(r * .5, h, fin, p[0], p[1] + r * .85 + h * .4, p[2], o => { o.rotation.set(0, y, .45, 'YXZ'); o.scale.z = .22; }); if (i % 2) { const d = Math.hypot(p[0], p[2]); S(r * .15, rune, p[0] * (1 - r * .97 / d), p[1] + r * .15, p[2] * (1 - r * .97 / d), 1, 1, 1); } }
+      { const p = bodyAt(1); for (const s of [-1, 1]) spike(.35, 1.7, fin, p[0], p[1] + .3, p[2], o => { o.rotation.set(s * .9, 0, 0); o.scale.x = .2; }); }
+      head();
+    }); scene.add(carved(g), beast);
     for (const [x, y, z, r] of EYES) for (const s of [-1, 1]) { const e = new T.Mesh(new T.SphereGeometry(r, 14, 10), new T.MeshBasicMaterial({ color: 0xffd23a, fog: false })); e.position.set(s * x, y, z).applyAxisAngle(new T.Vector3(1, 0, 0), HEAD.tilt).multiplyScalar(HEAD.s).add(new T.Vector3(0, HEAD.y, HEAD.z)); e.scale.setScalar(HEAD.s); scene.add(e); eyes.push(e); }
     for (let i = 0; i < 8; i++) { const [x, z] = bowl(i), f = new T.Mesh(new T.ConeGeometry(.2, .8, 7), new T.MeshBasicMaterial({ color: 0x5ff0ff })); f.position.set(x, Y + 1.57, z); scene.add(f); flames.push(f); }
     const add = (geo, code, c) => { const m = new T.Mesh(geo, K.wear(new T.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false }), code)); m.renderOrder = 4; scene.add(m); return m; };
@@ -115,7 +123,8 @@ const Colosseum = (() => {
     /* Which tile is under a spot */
     stageLift = (x, z) => { const j = z / (HEX * 1.5), i = x / w - j / 2, k = -i - j; let a = Math.round(i), b = Math.round(j); const n = Math.round(k), da = Math.abs(a - i), db = Math.abs(b - j), dn = Math.abs(n - k); if (da > db && da > dn) a = -b - n; else if (db > dn) b = -a - n; return find[a + ',' + b]?.h || 0; };
   }
-  function aim(s) { const f = typeof s == 'function' ? s : (SHAPES[s] || SHAPES.temple).f; for (const t of tilesOf) { const [h, c] = f(t); t.h0 = t.h; t.h1 = Math.max(-1.2, Math.min(t.d > 6.95 ? .4 : 1.6, h)); /* low at the edge, where people sit */ t.c0.copy(t.c); t.c1.copy(Array.isArray(c) ? K.col(c[0]).multiplyScalar(c[1]) : K.col(c)); } }
+  const realmOf = s => typeof s == 'string' && /^realm\d$/.test(s) ? +s[5] : null;
+  function aim(s) { const f = typeof s == 'function' ? s : realmOf(s) != null ? Grounds.shape(realmOf(s)) : (SHAPES[s] || SHAPES.temple).f; for (const t of tilesOf) { const [h, c] = f(t); t.h0 = t.h; t.h1 = Math.max(-1.2, Math.min(t.d > 6.95 ? .4 : 1.6, h)); /* low at the edge, where people sit */ t.c0.copy(t.c); t.c1.copy(Array.isArray(c) ? K.col(c[0]).multiplyScalar(c[1]) : K.col(c)); } }
   /* While someone rides up, the tiles in the middle fly up, turn over and hang in a ring. lid goes from 0 (closed) to 1 (open).
      A tile reaches down to the bed, however high it stands. In the air, and while it flips, it is a thin plate. */
   const M = new T.Matrix4(), Pv = new T.Vector3(), Qv = new T.Quaternion(), Sv = new T.Vector3(1, 1, 1), Ax = new T.Vector3(), HOLE = 3;
@@ -124,15 +133,16 @@ const Colosseum = (() => {
     else if (t.u > 0 && t.u < 1) { /* half a turn with the old side up, then half a turn with the new one */ const k = Math.sin(t.u * PI); Pv.set(t.x, y + k * .62, t.z); Qv.setFromAxisAngle(Ax.set(Math.sin(t.a), 0, -Math.cos(t.a)), (t.u < .5 ? t.u : t.u - 1) * PI); Sv.y = Math.max(.1, tall * (1 - Math.min(1, k * 3))); inst.setMatrixAt(i, M.compose(Pv, Qv, Sv)); }
     else inst.setMatrixAt(i, M.compose(Pv.set(t.x, y, t.z), Qv.set(0, 0, 0, 1), (Sv.y = tall, Sv)));
     inst.setColorAt(i, t.c); }); inst.instanceMatrix.needsUpdate = inst.instanceColor.needsUpdate = true; }
-  /* Change the stage. The tiles flip over, from the middle outward. Each device does this for itself. */
-  function stage(s) { if (s === now) return; now = s; aim(s); run = calm ? 9 : 0; if (calm) settle(); else glow = 1; }
+  /* Change the stage. The tiles flip over, from the middle outward. Each device does this for itself. 'realm3' is the ground of a realm. land and how: whose plants grow around another shape, see js/island/grounds.js */
+  function stage(s, land = realmOf(s), how = 'walk') { Grounds.grow(land, how); if (s === now) return; now = s; aim(s); run = calm ? 9 : 0; if (calm) settle(); else glow = 1; }
   function settle() { for (const t of tilesOf) { t.h = t.h1; t.u = 0; t.c.copy(t.c1); } draw(); arena.grid = null; shade(); }
 
   /* riders: everyone who is on the way up or down now, as { y, open } */
   function frame(t, dt, riders = []) {
-    const open = now == 'temple' && riders.some(q => q.open), top = Math.max(-9, ...riders.map(q => q.y)); if (open != lid > 0 || open && lid < 1 || !open && lid > 0) { lid = Math.min(1, Math.max(0, lid + (open ? dt / 1.25 : -dt / 1.05))); if (open && !wasOpen) glow = 1; wasOpen = open; draw(); if (lid == 0 || lid == 1) shade(); }
+    const calmFloor = now == 'temple' || realmOf(now) != null, open = calmFloor && riders.some(q => q.open), top = Math.max(-9, ...riders.map(q => q.y)); if (open != lid > 0 || open && lid < 1 || !open && lid > 0) { lid = Math.min(1, Math.max(0, lid + (open ? dt / 1.25 : -dt / 1.05))); if (open && !wasOpen) glow = 1; wasOpen = open; draw(); if (lid == 0 || lid == 1) shade(); }
     spout.visible = top > -5; if (spout.visible) { const h = Math.max(.3, Math.min(top, Y + 1.6) + 5.4); spout.scale.y = h; spout.position.y = -5.2 + h / 2; }
 
+    Grounds.frame(dt); if (calmFloor && !lid && !riders.length && my && !Games.live() && !Games.choosing && !inLobby && run >= 2.6) { const n = Grounds.turn(), s = n == null || far || pos.x > 500 || Math.hypot(pos.x, pos.z) > 70 ? 'temple' : 'realm' + n; if (s != now) stage(s); }
     Crowd.frame(t, dt); const by = my && pos.x < 500 && !far ? Math.hypot(pos.x, pos.z) : 1e3; beam.material.opacity = Math.max(.07, Math.min(1, (by - 16) / 34)); glow = Math.max(0, glow - dt * .6);
     const k = .8 + .2 * Math.sin(t * 2.1) + glow; eyes.forEach(e => e.material.color.setRGB(k, .62 * k, .12 * k)); flames.forEach((f, i) => { f.scale.set(1 + glow * .4, .85 + .3 * Math.sin(t * 9 + i * 2) + glow, 1 + glow * .4); f.rotation.y = t * 2 + i; });
     if (run < 2.6) { run += dt; if (run >= 2.6) return settle(); for (const q of tilesOf) { const u = Math.min(1, Math.max(0, (run - q.d * .2 - q.r * .12) / .9)), e = u * u * (3 - 2 * u); q.u = e; q.h = q.h0 + (q.h1 - q.h0) * e; q.c.copy(e < .5 ? q.c0 : q.c1); } draw(); }

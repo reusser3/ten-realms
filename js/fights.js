@@ -16,7 +16,7 @@ const Fights = (() => {
   function seen(q, a) { const w = Arms.one(q.r, Arms.id0(q.wp)), t = a[0] === me ? figs.me : figs[others().find(o => o.presence.r === a[0])?.peer]; if (a[2] === 1 || !w || w.far || !t?.g.visible || pos.x > 500) return; const p = t.g.position; Blow.hit(q.r, p.x, p.y + .2, p.z); }
   /* Called for every other player after each change */
   function hear(p) {
-    const q = p.presence, a = q.hit, h = q.hh; if (Array.isArray(a) && typeof a[1] == 'number' && heard[p.peer] !== a[1]) { const first = !(p.peer in heard); heard[p.peer] = a[1]; if (!first) seen(q, a); if (a[0] === me && (!first || Math.abs(Net.now() - a[1]) < 3000)) struck(p); }
+    const q = p.presence, a = q.hit, h = q.hh; if (Array.isArray(a) && typeof a[1] == 'number' && heard[p.peer] !== a[1]) { const first = !(p.peer in heard); heard[p.peer] = a[1]; if (!first || Math.abs(Net.now() - a[1]) < 3000) seen(q, a); if (a[0] === me && (!first || Math.abs(Net.now() - a[1]) < 3000)) struck(p); }
     if (Array.isArray(h) && typeof h[1] == 'number' && told[p.peer] !== h[1]) { const first = !(p.peer in told); told[p.peer] = h[1]; const f = figs[p.peer], n = Math.max(0, Math.min(Food.MAX, num(h[2]) | 0)); if (first && Math.abs(Net.now() - h[1]) > 3000 || h[0] !== me) return; if (n) { if (f) Armory.pop(new THREE.Vector3(f.x, f.g.position.y + .75, f.z), '♥'.repeat(n), 'gold'); } else toast('You knocked out ' + nameOf(q.r) + '.'); }
   }
   function struck(p) {
