@@ -4,10 +4,10 @@
    Henchmen belong to each player alone, like crates, so nobody races for them. Attacks always show a red circle first: no luck, only dodging. */
 const Foes = (() => {
   const CYCLE = 1200, FIGHT = 300, RING = 86, KIND = {
-    pirate: { n: 'Drowned pirates', need: 2, hp: 10, pay: 6, y: 1.4, hi: 'Drowned pirates! Keep moving, dodge the red circles and fire back.' },
-    angler: { n: 'Anglerfish hunter', need: 3, hp: 6, pay: 5, y: .6, hi: 'That light was a trap. Outrun the anglerfish, then fire while it is tired.' },
+    pirate: { n: 'Drowned pirates', need: 2, hp: 10, pay: 6, y: 1.4, hi: 'Drowned pirates!¦Keep moving, dodge the red circles and fire back.' },
+    angler: { n: 'Anglerfish hunter', need: 3, hp: 6, pay: 5, y: .6, hi: 'That light was a trap!¦Outrun the anglerfish, then fire while it is tired.' },
     siren: { n: 'Siren wraith', need: 4, hp: 8, pay: 6, y: 1.4, hi: 'A siren pulls your ship in!¦Steer away from her and fire.' },
-    crab: { n: 'Crab brute', need: 5, hp: 6, pay: 6, y: .5, hi: 'Crab brute! Step out of the red circle, then strike while it is stunned.' } };
+    crab: { n: 'Crab brute', need: 5, hp: 6, pay: 6, y: .5, hi: 'Crab brute!¦Step out of the red circle, then strike while it is stunned.' } };
   let L, list = [], rings = [], ramSafe = {}, shownHp = '', safe = 0, calmT = 0, mendT = 45, shake = 0, slot = 0, mineD = 0, dmg = {}, dead = -1, up = 0, sunkT = 0, clock = 0;
   const now = () => (testClock ?? Net.now()) / 1000, U = () => L.userData, lv = () => levels(my), maxHearts = () => heartsOf(tough()), hearts = () => maxHearts() - hurtNow(), pay = c => { my.credits += c; };
   let testClock = null, lure = 0, beat = -1, skip = -1, heard = {};
@@ -62,8 +62,8 @@ const Foes = (() => {
   /* The small message about the fight. Join takes you and your ship there from wherever you are. */
   function call(on) { const e = $('call'), show = on && view == 'play' && !far; if (e.hidden == show) e.hidden = !show; if (!show) return; const s = Math.ceil(FIGHT - now() % CYCLE), txt = 'Leviathan ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); if (e.firstChild.textContent != txt) e.firstChild.textContent = txt; const g = $('goal'), y = (g.hidden ? 92 : Math.round(g.getBoundingClientRect().bottom) + 8) + 'px'; if (e.style.top != y) e.style.top = y; }
   function join() {
-    if (!my || !fightOn() || dead == slot) return; const H = headAt(); let spot = null; for (let k = 0; k < 90 && !spot; k++) { const a = H.a + (me * .63 + k * .37) % TAU, d = 24 + (k % 4) * 3, x = H.x + Math.cos(a) * d, z = H.z + Math.sin(a) * d, f = Math.atan2(-(H.z - z), H.x - x); if (deep(x, z, f) && nearLand(x, z).d > 5 && others().every(p => Math.hypot(num(p.presence.sx, 1e6) - x, num(p.presence.sz, 1e6) - z) > 6)) spot = [x, z, f]; } if (!spot) return toast('The water around the Leviathan is too full. Sail there, it is on the map.');
-    if (rest) { rest = null; say({ ps: null, py: null, bed: null }); } hop.on = hop.up = false; Object.assign(boat, { x: spot[0], z: spot[1], a: spot[2], v: 0, turn: 0, kx: 0, kz: 0 }); aboard = true; far = false; target.on = false; pos.x = boat.x; pos.z = boat.z; safe = 4; eyeBehind(); tell(); save(); acts(); toast('Keep sailing, stay out of the red circles and fire!');
+    if (!my || !fightOn() || dead == slot) return; const H = headAt(); let spot = null; for (let k = 0; k < 90 && !spot; k++) { const a = H.a + (me * .63 + k * .37) % TAU, d = 24 + (k % 4) * 3, x = H.x + Math.cos(a) * d, z = H.z + Math.sin(a) * d, f = Math.atan2(-(H.z - z), H.x - x); if (deep(x, z, f) && nearLand(x, z).d > 5 && others().every(p => Math.hypot(num(p.presence.sx, 1e6) - x, num(p.presence.sz, 1e6) - z) > 6)) spot = [x, z, f]; } if (!spot) return toast('The water around the Leviathan is too full.¦Sail there, it is on the map.');
+    if (rest) { rest = null; say({ ps: null, py: null, bed: null }); } hop.on = hop.up = false; Object.assign(boat, { x: spot[0], z: spot[1], a: spot[2], v: 0, turn: 0, kx: 0, kz: 0 }); aboard = true; far = false; target.on = false; pos.x = boat.x; pos.z = boat.z; safe = 4; eyeBehind(); tell(); save(); acts(); toast('Fight the Leviathan!¦Keep sailing, stay out of the red circles and fire.');
   }
   $('call').children[1].onclick = join; $('call').children[2].onclick = () => { skip = slot; $('call').hidden = true; };
   function leviathan(dt) { /* it moves by the shared clock, so it looks the same on every screen */ const t = now() % 86400;
