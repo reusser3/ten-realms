@@ -1,4 +1,4 @@
-/* Fishing. Every realm has three kinds of fish: easy, medium and tough. You fish from the end of any dock, or anywhere at sea: there you step into the little rowboat of your ship.
+/* Fishing. Every realm has three kinds of fish: easy, medium and tough. The Fish button is there on every dock and everywhere at sea: there you step into the little rowboat of your ship.
    Which fish swim there (`waters`): in the middle of the world those of every realm, farther out more and more those of the nearest island, and at a dock only those of its realm.
    Nothing is luck. Shadows show the fish, everybody finds the same ones at the same place and time, and you steer all of it with one stick (drag anywhere, or W A S D):
      look   pull back and let go to cast. A ring shows where the bait will land
@@ -31,9 +31,9 @@ const Fishing = (() => {
   const FAR = 4.1, NEAR = .75, spot = (p, u, v) => [p.x + C1(p.a) * u + S1(p.a) * v, p.z - S1(p.a) * u + C1(p.a) * v];
   function wet(x, z) { const d = Math.hypot(x, z); if (d > SEA - 1 || d < WHIRL + 1 || height(x, z) > -.5) return false; const l = nearLand(x, z).l; if (l?.kind != 'home') return true; const u = (x - l.x) / l.S, w = (z - l.z) / l.S; return !(Math.abs(u - DOCK.x) < .7 && w > DOCK.z0 - .5 && w < DOCK.z1 + .4); }
   function place() {
-    if (!my || view != 'play' || far || rest || hop.on || pos.x > 500) return null; if (!aboard) { const l = nearLand(pos.x, pos.z).l; if (l?.kind != 'home' || !onDock(l, pos.x, pos.z) || (pos.z - l.z) / l.S < DOCK.z0 + 1.6) return null; return { r: l.i, dock: true, x: free(l), z: l.z + (DOCK.z1 - .07) * l.S, a: 0, y: pondY(l) }; }
-    if (boat.v > .6 || Foes.beast.live) return null; /* the rowboat lies beside the ship, on the side with the most open water, or else in front of it or behind it */
-    const q = ships['s' + me]?.g.userData.size, side = (q ? q.W / 2 * SHS : 1) + 2.6, end = (q ? q.L / 2 * SHS : 2) + 2.6; let best = null; for (const [s, k] of [[0, side], [Math.PI, side], [Math.PI / 2, end], [-Math.PI / 2, end]]) { if (best && s % Math.PI) break; const p = { r: -1, dock: false, a: wrap(boat.a + s), y: .07 }; p.x = boat.x + S1(p.a) * k; p.z = boat.z + C1(p.a) * k; if (![[0, 0], [0, -1.2], [0, 2], [-1.4, 3], [1.4, 3], [0, FAR + .5]].every(o => wet(...spot(p, ...o)))) continue; p.free = nearLand(...spot(p, 0, 3)).d; if (!best || p.free > best.free + .5) best = p; } return best;
+    if (!my || view != 'play' || far || rest || hop.on || pos.x > 500) return null; if (!aboard) { const l = nearLand(pos.x, pos.z).l; if (l?.kind != 'home' || !onDock(l, pos.x, pos.z)) return null; return { r: l.i, dock: true, x: free(l), z: l.z + (DOCK.z1 - .07) * l.S, a: 0, y: pondY(l) }; }
+    if (Foes.beast.live) return null; /* also while you sail: the ship stops. The rowboat lies beside the ship, on the side with the most open water, or else in front of it, behind it or a bit farther away */
+    const q = ships['s' + me]?.g.userData.size, side = (q ? q.W / 2 * SHS : 1) + 2.6, end = (q ? q.L / 2 * SHS : 2) + 2.6; let best = null; for (const [s, k] of [[0, side], [Math.PI, side], [Math.PI / 2, end], [-Math.PI / 2, end], ...[1, 3, 5, 7].map(n => [n * Math.PI / 4, end]), ...[0, 1, 2, 3, 4, 5, 6, 7].map(n => [n * Math.PI / 4, end + 3])]) { if (best && s % Math.PI) break; const p = { r: -1, dock: false, a: wrap(boat.a + s), y: .07 }; p.x = boat.x + S1(p.a) * k; p.z = boat.z + C1(p.a) * k; if (![[0, 0], [0, -1.2], [0, 2], [-1.4, 3], [1.4, 3], [0, FAR + .5]].every(o => wet(...spot(p, ...o)))) continue; p.free = nearLand(...spot(p, 0, 3)).d; if (!best || p.free > best.free + .5) best = p; } return best;
   }
   /* You fish where you stand on the edge of the dock, but not inside somebody else */
   function free(l) { const m = l.x + DOCK.x * l.S, w = DOCK.w * l.S - .2, me0 = cl(pos.x, m - w, m + w), taken = others().map(p => p.presence).filter(q => q.fs && q.ab !== true).map(q => [num(q.x), num(q.z)]).filter(q => onDock(l, ...q)); for (let k = 0; k < 24; k++) { const x = me0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .11; if (Math.abs(x - m) <= w + .01 && taken.every(q => Math.abs(q[0] - x) > .38)) return x; } return me0; }
@@ -179,7 +179,12 @@ const Fishing = (() => {
   /* The same wiggle as in the studio */
   function wiggle(g, t, go) { const K = g.userData.K, v = 1.1 + 1.3 * go, a = .1 + .16 * go, r = (n, x, y, z) => K[n]?.rotation.set(x, y, z); r('body', .03 * S1(t * 1.6), a * .5 * S1(t * v * TAU), .04 * S1(t * 1.7)); for (let i = 1; i < 6; i++) r('s' + i, 0, a * 1.3 * S1(t * v * TAU - i * .8), 0); r('tail', 0, a * 2 * S1(t * v * TAU - 1.5), 0); for (const [n, s] of [['fl', 1], ['fr', -1]]) r(n, 0, s * (.12 + .15 * S1(t * 3)), s * .18 * S1(t * 3 + 1)); }
 
+  /* The Fish button: on every dock and everywhere at sea, whatever else there is to do. Key G */
+  const btn = $('bfish'); btn.onclick = () => { if (view == 'play') start(); };
+  addEventListener('keydown', e => { if (e.target.tagName == 'INPUT' || e.repeat || e.ctrlKey || e.metaKey || e.key.toLowerCase() != 'g' || btn.hidden || view != 'play') return; e.preventDefault(); start(); });
+  function button() { if (view != 'play' || far) { btn.hidden = true; return; } if (frame0++ % 6) return; btn.hidden = !place(); const s = touch() ? 'Fish' : 'Fish (G)'; if (btn.textContent != s) btn.textContent = s; } let frame0 = 0;
   function frame(dt, t) {
+    button();
     crews(dt, t); if (!G) return; if (view != 'fish') return stop(); const p = G.p, y0 = p.y, T1 = G.t += dt; G.wide = cl(3.6 * cam.aspect + .5, 1.9, 4.4); const I = $('fcard').hidden ? input() : { x: 0, y: 0 }, B = G.B, big = G.st == 'reel';
     if (hold0 && hold0.far > 9) drawStick(true, cl(hold0.dx, -46, 46), cl(hold0.dy, -46, 46));
     /* one step of what is going on */
