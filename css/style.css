@@ -87,9 +87,8 @@ button:disabled{opacity:.5;cursor:default}
 #mgsay{background:#fffaf0;color:#2a1a10;font-weight:800;font-size:14px;border-radius:12px;padding:5px 12px;max-width:80vw;text-align:center}
 .foe #hud,.foe #call{display:none}.foe #bjump{width:96px;height:96px;font-size:20px;right:18px;bottom:calc(90px + env(safe-area-inset-bottom));background:var(--go);touch-action:none}
 
-#acts #bfish{background:#0f6f9a;color:#fff;min-width:120px}
-/* On a phone that lies flat three buttons stand side by side, so you still see yourself */
-@media(max-height:480px){#acts:has(#bfish:not([hidden])){flex-flow:row wrap;justify-content:center}#acts:has(#bfish:not([hidden])) #hint{margin:0 25%}#acts:has(#bfish:not([hidden])) button{font-size:15px;padding:0 14px}#acts #bfish{min-width:90px}}
+/* Rod or weapon */
+#bfish{position:fixed;z-index:4;right:14px;bottom:calc(74px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;padding:0;background:#0f6f9a;color:#fff;font-size:16px;border:3px solid #fff8}@media(pointer:fine){#bfish{right:18px;bottom:26px;width:auto;min-width:92px;height:54px;border-radius:27px;padding:0 18px}}@media(pointer:coarse){#bfish{font-size:14px}.yard #bfish{bottom:calc(138px + env(safe-area-inset-bottom))}}@media(max-height:480px) and (pointer:coarse){#bfish,.yard #bfish{right:166px;bottom:calc(16px + env(safe-area-inset-bottom))}}
 #arms{display:flex;gap:6px;pointer-events:auto;max-width:100%}#acts #arms button{min-height:48px;font-size:14px;padding:4px 12px;background:#083e52e6;color:#fff;line-height:1.15;box-shadow:none}#acts #arms button{padding:4px 8px;font-size:13px}#arms small{display:block;font-size:12px;opacity:.85;font-weight:700}#acts #arms button[aria-pressed=true]{background:var(--gold);color:#3a2a05}
 #panel h3{font-size:15px;color:#3d616e;margin:10px 0 2px}
 .foe.two #brun{display:block;width:82px;height:82px;right:18px;bottom:calc(200px + env(safe-area-inset-bottom));font-size:18px;background:#0f6f9a;color:#fff;border-color:#fff8;touch-action:none}
