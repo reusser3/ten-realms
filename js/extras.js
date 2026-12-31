@@ -1,7 +1,7 @@
 /* Pieces for on top of a costume (js/island/finery.js): a figure in the workshop wears the armor, one in the market the rest. Walk up to it to see and buy them. The closet in the Realm House holds what a player owns.
    my.xo: the pieces you own. my.look.x: the ones you wear, so others see them through the look (`lk`). Players only get the pieces of their own realm. */
 const Extras = (() => {
-  const T = THREE, SOLD = { work: 'Workshop', market: 'Market' }, NAME = { Workshop: 'Armor', Market: 'Extras' };
+  const T = THREE, SEEN = 134217728, SOLD = { work: 'Workshop', market: 'Market' }, NAME = { Workshop: 'Armor', Market: 'Extras' };
   const read = o => ({ xo: Finery.clean(o?.xo) }), nameIt = (id, r = me) => Finery.NAMES[r][id], hatted = () => Folk.fit(me, my.look.o).hat > 0;
   /* Puts the figure in a free spot of the room, facing the middle. Jungle and Pirate have no armor, so their workshop has no figure */
   const R0 = .27, SPOTS = [[0, .95], [0, -1.5], [-.95, -1.35], [.95, -1.35], [-1.35, 1.3], [1.35, 1.3], [-1.0, 1.1], [1.0, 1.1], [-1.5, -.9], [1.5, -.9], [0, -.2], [-.7, .5], [.7, .5]];
@@ -17,6 +17,7 @@ const Extras = (() => {
   const put = (id, on) => { my.look.x = Finery.clean(on ? [...my.look.x, id] : my.look.x.filter(k => k != id)); wear(); save(); };
   /* w: Workshop, Market, or nothing for all you own */
   function open(w, r = me) {
+    if (w && r === me && !(my.met & SEEN)) { my.met |= SEEN; save(); }
     const L = w ? Finery.sold(r, w) : my.xo; panel(w ? NAME[w] : 'Your extras', p => {
       for (const id of L) { const o = state(id, r), t = o.on ? 'Take off' : o.got ? 'Wear' : 'Buy'; item(p, nameIt(id, r), o.st == 'look' ? 'Only players of this realm can wear it.' : o.st == 'lock' ? 'You can buy it from rank ' + o.rk + '.' : money(o.c), t, () => { if (o.got) put(id, !o.on); else buy(id); open(w, r); }, !(o.got ? 1 : o.st == 'buy'), 1); tag(p, id, o); }
       if (!L.length) p.append(el('p', 'You have no extras yet. The market and the workshop sell them.'));

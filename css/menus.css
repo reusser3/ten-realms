@@ -193,3 +193,4 @@ body.menu:has(.L-result) #toast{left:14px;transform:none}
 /* Extras and armor */
 .L-extras .ui{grid-template-columns:minmax(0,1.25fr) 400px;grid-template-rows:auto minmax(0,1fr) auto}.L-extras .about{align-self:center}.L-extras .about h3{font-size:34px}.L-extras .street{grid-column:1/-1;grid-template-columns:repeat(5,minmax(0,1fr))}.L-extras .street img{height:92px}.L-extras .street b{font-size:17px}
 .ph .L-extras .ui{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}.ph .L-extras .about{align-self:auto}.ph .L-extras .about h3{font-size:26px}.ph .L-extras .street{grid-template-columns:repeat(5,minmax(0,1fr))}.ph .L-extras .street img{height:50px}.ph .L-extras .street b{font-size:14px;line-height:1.1}
+#mview.low .L-extras .ui{height:100%}#mview.low .L-extras .street img{height:58px}#mview.low .L-extras .about .yes{min-height:62px}

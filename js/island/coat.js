@@ -72,5 +72,19 @@ float carve(vec3 p,vec3 n,float k,out float tint){tint=1.;vec3 a=abs(n);vec2 u=a
       }
     }); return out;
   }
-  return { grow, shade, skin, kind, bit, piece, rng, lerp };
+  /* The packed bodies are hollow behind each arm, which shows as a dark hole. This is a piece of wall over it, just inside the clothes, as round as the front of the body and in the color that covers most of it at that height */
+  function lining({ X, M, Z, B, W, I, names }) {
+    const NA = 9, NY = 13, Y0 = .27, DY = .03, own = v => !B[v * 4] || W[v * 4] < 60, soft = names.map(k => /^(Hair|Brow|Leaf|Leaves)/.test(k)), cell = Array.from({ length: 9 * NY }, () => []), row = Array.from({ length: NY }, () => ({}));
+    for (let t = 0; t < I.length; t += 3) {
+      const a = I[t], b = I[t + 1], c = I[t + 2]; if (soft[Z[a]] || !own(a) || !own(b) || !own(c)) continue; const m = k => (X[a * 3 + k] + X[b * 3 + k] + X[c * 3 + k]) / 3, x = m(0), y = m(1), z = m(2), j = Math.round((y - Y0) / DY), h = Math.atan2(x, z); if (j < 0 || j >= NY || Math.abs(h) > 1) continue;
+      const r = Math.hypot(x, z) || 1; if ((M[a * 3] * x + M[a * 3 + 2] * z) / r < 60) continue; const u = [0, 1, 2].map(k => X[b * 3 + k] - X[a * 3 + k]), v = [0, 1, 2].map(k => X[c * 3 + k] - X[a * 3 + k]), s = Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); cell[j * 9 + Math.round((h + 1) * 4)].push(r); row[j][Z[a]] = (row[j][Z[a]] || 0) + s;
+    }
+    const P = [], N = [], K = [], Q = [];
+    for (let j = 0; j < NY; j++) {
+      const L = []; for (let i = 0; i < 9; i++) { const c = cell[j * 9 + i]; if (c.length) L.push(Math.max(...c)); } if (!L.length) return null; const r = L.sort((a, b) => a - b)[L.length >> 1] * .925, sum = {}; for (let q = Math.max(0, j - 3); q < Math.min(NY, j + 4); q++) for (const k in row[q]) sum[k] = (sum[k] || 0) + row[q][k]; const top = Object.keys(sum).reduce((a, k) => sum[k] > sum[a] ? k : a);
+      for (const s of [1, -1]) for (let i = 0; i < NA; i++) { const h = s * (.8 + i / (NA - 1) * 1.35), n = K.length; P.push(Math.sin(h) * r, Y0 + j * DY, Math.cos(h) * r); N.push(Math.sin(h) * 120, 0, Math.cos(h) * 120); K.push(+top); if (j && i) { const d = n - NA * 2; Q.push(...(s > 0 ? [d - 1, d, n - 1, n - 1, d, n] : [d - 1, n - 1, d, d, n - 1, n])); } }
+    }
+    return { X: P, M: N, Z: K, I: Q };
+  }
+  return { lining, grow, shade, skin, kind, bit, piece, rng, lerp };
 })();
