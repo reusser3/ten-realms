@@ -34,14 +34,14 @@ const Looks = (() => {
   function spread() {
     const L = shown(), low = innerHeight < 480; n0 = L.length; L.forEach((b, i) => { let x, y; if (low) { x = -78 * (1 + i % 4); y = 78 * Math.floor(i / 4); } else { const inner = i < 3, k = inner ? i : i - 3, n = inner ? Math.min(3, n0) : n0 - 3, a = Math.PI * (.5 + .5 * (n > 1 ? k / (n - 1) : .5)), r = inner ? 100 : 198; x = Math.cos(a) * r; y = Math.sin(a) * r; } b.style.setProperty('--x', Math.round(x) + 'px'); b.style.setProperty('--y', Math.round(y) + 'px'); });
   }
-  function set(v) { open = v; if (v) { spread(); ls.set('tr-bag', '1'); } side.classList.toggle('open', v); bag.setAttribute('aria-expanded', v); frame(); }
+  function set(v) { open = v; if (v) { bag.classList.remove('glow'); spread(); ls.set('tr-bag', '1'); } side.classList.toggle('open', v); bag.setAttribute('aria-expanded', v); frame(); }
   bag.onclick = () => far ? $('bmap').click() : set(!open);
   menu.addEventListener('click', () => { if (open) set(false); });
   addEventListener('pointerdown', e => { if (open && !side.contains(e.target)) set(false); }, true); addEventListener('keydown', e => { if (open && e.key == 'Escape') set(false); });
   phone.addEventListener('change', () => { set(false); hud(); });
   function frame() {
     if (!my) return; name('bbag', far ? 'Back' : open ? 'Close' : 'Menu'); const n = open ? '' : $('bchat').dataset.n || ''; if (bag.dataset.n !== n) bag.dataset.n = n; if (open && (side.hidden || far)) set(false); else if (open && shown().length !== n0) spread();
-    if (!told && phone.matches && view == 'play' && !far && !$('bmap').classList.contains('off') && !ls.get('tr-bag')) { told = true; toast('Tap the bag under the little map. Your map, ship, food, chat and more are in it.'); }
+    if (!told && phone.matches && view == 'play' && !far && !$('bmap').classList.contains('off') && !ls.get('tr-bag')) { told = true; bag.classList.add('glow'); }
   }
   return { hud, frame, name, phone, pic, KEYS, CLOTH, METAL };
 })();

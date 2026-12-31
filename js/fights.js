@@ -19,7 +19,7 @@ const Fights = (() => {
   }
   function struck(p) {
     const q = p.presence, w = q.hit[2] === 1 ? q.rd === 1 && Pet.read(players[q.r]).pet?.s == 2 && { far: true, stats: [7] } : Arms.one(q.r, Arms.id0(q.wp)), f = figs[p.peer]; if (!w || !foot() || view != 'play' || !f || safeAt(me, pos.x, pos.z)) return; const d = Math.hypot(num(q.x) - pos.x, num(q.z) - pos.z); if (d > (w.far ? 8 : 2.2)) return;
-    const name = nameOf(q.r); if (!Foes.hurtMe(power(w), () => { const c = Math.min(COST, Math.floor(my.credits)); my.credits -= c; return name + ' knocked you out. You woke up at home' + (c ? ' and lost ' + c + ' credits.' : '.'); })) return; const ko = Foes.koAt === last; say({ hh: [q.r, Net.now(), ko ? 0 : my.hl] }); if (!ok1 && !ko) { ok1 = true; toast(name + ' hit you! Tap Weapon to hit back, or go home. You are safe there and at the Lantern market.'); }
+    const name = nameOf(q.r); if (!Foes.hurtMe(power(w), () => { const c = Math.min(COST, Math.floor(my.credits)); my.credits -= c; return name + ' knocked you out. You woke up at home' + (c ? ' and lost ' + c + ' credits.' : '.'); })) return; const ko = Foes.koAt === last; say({ hh: [q.r, Net.now(), ko ? 0 : my.hl] }); if (!ok1 && !ko) { ok1 = true; toast(name + ' hit you!¦Take out your weapon to hit back, or go home. You are safe there and at the Lantern market.'); }
   }
   let ok1 = false;
   function set(v) { out = v; btn.setAttribute('aria-pressed', out); Looks.name('bweap', out ? 'Put away' : 'Weapon'); Armory.bar?.(true); acts(); }
