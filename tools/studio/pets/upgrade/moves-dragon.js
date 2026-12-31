@@ -3,7 +3,7 @@
   const { T, S, C, PI, W2, cl, mix, sm, on, step, blink, blinkAt, look, ball } = Rig.h, BACK = ['s1', 's2', 's3', 's4', 's5', 'tip'], none = () => [0, 0];
   /* back(i) bends the parts behind, i from 0 to 5: [up, sideways] */
   function body(u, { y = 0, z = 0, px = 0, yaw = 0, roll = 0, chest = 0, cy = 0 }, back = none) {
-    const K = u.K, R = u.R.body.p; K.body.position.set(R.x, R.y + y, R.z + z); K.body.rotation.set(px, yaw, roll); K.chest.rotation.set(chest, cy, 0); let p = px; BACK.forEach((n, i) => { const [a, b] = back(i); K[n].rotation.set(a, b, 0); if (i < 2) p += a; }); u.pitch = { body: px, chest: px + chest, s2: p }; K.root.updateMatrixWorld(true);
+    const K = u.K, R = u.R.body.p; K.body.position.set(R.x, R.y + y * u.sz, R.z + z * u.sz); K.body.rotation.set(px, yaw, roll); K.chest.rotation.set(chest, cy, 0); let p = px; BACK.forEach((n, i) => { const [a, b] = back(i); K[n].rotation.set(a, b, 0); if (i < 2) p += a; }); u.pitch = { body: px, chest: px + chest, s2: p }; K.root.updateMatrixWorld(true);
   }
   /* The neck is an S; a stretches it forward (+) or pulls it back (-). The head stays level */
   function head(u, a, x, y, z = 0, jaw = 0) { const K = u.K, p = u.pitch.chest; K.neck.rotation.set(a - p * .4, y * .3, 0); K.neck2.rotation.set(a * .6 - p * .3, y * .35, z * .3); K.head.rotation.set(x - a * 1.6 - p * .3, y * .5, z * .7); K.jaw.rotation.set(jaw, 0, 0); }

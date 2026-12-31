@@ -11,9 +11,13 @@ const Rig = (() => {
     for (let i = 0; i < n; i++) { const q = pal[Cc[i]], k = gl[Cc[i]] ? 1 : (Sh[i] / 255 * 1.2) ** 1.5; c[i * 3] = q.r * k; c[i * 3 + 1] = q.g * k; c[i * 3 + 2] = q.b * k; si[i * 4] = B[i * 2]; si[i * 4 + 1] = B[i * 2 + 1]; sw[i * 4] = Wt[i]; sw[i * 4 + 1] = 255 - Wt[i]; }
     const a = [], e = []; for (let i = 0; i < t * 3; i += 3) (gl[Cc[I[i]]] ? e : a).push(I[i], I[i + 1], I[i + 2]);
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3, true)); g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4, true)); g.setIndex([...a, ...e]); g.addGroup(0, a.length, 0); if (e.length) g.addGroup(a.length, e.length, 1);
-    const G = new T.Group(), k = d.bones.map(() => new T.Bone()), u = G.userData; u.K = {}; u.R = {}; u.d = d; u.h = d.size[4];
+    return assemble(g, d, e.length);
+  }
+  /* Bones, joints and legs for a shape. glowing: it has a second part that shines by itself */
+  function assemble(g, d, glowing) {
+    const G = new T.Group(), k = d.bones.map(() => new T.Bone()), u = G.userData; u.K = {}; u.R = {}; u.d = d; u.h = d.size[4]; u.sz = d.sz || 1; /* how much smaller than the heroic one */
     d.bones.forEach(([nm, par, x, y, z], i) => { const o = par < 0 ? [0, 0, 0] : d.bones[par].slice(2); k[i].position.set(x - o[0], y - o[1], z - o[2]); k[i].rotation.order = 'ZYX'; if (par >= 0) k[par].add(k[i]); u.K[nm] = k[i]; u.R[nm] = { a: new T.Vector3(x, y, z), p: k[i].position.clone() }; });
-    G.add(k[0]); G.updateMatrixWorld(true); const M = [new T.MeshStandardMaterial({ vertexColors: true, roughness: .66, skinning: true }), new T.MeshBasicMaterial({ vertexColors: true, skinning: true, toneMapped: false })], m = u.m = new T.SkinnedMesh(g, e.length ? M : M[0]); u.glow = M[1]; m.frustumCulled = false; m.castShadow = true; m.bind(new T.Skeleton(k), new T.Matrix4()); G.add(m);
+    G.add(k[0]); G.updateMatrixWorld(true); const M = [new T.MeshStandardMaterial({ vertexColors: true, roughness: .66, skinning: true }), new T.MeshBasicMaterial({ vertexColors: true, skinning: true, toneMapped: false })], m = u.m = new T.SkinnedMesh(g, glowing ? M : M[0]); u.glow = M[1]; m.frustumCulled = false; m.castShadow = true; m.bind(new T.Skeleton(k), new T.Matrix4()); G.add(m);
     const up = n => d.bones[d.bones.find(q => q[0] == n)[1]][0], feet = d.feet || { f: .095, b: .12 }; /* from the ankle to the ball of the foot */
     u.legs = [['f', 'l'], ['f', 'r'], ['b', 'l'], ['b', 'r']].filter(([n, s]) => u.K[n + '3' + s]).map(([n, s]) => { const par = up(n + s); const H = u.R[n + s].a, K = u.R[n + '2' + s].a, A = u.R[n + '3' + s].a, th = (a, b) => Math.atan2(b.z - a.z, a.y - b.y), ball = A.z + feet[n];
       return { n, s, par, H, A, x: A.x, z: ball, off: [A.y, A.z - ball], la: Math.hypot(K.y - H.y, K.z - H.z), lb: Math.hypot(A.y - K.y, A.z - K.z), ta: th(H, K), tb: th(K, A), side: Math.sign(th(H, K) - th(H, A)) || 1, b: [1, 2, 3].map(i => u.K[n + (i > 1 ? i : '') + s]) }; });
@@ -27,11 +31,11 @@ const Rig = (() => {
   }
   /* Legs in the air: k 0 hanging, 1 tucked in */
   const tuck = (u, k, kick = 0) => { for (const L of u.legs) { const f = L.n == 'f'; L.b[0].rotation.set(f ? -.9 * k + kick : .55 * k - kick * .6, 0, 0); L.b[1].rotation.set(f ? 1.5 * k : -.9 * k + .3, 0, 0); L.b[2].rotation.set(f ? .7 * k + .4 : .8 * k + .5, 0, 0); } };
-  function wings(K, raise, fold, curl = 0, tw = 0, d = 0) { for (const [n, s] of [['l', 1], ['r', -1]]) { K['w' + n].rotation.set(tw, s * fold * 1.02, s * (raise + d * s)); K['w2' + n].rotation.set(0, -s * fold * 1.25, s * curl); K['w3' + n].rotation.set(0, s * fold * 1.75, s * curl * 1.25); } }
+  function wings(K, raise, fold, curl = 0, tw = 0, d = 0) { const q = K.wl.userData; /* the first pets fold their wings less, and their arms already point up */ fold *= q.fold ?? 1; raise += q.raise || 0; for (const [n, s] of [['l', 1], ['r', -1]]) { K['w' + n].rotation.set(tw, s * fold * 1.02, s * (raise + d * s)); K['w2' + n].rotation.set(0, -s * fold * 1.25, s * curl); K['w3' + n].rotation.set(0, s * fold * 1.75, s * curl * 1.25); } }
   function tail(K, x, y, lag, t, a = .2, up = 0) { ['tail', 't2', 't3', 'tip'].forEach((n, i) => K[n].rotation.set(x * (i ? .6 : 1) + up * (i > 1 ? 1 : 0) + .05 * S(t * 1.9 - i * .8), y + a * S(t * lag - i * .75) * (.6 + .25 * i), 0)); }
   const blink = (K, k) => { for (const s of ['l', 'r']) K['lid' + s].scale.set(1, Math.max(.02, k), k < .03 ? .02 : 1); }, blinkAt = t => { const u = t % 3.7; return Math.max(1 - Math.abs(u - .9) / .09, 1 - Math.abs(u - 1.22) / .08 * ((Math.floor(t / 3.7) % 2) ? 1 : 99), 0); };
   const LOOK = [.0, .55, .5, -.15, -.6, -.55, .1, .35], look = t => { const i = Math.floor(t / 1.5), u = sm((t / 1.5 - i) / .28); return mix(LOOK[i % 8], LOOK[(i + 1) % 8], u); };
-  const bodyAt = (u, y, z, px, pz = 0, yaw = 0, chest = 0) => { const K = u.K, B = K.body, R = u.R.body.p; B.position.set(R.x, R.y + y, R.z + z); B.rotation.set(px, yaw, pz); K.chest.rotation.set(chest, 0, 0); u.pitch = { body: px, chest: px + chest }; u.K.root.updateMatrixWorld(true); }, stand = (u, k = 0) => { for (const L of u.legs) step(u, L, 0, 0, 0); };
+  const bodyAt = (u, y, z, px, pz = 0, yaw = 0, chest = 0) => { const K = u.K, B = K.body, R = u.R.body.p; B.position.set(R.x, R.y + y * u.sz, R.z + z * u.sz); B.rotation.set(px, yaw, pz); K.chest.rotation.set(chest, 0, 0); u.pitch = { body: px, chest: px + chest }; u.K.root.updateMatrixWorld(true); }, stand = (u, k = 0) => { for (const L of u.legs) step(u, L, 0, 0, 0); };
   /* neck and head together: x nods, y turns, z tilts. The head stays level when the body leans */
   const head = (u, x, y, z = 0, neck = 0, jaw = 0) => { const K = u.K, p = u.pitch.chest; K.neck.rotation.set(neck - p * .5, y * .45, z * .3); K.head.rotation.set(x - neck * .7 - p * .5, y * .6, z * .8); K.jaw.rotation.set(jaw, 0, 0); };
   const ears = (K, t, back = 0) => { for (const [n, s, q] of [['l', 1, 0], ['r', -1, 1.3]]) { const f = Math.max(0, S(t * 1.1 + q * 2) - .93) * 8; K['ear' + n].rotation.set(-back * .7 + .25 * f * S(t * 30), 0, s * (.05 * S(t * 1.3 + q) - back * .15)); } };
@@ -71,6 +75,7 @@ const Rig = (() => {
     const u = G.userData, K = u.K; G.position.set(0, 0, 0); G.rotation.set(0, 0, 0); u.speed = 0; u.hit = -1; K.root.position.set(0, 0, 0); const p = G.parent; if (p) p.remove(G); G.updateMatrixWorld(true);
     const kind = kinds[u.d.kind]; if (kind) kind.pose(u, G, move, t); else move == 'walk' ? gait(u, t, 0) : move == 'run' ? gait(u, t, 1) : move == 'attack' ? attack(u, G, t) : move == 'trick' ? loop(u, G, t) : move == 'trick2' ? bow(u, G, t) : idle(u, t);
     if (u.d.mouth) { G.updateMatrixWorld(true); const m = u.d.mouth, a = u.R.head.a; u.mouth = K.head.localToWorld(new T.Vector3(m[0] - a.x, m[1] - a.y, m[2] - a.z)); u.aim = new T.Vector3(0, 0, 1).transformDirection(K.head.matrixWorld); }
+    if (K.eyel) for (const e of ['l', 'r']) K['eye' + e].scale.y = 1 - .9 * cl(K['lid' + e].scale.y); /* first pets have no lids: the eye itself gets narrow */
     if (p) p.add(G);
     if (K.halo) { K.halo.position.y = u.R.halo.p.y + .008 * S(t * 2); K.halo.rotation.z = .06 * S(t * 1.1); u.glow.color.setScalar(1.05 + .22 * S(t * 2.4) + (move == 'attack' ? .35 : 0)); for (let i = 0; i < 3; i++) { const a = t * (.9 + (move == 'attack' || move == 'trick' ? 2 : 0)) + i * W2 / 3, q = K['star' + i]; q.position.set(S(a) * .62, u.R['star' + i].p.y + .22 + .14 * S(t * 1.3 + i * 2) + G.position.y * 0, C(a) * .62); q.rotation.y = t * 2 + i; } }
   }
@@ -85,5 +90,5 @@ const Rig = (() => {
     else if (move == 'trick2') { const e = on(t, .8, 1.3, 2.9, 3.6); for (let i = 0; i < 30; i++) { const k = (t * .42 + i / 30) % 1, q = i * 2.4; put(i, S(q) * h * (.35 + .55 * rnd(i)), h * (1.35 - k * 1.3), C(q) * h * (.3 + .5 * rnd(i + 5)), h * .017 * e * S(PI * k)); } }
   }
   const kinds = {}; /* other animals: moves-<name>.js puts { pose, show, fx, LONG } here */
-  return { load, pose, fx: d => (kinds[d?.kind]?.fx || fx)(), show, LONG, long: (d, m) => (kinds[d.kind]?.LONG || LONG)[m], kinds, h: { T, S, C, PI, W2, cl, mix, sm, on, step, wings, blink, blinkAt, look, ball, ring } };
+  return { load, assemble, pose, fx: d => (kinds[d?.kind]?.fx || fx)(), show, LONG, long: (d, m) => (kinds[d.kind]?.LONG || LONG)[m], kinds, h: { T, S, C, PI, W2, cl, mix, sm, on, step, wings, blink, blinkAt, look, ball, ring } };
 })();

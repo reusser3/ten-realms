@@ -1,12 +1,14 @@
 /* The heroic pets, each next to the one in the game now. Add a new one to LIST and its moves-<name>.js to index.html.
    far: how far the camera is, look: how high it aims, ahead: how much room the attack needs in front, side: how wide a trick goes */
-const LIST = [
+/* The page of the first pets with better movements (../original/index.html) sets FIRST and uses this file too */
+const FIRST = !!window.FIRST, LIST = [
   { id: 'dragon', r: 2, n: 'River dragon', realm: 'Chinese temple', c: '#8a231c', l: '#f8dcd2', far: 5.2, look: .86, ahead: .95, zoom: { attack: 1.5, trick: 2.1, trick2: 1.3 }, t: ['Dragon fire', 'Dragon dance', 'Pearl juggle'],
     say: 'Longer and stronger, with overlapping scales, a flame mane down its whole back, three-point antlers, fangs and whiskers that drift.' },
   { id: 'toucan', r: 3, n: 'Giant toucan', realm: 'Jungle', c: '#235c2c', l: '#dcefcf', far: 4.35, look: .82, ahead: .75, zoom: { attack: 1.7, trick: 2.1, trick2: .9 }, t: ['Fruit cannon', 'Fruit toss', 'Beak drum'],
     say: 'Tall and broad, with a saw-edged rainbow beak, a wild crest, big talons and wings that hang like a cloak until it opens them.' },
   { id: 'griffin', r: 1, n: 'Griffin', realm: 'Greek and Roman', c: '#1c4b84', l: '#d6e6f7', far: 4.95, look: .74, ahead: 0, zoom: { attack: 2.1, trick: 2.1, trick2: 1.5 }, t: ['Sky dive', 'Loop the loop', 'Royal bow'],
     say: 'The heroic griffin you picked, as a reference for the others.' }];
+if (FIRST) { const N = { dragon: [4.3, .62, .75, 'Its legs have knees and really step, its body bends in waves from head to tail, and it runs, looks around, stretches and blinks. It was made without a mouth that opens, so the fire comes from its nose.'], toucan: [3.95, .60, .6, 'It walks with bending legs and a steady head, hangs its wings down, flaps when it runs, and looks around, cleans its feathers and blinks. Its beak is one piece, so it cannot open.'], griffin: [4.75, .72, 0, 'Its legs have knees and really step, it gallops, dives with folded wings and bows on one knee. Standing, it looks around, cleans a wing, stretches, shakes and blinks.'] }; for (const q of LIST) [q.far, q.look, q.ahead, q.say] = N[q.id]; }
 {
   const T = THREE, S = Math.sin, C = Math.cos, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, sm = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, LOOP = ['stand', 'walk', 'run'], el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
   let R = null; try { R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.02; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; } catch (e) {}
@@ -38,15 +40,15 @@ const LIST = [
   const get = f => fetch(f).then(r => { if (!r.ok) throw Error(f); return r; }), io = new IntersectionObserver(L => { for (const e of L) e.target._v.seen = e.isIntersecting; }, { rootMargin: '60px' });
   function play(q, m, now) { q.move = m; q.t0 = now; if (LOOP.includes(m)) q.base = m; for (const b of q.B) b.setAttribute('aria-pressed', b.dataset.m == m); }
   for (const [i, q] of LIST.entries()) {
-    const s = el('section'), d = el('div'), hd = el('header'), ti = el('div'); s.id = q.id; s.style.setProperty('--c', q.c); s.style.setProperty('--l', q.l); ti.append(el('h2', '', q.n), el('p', '', q.realm)); hd.append(ti); if (!i) hd.append(el('h1', '', 'Heroic pets of the ten realms')); const bar = el('div', 'bar'); q.tuft = Kit.col(q.l).multiplyScalar(.55); q.move = q.base = 'stand'; q.t0 = 0;
+    const s = el('section'), d = el('div'), hd = el('header'), ti = el('div'); s.id = q.id; s.style.setProperty('--c', q.c); s.style.setProperty('--l', q.l); ti.append(el('h2', '', q.n), el('p', '', q.realm)); hd.append(ti); if (!i) hd.append(el('h1', '', FIRST ? 'Original pets, better movement' : 'Heroic pets of the ten realms')); const bar = el('div', 'bar'); q.tuft = Kit.col(q.l).multiplyScalar(.55); q.move = q.base = 'stand'; q.t0 = 0;
     q.B = [['stand', 'Stand'], ['walk', 'Walk'], ['run', 'Run'], ['attack', q.t[0], 'Attack'], ['trick', q.t[1], 'Trick 1'], ['trick2', q.t[2], 'Trick 2']].map(([m, n, k]) => { const b = el('button', '', n); if (k) b.append(el('small', '', k)); b.dataset.m = m; b.setAttribute('aria-pressed', m == 'stand'); b.onclick = () => play(q, m, performance.now() / 1000); bar.append(b); return b; });
-    const two = el('div', 'two'), a = el('figure'), b = el('figure', 'old'), va = el('div', 'v'), vb = el('div', 'v'); a.append(va, el('figcaption', '', 'New')); b.append(vb, el('figcaption', '', 'In the game now' + (q.id == 'griffin' ? '' : ' (without the ' + (q.id == 'dragon' ? 'flames' : 'fruits') + ' of its attack)'))); two.append(a, b); d.append(hd, el('p', 'say', q.say), bar, two); s.append(d); document.getElementById('all').append(s); q.box = [va, vb];
+    const two = el('div', 'two'), a = el('figure'), b = el('figure', 'old'), va = el('div', 'v'), vb = el('div', 'v'); a.append(va, el('figcaption', '', FIRST ? 'Fixed' : 'New')); b.append(vb, el('figcaption', '', 'In the game now' + (q.id == 'griffin' ? '' : ' (without the ' + (q.id == 'dragon' ? 'flames' : 'fruits') + ' of its attack)'))); two.append(a, b); d.append(hd, el('p', 'say', q.say), bar, two); s.append(d); document.getElementById('all').append(s); q.box = [va, vb];
   }
   async function start() {
     if (!R) { for (const q of LIST) for (const b of q.box) b.append(el('span', '', 'This browser cannot show 3D.')); return; }
-    const J = get('pets.json').then(r => r.json());
-    for (const q of LIST) { const v = view(q.box[0], q, false, 'New ' + q.n), o = view(q.box[1], q, true, q.n + ' in the game now'); try {
-      const [a, b, j] = await Promise.all([get(q.id + '.bin').then(r => r.arrayBuffer()), get(q.id + '-now.bin').then(r => r.arrayBuffer()), J]); v.g = new T.Group(); v.G = Rig.load(a, j[q.id]); v.fx = Rig.fx(j[q.id]); v.g.add(v.G, v.fx); v.span.hidden = true;
+    const J = FIRST ? {} : get('pets.json').then(r => r.json());
+    for (const q of LIST) { const v = view(q.box[0], q, false, (FIRST ? 'Fixed ' : 'New ') + q.n), o = view(q.box[1], q, true, q.n + ' in the game now'); try {
+      const [a, b, j] = await Promise.all([FIRST ? null : get(q.id + '.bin').then(r => r.arrayBuffer()), get(q.id + '-now.bin').then(r => r.arrayBuffer()), J]); v.g = new T.Group(); v.G = FIRST ? refit(b, DATA.pets.files.find(e => e.id == q.id).list.find(e => e.id == 'grown'), q.id) : Rig.load(a, j[q.id]); v.fx = Rig.fx(v.G.userData.d); v.g.add(v.G, v.fx); v.span.hidden = true;
       const f = DATA.pets.files.find(e => e.id == q.id), d = f.list.find(e => e.id == 'grown'); o.g = new T.Group(); o.G = Moves.model(b, { ...d, id: q.id }); o.G.userData.d = d; o.gait = f.gait; o.G.traverse(e => { if (e.isMesh) e.castShadow = true; }); o.f1 = Moves.sparks(q.id); o.f2 = Moves.sparks(q.id, Moves.FX2[q.r]); o.g.add(o.G, o.f1, o.f2); o.span.hidden = true;
     } catch (e) { for (const x of [v, o]) if (!x.G) x.span.textContent = 'Did not load. Reload the page to try again.'; console.error(e); } }
   }
