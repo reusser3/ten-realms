@@ -1,7 +1,7 @@
 /* Reads the game's own files (the same shapes as js/island/homes.js, ship.js, people.js and critters.js) for the page */
 const Models = (() => {
   const T = THREE, files = {}, idx = {}, DIR = 'g/', KEYS = ['mushroom', 'greek', 'china', 'jungle', 'desert', 'viking', 'pirate', 'volcano', 'sky', 'sea'], BRIGHT = Hero.BRIGHT;
-  const get = n => files[n] = files[n] || fetch(DIR + n).then(r => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }).catch(e => { delete files[n]; throw e; }), json = n => idx[n] = idx[n] || fetch(DIR + n + '.json').then(r => r.json());
+  const load = n => files[n] = files[n] || fetch(DIR + n).then(r => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }).catch(e => { delete files[n]; throw e; }), /* all models of a realm are in one file, index: g/packs.json */ get = async n => { const [f, at, len] = (await json('packs'))[n]; return (await load(f)).slice(at, at + len); }, json = n => idx[n] = idx[n] || fetch(DIR + n + '.json').then(r => r.json());
   /* A still shape: triangles, corners, which way they face, and the slot of each corner */
   function read(b, at, v, t, size) { const o1 = at + t * 6, o2 = o1 + v * 6, o3 = o2 + v * 3, x = new Int16Array(b, o1, v * 3), X = new Float32Array(v * 3), q = 1.6 * size / 32767; for (let i = 0; i < v * 3; i++) X[i] = x[i] * q; const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(X, 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(b, o2, v * 3), 3, true)); g.setIndex(new T.BufferAttribute(new Uint16Array(b, at, t * 3), 1)); g.userData.k = new Uint8Array(b, o3, v); return g; }
   /* How it looks in the game now */

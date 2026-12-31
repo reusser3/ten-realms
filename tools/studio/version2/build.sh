@@ -19,4 +19,13 @@ for r,k in enumerate(K):
 S=b['shared']
 for n in ['head','hands']+[v['f'] for t in ('face','hair','under') for v in S[t].values()]:cp(f'beans/{n}',f'bean-{n}')
 P
+# one file for each realm, so the page has few files
+python3 - "$O" <<'P'
+import os,sys,json,glob
+O=sys.argv[1];K='mushroom greek china jungle desert viking pirate volcano sky sea'.split();N='snail griffin dragon toucan scorpion mammoth parrot rhino manta seahorse'.split();P={};I={}
+for f in sorted(glob.glob(O+'/*.bin')):
+    n=os.path.basename(f);w=n[:-4].split('-');k=next((k for k,p in zip(K,N) if k in w or w[0]=='pet' and w[1]==p),'shared');b=open(f,'rb').read();a=P.setdefault(k,bytearray());I[n]=[k+'.bin',len(a),len(b)];a+=b;os.remove(f)
+for k,b in P.items():open(f'{O}/{k}.bin','wb').write(b)
+json.dump(I,open(O+'/packs.json','w'),separators=(',',':'))
+P
 du -sh "$S"; find "$S" -type f | wc -l
