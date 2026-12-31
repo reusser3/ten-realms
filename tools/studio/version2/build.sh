@@ -2,7 +2,7 @@
 # build.sh <folder with Ian's built heroic pets> <new folder for the page>
 # Puts the page together: its own files, the game's models it shows, and Ian's pets (read only, from the branch pets-upgrade).
 set -e
-H=$(cd "$(dirname "$0")" && pwd); G=$H/../../../assets; P=$1; S=$2; O=$S/g; mkdir -p "$O"
+H=$(cd "$(dirname "$0")" && pwd); G=$H/../../../assets; P=$1; S=$2; O=$S/g; mkdir -p "$O"; rm -f "$O"/*.bin
 cp "$H"/page/* "$S"/; cp "$P"/moves*.js "$S"/; cp "$H/../../../vendor/three.min.js" "$S/three.min.js"
 for n in snail griffin dragon toucan scorpion mammoth parrot rhino manta seahorse; do cp "$P/$n.bin" "$O/pet-$n.bin"; done; cp "$P/pets.json" "$O/"
 for t in homes ships critters beans weapons; do cp "$G/$t/index.json" "$O/$t.json"; done
@@ -12,6 +12,7 @@ G,O=sys.argv[1:];K='mushroom greek china jungle desert viking pirate volcano sky
 s=J('ships')['realms'];b=J('beans');w=J('weapons')['realms']
 for r,k in enumerate(K):
     for n in ('hall3','market3','plants'):cp(f'homes/{k}-{n}',f'{k}-{n}')
+    for n in ('hall','work','yard'):cp(f'homes/{k}-in-{n}3',f'{k}-in-{n}3')
     for i in (0,4):cp(f"ships/{k}-{s[r][i]['id']}",f"ship-{k}-{s[r][i]['id']}")
     cp(f'critters/{k}',f'critter-{k}')
     q=b['realms'][r];cp(f"beans/{q['id']}-starter",f"bean-{q['id']}-starter")
@@ -24,7 +25,7 @@ python3 - "$O" <<'P'
 import os,sys,json,glob
 O=sys.argv[1];K='mushroom greek china jungle desert viking pirate volcano sky sea'.split();N='snail griffin dragon toucan scorpion mammoth parrot rhino manta seahorse'.split();P={};I={}
 for f in sorted(glob.glob(O+'/*.bin')):
-    n=os.path.basename(f);w=n[:-4].split('-');k=next((k for k,p in zip(K,N) if k in w or w[0]=='pet' and w[1]==p),'shared');b=open(f,'rb').read();a=P.setdefault(k,bytearray());I[n]=[k+'.bin',len(a),len(b)];a+=b;os.remove(f)
+    n=os.path.basename(f);w=n[:-4].split('-');k=next((k for k,p in zip(K,N) if k in w or w[0]=='pet' and w[1]==p),'shared');k+='-in' if '-in-' in n else '';b=open(f,'rb').read();a=P.setdefault(k,bytearray());I[n]=[k+'.bin',len(a),len(b)];a+=b;os.remove(f)
 for k,b in P.items():open(f'{O}/{k}.bin','wb').write(b)
 json.dump(I,open(O+'/packs.json','w'),separators=(',',':'))
 P
