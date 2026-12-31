@@ -69,7 +69,7 @@ const VersusStage = (() => {
   function set(g) {
     G = g; for (const k in team) team[k].visible = false; for (const k in foes) foes[k].forEach(h => h.g.visible = false); for (const s of Object.values(signs)) if (now - (s.seen || 0) > 20) { s.list.forEach(o => scene.remove(o)); s.m.map.dispose(); s.m.dispose(); for (const k in signs) if (signs[k] == s) delete signs[k]; }
     if (!g) return; const r = REALM.indexOf(g.realm); crew = g.players.map(p => { const m = person(p.i, r, g.folk?.[p.i]); p.vy2 = p.y; return m; }); guests = (g.guests || []).map((q, i) => person(i + 1, r, q)); g.foes.forEach((f, i) => { f.h = hench(f.id, i, f.s < .32 ? .13 : f.s < .5 && g.foes.length > 2 ? .085 : 0); f.seen = -1; f.line0 = 0; }); for (const t of g.tiles) { t.vh = t.h; t.vc = new T.Color(); t.vg = 0; }
-    const low = g.pal.low, side = ['side', 'down'].includes(g.game.cam); Colosseum.stage(p => p.d > 7.05 ? [0, p.r < .5 ? '#303a5c' : '#262e4c'] : [-1.2, side && g.game.cam == 'down' ? '#0a2030' : low]); eye.cut = true; look = { zoom: 1, yaw: 0, tilt: 0 }; sayT = 0;
+    const low = g.pal.low, side = ['side', 'down'].includes(g.game.cam); Colosseum.stage(p => p.d > 7.05 ? Grounds.edge(r, p) : [-1.2, side && g.game.cam == 'down' ? '#0a2030' : low], r, side ? 'low' : 'game'); eye.cut = true; look = { zoom: 1, yaw: 0, tilt: 0 }; sayT = 0;
   }
 
   /* ---------- One frame ---------- */

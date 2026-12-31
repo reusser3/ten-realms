@@ -166,7 +166,7 @@ const Critters = (() => {
   function anger(c) { if (c.st != 'idle') return; c.began = last; c.st = 'fight'; c.cd = .8; c.n = 0; const b = 1 << 17 + c.d.lv; if (!(my.met & b)) { my.met |= b; save(); toast(c.k.hi); } }
   function hit(c, n, w) {
     if (c.back || c.st == 'down') return; const y = ground(c.x, c.z) + c.y + c.g.userData.h * c.s, o = w?.pet ? Math.max(.5, open(c)) : open(c), v = +(n * o * Shops.strong).toFixed(2); anger(c); if (v < .5) { Armory.pop(V(c.x, y + .1, c.z), 'Blocked!', ''); spark(c.x, c.z, c.y + .15, ['#ffffff', '#c8d4e0'], 6, 1, .07); return; }
-    c.hp -= v; c.flash = 1; Armory.pop(V(c.x, y + .1, c.z), String(Math.max(1, Math.round(v))), 'gold'); if (!w.far) spark(c.x, c.z, c.y + .15, ['#ffe08a', '#ffffff'], 9, 1, .08); if (c.k.shell) c.shT = c.k.shell; if (c.st != 'tell' && c.st != 'run') { const a = Math.atan2(c.x - pos.x, c.z - pos.z), X = c.x + S(a) * .1, Z = c.z + Math.cos(a) * .1; if (free(X, Z, .07)) { c.x = X; c.z = Z; } }
+    c.hp -= v; c.flash = 1; Armory.pop(V(c.x, y + .1, c.z), String(Math.max(1, Math.round(v))), 'gold'); if (!w.far && !w.pet) Blow.hit(me, c.x, ground(c.x, c.z) + c.y + .15, c.z); else if (!w.far) spark(c.x, c.z, c.y + .15, ['#ffe08a', '#ffffff'], 9, 1, .08); if (c.k.shell) c.shT = c.k.shell; if (c.st != 'tell' && c.st != 'run') { const a = Math.atan2(c.x - pos.x, c.z - pos.z), X = c.x + S(a) * .1, Z = c.z + Math.cos(a) * .1; if (free(X, Z, .07)) { c.x = X; c.z = Z; } }
     if (c.hp > 0 && c.k.split && !c.mini && c.hp <= c.max / 2) return split(c); if (c.hp <= 0) beaten(c);
   }
   /* What the trick of a mastered skill does to it (js/training.js) */
@@ -230,7 +230,7 @@ const Critters = (() => {
     return { F, B, q };
   }
   function follow(c, e, q, dt) {
-    const st = STATE[e[1]], y0 = c.y; c.t -= dt; c.go = Math.max(0, c.go - dt * 4); c.flash = Math.max(0, c.flash - dt * 5); const hp = clamp(e[5], 0, c.max); if (c.g.visible && hp < c.hp - .01) { c.flash = 1; Armory.pop(V(c.x, ground(c.x, c.z) + c.y + c.g.userData.h * c.s + .1, c.z), String(Math.max(1, Math.round(c.hp - hp))), ''); spark(c.x, c.z, c.y + .15, ['#ffe08a', '#ffffff'], 9, 1, .08); } c.hp = hp;
+    const st = STATE[e[1]], y0 = c.y; c.t -= dt; c.go = Math.max(0, c.go - dt * 4); c.flash = Math.max(0, c.flash - dt * 5); const hp = clamp(e[5], 0, c.max); if (c.g.visible && hp < c.hp - .01) { c.flash = 1; Armory.pop(V(c.x, ground(c.x, c.z) + c.y + c.g.userData.h * c.s + .1, c.z), String(Math.max(1, Math.round(c.hp - hp))), ''); Blow.hit(nearLand(c.x, c.z).l.i, c.x, ground(c.x, c.z) + c.y + .15, c.z); } c.hp = hp;
     if (st == 'split') { if (c.st != 'split') { clearZones(c); if (c.g.visible) spark(c.x, c.z, .15, '#ffffff', 18, 1.2, .14); c.st = 'split'; } return hide(c); }
     if (st == 'down') { if (c.st != 'down') { clearZones(c); c.st = 'down'; c.t = .95; c.y = 0; c.sink = c.shake = c.lift = 0; c.big = c.sq = 1; c.spinA = 0; } c.x += (e[2] - c.x) * Math.min(1, dt * 9); c.z += (e[3] - c.z) * Math.min(1, dt * 9); if (c.t <= 0) hide(c); return; }
     prey = c.k.late ? { x: num(q.x), z: num(q.z) } : { x: e[9], z: e[10] };

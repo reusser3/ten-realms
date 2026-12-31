@@ -49,7 +49,7 @@ const ClashStage = (() => {
   function set(g) {
     for (const m of Object.values(team)) { m.visible = false; Arms.drop(m); } for (const b of bolts.values()) scene.remove(b); bolts.clear(); for (const o of drops) o && scene.remove(o.g); drops.length = 0; for (const s of Object.values(signs)) if (now - (s.seen || 0) > 20) { s.list.forEach(o => scene.remove(o)); s.m.map.dispose(); s.m.dispose(); for (const k in signs) if (signs[k] == s) delete signs[k]; }
     G = g; if (!g) return; crew = g.players.map(p => { const L = Arms.list(p.realm), k = (p.i * 2 + p.realm) % 5; const f = g.folk?.[p.i]; p.arm = !f ? [L[k], L[5 + (k + 2) % 5]] : [Arms.one(p.realm, f.arms?.[0]) || L[0], Arms.one(p.realm, f.arms?.[1]) || L[5]]; return person(p.i, p.realm, f); }); for (const t of g.tiles) { t.vh = t.h; t.vc = new T.Color(); t.vg = 0; }
-    const low = g.pal.low; Colosseum.stage(p => p.d > 7.05 ? [0, p.r < .5 ? '#303a5c' : '#262e4c'] : [-1.2, low]); eye.cut = true; look = { zoom: 1, yaw: 0, tilt: 0 };
+    const low = g.pal.low; const land = Grounds.PALS[g.game.pal] ?? null; Colosseum.stage(p => p.d > 7.05 ? Grounds.edge(land, p) : [-1.2, low], land, 'game'); eye.cut = true; look = { zoom: 1, yaw: 0, tilt: 0 };
   }
 
   /* ---------- One frame ---------- */
