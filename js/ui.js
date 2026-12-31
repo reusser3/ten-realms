@@ -1,7 +1,7 @@
 /* Buttons, panels, gathering, building and visiting. */
 /* Messages slide in on the left side and go away by themselves. Never in the middle, and never a button just to close one. `btns` is only for a real question, such as a visitor at the dock. */
 function toast(m,btns){const box=$('toast'),same=[...box.children].find(t=>t.m===m);if(same)same.go();const t=el('div',m),bye=()=>{if(t.off)return;t.off=true;t.classList.add('off');setTimeout(()=>t.remove(),300)};t.m=m;t.go=bye;if(btns){const r=el('span');for(const[b,f]of btns){const x=el('button',b);x.onclick=()=>{bye();f()};r.append(x)}t.append(r)}else t.onclick=bye;
- /* below the goal and the call of the Leviathan */const low=['goal','call'].map(i=>$(i)).filter(e=>!e.hidden).map(e=>e.getBoundingClientRect().bottom);box.style.top=Math.max(96,...low.map(b=>b+8))+'px';box.append(t);const L=[...box.children].filter(t=>!t.off&&!t.querySelector('button'));if(L.length>4)L[0].go();setTimeout(bye,btns?25000:Math.min(8000,2600+String(m).length*42))}
+ /* below the goal and the call of the Leviathan */const low=['goal','call','fbox','fmeter'].map(i=>$(i)).filter(e=>!e.hidden).map(e=>e.getBoundingClientRect().bottom);box.style.top=Math.max(96,...low.map(b=>b+8))+'px';box.append(t);const L=[...box.children].filter(t=>!t.off&&!t.querySelector('button'));if(L.length>4)L[0].go();setTimeout(bye,btns?25000:Math.min(8000,2600+String(m).length*42))}
 /* The top bar is drawn in js/looks.js */function hud(){Looks.hud()}
 const hold=()=>4+4*roomy(),held=()=>my.hold.reduce((a,b)=>a+b,0);
 const cost=()=>Math.max(2,5-lvl('market')),gain=t=>3+lvl('work')+(t.ring==4?1:0)+(Monument.blessed('gather')?1:0);
@@ -48,7 +48,7 @@ function acts(){$('brun').hidden=$('bjump').hidden=!thumbs||far||aboard||!!rest|
    /* Things from the garden and the decor shop */if(mine&&!t2&&Things.button()){if(t1){t2=Things.button();a2=Things.open}else{t1=Things.button();a1=Things.open;const q=Things.near();if(q&&!h)h=Things.nameIt(q[0])}}}}
  if(!aboard&&Finds.near()){t2=t1;a2=a1;t1='Open the chest';a1=Finds.open;dis=false}
  if(Wreck.near()){t2=t1;a2=a1;t1='Dive to the '+Wreck.NAME[Wreck.kind()].toLowerCase();a1=Wreck.start;dis=false;if(!h)h='Bubbles come up from a wreck down there.'}
- if(Fishing.place()&&!t2&&!Wreck.near()){const f=()=>Fishing.start();if(t1){t2='Fish here';a2=f}else{t1='Fish here';a1=f;dis=false}}
+ if(Fishing.place()&&!t2&&!Wreck.near()){const f=()=>Fishing.start();if(t1){t2='Fish here';a2=f}else{t1='Fish here';a1=f;dis=false}if(!h&&aboard)h=Fishing.sayWaters(boat.x,boat.z)}
  const cr=Foes.crabNear();if(cr){t2=t1;a2=a1;t1=cr.can?'Strike!':'Get ready';dis=!cr.can;a1=Foes.strike;h=''}
  if(!t2){const q=Pet.away();if(q)if(t1){t2=q.t;a2=q.a}else{t1=q.t;a1=q.a;dis=false}}
  if(Pet.riding&&!Pet.wet){if(t1){t2='Get off';a2=Pet.off}else{t1='Get off';a1=Pet.off;dis=false}}
