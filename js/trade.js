@@ -61,7 +61,7 @@ const Trade = (() => {
       const L = offers(), own = L.filter(o => o.r === me), other = L.filter(o => o.r !== me).sort((a, b) => (b.to === me) - (a.to === me) || can(b.w) - can(a.w)); const G = GOODS.map((n, i) => i !== me && my.gd[i] ? my.gd[i] + ' ' + n.toLowerCase() : '').filter(Boolean);
       p.append(el('p', G.length ? 'From other realms you have ' + G.join(', ') + '.' : 'Trade anything with the other realms: goods, food, resources and credits.')); chips(p, 'Offers', ['From others (' + other.length + ')', 'Mine (' + own.length + ')'], i => mine == i, i => { mine = i; open(); });
       if (!mine) { if (!other.length) p.append(el('p', 'There are no offers from others now. Hang up your own.')); for (const o of other) { const ok = can(o.w); item(p, nameOf(o.r) + (o.to === me ? ', only for you' : ''), 'You get ' + text(o.g) + ' for ' + text(o.w) + '.' + (ok ? '' : ' You do not have enough.'), busy ? 'Wait…' : 'Trade', () => accept(o.r, o.i), !ok || busy, 1); tag(p, o.r, { o, ok }); } }
-      else { if (!own.length) p.append(el('p', 'You have no offers.')); for (const o of own) item(p, o.to != null ? 'For ' + nameOf(o.to) : 'For everyone', 'You give ' + text(o.g) + ' and want ' + text(o.w) + '.', busy ? 'Wait…' : 'Take back', () => back(o.i), busy); tag(p, me, { o, ok: 1 }); }
+      else { if (!own.length) p.append(el('p', 'You have no offers.')); for (const o of own) { item(p, o.to != null ? 'For ' + nameOf(o.to) : 'For everyone', 'You give ' + text(o.g) + ' and want ' + text(o.w) + '.', busy ? 'Wait…' : 'Take back', () => back(o.i), busy); tag(p, me, { o, ok: 1 }); } }
     }, [['New offer', () => { ed = { g: {}, w: {}, to: null, side: 0, grp: 0 }; edit(); }, 'go']], ['trade', mine]);
   }
   let ed = null;

@@ -178,6 +178,8 @@
 - Build shapes inside `Kit.make(() => { ... })`. It joins them into one or two pieces. Avoid adding many separate meshes to the scene.
 - On the whole map (`far`), `mapK` goes to 1 and `scene.scale.y` makes everything taller. Divide by `scene.scale.y` when turning a world height back into a scene height.
 - Things that are close are drawn sharp and the rest light, so phones stay fast. A walk should stay around 600,000 triangles or less (`R.info.render.triangles`).
+- Everything that runs in every picture is in the list `PARTS` in `js/player.js`. A mistake in one part is written to the console once and never stops the rest of the game. Add a new part there, not in `loop`.
+- The outer five gathering islands are called "Far Timber island" and so on. Use `wildName(l)` for the name of a gathering island.
 - `rest` says if you sit or lie (`settle`, `getUp`). Others get `ps` (1 sits, 2 lies) and `py` (how high).
 - A color brighter than 1 in `Kit` (`['#ffcf6a', 1.7]`) is a lamp or fire and shines at night.
 - Shadows are drawn only when needed. Call `shade()` after changing something that stands still. Moving things use `flat()` and `blob()`.

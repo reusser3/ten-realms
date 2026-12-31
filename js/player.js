@@ -79,19 +79,22 @@ const helm=(f)=>{const s=f.g.userData.size;f.g.updateMatrixWorld();const v=f.g.l
 /* People stand on a ship at the size it was sculpted for */
 const crewSize=f=>f.g.userData.size.crew*SHS/.6;
 const wake=[];let wakeAt=0,wakeN=0;
+/* Everything that happens in every picture, in this order. A mistake in one part must never stop the others: the game goes on, and the mistake is written to the console once. */
+const PARTS=[(dt,t)=>moveSea(dt,t),(dt,t)=>Armory.frame(dt,t),(dt,t)=>look(dt,t),(dt,t)=>Day.frame(dt,t),(dt,t)=>Critters.frame(dt,t),()=>Food.frame(),()=>Chat.frame(),()=>Ranks.frame(),()=>Monument.frame(),(dt,t)=>Trade.frame(dt,t),()=>Fights.frame(),()=>Daily.frame(),(dt,t)=>Wreck.mark(t),(dt,t)=>Fishing.frame(dt,t),(dt,t)=>Pet.frame(dt,t),dt=>Power.frame(dt),(dt,t)=>Things.frame(dt,t),(dt,t)=>Foes.frame(dt,t),(dt,t)=>{if(my)Finds.frame(dt,t)},()=>Visit.frame(),(dt,t)=>Quest.frame(dt,t),()=>Minimap.frame(),()=>{if(frame%8==0)Looks.frame()}];
+const broken=new Set();function part(f,...a){try{f(...a)}catch(e){const k=String(e&&e.message);if(!broken.has(k)){broken.add(k);console.error(e)}}}
 function loop(ms){requestAnimationFrame(loop);const t=ms/1000;if(my&&last&&t-last>60&&!offline&&!paused)comeBack();const real=t-last,dt=Math.min(.1,real||0);last=t;Sound.frame(Math.min(1,real||0));if(!$('rush').hidden)return;frame++;if(Wreck.on){/* down at a shipwreck, a scene of its own */Kit.time.value=calm?0:t;Wreck.frame(Math.min(dt,.05),t);smooth(real);return}if(BigGames.on){/* Ian's big mini games draw everything themselves */Kit.time.value=calm?0:t;BigGames.frame(dt,t);smooth(real);return}if(Ways.on){/* a training game, on a stage of its own */Kit.time.value=calm?0:t;Ways.frame(dt);smooth(real);return}detail(t);Minimap.shoot(t);Kit.time.value=calm?0:t;Displays.frame(calm?1:t,roomNow);
  if(my){if(Lift.on)ride(dt);else if(Games.live())Games.live().frame(dt);else{if(aboard)sail(dt);else{/* a fast pet takes small steps, so it never goes through something */const n=Pet.riding?Math.ceil(dt/.02):1;for(let i=0;i<n;i++)walk(dt/n)}air(dt)}autosave();openLands(false)}else if(frame==1)openLands(true);moveStorms(dt,t);
  for(const x of tiles)if(x.mesh.visible){const S=x.land.S,q=(x.rest>Date.now()?.22:1)*S;x.mesh.scale.y+=(q-x.mesh.scale.y)*Math.min(1,dt*7)}for(const f of fans)f.rotation.z=t*.8;Colosseum.frame(t,dt,riders());drift(t);
  for(const id in built){const b=built[id];if(b.g&&b.t<1){b.t+=dt*1.8;const u=Math.min(1,b.t);b.g.scale.setScalar(b.S*Math.max(.01,1+.25*Math.sin(u*Math.PI)*(1-u)-(1-u)**3));if(u>=1){b.g.scale.setScalar(b.S);shade()}}}
- const seenShips={};if(my)drawMe(dt,t,seenShips);
+ const seenShips={};if(my)part(drawMe,dt,t,seenShips);
  for(const q of wake)if(q){q.t+=dt;q.m.scale.setScalar(1.6+q.t*2.6);q.m.material.opacity=Math.max(0,.34-q.t*.15);q.m.visible=q.t<2.3}
- for(const p of others())drawOther(p,dt,t,seenShips);
+ for(const p of others())part(drawOther,p,dt,t,seenShips);
  FoeGames.draw(dt,t);Beacon.draw(dt,t);
  REALMS.forEach((_,r)=>{if(seenShips[r]||!players[r]?.name)return;const h=shipHome(r);drawShip(shipFor('s'+r,r,Ships.one(r,players[r].ship).id),h.x,h.z,h.a,t,0)});
  for(const id in figs)if(figs[id].seen!==frame){scene.remove(figs[id].g,figs[id].s);Folk.free(figs[id].g);delete figs[id]}for(const id in ships)if(ships[id].seen!==frame){scene.remove(ships[id].g,ships[id].s);delete ships[id]}
- moveSea(dt,t);Armory.frame(dt,t);look(dt,t);Day.frame(dt,t);Critters.frame(dt,t);Food.frame();Chat.frame();Ranks.frame();Monument.frame();Trade.frame(dt,t);Fights.frame();Daily.frame();Wreck.mark(t);Fishing.frame(dt,t);Pet.frame(dt,t);Power.frame(dt);Things.frame(dt,t);Foes.frame(dt,t);if(my)Finds.frame(dt,t);Visit.frame();Quest.frame(dt,t);Minimap.frame();if(frame%8==0)Looks.frame();
+ for(const f of PARTS)part(f,dt,t);
  marker.visible=target.on&&view=='play';marker.position.set(target.x,(aboard?0:Math.max(.02,ground(target.x,target.z)))+.05,target.z);marker.scale.setScalar((aboard?4:pos.x>500?.8:.45)*(1+.1*Math.sin(t*6))*(1+2*mapK));
- if(view=='play'&&frame%6==0)acts();cam.updateMatrixWorld();drawLabels();if(!Menus.still){R.render(scene,cam);Menus.photo()};smooth(real)}
+ if(view=='play'&&frame%6==0)part(acts);cam.updateMatrixWorld();drawLabels();if(!Menus.still){R.render(scene,cam);Menus.photo()};smooth(real)}
 /* Going up through the whirlpool, or leaping down again (js/lift.js) */
 let rode=null;function ride(dt){Lift.frame(dt);const g=Lift.now;if(!g)return;if(view!='ride')return Lift.skip();pos.x=g.x;pos.z=g.z;pos.a=g.rot;pos.moving=false;hop.on=hop.up=false;if(g.splash){g.splash=null;puff(g.x,g.z,0xeafcff);puff(g.x,g.z,0x7de8ff)}const y=g.open||g.leap||g.y<ARENA_Y-1?+g.y.toFixed(1):null;if(y!==rode){rode=y;say({ry:y})}tell()}
 /* Who is on the way now. The stage stays shut for others while you stand in the middle of it. */

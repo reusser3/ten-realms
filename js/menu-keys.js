@@ -1,5 +1,6 @@
 /* Going through a menu with the keys: W A S D or the arrows move, E, Enter or Space chooses, Esc closes. Made to be copied into the game as it is.
      MenuKeys.on(box, { close, live })   call it every time a menu is drawn (also when it is drawn again after a choice: the place is kept)
+     calm: true ignores the keys for a moment, for a card that comes right after a game
      MenuKeys.off()                      when the menu closes
      MenuKeys.key(e)                     from the keydown listener. Gives true when it used the key; the caller then does nothing else with it
    Buttons that can be used need nothing special. These make it nicer:
@@ -10,14 +11,14 @@
    The ring around the button (class "key-at") only shows while somebody uses the keys, never for a mouse or a finger. */
 const MenuKeys = (() => {
   const WAY = { w: [0, -1], arrowup: [0, -1], s: [0, 1], arrowdown: [0, 1], a: [-1, 0], arrowleft: [-1, 0], d: [1, 0], arrowright: [1, 0] }, CAN = 'button,input,select,textarea,a[href]';
-  let box = null, how = {}, at = null, sig = '', shown = false;
+  let quiet = 0, latest = 0, box = null, how = {}, at = null, sig = '', shown = false;
   const seen = e => !e.disabled && !e.closest('[hidden]') && e.getClientRects().length > 0 && getComputedStyle(e).visibility != 'hidden', all = () => [...box.querySelectorAll(CAN)].filter(seen), typing = e => !!e && !/numeric/.test(e.inputMode) && e.type != 'number' && (e.tagName == 'TEXTAREA' || e.tagName == 'INPUT' && !/^(button|checkbox|radio|range|color)$/.test(e.type));
   const group = e => e.hasAttribute('aria-pressed') ? e.parentElement : null, inside = (e, L) => L.filter(q => group(q) == group(e)), page = d => { const b = box.querySelector(`[data-page="${d}"]`); return b && seen(b) ? b : null; };
   const sign = e => JSON.stringify([e.tagName, { ...e.dataset }, e.getAttribute('aria-label') || (Object.keys(e.dataset).length ? '' : e.textContent)]);
   /* Where you start: what is chosen now, else the green button, else the first one that is not the × */
   const first = L => L.find(e => e.getAttribute('aria-pressed') == 'true' && 'sel' in e.dataset) || L.find(e => e.classList.contains('yes') || e.classList.contains('go')) || L.find(e => e.getAttribute('aria-pressed') == 'true') || L.find(e => !e.dataset.x && !typing(e)) || L[0];
   function mark(e) { at?.classList.remove('key-at'); at = e || null; sig = e ? sign(e) : ''; if (!e) return; e.classList.toggle('key-at', shown); if (shown) e.focus({ preventScroll: true }); }
-  function on(b, o = {}) { const same = box === b || box && o.keep; box = b; how = o; const L = all(), old = same && sig ? L.find(e => sign(e) == sig) : null; mark(old || first(L)); }
+  function on(b, o = {}) { const same = box === b || box && o.keep; box = b; how = o; if (o.calm) { const t = performance.now(); quiet = t + 900; latest = t + 2500; } else if (!o.keep) quiet = 0; const L = all(), old = same && sig ? L.find(e => sign(e) == sig) : null; mark(old || first(L)); }
   function off() { at?.classList.remove('key-at'); box = at = null; sig = ''; }
   /* The nearest button that way. What lies straight ahead counts most */
   function near(e, L, [dx, dy]) {
@@ -40,6 +41,7 @@ const MenuKeys = (() => {
   function key(e) {
     if (!box?.isConnected || e.ctrlKey || e.metaKey || e.altKey) return false; const k = e.key.toLowerCase(), f = document.activeElement, write = typing(f) && box.contains(f);
     if (k == 'escape') { e.preventDefault(); if (!e.repeat) how.close?.(); return true; }
+    /* you may still be hitting the keys of the game that just ended */ if (performance.now() < quiet) { e.preventDefault(); quiet = Math.min(latest, Math.max(quiet, performance.now() + 400)); return true; }
     if (write && !/^arrow(up|down)$/.test(k)) return false; if (f?.tagName == 'SELECT' && box.contains(f) && k == ' ') return false;
     if (WAY[k]) { e.preventDefault(); if (!shown) { shown = true; if (write) at = f; if (at?.isConnected && !write) { if (box.contains(f) && f !== box && f.matches(CAN)) at = f; mark(at); } } else if (write) at = f; return move(WAY[k]); }
     if (k == 'e' || k == 'enter' || k == ' ') { if (box.contains(f) && f !== at && f.matches?.(CAN)) at = f; if (!at?.isConnected || at.disabled) return false; e.preventDefault(); if (e.repeat) return true; if (typing(at)) at.focus(); else press(at); return true; } return false;
