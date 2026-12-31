@@ -1,4 +1,4 @@
-/* Fishing. Every realm has three kinds of fish: easy, medium and tough. The Rod button (key F) switches between your fishing rod and your weapon, on land and on your ship (`swap`).
+/* Fishing. Every realm has three kinds of fish: easy, medium and tough. The round button (key F) goes through what you can hold: weapon for close up, weapon for far away, and by the water the fishing rod (`swap`).
    With the rod in your hand the Cast button is there on every dock and on your ship at sea, also while you sail. You fish from your own ship, standing at its rail (`deck`).
    Which fish swim there (`waters`): in the middle of the world those of every realm, farther out more and more those of the nearest island, and at a dock only those of its realm.
    At sea you look for fish: they swim in schools (`schoolsIn`), and rings on the water show one from some distance. The shadows only show with the rod in your hand. Steer away and you sail on, with the camera farther out.
@@ -157,13 +157,17 @@ const Fishing = (() => {
   const look0 = () => tip(G.p.dock ? REALMS[G.p.r].n + ' fish' : G.fish.some(q => q.y > 0 && Math.hypot(q.x, q.y) < FAR + 1.5) ? 'Out at sea' : 'No fish here', 'Pull back, aim and let go to cast.');
   function stop() { if (!G) return; after = { cam: G.cam, t: 0 }; if (G.p.dock) G.fish.forEach(unfish); G = null; space = false; dropFish(hand); for (const o of shown) scene.remove(o); for (const o of own) o.dispose(); shown = []; own = []; hold0 = null; drawStick(false); pad.hidden = true; toldFs = ''; say({ fs: null }); view = 'play'; $('hud').hidden = false; $('side').hidden = $('acts').hidden = false; eyeBehind(); save(); acts(); }
   /* ---------- The rod in your hand ---------- */
-  let rod = false, hand = null, after = null, toldRo = null; const free1 = () => !!my && pos.x < 500 && !rest && !Lift.on && !Pet.riding && ['play', 'fish', 'panel'].includes(view), holds = () => rod && !far && free1() && !(Emote.on && !G);
+  let rod = false, hand = null, after = null, toldRo = null, dryAt = 0; const free1 = () => !!my && pos.x < 500 && !rest && !Lift.on && !Pet.riding && ['play', 'fish', 'panel'].includes(view), holds = () => rod && !far && free1() && !(Emote.on && !G);
   const mineA = () => { if (hand && hand.rod !== my.rod) { gone(hand, figs.me?.g); hand = null; } return hand = hand || angler(me, my.rod); };
   function put(v) { if (rod === v) return; rod = v; if (v && Fights.out) Fights.set(false); if (view == 'play') acts(); }
-  /* Rod, weapon, rod, weapon */
-  function swap() { if (!free1() || view == 'panel' || far) return; if (G) stop(); if (rod) { put(false); Fights.set(true); } else put(true); Sound.play('tap'); }
+  /* The rod is only there by the water: on your ship, on a dock, or within d of the sea */
+  const shore = d => aboard || onDock(nearLand(pos.x, pos.z).l, pos.x, pos.z) || nearLand(pos.x, pos.z).d > -6 && [0, 1, 2, 3, 4, 5, 6, 7].some(i => height(pos.x + S1(i * Math.PI / 4) * d, pos.z + C1(i * Math.PI / 4) * d) < -.1);
+  /* What is in your hands, and what comes next: close up, far away, rod, close up. Away from the water the rod is left out */
+  const held = () => rod ? 'rod' : Fights.out || Armory.armed() ? Armory.far ? 'far' : 'near' : '', next = () => { const h = held(); return h == 'near' ? 'far' : h == 'far' && free1() && !Critters.fighting && shore(1.5) ? 'rod' : 'near'; };
+  const can1 = () => !far && (free1() || view == 'play' && Armory.inYard());
+  function swap() { if (!can1() || view == 'panel') return; const n = next(); if (G) stop(); if (n == 'rod') put(true); else { put(false); if (!Fights.out && !Armory.inYard()) Fights.set(true); Armory.pick(n == 'far'); } Sound.play('tap'); }
   function carry(dt, t) {
-    if (rod && Critters.fighting) put(false); const on = holds(), F = figs.me; if (toldRo !== (on ? my.rod + 1 : null)) { toldRo = on ? my.rod + 1 : null; say({ ro: toldRo }); }
+    if (rod && !G && (Critters.fighting || t > dryAt && (dryAt = t + .4, !far && pos.x < 500 && !shore(2.4)))) put(false); const on = holds(), F = figs.me; if (toldRo !== (on ? my.rod + 1 : null)) { toldRo = on ? my.rod + 1 : null; say({ ro: toldRo }); }
     if (!on || !F) { if (hand && !G) { gone(hand, F?.g); hand = null; } } else if (!G) act(mineA(), F.g, { ...carried(F, F.g.position.y), go: !aboard && pos.moving, fast: runs() }, dt, t);
     /* the sea around the ship */ if (rod && aboard && !far && (G || view == 'play') && free1()) { if (!G) rebase({ x: boat.x, z: boat.z, a: 0, s: SEA_S, y: .07 }); school(t); signs(t, dt); if (!G) swimAll(pool.fish, pool.p, dt, t); } else if (pool.fish.length || pool.p) { if (!G) { empty(); marks?.forEach(m => m.visible = false); } }
   }
@@ -244,10 +248,10 @@ const Fishing = (() => {
   /* The same wiggle as in the studio */
   function wiggle(g, t, go) { const K = g.userData.K, v = 1.1 + 1.3 * go, a = .1 + .16 * go, r = (n, x, y, z) => K[n]?.rotation.set(x, y, z); r('body', .03 * S1(t * 1.6), a * .5 * S1(t * v * TAU), .04 * S1(t * 1.7)); for (let i = 1; i < 6; i++) r('s' + i, 0, a * 1.3 * S1(t * v * TAU - i * .8), 0); r('tail', 0, a * 2 * S1(t * v * TAU - 1.5), 0); for (const [n, s] of [['fl', 1], ['fr', -1]]) r(n, 0, s * (.12 + .15 * S1(t * 3)), s * .18 * S1(t * 3 + 1)); }
 
-  /* The button that switches between rod and weapon, key F. With the rod in your hand the space bar casts from your ship */
+  /* The button that switches between your weapons and the rod, key F. It names what comes next. With the rod in your hand the space bar casts from your ship */
   const btn = $('bfish'); btn.onclick = swap;
   addEventListener('keydown', e => { if (e.target.tagName == 'INPUT' || e.repeat || e.ctrlKey || e.metaKey || !$('fcard').hidden || !$('fishing').hidden && !G) return; const k = e.key.toLowerCase(); if (k == 'f' && (view == 'play' || G)) { e.preventDefault(); swap(); } else if (k == ' ' && rod && aboard && view == 'play' && holds()) { e.preventDefault(); start(); if (G) hold1(); } });
-  function button() { const off = view != 'play' || far || !free1(); if (btn.hidden !== off) btn.hidden = off; const s = rod ? 'Weapon' : 'Rod'; if (btn.textContent != s) { btn.textContent = s; btn.setAttribute('aria-label', rod ? 'Switch to your weapon' : 'Switch to your fishing rod'); } }
+  function button() { const off = view != 'play' || !can1(); if (btn.hidden !== off) btn.hidden = off; if (off || frame % 6) return; const n = next(), h = held(), s = n == 'rod' ? 'Rod' : n == 'far' ? 'Far away' : h == 'far' ? 'Close up' : 'Weapon'; if (btn.textContent != s) { btn.textContent = s; btn.setAttribute('aria-label', 'Switch to: ' + s); } }
   /* The shadows. `L` are the fish, `p` the place their pond belongs to */
   function swimAll(L, p, dt, T1, w = 0) {
     const B = G?.B, y0 = p.y; for (const q of L) {
