@@ -54,8 +54,8 @@ Henchmen.add('china', [
       win: '1 fwd.6 low.3 guardR.3|.6 fwd.6 raiseR.35 twR.3|.3> fwd.6 crossR.7 twL.2|.6 = nod.7|.5 fwd.6 poundR.5 nod.2 dark.5|1 -',
       lose: '.2^ bend-.5 wide.7 twR.6 jaw.9|.5 crouch.6 poundR1 bend.5 nod.6|.8~ crouch.8 poundR1.1 bend.6 nod.3 lookL.3|.4 crouch1 nod1 bend.8 poundR.8 dark.3|.5! drop.95 bend.2 reachR.5 wideL.6 dark.4|.9 = reachR-.2 dark.5' },
     lines: { enter: ['Your name is on my list.', 'You did not hear me. Nobody does.'], threat: ['I only need one swing.', 'Go on. Move first.'], hurt: ['Good. You are awake now.'], win: ['Next name.'], lose: ['Write mine... on the list.'] } },
-  { id: 'belltoad', n: 'Bell Toad', no: 'N13', game: 'Battle Bells', tag: 'It tolls for you', who: 'The great bell fell into the swamp and the toad grew into it. Villages still count the strokes at night. Nobody wants to hear the last one.',
-    how: 'He rings a rhythm on four bells. Play it back in time. Each round adds a new part, and a wrong note sends a shock wave at you.',
+  { id: 'belltoad', n: 'Bell Toad', no: 'N13', game: 'Ribbon Dance', tag: 'It tolls for you', who: 'The great bell fell into the swamp and the toad grew into it. Villages still count the strokes at night. Nobody wants to hear the last one.',
+    how: 'He leaps onto the lanterns and swallows them. Run a ring around them with your silk ribbon first. A ring around him ties him up.',
     tempo: 1.05, mix: { heavy: 2 }, style: { breath: 1.3, stride: .5, step: .3, pace: .9, sway: .14, bounce: .05, hunch: 0, scan: .08 },
     names: { strike: 'Bell toll', combo: 'Two tolls', heavy: 'Final stroke', sig: 'Swamp leap', fury: 'The hour of the toad' },
     m: {
