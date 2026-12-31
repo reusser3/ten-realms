@@ -117,7 +117,7 @@ const BigGames = (() => {
       const t = num(v.t); if (!end || t > end.t && t < now + 5) { L.push({ t, p: [0, 1, 2, 3, 4, 5].map(i => Math.max(-999, Math.min(999, num(v.p[i])))), a: num(v.a), h: !!v.h, o: !!v.o }); if (L.length > 20) L.shift(); }
       /* In between two places, unless somebody jumped to the other side */
       const T0 = now - LATE; let i = L.length - 1; while (i > 0 && L[i].t > T0) i--; const a = L[i], b = L[i + 1], far = b && [0, 1, 2].some(j => Math.abs(b.p[j] - a.p[j]) > 3), k = b && !far ? Math.max(0, Math.min(1, (T0 - a.t) / (b.t - a.t))) : 0, at = j => b ? a.p[j] + (b.p[j] - a.p[j]) * k : a.p[j];
-      [q.x, q.y, q.z] = [q.X, q.Y, q.Z] = [at(0), at(1), at(2)]; q.f = q.F = a.p[3]; q.e = a.p[4]; q.duck = Math.max(0, Math.min(1, a.p[5])); q.act = a.a; q.hurt = a.h; q.on = !a.o; game.guest?.(G, q);
+      [q.x, q.y, q.z] = [q.X, q.Y, q.Z] = [at(0), at(1), at(2)]; q.f = q.F = a.p[3]; q.e = a.p[4]; q.duck = Math.max(0, Math.min(1, a.p[5])); q.act = a.a; q.hurt = a.h; q.on = !a.o; q.wide = innerWidth > innerHeight * .8; game.guest?.(G, q);
       /* Everybody starts at the same spot, so at first the others are shown next to you */
       if (!game.lane) q.x += q.k * .8 * (1 - Math.max(0, Math.min(1, G.t / 1.5)));
       /* Somebody at the very same place is moved aside a little, so you see both */

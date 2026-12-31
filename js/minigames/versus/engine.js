@@ -8,7 +8,7 @@
      draw(G, d)  what to draw, see stage.js             hud(G)         short texts for the top of the screen
    Games with one player are a race when played together, and everybody sees the others in it (Ethan's wish). They are in G.guests, only for drawing: rules never use them.
      spot(G)     {x, y, z, f, e} that others get of you. Left out: your place on the stage. e is one number more, for what you carry and the like
-     guest(G, q) sets q.x, q.y, q.z (and q.f) to where q is drawn. q.X, q.Y, q.Z, q.F and q.e are what they sent, q.k is their side: 1, -1, 2, -2 …
+     guest(G, q) sets q.x, q.y, q.z (and q.f) to where q is drawn. q.X, q.Y, q.Z, q.F and q.e are what they sent, q.k is their side: 1, -1, 2, -2 …, and q.wide says if the screen is wider than high
      lane        true when guest() already keeps people apart. Otherwise they start next to each other
      Use others(G) in draw for what belongs to them: a boat, a ball, wings
    Units: the stage is a circle of about 7, a player is .8 tall. y is up, z comes toward the viewer.
