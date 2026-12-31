@@ -96,7 +96,7 @@ const Displays = (() => {
     q.strip = m => { m.geometry = empty(id, m.geometry, old, port); };
     const spots = port ? harbor(r, base) : cases(r, base), L = port ? Ships.list(r) : Folk.fits(r);
     spots.forEach((d, k) => {
-      const f = L[k + 1], turn = new T.Group(), it = { k, d, turn, port, mid: null }, done = () => { if (dead) return; measure(it, q); then && then(); }, o = it.o = port ? Ships.make(r, f.id, false, done) : Folk.person(r, Folk.stand(f.id), false, done); let in0 = o;
+      const f = L[k + 1], turn = new T.Group(), it = { k, d, turn, port, mid: null }, done = () => { /* a costume that was loaded before is ready at once, before `it.o` is there; it is measured below then */ if (dead || !it.o) return; measure(it, q); then && then(); }, o = it.o = port ? Ships.make(r, f.id, false, done) : Folk.person(r, Folk.stand(f.id), false, done); let in0 = o;
       if (port) { const z = o.userData.size, s = Math.min(d.fit[0] / z.L, d.fit[1] / z.h, d.fit[2] / (z.wide * 2)); o.scale.setScalar(s); o.position.x = -z.mid * s; in0 = it.sway = new T.Group(); in0.add(o); }
       turn.add(in0); turn.position.set(...d.p); d.on.add(turn); items.push(it); measure(it, q);
     });
