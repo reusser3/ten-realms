@@ -31,7 +31,7 @@ const Folk = (() => {
   async function person(r, fit = 'starter', how = 0, opt = {}) { const o = await parts(r, fit, opt.look); if (opt.rig) opt.rig(o); return build(o, opt.list || BEAN, how, opt); }
   async function critter(r, i, how = 0, opt = {}) {
     const d = (await Models.json('critters')).realms[r].list[i], b = await Models.get(`critter-${K[r]}.bin`), [at, n, t] = d.at, o1 = at + t * 6, o2 = o1 + n * 6, P0 = new Int16Array(b, o1, n * 3), N0 = new Int8Array(b, o2, n * 3), o = { P: new Float32Array(n * 3), N: new Float32Array(n * 3), k: new Uint8Array(b, o2 + n * 3, n), B: new Uint8Array(b, o2 + n * 4, n * 2), W: new Float32Array(n), I: new Uint32Array(new Uint16Array(b, at, t * 3)), slots: d.pal.map((_, k) => 'p' + k), colors: Object.fromEntries(d.pal.map((h, k) => ['p' + k, h])) }, w = new Uint8Array(b, o2 + n * 6, n);
-    for (let j = 0; j < n * 3; j++) { o.P[j] = P0[j] / 32767 * d.q; o.N[j] = N0[j] / 127; } for (let j = 0; j < n; j++) o.W[j] = w[j] / 255; const G = build(o, d.bones, how, opt); Object.assign(G.userData, { d, h: d.size[4], raw: o }); for (const n in G.userData.K) G.userData.K[n].userData.y = G.userData.K[n].position.y; return G;
+    for (let j = 0; j < n * 3; j++) { o.P[j] = P0[j] / 32767 * d.q; o.N[j] = N0[j] / 127; } for (let j = 0; j < n; j++) o.W[j] = w[j] / 255; opt.raw = o; const G = build(o, opt.list || d.bones, how, opt); Object.assign(G.userData, { d, h: d.size[4], raw: o }); for (const n in G.userData.K) G.userData.K[n].userData.y = G.userData.K[n].position.y; return G;
   }
   return { LOOKS, HAIR, FACES, BEAN, KNEES, knees, parts, bones, build, person, critter };
 })();

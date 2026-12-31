@@ -37,11 +37,11 @@ const Cast = (() => {
       for (const [s, o] of [['l', 0], ['r', PI]]) { const a = S(w + o); r('l' + s, -A * a * .95 - (f ? .12 : 0)); r('l' + s + '2', (f ? 1.25 : .75) * Math.max(0, C(w + o + .25)) + .06); r('a' + s, A * a * .85, 0, (s == 'l' ? -1 : 1) * (f ? .22 : .08)); r('a' + s + '2', -(f ? 1.15 : .35) - .2 * a * A, 0, 0); }
       r('root', f ? .20 : .05, .10 * S(w), .035 * S(w)); r('head', f ? -.14 : -.03, -.10 * S(w), -.03 * S(w)); up((f ? .045 : .018) * Math.abs(C(w)) - .012);
     } else if (m == 'strike') {
-      const a = sm(t / .30), b = sm((t - .30) / .13), c = sm((t - .55) / .40), k = b * (1 - c), e = a * (1 - b); r('root', -.12 * e + .22 * k, -.55 * e + .50 * k, 0); r('head', -.08 * k, .35 * e - .35 * k); r('ar', -2.55 * e - .75 * k, 0, .30 * e - .35 * k); r('ar2', -.95 * e - .10 * k); r('al', .55 * e - .75 * e - .5 * k, 0, -.25); r('al2', -.9 * (e + k)); r('ll', -.45 * e - .55 * k); r('ll2', .55 * e + .35 * k); r('lr', .28 * k + .15 * e); up(.03 * e - .03 * k); sp = .5 * (e + k);
+      const a = sm(t / .30), b = sm((t - .30) / .13), c = sm((t - .55) / .40), k = b * (1 - c), e = a * (1 - b); r('root', -.12 * e + .22 * k, .50 * e - .55 * k, 0); r('head', -.08 * k, -.35 * e + .38 * k); r('ar', -1.75 * e - 1.05 * k, 0, .30 * e - .25 * k); r('ar2', -.75 * e + 1.0 * k); r('al', .55 * e - .75 * e - .5 * k, 0, -.25); r('al2', -.9 * (e + k)); r('ll', -.45 * e - .55 * k); r('ll2', .55 * e + .35 * k); r('lr', .28 * k + .15 * e); up(.03 * e - .03 * k); sp = .5 * (e + k);
     } else if (m == 'cheer') { const k = sm(t / .25) * (1 - sm((t - 2.1) / .3)), w = t * 9; r('ar', (-2.85 + .12 * S(w)) * k, 0, .15 * k); r('ar2', -.15 * k); r('al', (-2.4 - .2 * S(w)) * k, 0, -.25 * k); r('al2', -.5 * k); r('head', -.16 * k, .1 * S(w * .5) * k); const j = Math.abs(S(w * .5)); up(.10 * j * k); r('ll2', .5 * (1 - j) * k); r('lr2', .5 * (1 - j) * k); r('ll', -.3 * (1 - j) * k); r('lr', -.3 * (1 - j) * k); sp = .3 * k; }
     else { const b = S(t * 2.1), i = Math.floor(t / 2.6), L = [0, .42, -.36, .12, -.5, .25], e = sm((t / 2.6 - i) / .22), y = L[i % 6] + (L[(i + 1) % 6] - L[i % 6]) * e; r('root', .012 * b, y * .22, 0); r('head', -.02 * b + .05 * S(t * .7), y * .75, .05 * S(t * .9)); r('al', .06 + .04 * b, 0, -.10 - .025 * b); r('ar', -.10 - .04 * b, 0, .10 + .025 * b); r('al2', -.22); r('ar2', -.30); up(.004 * b); }
     /* feet stay on the ground when the knees bend */
     if (u.cloak) u.cloak.userData.bend(t, sp); if (u.part) u.part.userData.pose(m == 'run' ? 'run' : m == 'walk' ? 'walk' : 'stand', t);
   }
-  return { person, arm, pose, LONG, HOOD };
+  return { person, arm, pose, LONG, HOOD, back };
 })();
