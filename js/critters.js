@@ -118,7 +118,7 @@ const Critters = (() => {
     else { const dx = S(z.a), dz = Math.cos(z.a), at = (d, w) => [z.x + dx * d + dz * w, z.z + dz * d - dx * w], w = z.w / 2, band = (a, b, d) => { const p = []; for (let i = 0; i <= 12; i++) p.push(at(i / 12 * d, a), at(i / 12 * d, b)); return p; }, p = band(-w, -w + .025, z.len), e = [at(z.len, -w), at(z.len - .025, -w), at(z.len, w), at(z.len - .025, w)], o = band(w - .025, w, z.len).reverse(); strip(z.m[0], [...p, ...e, ...o]); strip(z.m[1], band(-w, w, z.len * u)); }
   }
   const within = z => { const x = pos.x - z.x, y = pos.z - z.z; if (z.r) return Math.hypot(x, y) < z.r + .03; const d = x * S(z.a) + y * Math.cos(z.a), w = x * Math.cos(z.a) - y * S(z.a); return d > -.05 && d < z.len + .05 && Math.abs(w) < z.w / 2 + .05; };
-  const high = () => hop.on && hop.y - ground(pos.x, pos.z) > .1, drop = z => { z.m.forEach(bin); if (z.egg) bin(z.egg); z.egg = null; z.dead = true; };
+  const high = () => (hop.on || hop.up) && hop.y - ground(pos.x, pos.z) > (hop.on ? .1 : 1.5), drop = z => { z.m.forEach(bin); if (z.egg) bin(z.egg); z.egg = null; z.dead = true; };
   const clearZones = c => { zones = zones.filter(z => { if (c && z.c !== c) return true; drop(z); return false; }); };
   function bite(c, n) { if (own !== me || view != 'play' || aboard || pos.x > 500 || !Foes.hurtMe(n)) return false; const q = c.k; if (q.slow) { slowT = q.slow; Armory.pop(V(pos.x, ground(pos.x, pos.z) + .5, pos.z), 'You tripped!', ''); } if (q.fog) blind(q.fog); if (q.steal && my.credits > 0 && !(c.loot > 2)) { my.credits--; c.loot = (c.loot || 0) + 1; hud(); Armory.pop(V(pos.x, ground(pos.x, pos.z) + .5, pos.z), 'It took a credit!', ''); } return true; }
   const V = (x, y, z) => new T.Vector3(x, y, z);
