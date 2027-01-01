@@ -26,7 +26,7 @@ const Hair = (() => {
     const cv = new T.CatmullRomCurve3(P), nc = new T.CatmullRomCurve3(N), n = Math.max(3, Math.round(seg * (rich ? 1 : .5))), m = rich ? 8 : 4, X = [], I = [], G = [], o = V(), t = V(), u = V(), s = V(), tone = sh * (.9 + .22 * r());
     for (let i = 0; i <= n; i++) {
       const q = i / n; cv.getPoint(q, o); cv.getTangent(q, t); nc.getPoint(q, u); u.addScaledVector(t, -u.dot(t)).normalize(); s.crossVectors(u, t).normalize(); const k = q < full ? mix(root, 1, S(q / full * PI / 2)) : mix(tip, 1, Math.pow(K((q - full) / (1 - full) * PI / 2), .8)), b = tone * (dark + (1.1 - dark) * Math.min(1, q * 1.7));
-      for (let j = 0; j < m; j++) { const a = j / m * PI * 2, ridge = rich && S(a) > -.1 ? j % 2 ? .84 : 1.06 : 1, c = K(a) * w * k * (rich && j % 2 ? .96 : 1), e = S(a) * h * (k * .9 + .1 * (k > .02)) * ridge; X.push(o.x + s.x * c + u.x * e, o.y + s.y * c + u.y * e, o.z + s.z * c + u.z * e); G.push(b * (rich && j % 2 ? .84 : 1.05) * (S(a) < -.2 ? .7 : 1)); if (i < n) { const A = i * m + j, B = i * m + (j + 1) % m; I.push(A, B, A + m, B, B + m, A + m); } }
+      for (let j = 0; j < m; j++) { const a = j / m * PI * 2, ridge = rich && S(a) > -.1 ? j % 2 ? .84 : 1.06 : 1, c = K(a) * w * k * (rich ? j % 2 ? .96 : 1 : h < w * .6 ? 1.4 : 1) /* fewer locks far away, so they are wider */, e = S(a) * h * (k * .9 + .1 * (k > .02)) * ridge; X.push(o.x + s.x * c + u.x * e, o.y + s.y * c + u.y * e, o.z + s.z * c + u.z * e); G.push(b * (rich && j % 2 ? .84 : 1.05) * (S(a) < -.2 ? .7 : 1)); if (i < n) { const A = i * m + j, B = i * m + (j + 1) % m; I.push(A, B, A + m, B, B + m, A + m); } }
     }
     put(slot, X, I, G);
   }
