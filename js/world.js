@@ -5,7 +5,7 @@ const DAY={back:'#2b180d',light:3};
 function initWorld(){const K=Kit;R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.87;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
  scene=new T.Scene();scene.background=K.col(DAY.back);scene.fog=new T.Fog(K.col(DAY.back),60,150);cam=new T.PerspectiveCamera(32,1,.1,4400);
  sun=new T.DirectionalLight(K.col('#ffe2b8'),DAY.light);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const c=sun.shadow.camera;c.left=c.bottom=-15;c.right=c.top=15;c.near=5;c.far=90;sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;sun.shadow.radius=3;scene.add(sun,sun.target,sky0=new T.HemisphereLight(K.col('#c4ad98'),K.col('#6b4a30'),.9));
- for(const l of LANDS){const n=scene.children.length;isles.push(buildLand(l));/* what belongs to this island, for its picture on the mini map */l.own=scene.children.slice(n)}buildSea();Setting.build();REALMS.forEach((_,i)=>refreshBase(i));Daily.build();Spring.build();
+ for(const l of LANDS){const n=scene.children.length;isles.push(buildLand(l));/* what belongs to this island, for its picture on the mini map */l.own=scene.children.slice(n)}buildSea();Setting.build();REALMS.forEach((_,i)=>refreshBase(i));Daily.build();Moves.build();Spring.build();
  marker=new T.Mesh(new T.RingGeometry(.16,.21,28).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.9,depthTest:false}));marker.renderOrder=6;marker.visible=false;scene.add(marker);
  size();addEventListener('resize',size)}
 let dpr=Math.min(2,window.devicePixelRatio||1);
