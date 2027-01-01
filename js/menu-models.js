@@ -2,7 +2,7 @@
    An <img data-p> gets a small still picture of the same model, made once. All shapes are the ones of the game itself. Names, with @r behind them for another realm than your own:
      b-yard-2 a building and its level   mon the monument   c-<costume> your character in it   you:<look> a character   f-<id> a critter or fish   w-<id> a weapon   s-<id> a ship
      t-p12 a plant, t-bench a piece of furniture   m-<game> the henchman of a mini game   x-bread, x-rod1 and the like small things made here   p-pet:<color> your pet, p-egg its egg
-     e-shoulders an extra, on its own
+     e-shoulders an extra, on its own   g-h-<look> and g-f-<look> the head and the face of a character, for small pictures
      h-w-<id>, h-f-<id>, h-x-<thing>, h-you:<look>   your hero shows it (Ethan's pick): on a round stone they swing the weapon, lift the food or fish over their head, or cheer in new clothes
    A pet lives: it breathes, looks around, walks now and then, eats when data-mood="eat", and hops when you tap it. A henchman moves too. */
 const MenuModels = (() => {
@@ -45,6 +45,7 @@ const MenuModels = (() => {
     if (z == 'mon') { const g = await new Promise((ok, no) => { const o = Monument.make(r, () => setTimeout(() => ok(o), 600)); setTimeout(() => no(Error('slow')), SLOW); }); g.traverse(o => { if (o.isMesh && o.material.isMeshBasicMaterial) o.visible = false; }); return fit(g); }
     if (z == 'you' || z == 'c') { const l = Folk.clean(my.look), look = z == 'you' ? id : Folk.pack({ ...l, o: id }); return fit(await sharp(go => Folk.person(r, look, true, go))); }
     if (z == 'h') return hero(r, id);
+    if (z == 'g') { const p = await new Promise((ok, no) => { const g = Folk.person(r, id.slice(2), false, () => setTimeout(() => ok(g))); setTimeout(() => no(Error('slow')), SLOW); }); return fit(p, id[0] == 'h' ? [-.19, .27, -.19, .19, .65, .19] : [-.125, .26, -.125, .125, .51, .125]); }
     if (z == 'e') { const o = new T.Group(); for (const e of Finery.wear(id, r, true)) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(e.X, 3)); g.setAttribute('normal', new T.BufferAttribute(e.M, 3, true)); g.setAttribute('color', new T.BufferAttribute(e.C, 3)); g.setAttribute('aK', new T.BufferAttribute(e.K, 1)); g.setIndex(new T.BufferAttribute(e.I, 1)); o.add(new T.Mesh(g, extraMat = extraMat || Coat.skin(new T.MeshStandardMaterial({ vertexColors: true, roughness: .66, side: T.DoubleSide })))); if (id == 'shoulders' || id == 'wrists') break; } return fit(o); }
     if (z == 'f') { const c = Critters.all[id]; if (c) return fit(await Critters.modelOf(id)); const g = await Pieces.mesh('fish', id.replace('rare-', '')); if (id.startsWith('rare-')) { g.material = g.material.clone(); g.material.color.set('#ffb52e'); g.material.roughness = .3; } return fit(g); }
     if (z == 'w') { const o = new T.Group(); o.add(await new Promise((ok, no) => { const g = Arms.model(r, Arms.one(r, id), () => setTimeout(() => ok(g))); setTimeout(() => no(Error('slow')), SLOW); })); o.rotation.z = -.75; const g = new T.Group(); g.add(o); return fit(g); }
@@ -70,7 +71,7 @@ const MenuModels = (() => {
   /* What was made is kept for a while. Characters are made again and again while somebody tries hair and colors, so those are thrown away. */
   function model(k) {
     let p = made.get(k); if (p) { made.delete(k); made.set(k, p); return p; } p = make(k).catch(e => { made.delete(k); throw e; }); made.set(k, p);
-    if (made.size > 48) for (const [o, q] of made) { if (made.size <= 40) break; if (slots.some(s => s.k == o)) continue; made.delete(o); if (o[0] == 'h') q.then(m => m.free()).catch(() => {}); else if (/^(you|c)[:-]/.test(o)) q.then(m => Folk.free(m.o.children[0].children[0])).catch(() => {}); } return p;
+    if (made.size > 48) for (const [o, q] of made) { if (made.size <= 40) break; if (slots.some(s => s.k == o)) continue; made.delete(o); if (o[0] == 'h') q.then(m => m.free()).catch(() => {}); else if (/^(you|c|g)[:-]/.test(o)) q.then(m => Folk.free(m.o.children[0].children[0])).catch(() => {}); } return p;
   }
 
   /* ---------- A pet that is looked at ---------- */
@@ -84,7 +85,7 @@ const MenuModels = (() => {
   }
 
   /* ---------- Small still pictures ---------- */
-  const TILT = k => /^b-|^t-/.test(k) ? [.45, .4] : /^mon/.test(k) ? [.3, .22] : /^f-/.test(k) ? Critters.all[k.slice(2)] ? [.6, .22] : [Math.PI / 2 - .35, .22] : /^w-/.test(k) ? [.35, .15] : /^s-/.test(k) ? [.35, .25] : /^x-(rod|mask)/.test(k) ? [.1, .05] : /^x-/.test(k) ? [.4, .45] : [.2, .12];
+  const TILT = k => /^b-|^t-/.test(k) ? [.45, .4] : /^mon/.test(k) ? [.3, .22] : /^f-/.test(k) ? Critters.all[k.slice(2)] ? [.6, .22] : [Math.PI / 2 - .35, .22] : /^w-/.test(k) ? [.35, .15] : /^s-/.test(k) ? [.35, .25] : /^x-(rod|mask)/.test(k) ? [.1, .05] : /^x-/.test(k) ? [.4, .45] : /^g-h/.test(k) ? [.45, .1] : /^g-f/.test(k) ? [.22, .04] : [.2, .12];
   function take(k, M) {
     const [yaw, tilt] = TILT(k), px = Math.min(N * 2, R.domElement.width, R.domElement.height), ch = Math.cos(tilt), need = Math.max(M.h * ch + 2 * M.r * Math.sin(tilt) * .72, 2 * M.r * .96) * 1.04, D = need / 2 / Math.tan(11 * Math.PI / 180) + M.r * .5; M.live?.(1, ''); fill(M.o); hold.rotation.y = yaw; hold.position.y = -M.h / 2; cam.aspect = 1; cam.position.set(0, Math.sin(tilt) * D, ch * D); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
     const e = R.getPixelRatio(), full = R.domElement; R.setScissor(0, 0, full.width / e, full.height / e); R.clear(); R.setViewport(0, 0, px / e, px / e); R.render(scene, cam); const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(full, 0, full.height - px, px, px, 0, 0, N, N); shots[k] = c.toDataURL('image/webp', .86); last = 0;

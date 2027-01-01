@@ -75,7 +75,7 @@ float carve(vec3 p,vec3 n,float k,out float tint){tint=1.;vec3 a=abs(n);vec2 u=a
   }
   /* The packed bodies are hollow behind each arm, which shows as a dark hole. This is a piece of wall over it, just inside the clothes, as round as the front of the body and in the color that covers most of it at that height */
   function lining({ X, M, Z, B, W, I, names }) {
-    const NA = 9, NY = 13, Y0 = .27, DY = .03, own = v => !B[v * 4] || W[v * 4] < 60, soft = names.map(k => /^(Hair|Brow|Leaf|Leaves)/.test(k)), cell = Array.from({ length: 9 * NY }, () => []), row = Array.from({ length: NY }, () => ({}));
+    const NA = 9, NY = 13, Y0 = .27, DY = .03, own = v => !B[v * 4] || W[v * 4] < 60, soft = names.map(k => /^(Hair|Locks|Beard0|Brow|Leaf|Leaves)/.test(k)), cell = Array.from({ length: 9 * NY }, () => []), row = Array.from({ length: NY }, () => ({}));
     for (let t = 0; t < I.length; t += 3) {
       const a = I[t], b = I[t + 1], c = I[t + 2]; if (soft[Z[a]] || !own(a) || !own(b) || !own(c)) continue; const m = k => (X[a * 3 + k] + X[b * 3 + k] + X[c * 3 + k]) / 3, x = m(0), y = m(1), z = m(2), j = Math.round((y - Y0) / DY), h = Math.atan2(x, z); if (j < 0 || j >= NY || Math.abs(h) > 1) continue;
       const r = Math.hypot(x, z) || 1; if ((M[a * 3] * x + M[a * 3 + 2] * z) / r < 60) continue; const u = [0, 1, 2].map(k => X[b * 3 + k] - X[a * 3 + k]), v = [0, 1, 2].map(k => X[c * 3 + k] - X[a * 3 + k]), s = Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); cell[j * 9 + Math.round((h + 1) * 4)].push(r); row[j][Z[a]] = (row[j][Z[a]] || 0) + s;
