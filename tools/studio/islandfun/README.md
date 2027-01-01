@@ -1,6 +1,6 @@
 # Island fun workshop
 
-A page where Ethan perfects the fun things on the home islands: 20 things (ten ways to move, high places, villagers, birds, puddles, the bell, pots, the race and the three surprises), each in 3D on the real island, as it is now and in two new versions, with what it is for and how to use it. Ethan keeps choices and pastes them back.
+A page where Ethan perfects the fun things on the home islands: 20 things (ten ways to move, high places, villagers, birds, puddles, the bell, pots, the race and the three surprises), each in 3D on the real island, as it is now and in two new versions, and for the ten ways to move a third one that is a new idea (option C, `page/moves-4.js`, can be kept next to one of the others), with what it is for and how to use it. Ethan keeps choices and pastes them back.
 
 - Artifact (private): https://claude.ai/artifact/5bEAV43b5qb5aPidAzMQ18
 - Build: `python3 tools/studio/islandfun/build.py <folder>`. It starts from the test copy (`tools/studio/tryout`) of this branch. Publish at most 64 MiB in one go.

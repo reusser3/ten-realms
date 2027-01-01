@@ -14,13 +14,13 @@ old = 'return { build, walk, air, soft,'; assert old in h
 h = h.replace(old, 'return { now: { K, MAKE, HOLD, wings, rocket, umbrella, vine, carpet, bubble, slide, cloudlet, ROPE, HANG, LONG, rise }, build, walk, air, soft,')
 old = 'return { build, frame, step, landed, on, read, closest:'; assert old in h
 h = h.replace(old, old.replace('{ build,', '{ need: l => trees(l).length + ROOFS.length, build,'))
-for old, new in [('return { build, frame, strike, read,', 'return { now: { LOOK, pot, ringer, BODY, WING, FLY, many }, build, frame, strike, read,'), ('return { read, build, frame, near,', 'return { now: { pair }, read, build, frame, near,'), ('return { read, frame, tip, kind, stage,', 'return { old: { star, beam, find }, read, frame, tip, kind, stage,'), ('return { need:', 'return { model: gold, need:')]:
+for old, new in [('return { frame, join, get fight()', 'return { get levi() { return L; }, frame, join, get fight()'), ('return { build, frame, strike, read,', 'return { now: { LOOK, pot, ringer, BODY, WING, FLY, many }, build, frame, strike, read,'), ('return { read, build, frame, near,', 'return { now: { pair }, read, build, frame, near,'), ('return { read, frame, tip, kind, stage,', 'return { old: { star, beam, find }, read, frame, tip, kind, stage,'), ('return { need:', 'return { model: gold, need:')]:
     assert h.count(old) == 1, old; h = h.replace(old, new)
 # no grass in puddles and on stages, and no pale beam over the Arena behind the scenes
 for old, new in [('Z=(v+hash(u,v,3)*.9)*CELL,e=', 'Z=(v+hash(u,v,3)*.9)*CELL;if((Grass.cut||[]).some(c=>Math.hypot(c[0]-X,c[1]-Z)<c[2]))continue;const e='), ('return{near,colors:', 'return{again(){at.x=1e9},near,colors:'), ('beam.position.set(0, Y + 47.9, 0);', 'beam.position.set(0, -900, 0);')]:
     assert h.count(old) == 1, old; h = h.replace(old, new)
 h = re.sub(r'<title>.*?</title>\s*<meta name="claude:search"[^>]*>', '<title>Island fun workshop</title>\n<meta name="claude:search" content="A workshop for the home islands of a 3D island game. Twenty things to do on an island play in 3D on the real islands, now and in new versions: ways to move, high places, villagers, a race and daily surprises. Watch each one, slow it down, choose a look, a purpose and the controls, and copy the choices.">', h, count=1, flags=re.S)
-parts = ['stage', 'moves-1', 'moves-2', 'moves-3', 'life', 'words', 'ui']
+parts = ['stage', 'moves-1', 'moves-2', 'moves-3', 'moves-4', 'life', 'words', 'ui']
 body = ''.join('<script>\n' + open(page + p + '.js').read().replace('</script', '<\\/script') + '\n</script>\n' for p in parts if os.path.exists(page + p + '.js'))
 h = h.replace('</head>', '<style>\n' + open(page + 'page.css').read() + '\n</style></head>', 1).replace('</body>', open(page + 'page.html').read() + body + '</body>')
 open(out + '/index.html', 'w').write(h)

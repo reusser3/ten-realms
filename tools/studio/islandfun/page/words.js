@@ -41,3 +41,34 @@ const WORDS = {
   music: { g: 'Surprise of the day', n: 'The musician', N: ['Simple music', 'Somebody hops on a stage and you do an emote.'], A: ['Dance party', 'A drummer with real drums. Villagers come and dance in a ring with you under lanterns.'], B: ['Dance tiles', 'Four tiles light up to the beat. Jump on the right one in time.'],
     goal: [['A dance game', 'Hit the beat 8 times for 15 credits, once a day.'], ['A party', 'The longer you dance, the more villagers and visitors join in.'], ['Learn dances', 'Each musician teaches you a new emote.']], use: [['Jump to the beat', 'Jump on the tile that lights up. The ones that come next glow a bit.'], ['Use an emote', 'Stand close and dance with any emote.']] },
 };
+/* Option C: a second way to move for the first ten, each with its own purposes and controls */
+Object.assign(WORDS.mushroom, { C: ["Butterfly", "A cocoon wobbles and bursts open. A giant butterfly unfolds its wings, you climb on its back and it flutters up in big circles."],
+  goalC: [["Ride up high", "It carries you to the top of the tallest mushroom."], ["Collect pollen", "Fly through 5 glowing clouds of pollen for 3 credits, once a day."], ["Ride with somebody", "Two seats. A visitor can sit behind you."]],
+  useC: [["You fly it", "Walk up to the cocoon to wake it. Steer with A and D or the stick, hold Jump to go up. Lasts 15 seconds."], ["It knows the way", "Hop on and it brings you to the top."]] });
+Object.assign(WORDS.wings, { C: ["Chariot of the sun", "The sun itself pulls a golden chariot down to you. You hold the reins, and its wheels leave two lines of fire in the sky."],
+  goalC: [["Race across the sky", "Fly through 6 clouds as fast as you can. Your best time is saved."], ["Travel in style", "The quick way from one end of the island to the other."], ["Bring light", "Everything you fly over shines for a while, also at night."]],
+  useC: [["Hold the reins", "Jump in. Turn with A and D or the stick, hold Jump to go faster."], ["It drives itself", "Jump in and it takes you to a high place."]] });
+Object.assign(WORDS.rocket, { C: ["Paper dragon", "A long dragon made of paper winds down from the sky. You sit behind its head while it chases a golden pearl."],
+  goalC: [["Catch the pearl", "Steer the dragon to the golden pearl 3 times for 3 credits, once a day."], ["Ride together", "There is room for the whole family on its back."], ["Lookout", "It circles over your island so you see everything."]],
+  useC: [["You lead it", "Hop on behind the head. Steer with W A S D or the stick. The long body follows you."], ["It chases by itself", "Hop on and hold tight."]] });
+Object.assign(WORDS.vine, { C: ["Toucan taxi", "A big toucan swoops down with a branch in its feet. You jump, grab the branch and it flaps up over the trees."],
+  goalC: [["Drop where you want", "Let go above any tree top or roof."], ["Pick fruit", "Fly low past the trees and grab fruit with your feet."], ["Shortcut", "It always brings you to the highest tree."]],
+  useC: [["Grab and let go", "Jump to grab the branch. Steer with A and D or the stick, and press Jump to let go."], ["It brings you there", "Jump to grab the branch. It lets you down by itself."]] });
+Object.assign(WORDS.carpet, { C: ["Sand wave", "You throw down a board, the sand rises under you like a wave, and you surf it up to the top."],
+  goalC: [["Surf anywhere", "The wave goes where you steer, over hills and walls."], ["Tricks", "Jumps and spins on the wave give points. Your best ride is saved."], ["Shortcut", "It brings you up to one high place."]],
+  useC: [["Ride the wave", "Step on to start. Lean with A and D or the stick to stay on top. Jump makes a spin."], ["It carries you", "Step on and it brings you up."]] });
+Object.assign(WORDS.ice, { C: ["Giant snowball", "You push a little snowball, hop on top and run on it while it gets bigger and bigger. Then it bursts and throws you into the air."],
+  goalC: [["How big can it get", "The size of your biggest snowball is saved."], ["Roll over critters", "Critters stick to it for 2 seconds and roll along."], ["Jump up high", "The bigger it is, the higher it throws you."]],
+  useC: [["Keep your balance", "Push it, then jump on. Steer with A and D or the stick. Press Jump to let it burst."], ["It rolls by itself", "Walk up to it and it does the rest."]] });
+Object.assign(WORDS.cannon, { C: ["Friendly octopus", "An octopus with a pirate hat sits in a tub. Its long arm wraps around you, lifts you up high and waves goodbye."],
+  goalC: [["Lift you anywhere", "It reaches every roof close to the tub."], ["Feed it", "Give it a fish and it finds something shiny for you, once a day."], ["Throw far", "It swings you around and throws you across the bay."]],
+  useC: [["You choose the place", "Stand by the tub. Move the arm with W A S D or the stick, and Jump lets go."], ["It puts you down", "Stand by the tub and it brings you to the lookout."]] });
+Object.assign(WORDS.steam, { C: ["Rings of fire", "The ground shoots you up, and burning rings hang in the sky. Every ring you fly through makes you faster."],
+  goalC: [["Hit every ring", "All five rings in a row give 3 credits, once a day."], ["Burning fist", "Dive at a critter after the last ring to hit it harder."], ["Your best time", "How fast you get through all rings is saved."]],
+  useC: [["Aim for the rings", "Jump on the stone to launch. Steer with W A S D or the stick from ring to ring."], ["It pulls you through", "Jump on the stone. You fly through all rings by yourself."]] });
+Object.assign(WORDS.wind, { C: ["Rainbow road", "A rainbow grows out of a cloud in front of you, and you slide along it on a star with a spin in the middle."],
+  goalC: [["Build your own road", "The rainbow grows where you steer, for 12 seconds. Others can slide on it too."], ["Collect stars", "Every star on the road counts. Ten give 3 credits, once a day."], ["Shortcut", "It always leads to the same island in the sky."]],
+  useC: [["Steer the rainbow", "Step into the cloud. Steer with W A S D or the stick. Jump makes you spin."], ["Just slide", "Step into the cloud and slide."]] });
+Object.assign(WORDS.bubble, { C: ["Jellyfish", "A glowing jellyfish comes out of the pool. You sit on its soft head, and it pushes up again and again with little ones around it."],
+  goalC: [["Up in pushes", "Every push takes you higher, as far as you like."], ["Light in the night", "It glows, and everything around it shines at night."], ["Play together", "Every visitor gets a jellyfish of their own, and you can bump into each other."]],
+  useC: [["Push in time", "Hop on. Press Jump each time it opens wide, and it goes higher. Steer with W A S D or the stick."], ["It floats up", "Hop on and it brings you up."]] });
