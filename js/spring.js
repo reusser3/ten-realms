@@ -12,7 +12,7 @@ const Spring = (() => {
   function shapes() {
     const c = Kit.make(() => {
       const P = [[0, TOP]]; for (let i = 1; i <= 9; i++) { const d = R * i / 9; P.push([d, cap(d * .999)]); } P.push([R * 1.04, .27], [R * .99, .235], [R * .7, .25], [.16, .27]);
-      Kit.lathe(P.reverse(), '#ffb81f', 0, 0, 0, 40); Kit.add(new T.TorusGeometry(R * 1.0, .022, 8, 44), ['#6af0d0', 1.25], 0, .27, 0, o => { o.rotation.x = Math.PI / 2; });
+      Kit.lathe(P.reverse(), '#ffb81f', 0, 0, 0, 40); Kit.add(new T.TorusGeometry(R * 1.045, .024, 8, 40), ['#6af0d0', 1.25], 0, .27, 0, o => { o.rotation.x = Math.PI / 2; });
       for (const [a, d, r] of [[0, 0, .15], [.3, .36, .085], [1.5, .39, .1], [2.6, .35, .075], [3.7, .38, .1], [4.9, .36, .085], [5.7, .47, .05], [2.0, .5, .045], [3.1, .49, .05], [.9, .5, .05]]) Kit.ball(r, '#fff3df', C(a) * d, cap(d) - .012, S(a) * d, 1, .2, 1);
       for (let i = 0; i < 20; i++) { const a = i / 20 * TAU; Kit.rod([C(a) * .15, .262, S(a) * .15], [C(a) * R * .93, .242, S(a) * R * .93], .008, '#e6cfae'); }
     }), s = Kit.make(() => { /* the stem is a pile of soft rings, like a spring */ for (let i = 0; i < 4; i++) Kit.add(new T.TorusGeometry(.13 - i * .006, .042, 10, 24), i % 2 ? '#f0e2c6' : '#ffdf9a', 0, .03 + i * .068, 0, o => { o.rotation.x = Math.PI / 2; }); Kit.cyl(.12, .14, .27, '#f0e2c6', 0, 0, 0, 18); for (const a of [.5, 2.5, 4.4]) Kit.ball(.05, '#6fae4a', C(a) * .2, .01, S(a) * .2, 1, .5, 1); });
@@ -34,12 +34,12 @@ const Spring = (() => {
     }
     shade();
   }
-  const on = (x, z, r = R * .8) => { if (x > 500) return null; const l = nearLand(x, z).l; return has(l) && springs[l.i]?.find(b => Math.hypot(b.x - x, b.z - z) < r) || null; };
+  const on = (x, z, r = R * .97) => { if (x > 500) return null; const l = nearLand(x, z).l; return has(l) && springs[l.i]?.find(b => Math.hypot(b.x - x, b.z - z) < r) || null; };
 
   /* ---------- Bouncing ---------- */
   /* Called by air() with your feet at height y. Gives true when it threw you up */
   function step(y, falling) {
-    if (Pet.kicks || rest || view != 'play') return false; const b = on(pos.x, pos.z, falling ? R : R * .8); if (!b || y > b.y + TOP + .12) return false;
+    if (Pet.kicks || rest || view != 'play') return false; const b = on(pos.x, pos.z, falling ? R : R * .97); if (!b || y > b.y + TOP + .12) return false; if (falling && count > 11) return false; /* nobody bounces forever: after a dozen you stand on it, until you jump */
     if (!falling) count = 0; const k = Math.min(count++, UP.length - 1); hop.on = hop.sky = true; hop.up = false; hop.from = hop.y = b.top(pos.x, pos.z) || b.y + TOP; hop.v = Math.sqrt(2 * FALL * UP[k]); target.on = false;
     push(b, k); say({ sb: [b.n, mine = mine % 1000 + 1] }); Sound.play('poof', .55, .95 + .14 * k); tell(); return true;
   }
