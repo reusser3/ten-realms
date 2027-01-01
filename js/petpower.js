@@ -4,6 +4,8 @@
 const Power = (() => {
   const T = THREE, S = Math.sin, C = Math.cos, PI = Math.PI, WAIT = 5;
   const NAME = ['Slime pool', 'Sky dive', 'Dragon fire', 'Fruit cannon', 'Venom sting', 'Ice stomp', 'Cannonball', 'Fire charge', 'Chain lightning', 'Bubble trap'], LIFE = [3.4, 1.7, 1.7, 1.6, .8, 1.5, 1.3, .7, .6, 1.6];
+  /* How the movement of the pet (js/pet-moves) fits its attack: seconds it needs to get ready, seconds more until it strikes, where the movement starts, where it strikes, and how fast it goes on after that */
+  const PLAY = [[.25, 0, .22, .72, 1], [0, 0, .36, 1.36, 1], [.3, 0, .2, .74, .71], [.25, 0, .15, .55, 1.25], [.1, .28, .2, .74, 1], [.55, 0, .1, 1.12, 1], [.3, 0, .2, .62, 1], [0, 0, .62, .62, 1.57], [.35, 0, .3, .74, 1], [.25, 0, .2, .55, .957]];
   let runs = [], readyAt = 0; const heard = {}, btn = $('bpow');
   const flatY = (x, z) => Math.max(.05, ground(x, z)), ahead = (c, d, a = 0) => [c.x + S(c.a + a) * d, c.z + C(c.a + a) * d], boom = (x, z, col, n = 18, v = 1.5, s = .12, y = .1) => Arms.burst(x, flatY(x, z) + y, z, col, n, v, s);
 
@@ -28,7 +30,7 @@ const Power = (() => {
   function lay(o, x, z, r0, r1) { const N = 36, M = 6, P = [], I = []; for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const a = i / N * TAU, d = r0 + (r1 - r0) * j / M, u = x + S(a) * d, w = z + C(a) * d; P.push(u, flatY(u, w) + .035, w); if (i < N && j < M) { const k = j * (N + 1) + i; I.push(k, k + N + 1, k + 1, k + 1, k + N + 1, k + N + 2); } } o.geometry.setAttribute('position', new T.Float32BufferAttribute(P, 3)); if (!o.geometry.index) o.geometry.setIndex(I); o.geometry.computeVertexNormals(); }
   const sheet = (run, m) => { m.side = T.DoubleSide; const o = put(run, new T.BufferGeometry(), m); o.frustumCulled = false; o.renderOrder = 5; return o; };
   function bolt(run, a, b) { const P = [a]; for (let i = 1; i < 6; i++) P.push(a.clone().lerp(b, i / 6).add(new T.Vector3(S(i * 7 + a.x * 9) * .13, S(i * 5) * .1, C(i * 9 + a.z * 7) * .13))); P.push(b); const m = mat('#58b4ff', 1, 1.6); for (let i = 1; i < P.length; i++) { const d = P[i].clone().sub(P[i - 1]), o = put(run, new T.CylinderGeometry(.045, .045, d.length(), 5), m); o.position.copy(P[i]).add(P[i - 1]).multiplyScalar(.5); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); } }
-  const height = c => c.G.userData.d.size[4] * .34, mouth = c => { const [x, z] = ahead(c, c.big + .06); return new T.Vector3(x, c.O.position.y + height(c) * .72, z); };
+  const height = c => c.G.userData.d.size[4] * .34, mouth = c => { const u = c.G.userData, m = u.rig?.userData.mouth; if (!m) { const [x, z] = ahead(c, c.big + .06); return new T.Vector3(x, c.O.position.y + height(c) * .72, z); } c.O.updateMatrixWorld(true); const p = u.hold.localToWorld(m.clone()); p.y /= scene.scale.y; return p; };
 
   /* ---------- The ten attacks. Each gets its run, the seconds of this frame, and whether this is the first frame ---------- */
   const DO = [
@@ -53,19 +55,22 @@ const Power = (() => {
     /* Seahorse: a big bubble that sucks everybody in and then bursts */
     (g, dt, first) => { if (first) { [g.x, g.z] = ahead(g.c, 2); g.b = put(g, new T.SphereGeometry(1, 26, 18), mat('#35b4f0', .5, .35)); Sound.play('magic', .7); } const k = Math.min(1, g.t / 1.15), r = .25 + .85 * k, y = flatY(g.x, g.z); if (!g.done) { g.b.position.set(g.x, y + r * .8, g.z); g.b.scale.setScalar(r * (1 + .05 * S(g.t * 19))); const a = g.t * 13; Arms.burst(g.x + S(a) * 1.7, y + .15, g.z + C(a) * 1.7, '#d8f8ff', 1, .4, .1); strike(g, q => from(q, g.x, g.z) < 2, 1, 'pull', .55); } if (k >= 1 && !g.done) { g.done = 1; g.b.visible = false; Arms.burst(g.x, y + .7, g.z, ['#ffffff', '#9fe8ff', '#5fc8f0'], 40, 2.6, .15); Sound.play('poof'); g.hit.clear(); strike(g, q => from(q, g.x, g.z) < 1.8, 3, 'toss'); } }];
 
-  function begin(r, own, c) { const g = { r, own, c, t: 0, hit: new Map(), bag: [] }; runs.push(g); return g; }
+  function begin(r, own, c) { const g = { r, own, c, t: -PLAY[r][0], hit: new Map(), bag: [] }; runs.push(g); c.atk = { g, t: 0, d: 0 }; return g; }
   const end = g => { for (const o of g.bag) { scene.remove(o); o.geometry.dispose(); o.material.dispose(); } g.bag = []; };
   const mine = () => runs.find(g => g.own);
   function use() { if (!Pet.riding || Pet.wild || view != 'play' || far || last < readyAt || !Pet.cur || !my) return; readyAt = last + WAIT; target.on = false; say({ pz: Net.now() }); begin(me, true, Pet.cur); }
   /* Another player's pet: `c` is how it is drawn here */
   function see(peer, q, c) { const n = num(q.pz), was = heard[peer]; heard[peer] = n; if (n && was !== undefined && n !== was && Math.abs(Net.now() - n) < 4000 && c) begin(q.r, false, c); }
   function frame(dt) {
-    if (!my) return; for (const g of runs) { const first = !g.t; g.t += dt; if (g.t > LIFE[g.r] || g.own && (!Pet.riding || pos.x > 500) || !g.c.O.parent) { g.over = true; end(g); } else DO[g.r](g, dt, first); } runs = runs.filter(g => !g.over);
+    if (!my) return; for (const g of runs) { g.t += dt; const first = !g.went && g.t >= 0; if (first) g.went = true; if (g.t > LIFE[g.r] || g.own && (!Pet.riding || pos.x > 500) || !g.c.O.parent) { g.over = true; if (!g.went) g.c.atk = null; end(g); } else if (g.went) DO[g.r](g, dt, first); } runs = runs.filter(g => !g.over);
     const on = Pet.riding && !Pet.wild && view == 'play' && !far && !Lift.on; if (btn.hidden == on) btn.hidden = !on; if (!on) return; const w = Math.ceil(readyAt - last), s = w > 0 ? String(w) : thumbs ? 'Attack' : NAME[me]; if (btn.textContent != s) { btn.textContent = s; btn.setAttribute('aria-label', NAME[me]); } btn.disabled = w > 0;
   }
-  /* The tail of the scorpion and the head of the others move with it */
-  function pose(c, B) { const g = runs.find(g => g.c === c); if (!g) return; const u = g.t / LIFE[g.r]; if (g.r == 4) { const k = g.t < .28 ? -g.t / .28 * .5 : Math.max(0, 1 - (g.t - .28) / .4); for (let i = 1; i < 6; i++) if (B['s' + i]) B['s' + i].rotation.x += .42 * k; } else if (g.r == 5 || g.r == 7) { if (B.head) B.head.rotation.x += .45 * Math.max(0, 1 - u * 1.4); } else if (B.head) B.head.rotation.x -= .22 * S(Math.min(1, u) * PI); }
+  /* The moment of the attack movement a pet is at, or null when it is not attacking. The griffin follows its own jump */
+  function at(c, dt) {
+    const k = c.atk; if (!k) return null; k.t += dt; const [w, more, from, hit, rate] = PLAY[k.g.r], h = w + more; let a; if (k.g.r == 1) { if (k.g.done) k.d += dt; a = k.g.done ? hit + k.d : Math.min(hit - .03, from + k.t * 1.15); if (!k.g.done && k.t > 2) a = 99; } else a = k.t < h ? from + (hit - from) * k.t / h : hit + (k.t - h) * rate;
+    if (a >= Rig.long(c.G.userData.rig.userData.d, 'attack')) return c.atk = null; return a;
+  }
   btn.addEventListener('pointerdown', e => { e.preventDefault(); use(); }); btn.addEventListener('click', e => { if (!e.detail) use(); });
   addEventListener('keydown', e => { if (e.target.tagName != 'INPUT' && !e.repeat && e.key.toLowerCase() == 'r' && !e.ctrlKey && !e.metaKey) use(); });
-  return { frame, use, see, pose, NAME, get dash() { const g = mine(); return !!g && g.r == 7; }, get dive() { const g = mine(); return !!g && g.r == 1; }, get runs() { return runs; }, /* for testing */ rest() { readyAt = 0; }, targets };
+  return { frame, use, see, at, NAME, get dash() { const g = mine(); return !!g && g.r == 7; }, get dive() { const g = mine(); return !!g && g.r == 1; }, get runs() { return runs; }, /* for testing */ rest() { readyAt = 0; }, targets };
 })();

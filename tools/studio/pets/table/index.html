@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pets of the ten realms</title>
+<meta name="claude:search" content="A table of the ten pets in the game Ten Realms, one row per realm, with live 3D models of each pet and its pet house. Shows the special attack, both tricks, five colors, favorite food and prices, and how every pet is hatched, tamed, raised and ridden. Turn the models, play the tricks, try colors, and mark a pet Keep or Change.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1d2430;--soft:#4d5868;--gold:#ffc83d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:500 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.1;margin:0}p{margin:0}
+button,textarea{font:inherit;color:inherit}button{border:0;cursor:pointer}
+:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{max-width:1400px;margin:auto;padding:22px 16px 16px}h1{font-size:clamp(32px,5vw,46px)}header p{max-width:70ch;color:var(--soft);margin-top:6px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+thead th{position:sticky;top:0;z-index:3;background:var(--ink);color:#fff;text-align:left;padding:10px 14px;font-weight:800}
+th:nth-child(1){width:26%}th:nth-child(2){width:21%}th:nth-child(3){width:19%}th:nth-child(4){width:13%}th:nth-child(5){width:21%}
+tbody tr{background:var(--c);color:#fff}td{vertical-align:top;padding:16px 14px}
+.view{position:relative;border-radius:16px;overflow:hidden;background:var(--l);aspect-ratio:4/3}.view canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}.view span{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink);font-weight:700}
+.big{font-size:25px;margin:10px 0 2px}.realm{font-weight:800}.big+p{margin-bottom:2px}
+.set{display:flex;gap:5px;margin-top:8px}.set button,.pill{flex:1;min-height:44px;border-radius:10px;background:rgba(255,255,255,.17);color:#fff;font-weight:800;padding:4px 6px}.set button[aria-pressed=true]{background:#fff;color:var(--ink)}
+td h3{font-size:22px;margin-bottom:5px}td p+p,td ul{margin-top:7px}td ul{padding:0;list-style:none}td li{padding:4px 0;border-top:1px solid rgba(255,255,255,.28);display:flex;justify-content:space-between;gap:10px}td li b{text-align:right}
+.trick{display:flex;width:100%;align-items:center;gap:10px;text-align:left;margin-top:8px;padding:8px 12px;flex:none}.trick::before{content:"";flex:none;border:7px solid transparent;border-left:12px solid currentColor;border-right:0}.trick small{display:block;font-size:14px;font-weight:500}
+.dots{display:grid;gap:5px}.dots button{display:flex;align-items:center;gap:9px;min-height:44px;padding:4px 8px;border-radius:12px;background:none;color:#fff;text-align:left;font-weight:700}.dots i{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #fff}.dots button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.mark{margin-top:10px}.mark textarea{display:block;width:100%;min-height:64px;margin-top:6px;border:0;border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);font-size:16px;resize:vertical}
+.lab{display:none}
+@media (max-width:960px){thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}table,tbody{display:block}tbody tr{display:grid;grid-template-columns:1fr 1fr;padding:10px 6px}td{padding:10px}td:nth-child(1),td:nth-child(5){grid-column:1/-1}td:nth-child(2){grid-column:1/-1}.lab{display:block;font-weight:800;opacity:.9;margin-bottom:4px}.dots button{min-height:44px}}
+</style>
+<header><h1>Pets of the ten realms</h1><p>Every player has the one wild animal of their own realm. This is how they are in the game now. Drag a pet to turn it, tap a trick to see it, and try its colors.</p></header>
+<table><thead><tr><th scope="col">Pet</th><th scope="col">Special attack</th><th scope="col">Tricks</th><th scope="col">Colors</th><th scope="col">Pet house</th></tr></thead><tbody id="rows"></tbody></table>
+<style>
+main{max-width:1400px;margin:auto;padding:34px 16px 56px}h2{font-size:32px;margin-bottom:14px}
+#steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 34px}#steps h3{font-size:22px;margin-bottom:4px}#steps section{border-top:5px solid var(--gold);padding-top:10px}#steps p+p{margin-top:8px}#steps .n{color:var(--soft)}
+#foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:30px}#copy{min-height:44px;border-radius:12px;padding:8px 16px;background:var(--ink);color:#fff;font-weight:800}#note{color:var(--soft)}
+</style>
+<main><h2>The same for every pet</h2><div id="steps">
+<section><h3>1. Find the egg</h3><p>It lies near your dock after you have 3 buildings. It needs a pet house first.</p></section>
+<section><h3>2. Hatch it</h3><p>Look after the egg on 3 different game days. A game day is one hour, and sleeping through the night starts the next one too.</p></section>
+<section><h3>3. Tame it</h3><p>On 3 different real days: feed it, get close without scaring it, and throw a ball that it brings back 3 times. Then you give it a name.</p><p class="n">Walk while it eats, stand still when it looks up, and never run. Skipping a day costs nothing, and it never runs away.</p></section>
+<section><h3>4. Watch it grow</h3><p>A baby is a teen after 5 hours of play and full grown after 15. It only grows while you play.</p><p class="n">After its favorite food it grows 1.5 times as fast, until it is hungry again.</p></section>
+<section><h3>5. Keep it fed</h3><p>It is hungry after 90 minutes of play. Then it is a quarter slower until it eats. It eats any food.</p></section>
+<section><h3>6. Ride it</h3><p>At every age, and faster than you can run. It swims to other islands too, but not to the Arena, into a storm, or onto the island of someone who has not let you in.</p><p class="n" id="fast"></p></section>
+<section><h3>Attack</h3><p>While you ride, use the Attack button or the R key, once every 5 seconds. It hits critters on your island, henchmen, and other players where players can be hit. It never hurts the Leviathan. A player who is hit loses 2 hearts.</p><p class="n">Half of the damage goes through a closed shell or shield.</p></section>
+<section><h3>Learn tricks</h3><p>From teen on. Tap when the light is in the green part: 4 good ones out of 5, and that 3 times. Then it knows the trick by heart. Tricks are just for fun.</p></section>
+<section><h3>Off its back</h3><p>On another island it waits where you got off, or swims over when you call it. Visitors can pet it.</p></section>
+</div><div id="foot"><button id="copy">Copy all marks</button><p id="note" role="status">Mark a pet Keep or Change under its house.</p></div></main>
+<script src="vendor/three.min.js"></script>
+<script src="game.js"></script>
+<script src="page.js"></script>
+</body></html>
