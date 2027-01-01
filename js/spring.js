@@ -10,12 +10,12 @@ const Spring = (() => {
   /* ---------- Shapes ---------- */
   const cap = d => d < R ? TOP - .2 * (d / R) ** 2 : 0;
   function shapes() {
-    const c = Kit.make(() => {
+    const c = Moves.light(() => {
       const P = [[0, TOP]]; for (let i = 1; i <= 9; i++) { const d = R * i / 9; P.push([d, cap(d * .999)]); } P.push([R * 1.04, .27], [R * .99, .235], [R * .7, .25], [.16, .27]);
       Kit.lathe(P.reverse(), '#ffb81f', 0, 0, 0, 40); Kit.add(new T.TorusGeometry(R * 1.045, .024, 8, 40), ['#6af0d0', 1.25], 0, .27, 0, o => { o.rotation.x = Math.PI / 2; });
       for (const [a, d, r] of [[0, 0, .15], [.3, .36, .085], [1.5, .39, .1], [2.6, .35, .075], [3.7, .38, .1], [4.9, .36, .085], [5.7, .47, .05], [2.0, .5, .045], [3.1, .49, .05], [.9, .5, .05]]) Kit.ball(r, '#fff3df', C(a) * d, cap(d) - .012, S(a) * d, 1, .2, 1);
       for (let i = 0; i < 20; i++) { const a = i / 20 * TAU; Kit.rod([C(a) * .15, .262, S(a) * .15], [C(a) * R * .93, .242, S(a) * R * .93], .008, '#e6cfae'); }
-    }), s = Kit.make(() => { /* the stem is a pile of soft rings, like a spring */ for (let i = 0; i < 4; i++) Kit.add(new T.TorusGeometry(.13 - i * .006, .042, 10, 24), i % 2 ? '#f0e2c6' : '#ffdf9a', 0, .03 + i * .068, 0, o => { o.rotation.x = Math.PI / 2; }); Kit.cyl(.12, .14, .27, '#f0e2c6', 0, 0, 0, 18); for (const a of [.5, 2.5, 4.4]) Kit.ball(.05, '#6fae4a', C(a) * .2, .01, S(a) * .2, 1, .5, 1); });
+    }), s = Moves.light(() => { /* the stem is a pile of soft rings, like a spring */ for (let i = 0; i < 4; i++) Kit.add(new T.TorusGeometry(.13 - i * .006, .042, 10, 24), i % 2 ? '#f0e2c6' : '#ffdf9a', 0, .03 + i * .068, 0, o => { o.rotation.x = Math.PI / 2; }); Kit.cyl(.12, .14, .27, '#f0e2c6', 0, 0, 0, 18); for (const a of [.5, 2.5, 4.4]) Kit.ball(.05, '#6fae4a', C(a) * .2, .01, S(a) * .2, 1, .5, 1); });
     return { c, s };
   }
   /* What lies on the high places of each realm: one, more, and its shape */
@@ -30,7 +30,7 @@ const Spring = (() => {
     ['fire gem', 'fire gems', () => { Kit.add(new T.OctahedronGeometry(.1), ['#ffb020', 1.5], 0, .14, 0, o => { o.scale.set(.85, 1.25, .85); }); Kit.add(new T.OctahedronGeometry(.045), ['#ff6a2a', 1.6], .1, .07, .03); Kit.add(new T.OctahedronGeometry(.035), ['#ff6a2a', 1.6], -.09, .06, -.03); }],
     ['feather', 'feathers', () => { Kit.tube([[-.03, 0, 0], [0, .1, .015], [.02, .2, 0], [.07, .27, -.01]], .008, W, 12); for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { const y = .07 + i * .022; Kit.ball(1, i % 2 ? Y : ['#ffe27a', 1.2], -.02 + i * .009 + s * .03, y + .012, 0).scale.set(.042 - .003 * Math.abs(i - 3), .014, .008); } }],
     ['pearl', 'pearls', () => { Kit.lathe([[0, 0], [.08, .01], [.135, .05], [.125, .055], [.06, .03], [0, .025]], Y, 0, 0, 0, 22); Kit.ball(.07, ['#fff2d0', 1.3], 0, .1, 0); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; Kit.ball(.02, ['#ffe27a', 1.2], C(a) * .128, .055, S(a) * .128); } }]], PI0 = Math.PI;
-  const gold = r => { const g = new T.Group(), m = Kit.make(GOLD[r][2]); g.add(flat(m));
+  const gold = r => { const g = new T.Group(), m = Moves.light(GOLD[r][2]); g.add(flat(m));
     const h = new T.Sprite(new T.SpriteMaterial({ map: Kit.canvas((x, w) => { const q = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); q.addColorStop(0, '#fff3b0cc'); q.addColorStop(.3, '#ffd85a66'); q.addColorStop(1, '#ffb52e00'); x.fillStyle = q; x.fillRect(0, 0, w, w); }, 64, 64), transparent: true, depthWrite: false, blending: T.AdditiveBlending })); h.scale.setScalar(.85); h.position.y = .12; g.add(h); return g; };
 
   /* ---------- Places ---------- */

@@ -16,7 +16,8 @@ const Moves = (() => {
   const COUNT = [0, 3, 5, 5, 3, 8, 3, 6, 8, 5], REACH = [0, .42, .45, .45, .6, .42, .55, .5, .5, .5], HIGH = [3.4, 2.4, 4.2, 2.9, 3.8], pads = {}, perches = {}, K = {};
   const ROPE = 4.7, HANG = .46, SWING = [.5, .8, 1.05, 1.2], BEAT = 5.2, BLOW = 1.5, FUSE = 4.5;
   let fly = null, left = null, ring = null, tick = 0; const home = l => l?.kind == 'home' && l.i > 0;
-  const G0 = f => Kit.make(f), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k);
+  /* makes a shape with balls of fewer corners, so phones stay fast */
+  const G0 = f => { const full = Kit.ball; Kit.ball = (r, c, x = 0, y = 0, z = 0, a = 1, b = 1, d = 1) => Kit.add(r > .2 && r < 1 ? new T.SphereGeometry(r, 13, 8) : new T.SphereGeometry(r, 8, 6), c, x, y, z, o => o.scale.set(a, b, d)); try { return Kit.make(f); } finally { Kit.ball = full; } }, lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k);
 
   /* ---------- High places ---------- */
   const PERCH = [null,
@@ -74,7 +75,7 @@ const Moves = (() => {
   const spots = l => Spring.places(l), goalOf = (l, n) => { const q = spots(l).find(q => q[0] == n); if (q) return q.slice(1); const i = n - 5, [x, z] = toWorld(l, PLOTS[i]?.x || 0, PLOTS[i]?.z || 0); return [x, ground(x, z), z]; };
 
   /* ---------- Using them ---------- */
-  const free = () => my && !aboard && !rest && !far && view == 'play' && !Pet.riding && !Pet.kicks && pos.x < 500, say2 = ph => say({ mv: fly ? [fly.k, fly.p.n, ph || 0] : null });
+  const free = () => my && !Race.on && !aboard && !rest && !far && view == 'play' && !Pet.riding && !Pet.kicks && pos.x < 500, say2 = ph => say({ mv: fly ? [fly.k, fly.p.n, ph || 0] : null });
   const beat = (p, now = Net.now() / 1000) => ((now + p.n * 1.37) % BEAT + BEAT) % BEAT;
   function near(p) { if (p.k != ICE) return Math.hypot(p.x - pos.x, p.z - pos.z) < REACH[p.k]; const u = pos.x - p.x, v = pos.z - p.z, s = u * p.dx + v * p.dz; return s > -.35 && s < LONG - .7 && Math.abs(u * p.dz - v * p.dx) < .32; }
   function find() { if (!free()) return null; const l = nearLand(pos.x, pos.z).l; if (!home(l)) return null; const p = pads[l.i]?.find(near); if (!p || hop.y > p.y + .9) { if (!p) left = null; return null; } return p; }
@@ -185,5 +186,5 @@ const Moves = (() => {
   const TIP = [null, ['Wings', 'Walk up to the wings to put them on. For 20 seconds you can jump again and again in the air, and you fall slowly.'], ['Firework rocket', 'Step next to the rocket and it takes you up. Steer while the umbrella brings you down. Jump closes the umbrella.'], ['Vine', 'Walk to the end of the vine. It swings wider every time. Jump while it swings forward to let go.'], ['Flying carpet', 'Step onto it and fly where you like for 25 seconds. It climbs over everything by itself. Jump to get off.'], ['Ice slide', 'Step onto the ice at the low end. The ramp throws you up to a high place.'], ['Cannon', 'Climb in. Left and right choose where to go, and jump fires. Wait too long and the fuse does it.'], ['Steam', 'Stand on the vent and wait for the steam. It throws you up, then steer.'], ['Wind', 'Step into the white rings and the wind carries you up. Jump to let go.'], ['Bubble', 'Step into the shell. The bubble floats up while you steer. Jump pops it.']];
   const tip = () => { if (fly) return TIP[fly.k]; const b = aboard || far || pos.x > 500 ? null : closest(); return b && Math.hypot(b.x - pos.x, b.z - pos.z) < 7 ? [TIP[b.k][0], TIP[b.k][1] + ' Golden things lie on the high places, new ones every day.'] : null; };
   const tall = l => home(l) && perches[l.i] || [];
-  return { build, walk, air, soft, slowest, landed, jump, drawMe, drawOther, frame, closest, tip, tall, stop, help: r => TIP[r]?.[1], pads, perches, goalOf, get on() { return fly; }, /* for testing */ beat, start };
+  return { build, walk, air, soft, slowest, landed, jump, drawMe, drawOther, frame, closest, tip, tall, stop, help: r => TIP[r]?.[1], pads, perches, goalOf, room: open, light: G0, get on() { return fly; }, /* for testing */ beat, start };
 })();
