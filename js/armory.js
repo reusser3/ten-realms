@@ -72,5 +72,5 @@ const Armory = (() => {
   }
   function weld(w, i) { const c = Arms.COST[w.tier], n = Arms.need(w); if (Arms.mine(w) || my.rk < Ranks.forWeapon(w) || my.credits < c || !can(n)) return; my.credits -= c; pay(n); my.arms.push(w.id); equip(w); forge = last; forged = w; usedAt = -9; openShop(i); const L = look0; setTimeout(() => toast(w.name + ' is yours!'), 1300); }
   const closed = () => { look0 = null; forge = -9; };
-  return { swing, furnish, frame, dressMe, dressOther, use, bar, near, signs, openShop, closed, inYard, outside, armed, pop, get far() { return far0; }, pick, get aims() { return aims; } };
+  return { swing, choose, furnish, frame, dressMe, dressOther, use, bar, near, signs, openShop, closed, inYard, outside, armed, pop, get far() { return far0; }, pick, get aims() { return aims; } };
 })();

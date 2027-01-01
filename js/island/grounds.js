@@ -23,5 +23,5 @@ const Grounds = (() => {
   /* Whose turn it is while nobody plays: half a minute the temple, a minute and a half a realm */
   const turn = () => { const n = Math.floor(Net.now() / 120000), u = Net.now() % 120000; return u < 30000 ? null : n % 10; };
   const PALS = { forest: 0, marble: 1, wood: 2, sand: 4, ice: 5, lava: 7, sky: 8, sea: 9 }, edge = (r, p) => [0, r == null ? p.r < .5 ? '#303a5c' : '#262e4c' : tone(LAND[r][p.r < .5 ? 4 : 0])];
-  return { shape, grow, frame, turn, PALS, edge };
+  return { shape, grow, frame, turn, PALS, edge, PLANTS: r => [TALL[r], SMALL[r]] };
 })();

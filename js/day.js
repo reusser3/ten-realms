@@ -18,12 +18,12 @@ const Day = (() => {
     moon = new T.Sprite(new T.SpriteMaterial({ map: Kit.canvas((x, w) => { const g = x.createRadialGradient(w / 2, w / 2, w * .2, w / 2, w / 2, w / 2); g.addColorStop(0, '#fdf6dd'); g.addColorStop(.2, '#fdf6dd55'); g.addColorStop(1, '#fdf6dd00'); x.fillStyle = g; x.fillRect(0, 0, w, w); x.fillStyle = '#fffbea'; x.beginPath(); x.arc(w / 2, w / 2, w * .2, 0, 7); x.fill(); x.fillStyle = '#e6dcc0'; for (const [a, b, c] of [[.45, .44, .045], [.57, .53, .035], [.46, .58, .03]]) { x.beginPath(); x.arc(w * a, w * b, w * c, 0, 7); x.fill(); } }, 128, 128), transparent: true, depthWrite: false, fog: false })); moon.scale.setScalar(620); moon.renderOrder = -3; scene.add(moon);
     glow = new T.PointLight(col('#ffb566'), 0, 6, 1.4); scene.add(glow);
   }
-  let glow;
+  let glow; const warm = new THREE.Color();
   /* Colors of the light. `inB` is inside a building, where lamps are always on. */
   function paint(inB, onMap) {
     const e = inB ? 0 : k * (onMap ? .6 : 1), dusk = Math.sin(Math.PI * e) * .8, ocean = Setting.shown == 'ocean' || Setting.shown == 'garden';
-    sun.color.copy(col('#ffe2b8')).lerp(col('#ff9a58'), dusk * .7).lerp(col('#9db8ff'), e * e); sun.intensity = 3 - 2.05 * e; sky0.color.copy(col('#c4ad98')).lerp(col('#7f98d8'), e); sky0.groundColor.copy(col('#6b4a30')).lerp(col('#2a3358'), e); sky0.intensity = inB ? 1.35 : .9 - .1 * e;
-    const f = Setting.fog; scene.fog.color.copy(f); Setting.dome.material.color.setRGB(1, 1, 1); if (ocean) { scene.fog.color.lerp(col('#f0a070'), dusk * .55).lerp(col('#1a2c52'), e * e); Setting.dome.material.color.lerp(col('#ffb38a'), dusk * .6).lerp(col('#27406e'), e * e); } scene.background.copy(scene.fog.color);
+    sun.color.copy(col(ocean ? '#ffe9c2' : '#ffe2b8')).lerp(col('#ff9a58'), dusk * .7).lerp(col('#9db8ff'), e * e); sun.intensity = (ocean ? 2.3 - 1.4 * e : 3 - 2.05 * e); sky0.color.copy(col(ocean && !inB ? '#a8bcd8' : '#c4ad98')).lerp(col('#7f98d8'), e); sky0.groundColor.copy(col('#6b4a30')).lerp(col('#2a3358'), e); sky0.intensity = inB ? 1.35 : (ocean ? .56 : .9) + (ocean ? .24 : -.1) * e;
+    const f = Setting.fog; scene.fog.color.copy(f); Setting.dome.material.color.setRGB(1, 1, 1); if (ocean) { scene.fog.color.lerp(col('#f0a070'), dusk * .55).lerp(col('#1a2c52'), e * e); Setting.dome.material.color.lerp(col('#ffb38a'), dusk * .6).lerp(col('#27406e'), e * e); } scene.background.copy(scene.fog.color); Setting.heaven(e * e, warm.setRGB(1, 1, 1).lerp(col('#ffb38a'), dusk * .6));
     if (mistMat) mistMat.color.setRGB(1, 1, 1).lerp(col('#4a5c8c'), e * e);
     stars.visible = moon.visible = ocean && e > .25; stars.material.opacity = moon.material.opacity = Math.max(0, (e - .25) / .75); stars.position.copy(cam.position); moon.position.set(cam.position.x + 1500, cam.position.y + 1050, cam.position.z - 2300);
     glow.intensity = my && !inB && !onMap ? (aboard ? .7 : 1.5) * e : 0; glow.distance = aboard ? 20 : pos.x > 500 ? 10 : 5; if (my) glow.position.set(pos.x, (aboard ? 2.6 : ground(pos.x, pos.z) + (pos.x > 500 ? 1.5 : .75)), pos.z); Homes.night.value = inB ? .35 : e; Kit.night.value = inB ? .35 : e;
