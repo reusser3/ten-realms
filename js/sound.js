@@ -18,9 +18,9 @@ const Sound = (() => {
   document.addEventListener('visibilitychange', () => { if (!ac) return; document.hidden ? ac.suspend() : ac.resume().catch(() => {}); });
   document.addEventListener('click', e => { const b = e.target.closest?.('button'); if (b && !b.disabled) play('tap', .7); }, true);
 
-  async function play(id, g = 1) {
+  async function play(id, g = 1, rate = 1) {
     if (!ac || !set.s || document.hidden || performance.now() - (lastAt[id] || -999) < 70) return; lastAt[id] = performance.now(); const b = await get('s-' + id); if (!b || ac.state != 'running') return;
-    const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; v.gain.value = g; s.connect(v); v.connect(fGain); s.start();
+    const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; v.gain.value = g; s.connect(v); v.connect(fGain); s.start();
   }
   /* A loop that fades in; `stop` fades it out */
   function loop0(b, out, len) { const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = b; s.loop = true; if (len && b.duration - len > .002) { /* some browsers leave the padding of the mp3 in: .025 s in front */ s.loopStart = Math.min(.0251, b.duration - len); s.loopEnd = s.loopStart + len; } v.gain.value = 0; v.gain.setTargetAtTime(1, ac.currentTime, .8); s.connect(v); v.connect(out); s.start(); return { s, v, stop() { v.gain.setTargetAtTime(0, ac.currentTime, .5); s.stop(ac.currentTime + 3); } }; }
