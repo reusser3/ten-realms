@@ -61,7 +61,11 @@
 - Sleeping heals a player. When everyone who is online lies in bed at night, it is morning for everyone (`js/day.js`). A game in the background does not count. Each of them stores the number of that night (`my.nt`), so people who come later see the morning too.
 - At night lamps and windows shine, and more henchmen come out. All henchmen pay double at night.
 - Running on land: hold Shift on a computer, or tap the Run button on a phone. Players never get tired. Jumping: space bar, or the Jump button (`hop` in `js/player.js`; others get `j`). You can jump onto anything low enough and stand on it: small mushrooms, stones, tables, beds (`js/tops.js`; others get `e`, how high you stand above the ground).
-- A fun way to move in every realm, and high places to reach with it (Ethan's yes, 2027-01-01; `js/spring.js`). The Mushroom forest is first, the other nine wait until Ethan has tried it. Yellow springy mushrooms throw you up when you walk or jump onto them, higher with every bounce in a row, also on a tame pet and as a visitor. You can stand on the biggest caps and on roofs (`roof` in `js/tops.js`). Eight golden mushrooms lie up there, 3 credits each, new ones every day, for each player their own (`my.up`).
+- A fun way to move in every realm, and high places to reach with it (Ethan's yes, 2027-01-01). The Mushroom forest has springy mushrooms (`js/spring.js`): they throw you up when you walk or jump onto them, higher with every bounce in a row, also on a tame pet and as a visitor. The other nine are in `js/moves.js`: wings (Greek), a firework rocket with an umbrella (Chinese), vines (Jungle), a flying carpet (Desert), ice slides (Viking), cannons (Pirate), steam by the shared clock (Volcano), wind (Sky) and bubbles (Undersea). Those work on foot only. You can stand on the biggest plants, on `perches` and on roofs (`roof` in `js/tops.js`). Eight golden things lie up there (`GOLD`), 3 credits each, new ones every day, for each player their own (`my.up`). Every high place must stay reachable.
+- Villagers (`js/villagers.js`): one for every building, seven at most. They walk the roads by the shared clock, wave, cheer for who flies over, join in with emotes and go inside at night.
+- Things that react (`js/lively.js`): birds, butterflies, puddles, a bell and six pots. Two pots on your own island hold a credit, others every day (`my.pt`).
+- A race around every home island (`js/race.js`): ten gates, everybody runs equally fast, no pets and no `js/moves.js`. Best times are in `my.rc`; visitors see the time of the owner. 10 credits for the first race of a day, 5 for being faster than an owner.
+- A surprise every day on your own island (`js/surprise.js`): a lost baby critter, a falling star at night, or a musician who likes emotes. 15 credits once a day (`my.dy`).
 - The guide (goals, glowing ball and light beams) can be turned off with the × on a goal, or under Family. New players have it on.
 - Inside a building the camera walks with you and the room fills the whole screen: walls, ceiling and a door around you (`js/island/shells.js`). Training yards are outdoors, with grass, plants and the sky around them.
 - The sea (Ethan's pick, 2026-12-31): close to an island you see the sandy bottom with moving light and foam on the beach (`js/island/tide.js`). Every realm has its own color of water.
@@ -180,7 +184,10 @@
 | `js/wreck.js` | Shipwrecks and diving |
 | `js/fishing.js` | Fishing, rods and the fish wall |
 | `js/shops.js` | The six shops: prices, cooking, baking, daily orders, diving gear |
-| `js/spring.js` | The springy mushrooms and the golden ones on the high places |
+| `js/spring.js` | The springy mushrooms, and the golden things on the high places of all realms |
+| `js/moves.js` | The ways to move of the other nine realms, and their high places |
+| `js/villagers.js`, `js/lively.js` | The people who live on an island; birds, butterflies, puddles, the bell and pots |
+| `js/race.js`, `js/surprise.js` | The race around an island, and the surprise of the day |
 | `js/things.js` | Plants and furniture that players put down |
 | `js/island/seeds.js` | The shapes of the 50 garden plants |
 | `js/pets.js` | Your pet: egg, taming, growing up, riding, its trick and its panel |
