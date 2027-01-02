@@ -38,12 +38,15 @@ function buildLand(l){if(l.kind=='arena')return buildArena(l);if(l.kind=='trade'
  if(l.kind=='wild')for(const t of tiles)if(t.land==l){const o=spotShape(l.i).clone();o.position.set(t.x,landHeight(l,t.x,t.z),t.z);o.scale.setScalar(l.S);o.rotation.y=t.id*1.7;scene.add(o);t.mesh=o}
  if(l.need)storm(l);return g}
 /* What is far away is drawn light, what is close is drawn sharp. Checked a few times a second. */
-let looked=-9;function detail(t){Docks.frame();if(t-looked<.25)return;looked=t;const room=pos.x>500&&!far,map0=far||view=='start';if(room)return;const x=my?pos.x:0,z=my?pos.z:0;for(const l of LANDS){if(l.kind=='arena'||l.kind=='trade')continue;const d=map0?1e3:Math.hypot(l.x-x,l.z-z)-l.R,near=d<(l.close?18:16)&&!l.shut,now=map0||l.shut;l.close=near;
+/* How far away something one unit high is only about four dots high, on this screen */const sights=()=>Math.max(200,innerHeight*.45);
+/* On the start page the realm you picked is made ready already, so it is there when you press Play */let early=null,since0=0;function ready0(t){if(pick!==early){early=pick;since0=t;return}if(!(pick>=0)||t-since0<1.5||!players[pick]?.name)return;const l=homeOf(pick);for(let j=0;j<PLOTS.length;j++)built[pick*20+j]?.g?.userData.near?.('soon');l.flora?.sharp()}
+let looked=-9;function detail(t){Docks.frame();if(t-looked<.25)return;looked=t;if(view=='start'&&!my)ready0(t);const room=pos.x>500&&!far,map0=far||view=='start';if(room)return;const x=my?pos.x:0,z=my?pos.z:0;for(const l of LANDS){if(l.kind=='arena'||l.kind=='trade')continue;const d=map0?1e3:Math.hypot(l.x-x,l.z-z)-l.R,near=d<(l.close?18:16)&&!l.shut,now=map0||l.shut;l.close=near;
   /* on your way to an island its sharp ground and dock are made ready, one at a time */const soon=d<30&&!l.shut;if((near||soon)&&!l.high){l.high=l.fine();l.high.visible=false;l.turf=Soft.pair(l.low,l.high,shade);l.turf(false)}else if(l.dock&&(near||soon)&&!l.pier){/* close by every realm has a dock of its own */l.pier=Docks.make(l);l.pier.visible=false;scene.add(l.pier);l.own?.push(l.pier);l.quay=Soft.pair(l.dock,l.pier,shade);l.quay(false)}
   if(l.turf)l.turf(near,now);else l.low.visible=true;if(l.shut)l.low.visible=false;if(l.quay)l.quay(near,now);
   if(l.things){const v=!l.shut&&(map0||d<(aboard?130:75));if(!l.wood)l.wood=Soft.pair(null,[l.things,...(l.fan?[l.fan]:[]),...tiles.filter(x=>x.land==l).map(x=>x.mesh)]);l.wood(v,now)}
-  if(l.flora){l.flora.g.visible=map0||d<120;if(l.flora.g.visible){if(d<30)l.flora.sharp();l.flora.update(map0?'map':d<14?'walk':'away',x,z)}for(let j=0;j<PLOTS.length;j++){
-   const b=built[l.i*20+j];if(!b?.g?.userData.near)continue;const r=aboard?24:j?9:15,e=map0?1e3:Math.hypot(b.g.position.x-x,b.g.position.z-z);b.close=e<r+(b.close?1:0);b.g.userData.near(b.close||(e<r+9?'soon':false),map0?'':'soft')}}}}
+  if(l.flora){l.flora.g.visible=map0||d<120;for(let j=0;j<PLOTS.length;j++){
+   const b=built[l.i*20+j];if(!b?.g?.userData.near)continue;const r=aboard?24:j?9:15,e=map0?1e3:Math.hypot(b.g.position.x-x,b.g.position.z-z);b.close=e<r+(b.close?1:0);b.g.userData.near(b.close||(e<r+9?'soon':false),map0?'':'soft')}
+   /* after the buildings, they are seen first */if(l.flora.g.visible){if(d<30)l.flora.sharp();l.flora.update(map0?'map':d<14?'walk':'away',x,z)}}}}
 const shallows=l=>Tide.shallows(l);
 /* Fog below the floating island: soft layers that drift slowly, and round clouds along the edge */
 const mists=[];

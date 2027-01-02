@@ -23,7 +23,7 @@ const Soft = (() => {
   const all = o => !o ? [] : Array.isArray(o) ? o : [o];
   function pair(lo, hi, after) {
     const A = all(lo), B = all(hi), p = { f: null, to: 0, L: [] };
-    const show = () => { for (const o of A) o.visible = p.f < 1; for (const o of B) o.visible = p.f > 0; };
+    const show = () => { /* both are there while they change places */ const on = live.has(p); for (const o of A) o.visible = on || p.f < 1; for (const o of B) o.visible = on || p.f > 0; };
     const bare = () => { for (const [m, was, c] of p.L) { if (m.material === c) m.material = was; pools.get(was).push(c); } p.L = []; live.delete(p); };
     const dress = () => { for (const [L, k] of [[A, 0], [B, 1]]) for (const o of L) o.traverse(m => { if (!(m.isMesh && fits(m.material)) || m.material.userData.u) return; const c = twin(m.material); p.L.push([m, m.material, c, k]); m.material = c; }); };
     const paint = () => { const e = p.f * p.f * (3 - 2 * p.f); for (const [, , c, k] of p.L) k ? c.userData.u.value.set(0, e) : c.userData.u.value.set(e, 1); };

@@ -39,8 +39,10 @@ gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
 
   /* ---------- Work in small steps ---------- */
   const jobs = []; let busy = false, last = 0;
-  const run = (gen, first) => new Promise((ok, no) => { first ? jobs.unshift([gen, ok, no]) : jobs.push([gen, ok, no]); if (!busy) { busy = true; setTimeout(work); } });
-  function work() { const t0 = performance.now(), /* a fifth of the time, also where pictures are slow */ most = typeof view == 'undefined' || view == 'start' ? 14 : Math.max(5, Math.min(50, (t0 - last) * .2)); while (jobs.length && performance.now() - t0 < most) { const [g, ok, no] = jobs[0]; try { const q = g.next(); if (q.done) { jobs.shift(); ok(q.value); } } catch (e) { jobs.shift(); no(e); } } last = performance.now(); if (jobs.length) setTimeout(work, 8); else busy = false; }
+  /* rank: how soon it is needed, a number or a function that gives one. The smallest goes first: what stands close to you before what is far away */
+  const run = (gen, rank = 0) => new Promise((ok, no) => { jobs.unshift({ g: gen, ok, no, r: typeof rank == 'function' ? rank : () => rank }); if (!busy) { busy = true; setTimeout(work); } });
+  function work() { const t0 = performance.now(); const next = () => { let b = 1e9; now = null; for (const j of jobs) { const r = j.r() - (j.on ? 4 : 0); /* what is half done is finished first */ if (!now || r < b) { now = j; b = r; } } return b; }, end = () => jobs.splice(jobs.indexOf(now), 1); let now = null; const first = next(), /* a fifth of the time, also where pictures are slow, and a bit more for what you can see from close by */ most = first < 50 && (typeof view == 'undefined' || view == 'start') ? 14 : first < 14 ? Math.max(7, Math.min(70, (t0 - last) * .3)) : Math.max(5, Math.min(50, (t0 - last) * .2));
+    while (jobs.length && performance.now() - t0 < most) { try { now.on = 1; const q = now.g.next(); if (q.done) { end(); now.ok(q.value); next(); } } catch (e) { end(); now.no(e); next(); } } last = performance.now(); if (jobs.length) setTimeout(work, 8); else busy = false; }
 
   /* ---------- Small pieces. Root at 0, along +z, top is +y ---------- */
   const lerp = Coat.lerp, solid = (g, f) => { const p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) c.push(f(p.getX(i), p.getY(i), p.getZ(i))); g.setAttribute('aShade', new T.Float32BufferAttribute(c, 1)); g.setAttribute('aSway', new T.Float32BufferAttribute(c.map(() => 0), 1)); return g; };
@@ -127,6 +129,6 @@ gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
   function piece(g, color, kind, shine = 0) { const n = g.attributes.position.count, c = Kit.col(color), C = new Float32Array(n * 3), L = new Uint8Array(n * 4), G = new Uint8Array(n).fill(shine * 255); for (let i = 0; i < n; i++) { c.toArray(C, i * 3); L[i * 4] = kind; L[i * 4 + 1] = 32; } g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setAttribute('aL', new T.BufferAttribute(L, 4)); g.setAttribute('aG', new T.BufferAttribute(G, 1, true)); if (!g.index) g.setIndex([...Array(n).keys()]); return g; }
   /* The same shape in shining gold. Dark eyes stay dark */
   function gold(g) { const q = g.clone(), A = g.attributes.color.array, C = new Float32Array(A.length), n = A.length / 3, L = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { const l = Math.min(1, (.3 * A[i * 3] + .59 * A[i * 3 + 1] + .11 * A[i * 3 + 2]) * 1.3), k = l < .02 ? .04 : .40 + .48 * Math.sqrt(l); C[i * 3] = k; C[i * 3 + 1] = .46 * k; C[i * 3 + 2] = .03 * k + .02 * l * l; L[i * 4] = 3; L[i * 4 + 1] = 32; } q.setAttribute('color', new T.BufferAttribute(C, 3)); q.setAttribute('aL', new T.BufferAttribute(L, 4)); return q; }
-  const dress = (g, k, slots, o = {}) => run(dressing(g, k, slots, o), o.rich);
+  const dress = (g, k, slots, o = {}) => run(dressing(g, k, slots, o), o.rank ?? (o.rich ? 0 : 30));
   return { mat, dress, bit, run, join, piece, gold, time, night };
 })();
