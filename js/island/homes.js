@@ -50,7 +50,8 @@ const Homes = (() => {
   function flora(l, list) {
     const R = data.realms[l.i], g = new T.Group(), kinds = R.plants.map((p, k) => ({ p, k, at: list.filter(q => q.k == k), low: null, hi: null, top: null })).filter(q => q.at.length), m4 = new T.Matrix4(), e = new T.Euler(), Q = new T.Quaternion(), v = new T.Vector3(), S = new T.Vector3(); let lx = 1e9, lz = 0, how = '';
     const cloud = (geo, n) => { const m = new T.InstancedMesh(geo, mat, n); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; g.add(m); return m; };
-    const put = (m, i, q) => { m4.compose(v.set(q.x, q.y, q.z), Q.setFromEuler(e.set(0, q.r, 0)), S.setScalar(q.s * l.S)); m.setMatrixAt(i, m4); };
+    const put = (m, i, q) => { const s = q.s * l.S, y = q.sy || 1, w = 1 + (1 - y) * .55; q.in = m; q.at = i; m4.compose(v.set(q.x, q.y, q.z), Q.setFromEuler(e.set(0, q.r, 0)), S.set(s * w, s * y, s * w)); m.setMatrixAt(i, m4); };
+    /* presses one plant flat or stretches it: 1 is as it grew */ const bend = (q, y) => { q.sy = y; if (q.in) { put(q.in, q.at, q); q.in.instanceMatrix.needsUpdate = true; } };
     for (const q of kinds) want(l.i, R.key + '-plants-s', R.key + q.p.id + '-s', q.p.l, q.p.s, q.p.colors, q.p.size, 0, { unit: 1 }).then(s => { q.low = cloud(s, q.at.length); lx = 1e9; shade(); }).catch(() => {});
     let asked = false; const sharp = () => { if (asked) return; asked = true; for (const q of kinds) want(l.i, R.key + '-plants', R.key + q.p.id, q.p.b, q.p.s, q.p.colors, q.p.size, 0, { unit: 1 }).then(s => { q.hi = cloud(s, Math.min(28, q.at.length)); lx = 1e9; shade(); const id = R.key + q.p.id + '-r', big = q.p.size > 1.8;
       /* the closest ones get real leaves */ return shapes[id] = shapes[id] || Look.dress(s, s.userData.k, q.p.s, { unit: 1, rich: 1, scale: .95, coat: GREEN, most: big ? 700 : 560, tris: big ? 5200 : 3400 }).catch(e => { delete shapes[id]; throw e; }); }).then(s => { q.top = cloud(s, Math.min(TOP, q.at.length)); lx = 1e9; shade(); }).catch(() => {}); };
@@ -59,7 +60,7 @@ const Homes = (() => {
       if (mode == 'walk') sharp(); if (!again && mode == how && (mode != 'walk' || Math.hypot(x - lx, z - lz) < 1.5) && lx < 1e8) return; how = mode; lx = x; lz = z;
       for (const q of kinds) { let a = 0, b = 0, c = 0; const n = mode == 'map' ? Math.ceil(q.at.length * (q.p.size > 1.8 ? 1 : .4)) : q.at.length, far2 = q.p.size > 1.8 ? 13 : 6.5; for (let i = 0; i < n; i++) { const o = q.at[i], d = Math.hypot(o.x - x, o.z - z); if (mode == 'walk' && q.top && c < TOP && d < far2 * .8) put(q.top, c++, o); else if (mode == 'walk' && q.hi && a < 28 && d < far2) put(q.hi, a++, o); else if (q.low) put(q.low, b++, o); } for (const [m, u] of [[q.top, c], [q.hi, a], [q.low, b]]) if (m) { m.count = u; m.visible = u > 0; m.instanceMatrix.needsUpdate = true; } }
     }
-    return { g, update, kinds };
+    return { g, update, kinds, bend };
   }
   /* A small thing that is the same in every realm */
   const shared = () => data.shared;

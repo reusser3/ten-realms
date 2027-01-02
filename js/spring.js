@@ -51,12 +51,21 @@ const Spring = (() => {
   /* ---------- Bouncing ---------- */
   /* Called by air() with your feet at height y. Gives true when it threw you up */
   function step(y, falling) {
-    if (Pet.kicks || rest || view != 'play') return false; const b = on(pos.x, pos.z, falling ? R : R * .97); if (!b || y > b.y + TOP + .12) return false; if (falling && count > 11) return false; /* nobody bounces forever: after a dozen you stand on it, until you jump */
+    if (Pet.kicks || rest || view != 'play') return false; if (falling && cushion(y)) return true; const b = on(pos.x, pos.z, falling ? R : R * .97); if (!b || y > b.y + TOP + .12) return false; if (falling && count > 11) return false; /* nobody bounces forever: after a dozen you stand on it, until you jump */
     if (!falling) count = 0; const k = Math.min(count++, UP.length - 1); hop.on = hop.sky = true; hop.up = false; hop.from = hop.y = b.top(pos.x, pos.z) || b.y + TOP; hop.v = Math.sqrt(2 * FALL * UP[k]); target.on = false;
     push(b, k); say({ sb: [b.n, mine = mine % 1000 + 1] }); Sound.play('poof', .55, .95 + .14 * k); tell(); return true;
   }
   const push = (b, k) => { b.t = 0; b.amp = .5 + .16 * k; Arms.burst(b.x, b.y + TOP, b.z, ['#ffe08a', '#6af0d0', '#fff3df'], 8 + k * 5, 1 + .25 * k, .06); };
-  const landed = () => { count = 0; };
+  /* Every mushroom of the forest is bouncy, big ones too. Land on a cap and it throws you up, higher every time while you steer; stand still and you come to rest on it. Jump against a small one and you hop onto it */
+  const SOFT = new Set([0, 1, 2, 3, 4, 5, 9]), REST = [2.2, 1.1, .5], sprung = [];
+  function capAt(y) { if (pos.x > 500) return null; const l = nearLand(pos.x, pos.z).l; if (!has(l)) return null; for (let i = 0; i < l.stand.length; i++) { const o = l.stand[i]; if (!SOFT.has(o.k) || Math.hypot(o.x - pos.x, o.z - pos.z) > 4) continue; const h = Tops.plant(l, o, pos.x, pos.z); if (h && Math.abs(h - y) < .07) return { o, i, y: h }; } return null; }
+  function squash(o, a) { o.sq = { t: 0, a }; if (!sprung.includes(o)) sprung.push(o); }
+  function boing(o, i, up, k) { hop.on = hop.sky = true; hop.up = false; hop.from = hop.y; hop.v = Math.sqrt(2 * FALL * up); target.on = false; squash(o, .55 + .12 * k); Fx.burst('soft', [pos.x, hop.y + .03, pos.z], { n: 14, even: 1, flat: 1, v: 1.3, z: .07, grow: 2, c: ['#ffe4f0', '#fff6d8', '#d8f4ff'], o: .6, g: .2, life: .7 }); Fx.burst('dot', [pos.x, hop.y + .05, pos.z], { n: 16, v: 1.3, up: 1, z: .022, c: ['#ffe08a', '#6af0d0', '#ffffff'], w: .7, g: 2, life: .9 }); say({ sb: [1000 + i, mine = mine % 1000 + 1] }); Sound.play('poof', .5, 1.15 - .05 * (o.s || 1) + .12 * k); tell(); return true; }
+  let still = 0; function cushion(y) { if (Race.on || Pet.kicks || rest || view != 'play') return false; const c = capAt(y); if (!c) return false; const s = steer(), go = Math.hypot(s.x, s.z) > .15; still = go ? 0 : still + 1; if (still > REST.length || count > 15) { still = 0; squash(c.o, .2); return false; } hop.y = c.y; const k = Math.min(count++, UP.length - 1); return boing(c.o, c.i, go ? UP[k] : REST[still - 1], go ? k : 0); }
+  /* jumping against a small one */
+  function against(l) { if (!hop.on || Moves.on || Race.on || Pet.kicks || hop.v < -2.5 || view != 'play') return; const s = steer(), n = Math.hypot(s.x, s.z); if (n < .3) return; for (let i = 0; i < l.stand.length; i++) { const o = l.stand[i]; if (!SOFT.has(o.k) || o.k < 3) continue; const dx = o.x - pos.x, dz = o.z - pos.z, d = Math.hypot(dx, dz); if (d > .62 || (dx * s.x + dz * s.z) / (d * n || 1) < .6) continue; const h = Tops.plant(l, o, o.x, o.z); if (h < hop.y + .05 || h > hop.y + 1.4) continue; count = 1; still = 0; return boing(o, i, h - hop.y + .75, 0); } }
+  const wobble = dt => { for (let i = sprung.length - 1; i >= 0; i--) { const o = sprung[i], q = o.sq; q.t += dt; const e = q.a * Math.exp(-q.t * 3.6) * C(q.t * 17), f = nearLand(o.x, o.z).l.flora; if (q.t > 1.5) { f?.bend(o, 1); sprung.splice(i, 1); } else f?.bend(o, 1 - e * .6); } };
+  const landed = () => { count = 0; still = 0; };
 
   /* ---------- Golden mushrooms ---------- */
   const read = o => { const u = o?.up; return { up: [num(u?.[0]), ...REALMS.map((_, i) => num(u?.[i + 1]) & 255)] }; };
@@ -73,13 +82,14 @@ const Spring = (() => {
   function frame(dt, t) {
     if (!my) return; const here = !aboard && !far && pos.x < 500 ? nearLand(pos.x, pos.z).l : null, l = home(here) ? here : null;
     for (const i in springs) for (const b of springs[i]) { const d = Math.hypot(b.x - pos.x, b.z - pos.z); b.g.visible = d < 60 || far; b.t += dt; const q = b.t < 1.1 ? b.amp * Math.exp(-b.t * 4.2) * C(b.t * 19) : calm || d > 14 ? 0 : .025 * S(t * 2.2 + b.n); b.c.scale.set(1 + q * .28, 1 - q * .55, 1 + q * .28); b.s.scale.set(1 + q * .3, 1 - q * .7, 1 + q * .3); b.c.position.y = -.16 * q; }
-    for (const p of others()) { const s = p.presence.sb, a = p.presence, was = seenSb[p.peer]; if (!Array.isArray(s) || was === s[1]) continue; seenSb[p.peer] = s[1]; const n = nearLand(num(a.x), num(a.z)).l, b = was != null && has(n) && springs[n.i]?.[s[0]]; if (b) push(b, 1); }
+    for (const p of others()) { const s = p.presence.sb, a = p.presence, was = seenSb[p.peer]; if (!Array.isArray(s) || was === s[1]) continue; seenSb[p.peer] = s[1]; const n = nearLand(num(a.x), num(a.z)).l, b = was != null && has(n) && (s[0] > 999 ? n.stand[s[0] - 1000] : springs[n.i]?.[s[0]]); if (b) s[0] > 999 ? SOFT.has(b.k) && squash(b, .6) : push(b, 1); }
+    wobble(dt); if (has(l)) against(l);
     if ((tick -= dt) < 0) { tick = .5; near0 = l && (l.i === me || guestOK(l.i)) ? places(l) : []; }
     near0.forEach(([n, x, y, z], i) => { const B = l && shine[l.i]; if (!B) return; const g = B[i] = B[i] || scene.add(gold(l.i)) && scene.children[scene.children.length - 1], ok = !taken(l, n); g.visible = !!ok; if (!ok) return; g.position.set(x, y + .1 + (calm ? 0 : .04 * S(t * 2 + i)), z); g.rotation.y = calm ? 0 : t * 1.4 + i; if (view == 'play' && Math.hypot(x - pos.x, z - pos.z) < .55 && Math.abs(y - hop.y) < .6) { take(l, n, near0); g.visible = false; Arms.burst(x, y + .2, z, ['#ffd23a', '#ffffff'], 22, 1.5, .08); } });
     shine.forEach((B, r) => { for (let i = l?.i === r ? near0.length : 0; i < B.length; i++) B[i].visible = false; });
   }
   /* The spring closest to you, for the guide light, and whether one is near, for the ? */
   const closest = () => { const l = nearLand(pos.x, pos.z).l, L = has(l) && springs[l.i] || []; return L.reduce((a, b) => !a || Math.hypot(b.x - pos.x, b.z - pos.z) < Math.hypot(a.x - pos.x, a.z - pos.z) ? b : a, null); };
-  const tip = () => { const b = aboard || far || pos.x > 500 ? null : closest(); return b && Math.hypot(b.x - pos.x, b.z - pos.z) < 7 ? ['Springy mushrooms', 'Walk onto a yellow one. Land on it again and you go higher, up to four times. Golden mushrooms lie on the biggest caps and on roofs, new ones every day.'] : null; };
-  return { build, frame, step, landed, on, read, closest: () => closest() || Moves.closest(), tip: () => tip() || Moves.tip(), places, springs, gold: r => GOLD[r], taken, ROOFS };
+  const tip = () => { const b = aboard || far || pos.x > 500 ? null : closest(); return b && Math.hypot(b.x - pos.x, b.z - pos.z) < 7 ? ['Bouncy mushrooms', 'Walk onto a yellow one and it throws you up. Every other mushroom is bouncy too: land on its cap, or jump against a small one. Steer while you bounce and you go higher every time. Stand still and you come to rest. Golden mushrooms lie on the biggest caps and on roofs, new ones every day.'] : null; };
+  return { build, frame, step, landed, on, read, closest: () => closest() || Moves.closest(), tip: () => Moves.on ? Moves.tip() : tip() || Moves.tip(), places, springs, gold: r => GOLD[r], taken, ROOFS };
 })();
