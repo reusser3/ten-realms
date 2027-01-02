@@ -61,7 +61,10 @@
 - Sleeping heals a player. When everyone who is online lies in bed at night, it is morning for everyone (`js/day.js`). A game in the background does not count. Each of them stores the number of that night (`my.nt`), so people who come later see the morning too.
 - At night lamps and windows shine, and more henchmen come out. All henchmen pay double at night.
 - Running on land: hold Shift on a computer, or tap the Run button on a phone. Players never get tired. Jumping: space bar, or the Jump button (`hop` in `js/player.js`; others get `j`). You can jump onto anything low enough and stand on it: small mushrooms, stones, tables, beds (`js/tops.js`; others get `e`, how high you stand above the ground).
-- A fun way to move in every realm, and high places to reach with it (Ethan's yes, 2027-01-01; `js/spring.js`). The Mushroom forest is first, the other nine wait until Ethan has tried it. Yellow springy mushrooms throw you up when you walk or jump onto them, higher with every bounce in a row, also on a tame pet and as a visitor. You can stand on the biggest caps and on roofs (`roof` in `js/tops.js`). Eight golden mushrooms lie up there, 3 credits each, new ones every day, for each player their own (`my.up`).
+- Fun ways to move in every realm, and high places to reach with them (Ethan's picks, 2027-01-01, on foot only). Mushroom: every mushroom is bouncy (`js/spring.js`: higher with every bounce in a row, also on a tame pet and as a visitor), and puffballs that send you off on a dandelion. The others are in `js/moves.js`, two for each realm, each from its own spot: wings and winged sandals (Greek), firework rocket with an umbrella and sky lantern (Chinese), vines all over the island that you jump between and catapult plants (Jungle), living carpet and sand whirl (Desert), shield slide and longship slide (Viking), a cannon you aim and a rope with a barrel (Pirate), steam from many vents and rings of fire (Volcano), kite and rainbow road (Sky), a bubble you steer and a jellyfish (Undersea). `LAST` says how long each one lasts. Ethan does not want stone pillars, ribbons of wind or a manta ray. The shapes and poses are in `js/island/gear.js`, sparks and smoke in `js/island/fx.js`. Others see a ride through `mv`: [kind, number of the spot, phase], 9 is a throw through the air. You can stand on the biggest plants, on `perches` and on roofs (`roof` in `js/tops.js`). Eight golden things lie up there (`GOLD`), 3 credits each, new ones every day, for each player their own (`my.up`). Every high place must stay reachable.
+- Things that react (`js/lively.js`): birds, butterflies, puddles, a bell and six pots. Two pots on your own island hold a credit, others every day (`my.pt`).
+- A race around every home island (`js/race.js`): ten gates, everybody runs equally fast, no pets and no `js/moves.js`. Best times are in `my.rc`; visitors see the time of the owner. 10 credits for the first race of a day, 5 for being faster than an owner.
+- A surprise every day on your own island (`js/surprise.js`): a lost baby critter, a falling star at night, or a musician who likes emotes. 15 credits once a day (`my.dy`).
 - The guide (goals, glowing ball and light beams) can be turned off with the × on a goal, or under Family. New players have it on.
 - Inside a building the camera walks with you and the room fills the whole screen: walls, ceiling and a door around you (`js/island/shells.js`). Training yards are outdoors, with grass, plants and the sky around them.
 - The sea (Ethan's pick, 2026-12-31): close to an island you see the sandy bottom with moving light and foam on the beach (`js/island/tide.js`). Every realm has its own color of water.
@@ -101,6 +104,7 @@
 - His decisions for every step are in `tools/studio/pets/README.md`. The pets, eggs, critters and fish are designed there in 3D already. Do not design new ones. Make them lighter with a script like `pack_critters.py`.
 - Not ready to build: Ethan's own dishes (the shops cook in a simple way until then) and treasure maps (wait for Ian's new gathering islands, because the riddles name things that stand there).
 - Every building has a purpose, as the market sells costumes.
+- On hold (Ethan, 2027-01-01): villagers who live on the islands. They were glitchy, and they need a purpose before they come into the game. The first version is on the branch `island-villagers` (`js/villagers.js`).
 - On hold (Ethan): anything that costs goods from other realms. If it comes back, it is only decorations for your own island; buildings, ships and weapons never need them.
 - When a mini game starts, the great fangs (the bones around the outside of the Arena) make a dome. Once it is closed, the dome turns into clear hexagons, and then changes into the environment of that mini game, while the tiles of the floor flip over and become its ground. Ethan's idea; build it together with the mini games.
 - Agreed duels between players, and more mini games at the Arena. Mini games against foes (`npc`) get their own 50 henchmen, five for each realm. Those are other ones than the four henchmen in the world (pirates, anglerfish, sirens, crabs).
@@ -181,7 +185,12 @@
 | `js/wreck.js` | Shipwrecks and diving |
 | `js/fishing.js` | Fishing, rods and the fish wall |
 | `js/shops.js` | The six shops: prices, cooking, baking, daily orders, diving gear |
-| `js/spring.js` | The springy mushrooms and the golden ones on the high places |
+| `js/spring.js` | The bouncy mushrooms, and the golden things on the high places of all realms |
+| `js/moves.js` | The ways to move of all realms and the high places. What to do for a new one is at the top |
+| `js/island/gear.js` | The shapes and poses of the ways to move |
+| `js/island/fx.js` | Small sparks, smoke, petals and rings: `Fx.burst('puff', [x, y, z], {...})` |
+| `js/lively.js` | Birds, butterflies, puddles, the bell and pots |
+| `js/race.js`, `js/surprise.js` | The race around an island, and the surprise of the day |
 | `js/things.js` | Plants and furniture that players put down |
 | `js/island/seeds.js` | The shapes of the 50 garden plants |
 | `js/pets.js` | Your pet: egg, taming, growing up, riding, its trick and its panel |
