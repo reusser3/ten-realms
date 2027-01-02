@@ -77,10 +77,9 @@ const MenuModels = (() => {
   /* ---------- A pet that is looked at ---------- */
   const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
   function alive(M, G, t, u, mood) {
-    const B = G.userData.K, f = u % 9, go = mood ? 0 : ease((f - 2.2) / .6) * (1 - ease((f - 6.4) / .6)), h = G.userData.h; let y = Critters.pose(G, G.userData.gait, t, go) + (/float|swim/.test(G.userData.gait) ? .13 / M.k : 0); G.rotation.set(0, 0, 0);
-    if (mood == 'eat') { const e = u % 4.2, d = ease(e / .5) * (1 - ease((e - 2.9) / .5)); if (B.head) B.head.rotation.x += d * (.42 + .14 * Math.sin(t * 13)); if (B.body) B.body.rotation.x += d * .1; }
-    else if (f > 7.4 && f < 8.8 && B.head) B.head.rotation.y += .5 * Math.sin((f - 7.4) / 1.4 * Math.PI * 2);
-    const q = (t - M.hop) / .75; if (q >= 0 && q < 1) { y += Math.sin(q * Math.PI) * h * .32; G.rotation.x = -.16 * Math.sin(q * Math.PI * 2); for (const n of ['wl', 'wr']) if (B[n]) B[n].rotation.z += (n == 'wl' ? 1 : -1) * .5 * Math.sin(q * Math.PI * 4); }
+    const B = G.userData.K, f = u % 26, go = !mood && f > 18.5 && f < 23.5, h = G.userData.h, dt = Math.max(0, Math.min(.1, t - (M.at ?? t))); let y = /float|swim/.test(G.userData.gait) ? .13 / M.k : 0; M.at = t; G.rotation.set(0, 0, 0); Rig.play(G.userData.rig, go ? 'walk' : 'stand', dt);
+    if (mood == 'eat') { const e = u % 4.2, d = ease(e / .5) * (1 - ease((e - 2.9) / .5)); if (B.head) B.head.rotation.x += d * (.42 + .14 * Math.sin(t * 13)); if (B.jaw) B.jaw.rotation.x += d * .2 * Math.max(0, Math.sin(t * 13)); }
+    const q = (t - M.hop) / .75; if (q >= 0 && q < 1) { y += Math.sin(q * Math.PI) * h * .32; G.rotation.x = -.16 * Math.sin(q * Math.PI * 2); }
     G.position.y = y;
   }
 

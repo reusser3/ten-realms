@@ -26,6 +26,7 @@ def spline(P,n=5):
         for t in np.arange(n)/n:a,b,c,d=Q[i-1:i+3];o.append(.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3))
     return np.array(o+[P[-1]])
 class Pet:
+    soft=.022   # how far a joint blends into the next one. Jointed legs need more
     def __init__(s,b):s.age=b;s.b=b==1;s.pr=[];s.pt=[];s.late=[];s.bones=[('root',None,A(0,0,0))];s.pal=[];s.gh={};s.seat=(0,0);s.scale=1
     def m(s,a,b):
         """The value for this age: a full grown, b baby, and halfway between for a teen"""
@@ -83,7 +84,7 @@ class Pet:
                 if z.m and z.bone+'l' in names:
                     for e,ok in(('l',v[:,0]>=0),('r',v[:,0]<0)):j=names.index(z.bone+e);D[ok,j]=np.minimum(D[ok,j],d[ok])
                 else:j=names.index(z.bone);D[:,j]=np.minimum(D[:,j],d)
-            o=np.argsort(D,1)[:,:2];a=np.take_along_axis(D,o,1);w=1/(1+np.exp(-(a[:,1]-a[:,0])/.022));return o,w
+            o=np.argsort(D,1)[:,:2];a=np.take_along_axis(D,o,1);w=1/(1+np.exp(-(a[:,1]-a[:,0])/s.soft));return o,w
         for g in dict.fromkeys(z.g for z in s.pr):
             L=[z for z in s.pr if z.g==g];hh=s.gh.get(g,h if g=='skin' else h*.72);lo=np.min([np.minimum(z.lo,z.lo*A(-1,1,1)-0) if z.m else z.lo for z in L],0);hi=np.max([z.hi for z in L],0)
             for z in L:
