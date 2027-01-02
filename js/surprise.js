@@ -39,7 +39,5 @@ const Surprise = (() => {
       n.notes.forEach((s, i) => { const u = (t * .35 + i / 4) % 1; s.position.set(n.x + .35 * S(i * 2.4 + u * 3), y + .5 + u * .9, n.z + .35 * C(i * 2.4 + u * 3)); s.material.opacity = S(u * Math.PI); s.material.color.copy(Kit.col(['#ffd84a', '#ff8ab0', '#8ad8ff', '#a8f05a'][i])); }); if (jam) { n.on += dt; if (n.on > 2.5 && l.i === me && !had()) { prize('The musician loved your dance.', pos.x, pos.z); n.end = true; } } else n.on = 0; }
   }
   const tip = () => { const n = now; if (!n || had() || n.l.i !== me) return null; return n.k == 0 ? ['Surprise of today', n.st == 'follow' ? 'The baby follows you. Walk to its mother.' : 'A baby critter is lost. Walk up to it, then bring it to its mother.'] : n.k == 1 ? ['Surprise of today', 'Stars fall on your island at night. Run to the beam of light and touch the star.'] : ['Surprise of today', 'A musician stands on your island. Do an emote close by.']; };
-  /* for the villagers: they dance around the musician */
-  const stage = l => now?.k == 2 && now.l === l ? now : null;
-  return { read, frame, tip, kind, stage, get now() { return now; } };
+  return { read, frame, tip, kind, get now() { return now; } };
 })();
