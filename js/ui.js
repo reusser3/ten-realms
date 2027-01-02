@@ -26,6 +26,7 @@ function moor(){const a=Math.PI/2+(me-4.5)*.15;Object.assign(boat,{x:Math.cos(a)
 function rideUp(){if(Lift.on||!aboard||view!='play')return;boat.v=0;boat.turn=0;save();const p=onShip();aboard=false;pos.x=p.x;pos.z=p.z;riding(true);Lift.start(true,{...p,a:pos.a},Math.atan2(boat.z,boat.x),onShip,()=>{if(view!='ride')return;riding(false);moor();jump(0,0);pos.a=Math.PI;say({ry:null});eyeBehind();save();acts()})}
 function leapOff(){if(Lift.on||aboard||view!='play')return;moor();save();riding(true);Lift.start(false,{x:pos.x,y:ground(pos.x,pos.z),z:pos.z,a:pos.a},Math.atan2(boat.z,boat.x),onShip,()=>{if(view!='ride')return;riding(false);say({ry:null});board();eye.yaw=Math.atan2(boat.x,boat.z)})}
 /* Nobody may ever be stuck: a ride or a pet can bring you to an island without your ship. Call it, and it comes to the shore closest to you, with you on it. */
+const dockSide=l=>l?.kind=='home'&&(pos.z-l.z)/l.S>DOCK.z0-.8&&Math.abs((pos.x-l.x)/l.S-DOCK.x)<DOCK.w+.9;
 function callShip(){const l=nearLand(pos.x,pos.z).l,a0=Math.atan2(pos.z-l.z,pos.x-l.x);for(let d=l.R;d<l.R+16;d+=.5)for(let j=0;j<24;j++){const a=a0+(j%2?1:-1)*Math.ceil(j/2)*.26,x=l.x+Math.cos(a)*d,z=l.z+Math.sin(a)*d;if(nearLand(x,z).l===l&&deep(x,z,-a)){Object.assign(boat,{x,z,a:-a,v:0,turn:0,kx:0,kz:0});return board()}}Object.assign(boat,shipHome(me),{v:0,turn:0});board()}
 const boatNear=()=>{const l=nearLand(pos.x,pos.z).l;return l.kind=='arena'?true:Math.hypot(pos.x-boat.x,pos.z-boat.z)<(l.kind=='home'?3.8:4.8)+boatSize()*.4};
 function mapActs(){$('hint').hidden=true;$('act1').hidden=true;$('act2').hidden=false;$('act2').textContent=Setting.mode=='table'?'Try open ocean':'Back on the table';a1=null;a2=()=>{Setting.set(Setting.mode=='table'?'ocean':'table');acts()};$('bmap').hidden=false;Looks.name('bmap','Back')}
@@ -47,10 +48,11 @@ function acts(){$('brun').hidden=$('bjump').hidden=!thumbs||far||aboard||!!rest|
    else if(Race.near()){h=Race.note(r);t1='Race';a1=Race.start}
    else if(mine&&Pet.bush()){t1='Pick '+Pet.foodName(Pet.bush().id).toLowerCase();a1=Pet.pickFood;h='¦Your '+Pet.K[me][1]+' loves these.'}
    else if(near&&dz>DOCK.z0-.8){t1='Board your ship';a1=board;if(!mine)h=landName(l);else if(hurtNow()&&atDock()){t2='Repair ship';a2=shipPanel}}
-   else if(mine&&dz>DOCK.z0){h='Your ship is somewhere else.';t1='Bring it here';a1=()=>{Object.assign(boat,shipHome(me),{v:0});tell();save();acts()}}
    else h=mine?'':landName(l)
    /* Things from the garden and the decor shop */if(mine&&!t2&&Things.button()){if(t1){t2=Things.button();a2=Things.open}else{t1=Things.button();a1=Things.open;const q=Things.near();if(q&&!h)h=Things.nameIt(q[0])}}}
-  if(l&&l.kind!='arena'&&!near&&!Pet.riding&&!(l.kind=='home'&&l.i===me)&&Math.hypot(boat.x-l.x,boat.z-l.z)>l.R+5){if(!t1){t1='Call your ship';a1=callShip}else if(!t2){t2='Call your ship';a2=callShip}}}
+  /* On every dock you can always board, whatever else is there and wherever your ship is (Ethan's rule) */
+  if(dockSide(l)&&a1!==board&&a2!==board){const go=near?board:l.i===me?()=>{Object.assign(boat,shipHome(me),{v:0,turn:0,kx:0,kz:0});board()}:callShip;if(t1){t2='Board your ship';a2=go}else{t1='Board your ship';a1=go}}
+  else if(l&&l.kind!='arena'&&!near&&!Pet.riding&&!(l.kind=='home'&&l.i===me)&&Math.hypot(boat.x-l.x,boat.z-l.z)>l.R+5){if(!t1){t1='Call your ship';a1=callShip}else if(!t2){t2='Call your ship';a2=callShip}}}
  if(!aboard&&Finds.near()){t2=t1;a2=a1;t1='Open the chest';a1=Finds.open;dis=false}
  if(Wreck.near()){t2=t1;a2=a1;t1='Dive to the '+Wreck.NAME[Wreck.kind()].toLowerCase();a1=Wreck.start;dis=false;if(!h)h='¦Bubbles come up from a wreck down there.'}
  if(!h&&aboard&&Fishing.out)h='¦'+Fishing.sayWaters(boat.x,boat.z)
