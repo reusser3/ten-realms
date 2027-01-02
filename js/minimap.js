@@ -20,7 +20,7 @@ const Minimap = (() => {
   function take(l) {
     const c = R.domElement, half = HALF[l.kind], n = Math.min(Math.round(2 * half * (Looks.phone.matches ? 8 : 10)), c.width, c.height), v = half * Math.cos(LEAN), home = l.kind == 'home', was = scene.children.map(o => [o, o.visible]), lit = [], scaled = [];
     if (!calm1) { calm1 = new T.Mesh(new T.PlaneGeometry(2000, 2000).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: Kit.col(SEA_C), toneMapped: false, fog: false })); calm1.position.y = .02; calm1.visible = false; scene.add(calm1); was.push([calm1, false]); }
-    const ground0 = l.high || l.low, keep = new Set([...l.own, ground0, l.board, sun, sun.target, sky0, calm1, ...(home ? Things.shapesOn(l.i) : [])]), force = new Set([ground0, l.things, l.flora?.g, l.fan, l.water, l.dock, calm1]);
+    const ground0 = l.high || l.low, keep = new Set([...l.own, ground0, l.board, sun, sun.target, sky0, calm1, ...(home ? Things.shapesOn(l.i) : [])]), force = new Set([ground0, l.things, l.flora?.g, l.fan, l.water, l.dock, calm1, ...(home ? Things.shapesOn(l.i) : [])]);
     keep.delete(l.storm); if (l.high) keep.delete(l.low); for (const m of mists) keep.delete(m); for (const t of tiles) if (t.land == l) force.add(t.mesh);
     /* the houses are a bit bigger than they are, so you can tell them apart */
     if (home) for (let j = 0; j < PLOTS.length; j++) { const b = built[l.i * 20 + j]?.g; if (b) { keep.add(b); scaled.push([b, b.scale.x]); b.scale.multiplyScalar(j ? 1.5 : 1.15); } }
@@ -39,7 +39,7 @@ const Minimap = (() => {
   }
   /* Called at the start of every frame. At most one picture in a second, and only when the island has stood still for a moment. */
   function shoot(t) {
-    if (!my || far || mapK > 0 || view != 'play' || Lift.on || bad > 3 || t - checked < .4 && t >= checked) return; checked = t; if (t - lastShot < 1.1 && t >= lastShot) return;
+    if (!my || far || mapK > 0 || view != 'play' || Lift.on || Soft.busy || bad > 3 || t - checked < .4 && t >= checked) return; checked = t; if (t - lastShot < 1.1 && t >= lastShot) return;
     const L = aboard ? LANDS.filter(l => Math.abs(l.x - boat.x) < SAIL + HALF[l.kind] && Math.abs(l.z - boat.z) < SAIL + HALF[l.kind]).sort((a, b) => Math.hypot(a.x - boat.x, a.z - boat.z) - Math.hypot(b.x - boat.x, b.z - boat.z)) : [pos.x > 500 ? homeOf(baseOf(pos.x)) : nearLand(pos.x, pos.z).l];
     for (const l of L) { if (locked(l) || !l.own) continue; const k = key(l), q = seen.get(l) || {}; if (q.done === k && photos.has(l)) continue; const calm0 = q.k === k; seen.set(l, { ...q, k }); if (!calm0 || home0(l)) continue; lastShot = t; if (take(l)) seen.set(l, { k, done: k }); return; }
   }

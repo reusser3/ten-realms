@@ -32,16 +32,16 @@ const Kit = (() => {
     if (cache[name]) return cache[name]; const d = info[name], g = new T.BufferGeometry();
     g.setAttribute('position', new T.BufferAttribute(new Float32Array(bin, d.p, d.n * 3), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(new Int8Array(bin, d.m, d.n * 3)).map(v => v / 127), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(bin, d.u, d.n * 2), 2)); g.setIndex(new T.BufferAttribute(new Uint16Array(bin, d.x, d.i), 1)); return cache[name] = g;
   }
-  const K = { T, col, noise, wear, paint, model, time, night, load, nature: false, geo, info: n => info[n], at: null };
+  const K = { T, col, noise, wear, paint, model, paintN, modelN, time, night, load, nature: false, /* fewer corners, for something you only see from far away */ lite: false, geo, info: n => info[n], at: null };
   // Pieces
   const add = K.add = (g, c, x = 0, y = 0, z = 0, f) => { const own = c && c.isMaterial, m = new T.Mesh(g, own ? c : K.nature ? paintN : paint); if (!own) m.userData.c = c; m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; f && f(m); K.at.add(m); return m; };
   K.put = (name, x, z, o = {}) => add(geo(name), K.nature || o.nature ? modelN : model, x, o.y || 0, z, m => { m.rotation.y = o.r || 0; m.scale.setScalar(o.s || 1); });
   K.box = (w, h, d, c, x = 0, y = 0, z = 0, r = 0, rz = 0) => add(new T.BoxGeometry(w, h, d), c, x, y + h / 2, z, o => o.rotation.set(0, r, rz));
-  K.cyl = (a, b, h, c, x = 0, y = 0, z = 0, n = 14) => add(new T.CylinderGeometry(a, b, h, n), c, x, y + h / 2, z);
+  K.cyl = (a, b, h, c, x = 0, y = 0, z = 0, n = 14) => add(new T.CylinderGeometry(a, b, h, K.lite ? 5 : n), c, x, y + h / 2, z);
   K.cone = (r, h, c, x, y, z, n = 14) => K.cyl(0, r, h, c, x, y, z, n);
-  K.ball = (r, c, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) => add(new T.SphereGeometry(r, 16, 12), c, x, y, z, o => o.scale.set(sx, sy, sz));
+  K.ball = (r, c, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) => add(K.lite ? new T.SphereGeometry(r, 7, 5) : new T.SphereGeometry(r, 16, 12), c, x, y, z, o => o.scale.set(sx, sy, sz));
   K.rod = (a, b, r, c) => { const A = new T.Vector3(...a), d = new T.Vector3(...b).sub(A), o = add(new T.CylinderGeometry(r, r, d.length(), 7), c); o.position.copy(A).addScaledVector(d, .5); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); return o; };
-  K.tube = (p, r, c, n = 24) => add(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(a => new T.Vector3(...a))), n, r, 8), c);
+  K.tube = (p, r, c, n = 24) => add(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(a => new T.Vector3(...a))), K.lite ? Math.ceil(n / 2.5) : n, r, K.lite ? 5 : 8), c);
   K.group = (x, y, z, o, f) => { const p = K.at, g = new T.Group(); g.position.set(x, y, z); g.rotation.y = o.r || 0; g.scale.setScalar(o.s || 1); if (p) p.add(g); K.at = g; f(g); K.at = p; return g; };
   K.dome = (r, c, x = 0, y = 0, z = 0, sy = 1) => add(new T.SphereGeometry(r, 20, 9, 0, PI * 2, 0, PI / 2), c, x, y, z, o => o.scale.y = sy);
   K.lathe = (pts, c, x = 0, y = 0, z = 0, n = 18) => add(new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), n), c, x, y, z);

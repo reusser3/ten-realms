@@ -86,11 +86,12 @@ const Crowd = (() => {
   /* Somebody won: everyone jumps, and the wave follows */
   function win(r = -1) { cheer(1, r); wave(); }
   function wave() { if (front0 < 0 && !calm) front0 = 0; }
-  function frame(t, dt) {
+  /* hidden: 2, the walls are in front of everybody, 1, you only see who sits across from the gate */
+  function frame(t, dt, hidden) {
     if (!ready) return; U.uT.value = t % 3600; hold0 -= dt; const E = U.uE.value; for (let i = 0; i < 10; i++) { if (hold0 <= 0) goal0[i] = 0; E[i] += (goal0[i] - E[i]) * Math.min(1, dt * (goal0[i] > E[i] ? 9 : 1.6)); }
     /* By themselves they do the wave once a minute, at the same moment for everyone */ const n = Math.floor((typeof Net == 'undefined' ? Date.now() : Net.now()) / 60000); if (n != waved) { if (waved >= 0) wave(); waved = n; }
     if (front0 >= 0) { front0 += dt / 5.5; U.uW.value = PI / 2 + front0 * TAU; if (front0 > 1.04) { front0 = -1; U.uW.value = -9; } }
-    if (t - last0 < .2 && t >= last0) return; last0 = t; const p = cam.position, near = innerWidth < 700 ? 9 : 14, gone = Math.hypot(p.x, p.z) > 150 && !far; for (const s of stands) if (s) { const c = !far && Math.hypot(p.x - s.x, p.y - Y - 1, p.z - s.z) < near; s.m.forEach((m, i) => m.visible = !gone && (i < 2) == c); }
+    if (t - last0 < .2 && t >= last0) return; last0 = t; const p = cam.position, near = innerWidth < 700 ? 9 : 14, D = Math.hypot(p.x, p.z), out = D > 150 && !far || hidden == 2; for (const s of stands) if (s) { const gone = out || hidden == 1 && (s.x * p.x + s.z * p.z > 0 || Math.abs(s.x * p.z - s.z * p.x) / D > 6), c = !far && Math.hypot(p.x - s.x, p.y - Y - 1, p.z - s.z) < near; s.m.forEach((m, i) => m.visible = !gone && (i < 2) == c); }
   }
   return { build, cheer, win, wave, frame, get ready() { return ready; }, get stands() { return stands; } };
 })();
