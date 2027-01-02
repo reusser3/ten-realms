@@ -5,11 +5,12 @@
 const Colosseum = (() => {
   const K = Kit, T = THREE, PI = Math.PI, B = K.box, C = K.cyl, S = K.ball, tube = K.tube, Y = ARENA_Y;
   const black = '#171b30', stone = '#262d4a', stone2 = '#343d60', stone3 = '#465178', bone = '#e2d8bd', fin = '#6a1838', gold = '#c9973a', rune = ['#0cc4f0', 1.5], ember = ['#ff4a1c', 2];
-  let beam, whirl, spout, eyes = [], flames = [], glow = 0;
+  let sharp, close = false, beam, whirl, spout, eyes = [], flames = [], glow = 0;
   const gate = a => Math.abs(Math.atan2(Math.sin(a - PI / 2), Math.cos(a - PI / 2))), GAP = .29;
 
   /* A tapering body along a path. path(t) gives a point, rad(t) how thick it is, tone(t, up) the color. `ref` is a direction the path never follows. */
   function taper(path, rad, tone, n, m, ref = [0, 1, 0]) {
+    if (K.lite) { const t0 = tone, k = n / Math.ceil(n / 2.2); n = Math.ceil(n / 2.2); m = Math.max(5, Math.ceil(m * .55)); tone = (t, u, i) => t0(t, u, Math.round(i * k)); }
     const v = [], c = [], ix = [], P = [...Array(n + 1)].map((_, i) => new T.Vector3(...path(i / n))), side = new T.Vector3(), up = new T.Vector3(), d = new T.Vector3(), q = new T.Vector3(...ref);
     for (let i = 0; i <= n; i++) { d.subVectors(P[Math.min(n, i + 1)], P[Math.max(0, i - 1)]).normalize(); side.crossVectors(d, q).normalize(); up.crossVectors(side, d); const r = rad(i / n); for (let j = 0; j < m; j++) { const a = j / m * TAU, k = tone(i / n, Math.sin(a), i); v.push(P[i].x + (side.x * Math.cos(a) + up.x * Math.sin(a)) * r, P[i].y + (side.y * Math.cos(a) + up.y * Math.sin(a)) * r, P[i].z + (side.z * Math.cos(a) + up.z * Math.sin(a)) * r); c.push(k.r, k.g, k.b); } }
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * m + j, b = i * m + (j + 1) % m; ix.push(a, b, a + m, b, b + m, a + m); }
@@ -28,7 +29,7 @@ const Colosseum = (() => {
   }
 
   function build(l) {
-    const g = K.make(() => {
+    const temple = () => K.make(() => {
       // Under the tiles: a dark bed with a hole for the shaft, and a wall around it
       const r0 = rng(77); K.add(new T.RingGeometry(3.7, STAGE_R + .15, 72), '#10131f', 0, Y - 1.5, 0, o => o.rotation.x = -PI / 2); K.add(new T.CylinderGeometry(STAGE_R + .12, STAGE_R + .12, 1.55, 90, 1, true), stone2, 0, Y - .775, 0);
       // Stands: three steps all around, open at the gate
@@ -52,14 +53,16 @@ const Colosseum = (() => {
       K.lathe([[3.75, Y - 1.48], [3.7, Y - 3.4], [3.45, .9], [4.3, 1.5]], stone, 0, 0, 0, 48); for (let i = 0; i < 4; i++) K.add(new T.TorusGeometry(3.78 - i * .07, .05, 6, 60), rune, 0, Y - 2.1 - i * 1.15, 0, o => o.rotation.x = PI / 2); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; B(.09, 4.6, .06, i % 3 ? stone3 : rune, Math.cos(a) * 3.66, 1.3, Math.sin(a) * 3.66, -a + PI / 2); }
     });
     /* The Leviathan stays exactly as it was */
-    const beast = K.make(() => {
+    const creature = () => K.make(() => {
       // The body: black scales above, pale plates below, fins on its back and lights along its side
       const back = K.col('#141824'), back2 = K.col('#232b3a'), belly = K.col('#7b7a6c');
       taper(bodyAt, bodyR, (t, u, i) => u < -.55 ? (i % 3 ? belly : back2) : i % 4 < 2 ? back : back2, 190, 12);
       for (let i = 0; i < 74; i++) { const t = .015 + i / 74 * .96, p = bodyAt(t), r = bodyR(t), h = r * (1.15 + .35 * Math.sin(i * 2.1)), n = bodyAt(t + .004), y = Math.atan2(-(n[2] - p[2]), n[0] - p[0]); spike(r * .5, h, fin, p[0], p[1] + r * .85 + h * .4, p[2], o => { o.rotation.set(0, y, .45, 'YXZ'); o.scale.z = .22; }); if (i % 2) { const d = Math.hypot(p[0], p[2]); S(r * .15, rune, p[0] * (1 - r * .97 / d), p[1] + r * .15, p[2] * (1 - r * .97 / d), 1, 1, 1); } }
       { const p = bodyAt(1); for (const s of [-1, 1]) spike(.35, 1.7, fin, p[0], p[1] + .3, p[2], o => { o.rotation.set(s * .9, 0, 0); o.scale.x = .2; }); }
       head();
-    }); scene.add(carved(g), beast);
+    });
+    /* From far away both are drawn with fewer corners (`frame` changes them) */
+    const g = carved(temple()), beast = creature(); K.lite = true; const g1 = carved(temple()), beast1 = creature(); K.lite = false; scene.add(g, beast, g1, beast1); sharp = Soft.pair([g1, beast1], [g, beast]); sharp(false);
     for (const [x, y, z, r] of EYES) for (const s of [-1, 1]) { const e = new T.Mesh(new T.SphereGeometry(r, 14, 10), new T.MeshBasicMaterial({ color: 0xffd23a, fog: false })); e.position.set(s * x, y, z).applyAxisAngle(new T.Vector3(1, 0, 0), HEAD.tilt).multiplyScalar(HEAD.s).add(new T.Vector3(0, HEAD.y, HEAD.z)); e.scale.setScalar(HEAD.s); scene.add(e); eyes.push(e); }
     for (let i = 0; i < 8; i++) { const [x, z] = bowl(i), f = new T.Mesh(new T.ConeGeometry(.2, .8, 7), new T.MeshBasicMaterial({ color: 0x5ff0ff })); f.position.set(x, Y + 1.57, z); scene.add(f); flames.push(f); }
     const add = (geo, code, c) => { const m = new T.Mesh(geo, K.wear(new T.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false }), code)); m.renderOrder = 4; scene.add(m); return m; };
@@ -143,7 +146,9 @@ const Colosseum = (() => {
     spout.visible = top > -5; if (spout.visible) { const h = Math.max(.3, Math.min(top, Y + 1.6) + 5.4); spout.scale.y = h; spout.position.y = -5.2 + h / 2; }
 
     Grounds.frame(dt); if (calmFloor && !lid && !riders.length && my && !Games.live() && !Games.choosing && !inLobby && run >= 2.6) { const n = Grounds.turn(), s = n == null || far || pos.x > 500 || Math.hypot(pos.x, pos.z) > 70 ? 'temple' : 'realm' + n; if (s != now) stage(s); }
-    Crowd.frame(t, dt); const by = my && pos.x < 500 && !far ? Math.hypot(pos.x, pos.z) : 1e3; beam.material.opacity = Math.max(.07, Math.min(1, (by - 16) / 34)); glow = Math.max(0, glow - dt * .6);
+    /* Outside, the walls hide the stage and most of the stands. What nobody can see is not drawn */
+    const big = far || mapK > 0, D = Math.hypot(cam.position.x, cam.position.z), gateway = gate(Math.atan2(cam.position.z, cam.position.x)) < .55; close = D < (close ? 50 : 46); sharp(close && !big, big); inst.visible = big || close || cam.position.y > Y + 3 || gateway && cam.position.y > Y - .3;
+    Crowd.frame(t, dt, big || close || cam.position.y > Y + 3 ? 0 : gateway ? 1 : 2); const by = my && pos.x < 500 && !far ? Math.hypot(pos.x, pos.z) : 1e3; beam.material.opacity = Math.max(.07, Math.min(1, (by - 16) / 34)); glow = Math.max(0, glow - dt * .6);
     const k = .8 + .2 * Math.sin(t * 2.1) + glow; eyes.forEach(e => e.material.color.setRGB(k, .62 * k, .12 * k)); flames.forEach((f, i) => { f.scale.set(1 + glow * .4, .85 + .3 * Math.sin(t * 9 + i * 2) + glow, 1 + glow * .4); f.rotation.y = t * 2 + i; });
     if (run < 2.6) { run += dt; if (run >= 2.6) return settle(); for (const q of tilesOf) { const u = Math.min(1, Math.max(0, (run - q.d * .2 - q.r * .12) / .9)), e = u * u * (3 - 2 * u); q.u = e; q.h = q.h0 + (q.h1 - q.h0) * e; q.c.copy(e < .5 ? q.c0 : q.c1); } draw(); }
   }

@@ -35,5 +35,5 @@ const Docks = (() => {
     const k = (DOCK.z1 - DOCK.z0) / (Z1 - Z0); G.position.set(l.x + DOCK.x * l.S, (dockY(l) - Y) * l.S, l.z + (DOCK.z0 + DOCK.z1) / 2 * l.S); G.scale.set(l.S, l.S, l.S * k); return G;
   }
   const v = new T.Vector3(); function frame() { for (const [m, G] of cloths) if (G.visible) { v.setFromMatrixPosition(G.matrixWorld); m.visible = !(cam.position.y > v.y + (Y + 1) * G.scale.y && Math.hypot(pos.x - v.x, pos.z - v.z) < 7 && !aboard); } }
-  return { make, frame };
+  return { make, frame, mats };
 })();

@@ -63,7 +63,7 @@ const Things = (() => {
   function frame(dt, t) {
     if (!my || view == 'start') return; const night = Homes.night.value; Seeds.glow.value = .2 + .75 * night; Seeds.hue.value = t * .07; if (fine) for (const f of fine.p.anims) f(calm ? 0 : t, night); if ((tick -= dt) > 0) return; tick = .3;
     const inR = pos.x > 500, room = inR && roomNow?.things ? roomNow : null; let P = null, x = pos.x, z = pos.z;
-    for (let r = 0; r < 10; r++) { const l = homeOf(r), id = 'i' + r, on = !far && !inR && Math.hypot(pos.x - l.x, pos.z - l.z) < l.R + 26; if (on) { const p = placeOf(id, scene); sync(r, false, p); if (Math.hypot(pos.x - l.x, pos.z - l.z) < l.R + 3) P = p; } else if (places[id]) { if (fine && Object.values(places[id].m).includes(fine.o)) drop(); empty(places[id]); delete places[id]; } }
+    for (let r = 0; r < 10; r++) { const l = homeOf(r), id = 'i' + r, on = !far && !inR && Math.hypot(pos.x - l.x, pos.z - l.z) < l.R + 26; if (on) { const p = placeOf(id, scene); sync(r, false, p); /* small ones come into sight when you get closer */ for (const k in p.m) { const q = p.m[k]; if (!q.see) { q.far = Math.max(26, new T.Box3().setFromObject(q.g).getSize(new T.Vector3()).y * sights()); q.see = Soft.pair(null, q.g, shade); q.see(false); } q.see(Math.hypot(q.g.position.x - pos.x, q.g.position.z - pos.z) < q.far); } if (Math.hypot(pos.x - l.x, pos.z - l.z) < l.R + 3) P = p; } else if (places[id]) { if (fine && Object.values(places[id].m).includes(fine.o)) drop(); empty(places[id]); delete places[id]; } }
     if (room) { P = placeOf('room', room.g); sync(baseOf(pos.x), true, P); x -= room.x; } else if (places.room) { drop(); delete places.room; }
     detail0(P && !aboard ? closest(P, x, z, 3.2) : null);
   }

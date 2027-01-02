@@ -136,6 +136,7 @@
 | `js/island/faces.js` | The parts of a face |
 | `js/island/people.js` | Player characters: loading, looks, costumes and prices |
 | `js/island/look.js` | The detail on buildings: one material (`Homes.mat`) that carves wood, stone and metal, and tiles, leaves and shells that are put on a shape (`COAT` says which part gets what) |
+| `js/island/soft.js` | The soft fade between the light and the sharp version of something, and small things that come into sight |
 | `js/island/coat.js` | The detail on characters: tufts of hair, fur, feathers and leaves, shade in the folds, and materials |
 | `js/island/finery.js` | The 50 extras: shapes, names, ranks and prices |
 | `js/extras.js` | Selling and wearing the extras: the figure in the market and the workshop, and the menu |
@@ -216,6 +217,8 @@
 - Build shapes inside `Kit.make(() => { ... })`. It joins them into one or two pieces. Avoid adding many separate meshes to the scene.
 - On the whole map (`far`), `mapK` goes to 1 and `scene.scale.y` makes everything taller. Divide by `scene.scale.y` when turning a world height back into a scene height.
 - Things that are close are drawn sharp and the rest light, so phones stay fast. A walk should stay around 600,000 triangles or less (`R.info.render.triangles`).
+- Nothing pops up (Ethan's wish, 2027-01-02): a change from light to sharp fades in half a second with `Soft.pair(light, sharp)` (`js/island/soft.js`), or `Soft.pair(null, thing)` for something small that is only there when you are close. Big shapes always stay visible from afar. Get the sharp version ready a bit before it is needed (`'soon'` in `detail`). On the big map and in menus there is no fade. A fade needs `Soft.frame`, so it only works in the world itself. Grass and road stones have no fade: each grows out of the ground at a distance of its own while you come closer (`grow` and `square` in `js/view.js`), so there is never an edge. Shapes are carved in small steps, and the closest first: give `Look.dress` a `rank` (how soon it is needed, smaller is sooner). The start page already makes your own realm ready (`ready0` in `js/world.js`).
+- The Arena has a light version (`K.lite` in `js/island/arena.js`), and from outside its stage and the people nobody can see are not drawn.
 - Everything that runs in every picture is in the list `PARTS` in `js/player.js`. A mistake in one part is written to the console once and never stops the rest of the game. Add a new part there, not in `loop`.
 - The outer five gathering islands are called "Far Timber island" and so on. Use `wildName(l)` for the name of a gathering island.
 - `rest` says if you sit or lie (`settle`, `getUp`). Others get `ps` (1 sits, 2 lies) and `py` (how high).
